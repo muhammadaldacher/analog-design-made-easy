@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KCL and KVL | Analog Design Made Easy</title>
+<meta name="description" content="Interactive lesson: Kirchhoff's current and voltage laws on one circuit with two batteries. Count the current at a node, then walk around a loop.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<style>
+/* Course-wide code: red = voltage (height), blue = current (flow) */
+:root{color-scheme:light dark;--field:light-dark(#ffcf24,#14323b);--bg:light-dark(#fff,#0c1d23);--ink:light-dark(#23262b,#eef3f2);--soft:light-dark(#565b63,#a9bcc0);--line:light-dark(#d5d7da,#2c4a53);--v:light-dark(#c8102e,#ff7f8a);--i:light-dark(#1252d6,#84b2ff);--btn:light-dark(#23262b,#ffcf24);--btnink:light-dark(#fff,#23262b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:clamp(34px,5vw,50px);line-height:1.05;font-weight:700}h2{font-size:25px;line-height:1.15;font-weight:700}
+.band{padding:clamp(20px,3vw,44px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+.m{font-family:"STIX Two Text",Georgia,serif;font-style:italic}.m sub,.m b{font-style:normal;font-weight:400}sub,sup{font-size:.68em;line-height:0}
+.v{color:var(--v)}.i{color:var(--i)}
+button{font:600 16px/1.2 Barlow,'Segoe UI',sans-serif;min-height:44px;padding:10px 18px;border-radius:6px;border:2px solid var(--btn);background:var(--btn);color:var(--btnink);cursor:pointer}
+button.q{background:transparent;color:var(--ink);border-color:currentColor}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--i);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--field);padding-bottom:0}
+.crumb{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;font-weight:500;margin-bottom:14px}.crumb b{font-weight:700}.crumb a{color:inherit;text-underline-offset:3px}
+.head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px 40px;align-items:end}
+.head p{font-size:19px;max-width:56ch;margin-top:8px}
+.eq{font-size:clamp(23px,2.7vw,31px);line-height:1.35}
+@media(max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band top"><div class="in">
+  <div class="crumb"><a href="../../../"><b>Analog Design Made Easy</b></a><span>Basic Electrical Engineering, lesson 3</span></div>
+  <div class="head">
+    <div><h1>KCL and KVL</h1><p>Kirchhoff's two laws. At any node, the current in equals the current out. Around any loop, you end at the voltage you started from.</p></div>
+    <div class="eq m">KCL: Σ <span class="i">I<sub>in</sub></span> = Σ <span class="i">I<sub>out</sub></span><br>KVL: Σ <span class="v">V</span> around a loop = <b>0</b></div>
+  </div>
+</div></header>
+
+<style>
+.lab{background:var(--field);padding-top:10px}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:15px;line-height:1.25;padding:2px 7px;border-radius:4px;background:#fff;color:#23262b;pointer-events:none;box-shadow:0 1px 3px #0004}
+.tag.v{color:#c8102e}.tag.i{color:#1252d6}
+#cap{min-height:52px;font-size:19px;line-height:1.35;font-weight:500;margin:0 0 6px;max-width:70ch}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:14px 28px;align-items:center;margin-top:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.ctl label{display:block;font-weight:600}.ctl output{float:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);display:block;cursor:pointer}
+@media(max-width:900px){.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.acts{grid-column:1/-1}}
+</style>
+<style>
+.bench{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px 28px;align-items:start}
+#stage{position:relative;height:clamp(300px,38vw,470px);touch-action:pan-y;cursor:grab;overflow:hidden;border-radius:8px}
+#stage canvas{display:block;width:100%;height:100%}
+.tag b{color:#1252d6;font-weight:600}
+.bench .ctl{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 24px;margin-top:8px}.bench .acts{grid-column:1/-1}
+.cards{display:grid;gap:16px}
+.card{background:var(--bg);border-radius:8px;padding:14px 18px 16px;font-variant-numeric:tabular-nums}
+.card h2{font-size:21px;margin-bottom:8px}
+.row p{display:flex;justify-content:space-between;gap:12px;font-weight:600;margin:6px 0 4px}
+.bar{display:flex;height:30px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;font:600 15px/30px Barlow,"Segoe UI",sans-serif;padding-left:8px;overflow:hidden;white-space:nowrap;background:var(--i);color:var(--bg)}
+.bar i+i{border-left:2px solid var(--bg)}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pick button{padding:8px 6px}
+.pick button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+#plot{display:block;width:100%;height:190px;margin-top:8px;touch-action:pan-y;cursor:ew-resize}
+#plot text{font:500 14px Barlow,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.sum{display:flex;flex-wrap:wrap;gap:4px 14px;font-weight:600}.sum span{padding:2px 0;border-bottom:3px solid transparent}.sum .now{border-color:var(--v)}
+@media(max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.bench .ctl{gap:10px 14px}.bench .ctl output{float:none;display:block}.acts button{padding:10px 12px}}
+</style>
+<main>
+<section class="band lab" aria-label="Circuit bench"><div class="in">
+  <p id="cap" aria-live="polite"></p>
+  <div class="bench">
+    <div>
+      <div id="stage" tabindex="0" role="img" aria-label="3D schematic: two batteries feed one middle node through R1 and R2, and R3 connects the node to 0 V. Each wire stands as high as its voltage. Use the arrow keys to turn the view."></div>
+      <div class="ctl">
+        <label for="V1">Battery V1 <output id="oV1"></output><input id="V1" type="range" min="0" max="2" step="0.1" value="2"></label>
+        <label for="V2">Battery V2 <output id="oV2"></output><input id="V2" type="range" min="0" max="2" step="0.1" value="1"></label>
+        <label for="R3">Resistor R3 <output id="oR3"></output><input id="R3" type="range" min="500" max="4000" step="100" value="500"></label>
+        <div class="acts"><button id="walk"></button><button id="play" class="q"></button><button id="view" class="q"></button></div>
+      </div>
+    </div>
+    <div class="cards">
+      <section class="card"><h2>KCL: at the middle node</h2>
+        <div class="row"><p><span>Current in</span><span class="i" id="tIn"></span></p><div class="bar" id="bIn"></div></div>
+        <div class="row"><p><span>Current out</span><span class="i" id="tOut"></span></p><div class="bar" id="bOut"></div></div></section>
+      <section class="card"><h2>KVL: around a loop</h2>
+        <div class="pick" id="pick"><button class="q">Left</button><button class="q">Right</button><button class="q">Outer</button></div>
+        <svg id="plot" role="img" aria-label="Voltage along the chosen loop. It starts and ends at 0 V."></svg>
+        <div class="sum" id="sum"></div></section>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 44px}
+.three section{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.opts{display:grid;gap:8px;width:100%}.opts button{text-align:left;font-weight:500}
+.opts button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.say{min-height:3em;font-weight:500}
+@media(max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
+</style>
+<div class="band"><div class="in three">
+  <section><h2>Predict</h2><p>With V1 = 2 V, V2 = 1 V and R3 = 500 Ω, the right battery pushes 0.25 mA into the node. Raise R3 to 2 kΩ. What happens to that current?</p>
+    <div class="opts" id="opts"><button class="q" aria-pressed="false">It shrinks but still flows in</button><button class="q" aria-pressed="false">It stops</button><button class="q" aria-pressed="false">It turns around</button></div>
+    <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
+  <section><h2>Watch</h2><p>A short captioned run: count the current at the node, then walk around a loop.</p>
+    <button id="watch">Watch the demonstration</button></section>
+  <section><h2>Challenge</h2><p>With V1 = 2 V and V2 = 1.2 V, choose R3 so that no current flows through R2.</p>
+    <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
+</div></div>
+
+<style>
+.why{background:var(--field)}
+details{background:var(--bg);border-radius:8px;padding:6px 22px}summary{font-size:25px;font-weight:700;min-height:52px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:3px}details[open] summary::after{content:"Close"}
+.wg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 44px;padding:4px 0 18px}.wg .m{font-size:21px;line-height:1.7}
+.bars{display:grid;gap:12px;margin-top:18px}.bars div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center;font-size:20px;font-weight:600}
+.bars i{display:block;font-style:normal;background:var(--v);color:var(--bg);padding:7px 12px;border-radius:4px;text-align:right}
+.last{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 56px}.last ul{margin:14px 0 0;padding-left:20px}.last li{margin-bottom:8px}
+@media(max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="band why"><div class="in"><details id="why"><summary>Why do both laws always hold?</summary><div class="wg">
+  <div><p><b>KCL:</b> a node is just a piece of wire. It has nowhere to store charge, so whatever arrives must leave at the same moment.</p><p style="margin-top:12px"><b>KVL:</b> voltage works like height. However you walk, up through batteries and down through resistors, you come back to the point you left, at the same height.</p><p style="margin-top:12px">Together they solve the circuit. Ohm's law turns each voltage difference into a current, and KCL adds those currents up at the node.</p></div>
+  <div class="m">KCL: <span class="i">I<sub>1</sub></span> + <span class="i">I<sub>2</sub></span> = <span class="i">I<sub>3</sub></span><br>KVL, left loop: <span class="v">V<sub>1</sub></span> − <span class="i">I<sub>1</sub></span> R<sub>1</sub> − <span class="i">I<sub>3</sub></span> R<sub>3</sub> = <b>0</b><br>At the node, voltage <span class="v">V<sub>M</sub></span>:<br>(<span class="v">V<sub>1</sub></span> − <span class="v">V<sub>M</sub></span>)/R<sub>1</sub> + (<span class="v">V<sub>2</sub></span> − <span class="v">V<sub>M</sub></span>)/R<sub>2</sub> = <span class="v">V<sub>M</sub></span>/R<sub>3</sub></div>
+</div></details></div></div>
+
+<div class="band"><div class="in last">
+  <section><h2>Remember</h2><ul><li><b>KCL is about one node.</b> Current in equals current out.</li><li><b>KVL is about one loop.</b> Rises equal drops.</li><li>Guess a direction for each current and keep it. If the answer comes out negative, the current flows the other way.</li></ul></section>
+  <section><h2>Where you'll meet it again</h2><ul><li>Differential pair: KCL says the two branch currents always add up to the tail current.</li><li>Headroom: KVL says the voltages across stacked transistors must fit inside the supply.</li></ul>
+  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal batteries and wires, with R1 = R2 = 1 kΩ. Dots show conventional current. KVL as used here assumes no changing magnetic field through the loop.</p></section>
+</div></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const VM=2, IM=2;                         // full scale: volts on the plot, mA on the bars
+/* ---------- model: node equation with R1 = R2 = 1 kohm; V in volts, R in kohm, I in mA ---------- */
+const s={V1:2,V2:1,R3:.5,run:!still,walk:false,w:0,loop:0,chal:false,flat:false};
+const solve=()=>{const vm=(s.V1+s.V2)/(2+1/s.R3);return{vm,i1:s.V1-vm,i2:s.V2-vm,i3:vm/s.R3}};   // i1, i2 into the node; i3 out
+let dirty=true, script=null, caption='';
+const fR=r=>r>=1?r.toFixed(1)+' kΩ':Math.round(r*1000)+' Ω', r2=x=>Math.round(x*100)/100+0, f2=x=>Math.abs(x).toFixed(2), sg=x=>(r2(x)<0?'−':'+')+f2(x);
+/* printed values: round the node voltage once, so that every printed sum closes exactly */
+const shown=()=>{const vm=r2(solve().vm),i1=r2(s.V1-vm),i2=r2(s.V2-vm);return{vm,i1,i2,i3:r2(i1+i2)}};
+
+/* ---------- loops: points (x, z, volts), clockwise from the bottom middle; n names what was just crossed ---------- */
+const X0=-3.5,X2=3.5,ZT=-1.8,ZB=2,A1=-2.5,A2=-.9,Z1=-.9,Z2=1.2;
+function loop(k=s.loop){
+  const vm=solve().vm,a=s.V1,b=s.V2,o=[[0,ZB,0]];
+  if(k!==1)o.push([X0,ZB,0],[X0,.1,0],[X0,.1,a,'V1'],[X0,ZT,a],[A1,ZT,a],[A2,ZT,vm,'R1'],[0,ZT,vm]);
+  else o.push([0,Z2,0],[0,Z1,vm,'R3'],[0,ZT,vm]);
+  if(k===0)o.push([0,Z1,vm],[0,Z2,0,'R3']);
+  else o.push([-A2,ZT,vm],[-A1,ZT,b,'R2'],[X2,ZT,b],[X2,.1,b],[X2,.1,0,'V2'],[X2,ZB,0]);
+  o.push([0,ZB,0]);return o;
+}
+/* the walker's place: w runs 0 to 1 along the loop, climbs included */
+function place(){
+  const P=loop(),L=[0],D=[0];
+  for(let k=1;k<P.length;k++){const d=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]);D.push(D[k-1]+d);L.push(L[k-1]+d+Math.abs(P[k][2]-P[k-1][2])*1.25)}
+  const x=s.w*L[L.length-1];let k=1;while(k<P.length-1&&L[k]<=x)k++;
+  const f=Math.min(1,(x-L[k-1])/(L[k]-L[k-1]||1)),m=q=>P[k-1][q]+(P[k][q]-P[k-1][q])*f;
+  return{P,D,x:m(0),z:m(1),v:m(2),d:D[k-1]+(D[k]-D[k-1])*f,n:P[k][3]};
+}
+const drops=()=>{const m=shown(),up={V1:s.V1,R1:m.vm-s.V1,R3:s.loop===1?m.vm:-m.vm,R2:s.V2-m.vm,V2:-s.V2};return[['V1','R1','R3'],['R3','R2','V2'],['V1','R1','R2','V2']][s.loop].map(n=>[n,up[n]])};
+
+function say(x){if(x!==caption){caption=x;$('cap').textContent=x}}
+function nums(){
+  const m=shown();
+  $('oV1').textContent=s.V1.toFixed(1)+' V';$('oV2').textContent=s.V2.toFixed(1)+' V';$('oR3').textContent=fR(s.R3);
+  $('V1').value=s.V1;$('V2').value=s.V2;$('R3').value=Math.round(s.R3*1000);
+  const all=[['I1',m.i1],['I2',m.i2],['I3',-m.i3]];
+  for(const [id,sign] of[['In',1],['Out',-1]]){
+    const a=all.filter(x=>x[1]*sign>0),t=a.reduce((q,x)=>q+x[1]*sign,0);
+    $('t'+id).textContent=(a.length>1?a.map(x=>f2(x[1])).join(' + ')+' = ':'')+f2(t)+' mA';
+    $('b'+id).innerHTML=a.map(x=>`<i style="width:${Math.abs(x[1])/IM*100}%">${Math.abs(x[1])<.17?'':x[0]}</i>`).join('');
+  }
+  dirty=true;
+}
+function sync(){
+  $('V1').disabled=$('V2').disabled=s.chal;
+  $('walk').textContent=script?'Stop':s.walk?'Stop walking':'Walk the loop';
+  $('play').textContent=s.run?'Pause the dots':'Move the dots';
+  $('view').textContent=s.flat?'Voltage as height':'Flat schematic';
+  $('watch').textContent=script&&script.demo?'Stop the demonstration':'Watch the demonstration';
+  [...$('pick').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===s.loop));
+  nums();
+}
+function live(){
+  const m=shown(),bk=m.i1<0?['left','V1']:m.i2<0?['right','V2']:null;
+  if(m.vm===0)return 'Both batteries are at 0 V, so everything lies flat and nothing flows.';
+  if(bk)return `The node stands higher than ${bk[1]}, so current flows out of the node into the ${bk[0]} battery.`;
+  if(m.i1===0||m.i2===0)return `One battery is level with the node, so no current flows on that side.`;
+  return 'Both batteries stand above the node, so both push current into it. R3 takes it all.';
+}
+function walkSay(){
+  const n=place().n;if(!n){say(s.w<.02?'Start at 0 V, at the bottom of the circuit.':'Along a wire the height stays the same.');return}
+  const d=drops().find(x=>x[0]===n)[1],b=n[0]==='V';
+  say(r2(d)===0?`Across ${n}: both ends are level, so nothing changes.`:`${d>0?'Up':'Down'} ${b?'through battery':'the ramp of'} ${n}: ${sg(d)} V.`);
+}
+function closed(){say('Back at the start, and back at 0 V. The rises and drops cancel.')}
+/* ---------- scripted runs: each step glides values, and may walk a loop ---------- */
+function play(steps,opt={}){script={steps,n:0,p:0,...opt};s.walk=false;if(!still)s.run=true;enter();sync()}
+function enter(){const k=script.steps[script.n];if(k.set)k.set();script.from={V1:s.V1,V2:s.V2,R3:s.R3};if(k.say)say(k.say);sync()}
+function stop(){script=null;s.w=0;say(live());sync()}
+function stepScript(dt){
+  const k=script.steps[script.n];script.p+=dt/k.d;
+  const q=Math.min(1,script.p),g=still?1:Math.min(1,q*k.d/Math.min(2.5,k.d)),e=g*g*(3-2*g);
+  if(k.to){for(const x in k.to)s[x]=script.from[x]+(k.to[x]-script.from[x])*e;nums()}
+  if(k.walk){s.w=q;walkSay();dirty=true}
+  if(q===1){script.p=0;if(++script.n<script.steps.length)enter();else{const f=script.end;script=null;if(f)f();sync()}}
+}
+const base=()=>{s.V1=2;s.V2=1;s.R3=.5;s.loop=0;s.w=0};
+function demo(){
+  endChal();
+  play([
+    {say:'Two batteries feed one middle node. R3 takes the current from there down to 0 V.',d:5,set:base},
+    {say:'KCL: 1.25 mA arrives from the left and 0.25 mA from the right. 1.50 mA leaves through R3.',d:6.5},
+    {say:'Lower V2 to 0.5 V. The right current turns around, but in and out still match.',d:6.5,to:{V2:.5}},
+    {say:'Now KVL. Put V2 back at 1 V and follow the white ball around the left loop.',d:4.5,to:{V2:1}},
+    {walk:1,d:12},
+    {say:'Back at the start, and back at 0 V. The rises and drops cancel.',d:4},
+    {say:'Any loop works. This is the outer one, through both batteries.',d:3,set:()=>{s.loop=2;s.w=0}},
+    {walk:1,d:13}
+  ],{demo:true,end:()=>{closed();s.w=0}});
+}
+/* ---------- controls ---------- */
+const toBench=always=>{if(innerWidth<900||always&&$('stage').getBoundingClientRect().top<0)$('cap').scrollIntoView({behavior:still?'auto':'smooth'})};
+$('walk').onclick=()=>{if(script){stop();return}s.walk=!s.walk;s.w=0;if(s.walk)walkSay();else say(live());sync()};
+$('play').onclick=()=>{s.run=!s.run;sync()};
+$('view').onclick=()=>{s.flat=!s.flat;sync()};
+$('watch').onclick=()=>{if(script&&script.demo){stop();return}demo();toBench(true)};
+$('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;script=null;s.loop=[...$('pick').children].indexOf(b);s.w=0;say(`The ${['left','right','outer'][s.loop]} loop is marked in yellow. Walk it, or drag along the plot.`);sync()};
+for(const id of['V1','V2','R3'])$(id).addEventListener('input',()=>{const v=+$(id).value;script=null;s[id]=id==='R3'?v/1000:v;if(s.chal)judge();if(s.walk)walkSay();else say(live());sync()});
+$('opts').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const n=[...$('opts').children].indexOf(b);
+  [...$('opts').children].forEach(x=>x.setAttribute('aria-pressed',x===b));endChal();$('psay').textContent='Testing: watch the current through R2.';toBench(true);
+  play([
+    {say:'R3 = 500 Ω. The node sits at 0.75 V, below the 1 V battery, so current flows in from the right.',d:5,set:base},
+    {say:'Raise R3 to 2 kΩ. Less current drains away, so the node rises.',d:6,to:{R3:2}}
+  ],{end:()=>{say('The node is now at 1.20 V, above the 1 V battery, so the current runs from the node into the battery.');
+    $('psay').textContent=(n===2?'Right. ':'Not quite: it turns around. ')+'The left battery now supplies 0.80 mA: 0.60 mA goes down R3 and 0.20 mA goes into the right battery.'}});
+};
+function endChal(){if(s.chal){s.chal=false;$('csay').textContent='';$('chal').textContent='Start the challenge'}}
+function judge(){
+  const m=shown(),i=m.i2;
+  $('csay').textContent=i===0?`Solved with ${fR(s.R3)}. KVL puts the node at 1.2 V, so R1 carries 0.80 mA. KCL sends all of it through R3: 1.2 V / 0.80 mA = 1.5 kΩ.`
+    :`${fR(s.R3)}: ${f2(i)} mA flows ${i>0?'into':'out of'} the node through R2. The node is at ${m.vm.toFixed(2)} V.`;
+}
+$('chal').onclick=()=>{
+  script=null;s.walk=false;s.w=0;if(s.chal){endChal();say(live());sync();return}
+  s.chal=true;s.V1=2;s.V2=1.2;s.R3=.5;$('chal').textContent='End the challenge';say('Drag R3 until the current through R2 is zero.');judge();sync();toBench(false);
+};
+/* ---------- plot: height along the loop ---------- */
+let geo=null;
+function plot(){
+  const el=$('plot'),W=el.clientWidth,H=el.clientHeight;if(!W)return;
+  const L=48,Rr=12,top=12,bot=26,w=W-L-Rr,h=H-top-bot,p=place(),len=p.D[p.D.length-1],X=d=>L+d/len*w,Y=v=>top+h-v/VM*h;geo={L,w,p,len};
+  let o='';
+  for(const g of[0,1,2])o+=`<path d="M${L} ${Y(g)}H${W-Rr}" stroke="var(--line)"/><text x="${L-13}" y="${Y(g)+5}" text-anchor="end">${g?g:'0 V'}</text>`;
+  o+=`<path d="${p.P.map((q,k)=>(k?'L':'M')+X(p.D[k]).toFixed(1)+' '+Y(q[2]).toFixed(1)).join('')}L${X(len)} ${Y(0)}L${X(0)} ${Y(0)}Z" fill="var(--v)" opacity=".16"/>`;
+  o+=`<path d="${p.P.map((q,k)=>(k?'L':'M')+X(p.D[k]).toFixed(1)+' '+Y(q[2]).toFixed(1)).join('')}" fill="none" stroke="var(--v)" stroke-width="3" stroke-linejoin="round"/>`;
+  p.P.forEach((q,k)=>{if(q[3])o+=`<text x="${(X(p.D[k])+X(p.D[k-1]))/2}" y="${H-6}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${q[3]}</text>`});
+  o+=`<circle cx="${X(p.d)}" cy="${Y(p.v)}" r="8" fill="#fff" stroke="#23262b" stroke-width="2.5"/>`;
+  el.innerHTML=o;
+  const on=s.w>0&&s.w<1?p.n:'';
+  $('sum').innerHTML=drops().map(([n,d])=>`<span${n===on?' class="now"':''}>${n} <span class="v">${sg(d)}</span></span>`).join('')+'<span>= 0 V</span>';
+}
+let scrub=false;
+const sc=e=>{const r=$('plot').getBoundingClientRect(),want=Math.max(0,Math.min(1,(e.clientX-r.left-geo.L)/geo.w))*geo.len;script=null;s.walk=false;
+  /* find the walk position whose distance along the ground matches the pointer */
+  let a=0,b=1;for(let k=0;k<22;k++){s.w=(a+b)/2;if(place().d<want)a=s.w;else b=s.w}
+  walkSay();sync()};
+$('plot').addEventListener('pointerdown',e=>{scrub=true;$('plot').setPointerCapture(e.pointerId);sc(e)});
+$('plot').addEventListener('pointermove',e=>{if(scrub)sc(e)});
+for(const x of['pointerup','pointercancel'])$('plot').addEventListener(x,()=>scrub=false);
+
+/* ---------- 3D bench ---------- */
+let draw3=()=>{};
+try{
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z),H=2.5,Y0=.07,INK=new THREE.Color('#23262b'),RED=new THREE.Color('#d3122f'),NZ=12;   // H: height of 2 V
+  const cyl=new THREE.CylinderGeometry(1,1,1,10),ball=new THREE.SphereGeometry(1,14,10),up=V(0,1,0),d=V(0,0,0);
+  const eye={yaw:-.24,pit:.62,lift:1},want={yaw:-.24,pit:.62};
+  const lerp=(a,b,f)=>a+(b-a)*f;
+  function bench(st,printed){
+    const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(2,devicePixelRatio));st.append(ren.domElement);
+    const sce=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,100);
+    /* the paper: grid plus the printed schematic */
+    const cv=document.createElement('canvas');cv.width=2048;cv.height=1340;const g=cv.getContext('2d'),PW=9.6,PH=PW*1340/2048,u=2048/PW,px=x=>(x+PW/2)*u,pz=z=>(z+PH/2)*u;
+    g.fillStyle='#fdfdfb';g.fillRect(0,0,2048,1340);
+    for(let k=0;k<=48;k++){g.strokeStyle=k%5?'#dfe9ee':'#bdd2dc';g.lineWidth=k%5?1.5:2.5;const p=k*u/5;g.beginPath();g.moveTo(p,0);g.lineTo(p,1340);g.moveTo(0,p);g.lineTo(2048,p);g.stroke()}
+    for(const a of printed){g.strokeStyle='#8f98a0';g.lineWidth=6;g.lineJoin='round';g.beginPath();a.forEach((p,k)=>g[k?'lineTo':'moveTo'](px(p[0]),pz(p[1])));g.stroke()}
+    const box=new THREE.Mesh(new THREE.BoxGeometry(PW,.22,PH),new THREE.MeshBasicMaterial({color:'#d9dcd8'}));box.position.y=-.125;sce.add(box);
+    const tex=new THREE.CanvasTexture(cv);tex.anisotropy=8;const paper=new THREE.Mesh(new THREE.PlaneGeometry(PW,PH),new THREE.MeshBasicMaterial({map:tex}));paper.rotation.x=-Math.PI/2;sce.add(paper);
+    /* flat cast shadow on the desk */
+    const sh=document.createElement('canvas');sh.width=256;sh.height=192;const sg=sh.getContext('2d');sg.filter='blur(9px)';sg.fillStyle='#0009';sg.fillRect(24,24,208,144);
+    const shm=new THREE.Mesh(new THREE.PlaneGeometry(PW*1.23,PH*1.33),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sh),transparent:true,opacity:.45,depthWrite:false}));shm.rotation.x=-Math.PI/2;shm.position.set(.15,-.26,.25);sce.add(shm);
+    /* wires: unit cylinders stretched between points, with a red curtain down to 0 V */
+    function wire(r=.055){
+      const m=new THREE.Mesh(cyl,new THREE.MeshBasicMaterial()),j=new THREE.Mesh(ball,m.material);j.scale.setScalar(r);
+      const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(18),3));
+      const w=new THREE.Mesh(bg,new THREE.MeshBasicMaterial({color:'#d3122f',transparent:true,opacity:.24,side:THREE.DoubleSide,depthWrite:false}));w.frustumCulled=false;sce.add(m,j,w);
+      return(a,b)=>{d.subVectors(b,a);const l=d.length()||1e-4;m.position.addVectors(a,b).multiplyScalar(.5);m.scale.set(r,l,r);m.quaternion.setFromUnitVectors(up,d.normalize());j.position.copy(b);
+        m.material.color.copy(INK).lerp(RED,Math.max(0,Math.min(1,((a.y+b.y)/2-Y0)/H)));
+        const f=Y0;bg.attributes.position.array.set([a.x,f,a.z,b.x,f,b.z,b.x,b.y,b.z,a.x,f,a.z,b.x,b.y,b.z,a.x,a.y,a.z]);bg.attributes.position.needsUpdate=true};
+    }
+    /* a run of wire through a list of points; wires are made on first use */
+    const run=()=>{const w=[];return(P,r)=>{for(let k=1;k<P.length;k++)(w[k]||(w[k]=wire(r)))(P[k-1],P[k])}};
+    /* battery: scaled to its voltage */
+    const bat=new THREE.Group(),cell=(y,h,r,c)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,36),new THREE.MeshBasicMaterial({color:c}));m.position.y=y;bat.add(m)};
+    cell(.35,.7,.42,'#343941');cell(.8,.2,.42,'#ffcf24');cell(.905,.02,.38,'#e8e8e4');cell(.95,.1,.14,'#aeb4b8');bat.position.set(X0,Y0,.1);sce.add(bat);
+    /* charge: even spacing everywhere, so speed alone shows the current */
+    const bm=new THREE.MeshBasicMaterial({color:'#1252d6'});
+    const flow=()=>{let x0=0;const dots=Array.from({length:46},()=>{const m=new THREE.Mesh(ball,bm);m.scale.setScalar(.115);sce.add(m);return m});
+      return(P,step)=>{x0+=step;const L=[0];for(let k=1;k<P.length;k++)L.push(L[k-1]+P[k].distanceTo(P[k-1]));
+        const len=L[L.length-1],n=Math.min(46,Math.max(1,Math.round(len/.5))),gap=len/n;x0%=gap;if(x0<0)x0+=gap;let k=1;
+        dots.forEach((m,q)=>{m.visible=q<n;if(q>=n)return;const x=q*gap+x0;while(k<P.length-1&&L[k]<x)k++;m.position.lerpVectors(P[k-1],P[k],Math.min(1,(x-L[k-1])/(L[k]-L[k-1]||1)))})}};
+    const tag=(c,h='')=>{const e=document.createElement('span');e.className='tag '+c;e.innerHTML=h;st.append(e);return e};
+    const b={W:1,Hh:1,on:true,run,flow,tag,bat};
+    b.put=(e,p,ax=.5,ay=1.2)=>{p.project(cam);const w=e.offsetWidth,h=e.offsetHeight,x=Math.max(2,Math.min(b.W-w-2,(p.x+1)/2*b.W-w*ax)),y=Math.max(2,Math.min(b.Hh-h-2,(1-p.y)/2*b.Hh-h*ay));e.style.transform=`translate(${x}px,${y}px)`};
+    b.shoot=()=>{const A=b.W/b.Hh,D=16*(A<1.45?Math.pow(1.45/A,.9):1),yy=s.flat?0:.75*eye.lift;
+      cam.position.set(Math.sin(eye.yaw)*Math.cos(eye.pit)*D,yy+Math.sin(eye.pit)*D,Math.cos(eye.yaw)*Math.cos(eye.pit)*D);cam.lookAt(0,yy,s.flat?0:.35);cam.updateMatrixWorld();cam.updateProjectionMatrix();ren.render(sce,cam)};
+    const size=()=>{b.W=st.clientWidth;b.Hh=st.clientHeight;ren.setSize(b.W,b.Hh,false);cam.aspect=b.W/b.Hh;dirty=true};b.ro=new ResizeObserver(size);b.ro.observe(st);size();
+    b.io=new IntersectionObserver(e=>{b.on=e[e.length-1].isIntersecting;dirty=true});b.io.observe(st);
+    let drag=null;
+    st.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw:want.yaw,pit:want.pit};st.setPointerCapture(e.pointerId)});
+    st.addEventListener('pointermove',e=>{if(!drag||s.flat)return;want.yaw=Math.max(-1.1,Math.min(1.1,drag.yaw-(e.clientX-drag.x)*.006));if(e.pointerType==='mouse')want.pit=Math.max(.2,Math.min(1.3,drag.pit+(e.clientY-drag.y)*.005));dirty=true});
+    for(const x of['pointerup','pointercancel'])st.addEventListener(x,()=>drag=null);
+    st.addEventListener('keydown',e=>{const k={ArrowLeft:['yaw',-.12],ArrowRight:['yaw',.12],ArrowUp:['pit',.1],ArrowDown:['pit',-.1]}[e.key];if(!k)return;e.preventDefault();want[k[0]]=Math.max(k[0]==='yaw'?-1.1:.2,Math.min(k[0]==='yaw'?1.1:1.3,want[k[0]]+k[1]));dirty=true});
+    return b;
+  }
+  /* zigzag from p to q; its teeth grow with R */
+  const zig=(p,q,R)=>{const o=[p],amp=.14+.055*R,ax=p.x===q.x;for(let k=1;k<NZ;k++){const f=k/NZ,t=k%2?(k%4===1?-amp:amp):0;o.push(V(lerp(p.x,q.x,f)+(ax?t:0),lerp(p.y,q.y,f),lerp(p.z,q.z,f)+(ax?0:t)))}o.push(q);return o};
+  const B=bench($('stage'),[[[A1,ZT],[X0,ZT],[X0,ZB],[X2,ZB],[X2,ZT],[-A1,ZT]],[[A2,ZT],[-A2,ZT]],[[0,ZT],[0,Z1]],[[0,Z2],[0,ZB]]]);
+  const sce=B.bat.parent,bat2=B.bat.clone();bat2.position.x=X2;sce.add(bat2);
+  const w1=B.run(),r1=B.run(),n1=B.run(),w2=B.run(),r2w=B.run(),n2=B.run(),n3=B.run(),r3=B.run(),g3=B.run(),f1=B.flow(),f2w=B.flow(),f3=B.flow();
+  const t={v1:B.tag('v'),v2:B.tag('v'),m:B.tag('v'),r1:B.tag(''),r2:B.tag(''),r3:B.tag(''),g:B.tag('v','0 V')};
+  /* the walker, the node marker, and the chosen loop marked on the paper */
+  const blob=(r,c)=>{const g=new THREE.Group(),a=new THREE.Mesh(ball,new THREE.MeshBasicMaterial({color:c})),b=new THREE.Mesh(ball,new THREE.MeshBasicMaterial({color:'#23262b',side:THREE.BackSide}));a.scale.setScalar(r);b.scale.setScalar(r*1.22);g.add(a,b);sce.add(g);return g};
+  const walker=blob(.25,'#ffffff'),node=blob(.13,'#23262b');
+  const strips=Array.from({length:4},()=>{const m=new THREE.Mesh(new THREE.BoxGeometry(1,.012,1),new THREE.MeshBasicMaterial({color:'#ffcf24'}));sce.add(m);return m});
+  function mark(){const a=s.loop===1?0:X0,b=s.loop===0?0:X2,W=.34;[[a,ZT,b,ZT],[a,ZB,b,ZB],[a,ZT,a,ZB],[b,ZT,b,ZB]].forEach(([x,z,u,v],k)=>{strips[k].position.set((x+u)/2,.008,(z+v)/2);strips[k].scale.set(u-x+W,1,v-z+W)})}
+  if(document.fonts)document.fonts.ready.then(()=>dirty=true);
+  const ease=(o,k,to,r)=>{const x=to-o[k];if(Math.abs(x)<.002){o[k]=to;return}o[k]+=x*r;dirty=true};
+  draw3=dt=>{
+    if(!B.on)return;
+    const r=still?1:1-Math.exp(-dt*7),m=solve(),h=v=>Y0+v/2*H*eye.lift,go=s.run?dt*.75:0;
+    ease(eye,'yaw',s.flat?0:want.yaw,r);ease(eye,'pit',s.flat?1.5:want.pit,r);ease(eye,'lift',s.flat?.001:1,r);
+    const h1=h(s.V1),h2=h(s.V2),hm=h(m.vm);B.bat.scale.y=Math.max(.03,h1-Y0);bat2.scale.y=Math.max(.03,h2-Y0);
+    const side=(x,hv,a,b)=>[V(0,Y0,ZB),V(x,Y0,ZB),V(x,Y0,.1),V(x,hv,.1),V(x,hv,ZT),V(a,hv,ZT)];
+    const p1=side(X0,h1,A1),z1=zig(p1[5],V(A2,hm,ZT),1),p2=side(X2,h2,-A1),z2=zig(p2[5],V(-A2,hm,ZT),1),nd=V(0,hm,ZT),z3=zig(V(0,hm,Z1),V(0,Y0,Z2),s.R3),gd=V(0,Y0,ZB);
+    /* the battery itself stands between the third and fourth points */
+    w1(p1.slice(3));B1(p1.slice(0,3));r1(z1,.065);n1([z1[NZ],nd]);w2(p2.slice(3));B2(p2.slice(0,3));r2w(z2,.065);n2([z2[NZ],nd]);n3([nd,z3[0]]);r3(z3,.065);g3([z3[NZ],gd]);
+    f1([...p1,...z1.slice(1),nd],go*m.i1);f2w([...p2,...z2.slice(1),nd],go*m.i2);f3([nd,...z3,gd],go*m.i3);
+    mark();const w=place();walker.position.set(w.x,h(w.v)+.12*eye.lift,w.z);node.position.copy(nd);
+    B.shoot();
+    const q=shown(),sm=B.W<520,cur=(n,i,a,b)=>n+' <b>'+(i===0?(sm?'0':'0 mA'):(sm?'':f2(i)+' mA ')+(i>0?a:b))+'</b>';
+    t.v1.textContent='V1 '+s.V1.toFixed(1)+' V';t.v2.textContent='V2 '+s.V2.toFixed(1)+' V';t.m.textContent=(sm?'':'node ')+q.vm.toFixed(2)+' V';
+    t.r1.innerHTML=cur('R1',q.i1,'→','←');t.r2.innerHTML=cur('R2',q.i2,'←','→');t.r3.innerHTML=cur('R3',q.i3,'↓','↑');
+    B.put(t.v1,V(X0,h1,ZT),.5,1.5);B.put(t.v2,V(X2,h2,ZT),.5,1.5);B.put(t.m,V(0,hm,ZT),.5,1.8);
+    B.put(t.r1,V(-1.75,Y0,ZT+.95),.5,.5);B.put(t.r2,V(1.75,Y0,ZT+.95),.5,.5);B.put(t.r3,V(.45,Y0,1.1),0,.5);B.put(t.g,V(1.7,Y0,ZB),.5,-.45);
+  };
+  const B1=B.run(),B2=B.run();
+}catch(e){$('stage').innerHTML='<p style="padding:24px;font-weight:600">The 3D circuit needs WebGL, which is off in this browser. The bars, plot, sliders and challenge still work.</p>';console.warn(e)}
+
+/* ---------- loop: draws only when something changed or charge is moving ---------- */
+let last=0,plotKey='';
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  if(script)stepScript(dt);
+  else if(s.walk){s.w=Math.min(1,s.w+dt/12);walkSay();dirty=true;if(s.w===1){s.walk=false;closed();sync()}}
+  if(dirty||s.run){dirty=false;const k=[s.V1,s.V2,s.R3,s.loop,s.w,$('plot').clientWidth].join();if(k!==plotKey){plotKey=k;plot()}draw3(dt)}
+  requestAnimationFrame(frame);
+}
+const rop=new ResizeObserver(()=>dirty=true);rop.observe($('plot'));
+say(live());sync();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
