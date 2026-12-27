@@ -4,7 +4,7 @@ For EE undergraduates and new grads. Each lesson covers one basic concept with o
 
 ## Basic Electrical Engineering
 
-1. **Voltage, current, resistance**: V = IR
+1. **Voltage, current, resistance**: V = IR ([ready](../lessons/basic-ee/voltage-current-resistance/))
 2. **Series**: Same current; voltage divides
 3. **Parallel**: Same voltage; current divides
 4. **KCL**: Current in equals current out
