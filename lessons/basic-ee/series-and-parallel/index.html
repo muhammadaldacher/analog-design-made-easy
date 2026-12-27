@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Series and parallel | Analog Design Made Easy</title>
+<meta name="description" content="Interactive lesson: the same two resistors in series and in parallel, side by side. Watch the voltage divide in one and the current divide in the other.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<style>
+/* Course-wide code: red = voltage (height), blue = current (flow) */
+:root{color-scheme:light dark;--field:light-dark(#ffcf24,#14323b);--bg:light-dark(#fff,#0c1d23);--ink:light-dark(#23262b,#eef3f2);--soft:light-dark(#565b63,#a9bcc0);--line:light-dark(#d5d7da,#2c4a53);--v:light-dark(#c8102e,#ff7f8a);--i:light-dark(#1252d6,#84b2ff);--btn:light-dark(#23262b,#ffcf24);--btnink:light-dark(#fff,#23262b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:clamp(34px,5vw,50px);line-height:1.05;font-weight:700}h2{font-size:25px;line-height:1.15;font-weight:700}
+.band{padding:clamp(20px,3vw,44px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+.m{font-family:"STIX Two Text",Georgia,serif;font-style:italic}.m sub,.m b{font-style:normal;font-weight:400}sub,sup{font-size:.68em;line-height:0}
+.v{color:var(--v)}.i{color:var(--i)}
+button{font:600 16px/1.2 Barlow,'Segoe UI',sans-serif;min-height:44px;padding:10px 18px;border-radius:6px;border:2px solid var(--btn);background:var(--btn);color:var(--btnink);cursor:pointer}
+button.q{background:transparent;color:var(--ink);border-color:currentColor}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--i);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--field);padding-bottom:0}
+.crumb{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;font-weight:500;margin-bottom:14px}.crumb b{font-weight:700}.crumb a{color:inherit;text-underline-offset:3px}
+.head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px 40px;align-items:end}
+.head p{font-size:19px;max-width:56ch;margin-top:8px}
+.eq{font-size:clamp(23px,2.7vw,31px);line-height:1.35}
+@media(max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band top"><div class="in">
+  <div class="crumb"><a href="../../../"><b>Analog Design Made Easy</b></a><span>Basic Electrical Engineering, lesson 2</span></div>
+  <div class="head">
+    <div><h1>Series and parallel</h1><p>The same two resistors, connected two ways. In series they share the voltage. In parallel they share the current.</p></div>
+    <div class="eq m">Series: R = R<sub>1</sub> + R<sub>2</sub><br>Parallel: <b>1</b>/R = <b>1</b>/R<sub>1</sub> + <b>1</b>/R<sub>2</sub></div>
+  </div>
+</div></header>
+
+<style>
+.lab{background:var(--field);padding-top:10px}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:15px;line-height:1.25;padding:2px 7px;border-radius:4px;background:#fff;color:#23262b;pointer-events:none;box-shadow:0 1px 3px #0004}
+.tag.v{color:#c8102e}.tag.i{color:#1252d6}
+#cap{min-height:52px;font-size:19px;line-height:1.35;font-weight:500;margin:0 0 6px;max-width:70ch}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:14px 28px;align-items:center;margin-top:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.ctl label{display:block;font-weight:600}.ctl output{float:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);display:block;cursor:pointer}
+@media(max-width:900px){.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.acts{grid-column:1/-1}}
+</style>
+<style>
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px}
+.pair>section{display:flex;flex-direction:column}
+.stage{position:relative;height:clamp(270px,29vw,370px);touch-action:pan-y;cursor:grab;overflow:hidden;border-radius:8px}
+.stage canvas{display:block;width:100%;height:100%}
+.tag b{color:#1252d6;font-weight:600}
+.card{background:var(--bg);border-radius:8px;padding:14px 18px 18px;display:grid;gap:12px;font-variant-numeric:tabular-nums}
+.like{font-size:21px;font-weight:600}
+.row p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;font-weight:600;margin-bottom:4px}
+.bar{display:flex;height:30px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;font:600 15px/30px Barlow,"Segoe UI",sans-serif;padding-left:8px;overflow:hidden;white-space:nowrap;color:var(--bg)}
+.bar i+i{color:var(--ink);border-left:2px solid var(--bg)}
+.bv i{background:var(--v)}.bv i+i{background:color-mix(in srgb,var(--v) 40%,var(--bg))}
+.bi i{background:var(--i)}.bi i+i{background:color-mix(in srgb,var(--i) 40%,var(--bg))}
+.pair+.ctl{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:760px){.pair{grid-template-columns:minmax(0,1fr)}.both{display:none}}
+/* stacked circuits: keep the caption and the sliders in view */
+@media(max-width:760px) and (min-height:640px){#cap{position:sticky;top:0;z-index:2;background:var(--field);padding:8px 0;font-size:17px}.pair+.ctl{position:sticky;bottom:0;z-index:2;background:var(--field);padding:8px 0;gap:4px 24px}.pair>section{scroll-margin-top:96px}}
+@media(max-width:900px){.pair+.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+<main>
+<section class="band lab" aria-label="Two circuits side by side"><div class="in">
+  <p id="cap" aria-live="polite"></p>
+  <div class="pair">
+    <section><h2>Series: one path</h2>
+      <div class="stage" id="stS" tabindex="0" role="img" aria-label="3D schematic: two resistors one after the other. The voltage steps down in two ramps. Use the arrow keys to turn the view."></div>
+      <div class="card"><div class="like">Acts like <span id="rS"></span></div>
+        <div class="row"><p><span class="v">Voltage is shared</span><span id="tVS"></span></p><div class="bar bv" id="bVS"></div></div>
+        <div class="row"><p><span class="i">Same current in both</span><span id="tIS"></span></p><div class="bar bi" id="bIS"></div></div></div></section>
+    <section><h2>Parallel: two paths</h2>
+      <div class="stage" id="stP" tabindex="0" role="img" aria-label="3D schematic: two resistors side by side between the same two wires. Both ramps drop the full voltage. Use the arrow keys to turn the view."></div>
+      <div class="card"><div class="like">Acts like <span id="rP"></span></div>
+        <div class="row"><p><span class="v">Same voltage on both</span><span id="tVP"></span></p><div class="bar bv" id="bVP"></div></div>
+        <div class="row"><p><span class="i">Current is shared</span><span id="tIP"></span></p><div class="bar bi" id="bIP"></div></div></div></section>
+  </div>
+  <div class="ctl">
+    <div class="acts"><button id="play">Pause</button><button id="view" class="q">Flat schematic</button></div>
+    <label for="R1">R1<span class="both">, in both circuits</span> <output id="o1"></output><input id="R1" type="range" min="500" max="4000" step="100" value="1000"></label>
+    <label for="R2">R2<span class="both">, in both circuits</span> <output id="o2"></output><input id="R2" type="range" min="500" max="4000" step="100" value="1000"></label>
+  </div>
+</div></section>
+
+<style>
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 44px}
+.three section{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.opts{display:grid;gap:8px;width:100%}.opts button{text-align:left;font-weight:500}
+.opts button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.say{min-height:3em;font-weight:500}
+@media(max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
+</style>
+<div class="band"><div class="in three">
+  <section><h2>Predict</h2><p>Two 1 kΩ resistors and a 1 V battery. Which circuit draws more current from the battery?</p>
+    <div class="opts" id="opts"><button class="q" aria-pressed="false">Series</button><button class="q" aria-pressed="false">Parallel</button><button class="q" aria-pressed="false">Both the same</button></div>
+    <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
+  <section><h2>Watch</h2><p>A short captioned run: make R2 larger and see what each circuit does with it.</p>
+    <button id="watch">Watch the demonstration</button></section>
+  <section><h2>Challenge</h2><p>Find one pair, R1 and R2, that puts the series middle node at 0.75 V and also makes 750 Ω in parallel.</p>
+    <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
+</div></div>
+
+<style>
+.why{background:var(--field)}
+details{background:var(--bg);border-radius:8px;padding:6px 22px}summary{font-size:25px;font-weight:700;min-height:52px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:3px}details[open] summary::after{content:"Close"}
+.wg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 44px;padding:4px 0 18px}.wg .m{font-size:21px;line-height:1.7}
+.bars{display:grid;gap:12px;margin-top:18px}.bars div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center;font-size:20px;font-weight:600}
+.bars i{display:block;font-style:normal;background:var(--v);color:var(--bg);padding:7px 12px;border-radius:4px;text-align:right}
+.last{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 56px}.last ul{margin:14px 0 0;padding-left:20px}.last li{margin-bottom:8px}
+@media(max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
+.two i{background:var(--btn);color:var(--btnink)}
+</style>
+<div class="band why"><div class="in"><details id="why"><summary>Why does adding a resistor lower R in parallel?</summary><div class="wg">
+  <div><p>A second resistor in parallel is a second path. The first path still has the full battery voltage across it, so its current doesn't change. The new path adds its own current on top. More current for the same voltage means less resistance.</p><p style="margin-top:12px">In series there is only one path, so the same current has to get through both. Each resistor needs its own share of the voltage to push that current, and the larger one needs more.</p></div>
+  <div class="m">Series, same <span class="i">I</span>: <span class="v">V</span> = <span class="i">I</span> R<sub>1</sub> + <span class="i">I</span> R<sub>2</sub><br>Voltage divider: <span class="v">V<sub>2</sub></span> = <span class="v">V</span> · R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>)<br>Parallel, same <span class="v">V</span>: <span class="i">I</span> = <span class="v">V</span>/R<sub>1</sub> + <span class="v">V</span>/R<sub>2</sub><br>For two: R = R<sub>1</sub> R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>)</div>
+</div></details></div></div>
+
+<div class="band"><div class="in last">
+  <section><h2>Remember: two equal resistors</h2><div class="bars two"><div><span>Series</span><i style="width:100%">2R</i></div><div><span>One</span><i style="width:50%">R</i></div><div><span>Parallel</span><i style="width:25%">R/2</i></div></div>
+  <ul><li>Series is always more than the larger one. Parallel is always less than the smaller one.</li><li>In series, the larger resistor takes more voltage. In parallel, the smaller one takes more current.</li></ul></section>
+  <section><h2>Where you'll meet it again</h2><ul><li>Bias voltages: two series resistors divide a supply down.</li><li>Amplifiers: the load resistor and the transistor's output resistance sit in parallel, and that sets the gain.</li></ul>
+  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal 1 V batteries, wires and resistors. Dots show conventional current. Both current bars use the same scale, 0 to 4 mA.</p></section>
+</div></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const IM=4;                               // full width of the current bars, mA
+/* ---------- model: Ohm's law with a 1 V battery, R in kohm, so I is in mA ---------- */
+const s={R1:1,R2:1,run:!still,chal:false,flat:false};
+const solve=(a=s.R1,b=s.R2)=>({rs:a+b,is:1/(a+b),vm:b/(a+b),rp:a*b/(a+b),i1:1/a,i2:1/b,ip:1/a+1/b});
+let dirty=true, script=null, caption='';
+const fR=r=>r>=.9995?+r.toFixed(2)+' kΩ':Math.round(r*1000)+' Ω', fV=v=>v.toFixed(2)+' V', fI=i=>i.toFixed(2)+' mA';
+
+function say(x){if(x!==caption){caption=x;$('cap').textContent=x}}
+const seg=(id,a,b)=>{const w=[a,b].filter(x=>x!==null);$(id).innerHTML=w.map((x,k)=>`<i style="width:${(x*100).toFixed(2)}%">${b===null||x<.09?'':'R'+(k+1)}</i>`).join('')};
+function nums(){
+  const m=solve();
+  $('o1').textContent=fR(s.R1);$('o2').textContent=fR(s.R2);$('R1').value=Math.round(s.R1*1000);$('R2').value=Math.round(s.R2*1000);
+  $('rS').textContent=fR(m.rs);$('rP').textContent=fR(m.rp);
+  const v2=m.vm.toFixed(2);$('tVS').textContent=(1-v2).toFixed(2)+' + '+v2+' = 1 V';$('tVP').textContent='1 V each';
+  $('tIS').textContent=fI(m.is);$('tIP').textContent=m.i1.toFixed(2)+' + '+m.i2.toFixed(2)+' = '+fI(m.ip);
+  seg('bVS',1-m.vm,m.vm);seg('bVP',1,null);seg('bIS',m.is/IM,null);seg('bIP',m.i1/IM,m.i2/IM);
+  dirty=true;
+}
+function sync(){
+  $('play').textContent=script?'Stop':s.run?'Pause the dots':'Move the dots';
+  $('view').textContent=s.flat?'Voltage as height':'Flat schematic';
+  $('watch').textContent=script&&script.demo?'Stop the demonstration':'Watch the demonstration';
+  nums();
+}
+function live(){
+  const d=s.R1-s.R2;
+  if(Math.abs(d)<.05)return 'Equal resistors: in series they split the voltage in half, in parallel they split the current in half.';
+  const [a,b]=d>0?['R1','R2']:['R2','R1'];
+  return `${a} is larger. In series it takes more of the voltage. In parallel, ${b} takes more of the current.`;
+}
+/* ---------- scripted runs: each step glides R1 and R2 to new values ---------- */
+function play(steps,opt={}){script={steps,n:0,p:0,...opt};if(!still)s.run=true;enter();sync()}
+function enter(){const k=script.steps[script.n];if(k.set)k.set();script.from={R1:s.R1,R2:s.R2};say(k.say);sync()}
+function stop(){script=null;say(live());sync()}
+function stepScript(dt){
+  const k=script.steps[script.n];script.p+=dt/k.d;
+  const q=Math.min(1,script.p),g=still?1:Math.min(1,q*k.d/Math.min(2,k.d)),e=g*g*(3-2*g);
+  if(k.to){for(const x in k.to)s[x]=script.from[x]+(k.to[x]-script.from[x])*e;nums()}
+  if(q===1){script.p=0;if(++script.n<script.steps.length)enter();else{const f=script.end;script=null;if(f)f();sync()}}
+}
+const equal=()=>{s.R1=1;s.R2=1};
+const show=id=>{if(innerWidth<=760)$(id).parentNode.scrollIntoView({behavior:still?'auto':'smooth'})};   // stacked layout: bring the circuit being described into view
+function demo(){
+  endChal();
+  play([
+    {say:'Same battery, same two resistors. In series there is one path. In parallel there are two.',d:5,set:equal},
+    {say:'In series the voltage comes down in two ramps. The same current goes through both.',d:5,set:()=>show('stS')},
+    {say:'In parallel each resistor is its own ramp, and both drop the full 1 V.',d:5,set:()=>show('stP')},
+    {say:'Make R2 three times larger. In series it now takes three times the voltage of R1: 0.75 V.',d:6,to:{R2:3},set:()=>show('stS')},
+    {say:'In parallel R2 now carries a third of the current of R1. R1 did not notice: it still carries 1 mA.',d:6,set:()=>show('stP')}
+  ],{demo:true,end:()=>say('Your turn: drag R1 and R2. Both circuits change together.')});
+}
+/* ---------- controls ---------- */
+const toBench=always=>{if(innerWidth<900||always&&$('cap').getBoundingClientRect().top<0)$('cap').scrollIntoView({behavior:still?'auto':'smooth'})};
+$('play').onclick=()=>{if(script)stop();else{s.run=!s.run;sync()}};
+$('view').onclick=()=>{s.flat=!s.flat;sync()};
+$('watch').onclick=()=>{if(script&&script.demo){stop();return}demo();toBench(true)};
+for(const id of['R1','R2'])$(id).addEventListener('input',()=>{const r=$(id).value/1000;script=null;s[id]=r;if(s.chal)judge();else say(live());sync()});
+$('opts').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const n=[...$('opts').children].indexOf(b);
+  [...$('opts').children].forEach(x=>x.setAttribute('aria-pressed',x===b));endChal();$('psay').textContent='Testing: compare the two blue bars.';toBench(true);
+  play([
+    {say:'Series: the current has to get through both resistors, so only 0.50 mA flows.',d:5,set:equal},
+    {say:'Parallel: each path carries 1 mA, so the battery supplies 2 mA.',d:5,set:()=>show('stP')}
+  ],{end:()=>{say('Four times the current from the same parts, just by connecting them differently.');
+    $('psay').textContent=(n===1?'Right. ':'Not quite: parallel draws more. ')+'Series acts like 2 kΩ and draws 0.50 mA. Parallel acts like 500 Ω and draws 2 mA.'}});
+};
+function endChal(){if(s.chal){s.chal=false;$('csay').textContent='';$('chal').textContent='Start the challenge'}}
+function judge(){
+  const m=solve(),a=Math.abs(m.vm-.75)<.004,b=Math.abs(m.rp-.75)<.004;
+  $('csay').textContent=a&&b?`Solved: ${fR(s.R1)} and ${fR(s.R2)}. The ratio sets the divider, and the size sets the parallel value.`
+    :`Middle node ${m.vm.toFixed(3)} V${a?', done':', need 0.75 V'}. Parallel ${fR(m.rp)}${b?', done':', need 750 Ω'}.`+(a?' Now keep the ratio and change the size.':'');
+}
+$('chal').onclick=()=>{
+  script=null;if(s.chal){endChal();say(live());sync();return}
+  s.chal=true;s.R1=2;s.R2=2;$('chal').textContent='End the challenge';say('Two targets, one pair: 0.75 V at the series middle node, and 750 Ω in parallel.');judge();sync();toBench(false);
+};
+
+/* ---------- 3D benches: one scene per circuit, turned together ---------- */
+let draw3=()=>{};
+try{
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z),H=2.3,Y0=.07,INK=new THREE.Color('#23262b'),RED=new THREE.Color('#d3122f');
+  const X0=-3.5,XC=3.2,XJ=0,ZT=-1.8,ZB=2,NZ=12;
+  const cyl=new THREE.CylinderGeometry(1,1,1,10),ball=new THREE.SphereGeometry(1,14,10),up=V(0,1,0),d=V(0,0,0);
+  const eye={yaw:-.24,pit:.62,lift:1},want={yaw:-.24,pit:.62};
+  const lerp=(a,b,f)=>a+(b-a)*f;
+  function bench(st,printed){
+    const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(2,devicePixelRatio));st.append(ren.domElement);
+    const sce=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,100);
+    /* the paper: grid plus the printed schematic */
+    const cv=document.createElement('canvas');cv.width=2048;cv.height=1340;const g=cv.getContext('2d'),PW=9.6,PH=PW*1340/2048,u=2048/PW,px=x=>(x+PW/2)*u,pz=z=>(z+PH/2)*u;
+    g.fillStyle='#fdfdfb';g.fillRect(0,0,2048,1340);
+    for(let k=0;k<=48;k++){g.strokeStyle=k%5?'#dfe9ee':'#bdd2dc';g.lineWidth=k%5?1.5:2.5;const p=k*u/5;g.beginPath();g.moveTo(p,0);g.lineTo(p,1340);g.moveTo(0,p);g.lineTo(2048,p);g.stroke()}
+    for(const a of printed){g.strokeStyle='#8f98a0';g.lineWidth=6;g.lineJoin='round';g.beginPath();a.forEach((p,k)=>g[k?'lineTo':'moveTo'](px(p[0]),pz(p[1])));g.stroke()}
+    const box=new THREE.Mesh(new THREE.BoxGeometry(PW,.22,PH),new THREE.MeshBasicMaterial({color:'#d9dcd8'}));box.position.y=-.125;sce.add(box);
+    const tex=new THREE.CanvasTexture(cv);tex.anisotropy=8;const paper=new THREE.Mesh(new THREE.PlaneGeometry(PW,PH),new THREE.MeshBasicMaterial({map:tex}));paper.rotation.x=-Math.PI/2;sce.add(paper);
+    /* flat cast shadow on the desk */
+    const sh=document.createElement('canvas');sh.width=256;sh.height=192;const sg=sh.getContext('2d');sg.filter='blur(9px)';sg.fillStyle='#0009';sg.fillRect(24,24,208,144);
+    const shm=new THREE.Mesh(new THREE.PlaneGeometry(PW*1.23,PH*1.33),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sh),transparent:true,opacity:.45,depthWrite:false}));shm.rotation.x=-Math.PI/2;shm.position.set(.15,-.26,.25);sce.add(shm);
+    /* wires: unit cylinders stretched between points, with a red curtain down to 0 V */
+    function wire(r=.055){
+      const m=new THREE.Mesh(cyl,new THREE.MeshBasicMaterial()),j=new THREE.Mesh(ball,m.material);j.scale.setScalar(r);
+      const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(18),3));
+      const w=new THREE.Mesh(bg,new THREE.MeshBasicMaterial({color:'#d3122f',transparent:true,opacity:.24,side:THREE.DoubleSide,depthWrite:false}));w.frustumCulled=false;sce.add(m,j,w);
+      return(a,b)=>{d.subVectors(b,a);const l=d.length()||1e-4;m.position.addVectors(a,b).multiplyScalar(.5);m.scale.set(r,l,r);m.quaternion.setFromUnitVectors(up,d.normalize());j.position.copy(b);
+        m.material.color.copy(INK).lerp(RED,Math.max(0,Math.min(1,((a.y+b.y)/2-Y0)/H)));
+        const f=Y0;bg.attributes.position.array.set([a.x,f,a.z,b.x,f,b.z,b.x,b.y,b.z,a.x,f,a.z,b.x,b.y,b.z,a.x,a.y,a.z]);bg.attributes.position.needsUpdate=true};
+    }
+    /* a run of wire through a list of points; wires are made on first use */
+    const run=()=>{const w=[];return(P,r)=>{for(let k=1;k<P.length;k++)(w[k]||(w[k]=wire(r)))(P[k-1],P[k])}};
+    /* battery: 1 V tall */
+    const bat=new THREE.Group(),cell=(y,h,r,c)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,36),new THREE.MeshBasicMaterial({color:c}));m.position.y=y;bat.add(m)};
+    cell(.35,.7,.42,'#343941');cell(.8,.2,.42,'#ffcf24');cell(.905,.02,.38,'#e8e8e4');cell(.95,.1,.14,'#aeb4b8');bat.position.set(X0,Y0,.1);sce.add(bat);
+    /* charge: even spacing everywhere, so speed alone shows the current */
+    const bm=new THREE.MeshBasicMaterial({color:'#1252d6'});
+    const flow=()=>{let x0=0;const dots=Array.from({length:46},()=>{const m=new THREE.Mesh(ball,bm);m.scale.setScalar(.115);sce.add(m);return m});
+      return(P,step)=>{x0+=step;const L=[0];for(let k=1;k<P.length;k++)L.push(L[k-1]+P[k].distanceTo(P[k-1]));
+        const len=L[L.length-1],n=Math.min(46,Math.max(1,Math.round(len/.5))),gap=len/n;x0%=gap;let k=1;
+        dots.forEach((m,q)=>{m.visible=q<n;if(q>=n)return;const x=q*gap+x0;while(k<P.length-1&&L[k]<x)k++;m.position.lerpVectors(P[k-1],P[k],Math.min(1,(x-L[k-1])/(L[k]-L[k-1]||1)))})}};
+    const tag=(c,h='')=>{const e=document.createElement('span');e.className='tag '+c;e.innerHTML=h;st.append(e);return e};
+    const b={W:1,Hh:1,on:true,run,flow,tag,bat};
+    b.put=(e,p,ax=.5,ay=1.2)=>{p.project(cam);const w=e.offsetWidth,h=e.offsetHeight,x=Math.max(2,Math.min(b.W-w-2,(p.x+1)/2*b.W-w*ax)),y=Math.max(2,Math.min(b.Hh-h-2,(1-p.y)/2*b.Hh-h*ay));e.style.transform=`translate(${x}px,${y}px)`};
+    b.shoot=()=>{const A=b.W/b.Hh,D=16*(A<1.45?Math.pow(1.45/A,.9):1),yy=s.flat?0:.75*eye.lift;
+      cam.position.set(Math.sin(eye.yaw)*Math.cos(eye.pit)*D,yy+Math.sin(eye.pit)*D,Math.cos(eye.yaw)*Math.cos(eye.pit)*D);cam.lookAt(0,yy,s.flat?0:.35);cam.updateMatrixWorld();cam.updateProjectionMatrix();ren.render(sce,cam)};
+    const size=()=>{b.W=st.clientWidth;b.Hh=st.clientHeight;ren.setSize(b.W,b.Hh,false);cam.aspect=b.W/b.Hh;dirty=true};b.ro=new ResizeObserver(size);b.ro.observe(st);size();
+    b.io=new IntersectionObserver(e=>{b.on=e[e.length-1].isIntersecting;dirty=true});b.io.observe(st);
+    let drag=null;
+    st.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw:want.yaw,pit:want.pit};st.setPointerCapture(e.pointerId)});
+    st.addEventListener('pointermove',e=>{if(!drag||s.flat)return;want.yaw=Math.max(-1.1,Math.min(1.1,drag.yaw-(e.clientX-drag.x)*.006));if(e.pointerType==='mouse')want.pit=Math.max(.2,Math.min(1.3,drag.pit+(e.clientY-drag.y)*.005));dirty=true});
+    for(const x of['pointerup','pointercancel'])st.addEventListener(x,()=>drag=null);
+    st.addEventListener('keydown',e=>{const k={ArrowLeft:['yaw',-.12],ArrowRight:['yaw',.12],ArrowUp:['pit',.1],ArrowDown:['pit',-.1]}[e.key];if(!k)return;e.preventDefault();want[k[0]]=Math.max(k[0]==='yaw'?-1.1:.2,Math.min(k[0]==='yaw'?1.1:1.3,want[k[0]]+k[1]));dirty=true});
+    return b;
+  }
+  /* zigzag from p to q; its teeth grow with R */
+  const zig=(p,q,R)=>{const o=[p],amp=.14+.055*R,ax=p.x===q.x;for(let k=1;k<NZ;k++){const f=k/NZ,t=k%2?(k%4===1?-amp:amp):0;o.push(V(lerp(p.x,q.x,f)+(ax?t:0),lerp(p.y,q.y,f),lerp(p.z,q.z,f)+(ax?0:t)))}o.push(q);return o};
+  const A1=-1.2,A2=1.5,Z1=-.9,Z2=1.2;     // where the resistor bodies start and end
+  const S=bench($('stS'),[[[A2,ZT],[XC,ZT],[XC,Z1]],[[XC,Z2],[XC,ZB],[X0,ZB],[X0,ZT],[A1,ZT]]]);
+  const P=bench($('stP'),[[[XC,Z2],[XC,ZB],[X0,ZB],[X0,ZT],[XC,ZT],[XC,Z1]],[[XJ,ZT],[XJ,Z1]],[[XJ,Z2],[XJ,ZB]]]);
+  const sw={a:S.run(),r1:S.run(),m:S.run(),r2:S.run(),b:S.run(),f:S.flow()},st={v:S.tag('v','1 V'),m:S.tag('v'),r1:S.tag('','R1'),r2:S.tag('','R2'),i:S.tag('i'),g:S.tag('v','0 V')};
+  const pw={a:P.run(),r1:P.run(),r2:P.run(),t:P.run(),l1:P.run(),b:P.run(),f:P.flow(),f1:P.flow(),f2:P.flow()},pt={v:P.tag('v','1 V'),r1:P.tag(''),r2:P.tag(''),i:P.tag('i'),g:P.tag('v','0 V')};
+  if(document.fonts)document.fonts.ready.then(()=>dirty=true);
+  const ease=(o,k,to,r)=>{const x=to-o[k];if(Math.abs(x)<.002){o[k]=to;return}o[k]+=x*r;dirty=true};
+  draw3=dt=>{
+    const r=still?1:1-Math.exp(-dt*7),m=solve(),h=v=>Y0+v*H*eye.lift,go=s.run?dt*.75:0;
+    ease(eye,'yaw',s.flat?0:want.yaw,r);ease(eye,'pit',s.flat?1.5:want.pit,r);ease(eye,'lift',s.flat?.001:1,r);
+    const hv=h(1),hm=h(m.vm),tall=Math.max(.03,H*eye.lift);
+    if(S.on){
+      S.bat.scale.y=tall;
+      const a=[V(X0,hv,.1),V(X0,hv,ZT),V(A1,hv,ZT)],z1=zig(a[2],V(A2,hm,ZT),s.R1),c=[z1[NZ],V(XC,hm,ZT),V(XC,hm,Z1)],z2=zig(c[2],V(XC,Y0,Z2),s.R2),b=[z2[NZ],V(XC,Y0,ZB),V(X0,Y0,ZB),V(X0,Y0,.1)];
+      sw.a(a);sw.r1(z1,.065);sw.m(c);sw.r2(z2,.065);sw.b(b);sw.f([...a,...z1.slice(1),...c.slice(1),...z2.slice(1),...b.slice(1)],go*m.is);
+      S.shoot();
+      st.m.textContent=fV(m.vm);st.i.textContent=fI(m.is)+' ←';
+      S.put(st.v,V(X0,hv,ZT),.5,1.5);S.put(st.m,V(XC,hm,ZT),.5,1.5);S.put(st.r1,V(.15,Y0,ZT+.95),.5,.5);S.put(st.r2,V(XC-.85,Y0,.3),.5,.5);S.put(st.i,V(.6,Y0,ZB),.5,-.45);S.put(st.g,V(-2.5,Y0,ZB),.5,-.45);
+    }
+    if(P.on){
+      P.bat.scale.y=tall;
+      const jt=V(XJ,hv,ZT),jb=V(XJ,Y0,ZB),main=[jb,V(X0,Y0,ZB),V(X0,Y0,.1),V(X0,hv,.1),V(X0,hv,ZT),jt],ct=V(XC,hv,ZT),cb=V(XC,Y0,ZB);
+      const z1=zig(V(XJ,hv,Z1),V(XJ,Y0,Z2),s.R1),z2=zig(V(XC,hv,Z1),V(XC,Y0,Z2),s.R2);
+      pw.b(main.slice(0,3));pw.a(main.slice(3));pw.t([jt,ct,z2[0]]);pw.l1([jt,z1[0]]);pw.r1([...z1,jb],.065);pw.r2([...z2,cb,jb],.065);
+      pw.f(main,go*m.ip);pw.f1([jt,...z1,jb],go*m.i1);pw.f2([jt,ct,...z2,cb,jb],go*m.i2);
+      P.shoot();
+      const sm=P.W<430,amp=i=>sm?'':' <b>'+fI(i)+'</b>';pt.r1.innerHTML='R1'+amp(m.i1);pt.r2.innerHTML='R2'+amp(m.i2);pt.i.textContent=fI(m.ip)+' ←';
+      P.put(pt.v,V(X0,hv,ZT),.5,1.5);P.put(pt.r1,V(XJ-.45,Y0,.75),1,.5);P.put(pt.r2,V(XC-.45,Y0,.75),1,.5);P.put(pt.i,V(sm?-1.6:-.6,Y0,ZB),.5,-.45);P.put(pt.g,V(sm?1.8:-2.7,Y0,ZB),.5,-.45);
+    }
+  };
+}catch(e){for(const id of['stS','stP'])$(id).innerHTML='<p style="padding:24px;font-weight:600">The 3D circuit needs WebGL, which is off in this browser. The bars, sliders and challenge still work.</p>';console.warn(e)}
+
+/* ---------- loop: draws only when something changed or charge is moving ---------- */
+let last=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  if(script)stepScript(dt);
+  if(dirty||s.run){dirty=false;draw3(dt)}
+  requestAnimationFrame(frame);
+}
+say(live());sync();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

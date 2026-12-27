@@ -5,16 +5,15 @@ For EE undergraduates and new grads. Each lesson covers one basic concept with o
 ## Basic Electrical Engineering
 
 1. **Voltage, current, resistance**: V = IR ([ready](../lessons/basic-ee/voltage-current-resistance/))
-2. **Series**: Same current; voltage divides
-3. **Parallel**: Same voltage; current divides
-4. **KCL**: Current in equals current out
-5. **KVL**: Voltages around a loop sum to zero
-6. **Thevenin and loading**: Any linear source is a voltage source plus a resistor
-7. **Capacitors**: Voltage can't jump
-8. **Inductors**: Current can't jump
-9. **RC step response**: 63% of the way after one τ ([ready](../lessons/basic-ee/rc-step-response/))
-10. **RL and RLC steps**: L/R, then ringing and damping
-11. **Frequency response**: The same RC, seen as a filter
+2. **Series and parallel**: Share the voltage, or share the current ([ready](../lessons/basic-ee/series-and-parallel/))
+3. **KCL**: Current in equals current out
+4. **KVL**: Voltages around a loop sum to zero
+5. **Thevenin and loading**: Any linear source is a voltage source plus a resistor
+6. **Capacitors**: Voltage can't jump
+7. **Inductors**: Current can't jump
+8. **RC step response**: 63% of the way after one τ ([ready](../lessons/basic-ee/rc-step-response/))
+9. **RL and RLC steps**: L/R, then ringing and damping
+10. **Frequency response**: The same RC, seen as a filter
 
 ## Basic Analog Design
 
