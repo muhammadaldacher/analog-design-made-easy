@@ -1,1 +1,19 @@
-# analog-design-made-easy
+# Analog Design Made Easy
+
+Short interactive lessons for EE undergraduates and new grads, covering basic electrical engineering, basic analog design, and basic SerDes/IO.
+
+**Ready now:** [RC step response](lessons/basic-ee/rc-step-response/). See the [course plan](docs/course-plan.md) for the rest.
+
+## Run it
+
+It's a static site with no build step. Open `index.html` in a browser, or serve the folder:
+
+    python3 -m http.server
+
+Pages load Three.js and fonts from public CDNs, so you need to be online.
+
+## Layout
+
+- `index.html`: home page with the three courses
+- `lessons/<course>/<lesson>/index.html`: one self-contained page per lesson
+- `docs/course-plan.md`: lesson list and format
