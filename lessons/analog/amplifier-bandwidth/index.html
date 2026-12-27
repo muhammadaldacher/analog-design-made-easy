@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amplifier bandwidth | Analog Design Made Easy</title>
+<meta name="description" content="Interactive lesson: gain against speed. The output resistance and load capacitance of an amplifier set its bandwidth, and gm over C sets the product.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<style>
+/* Course-wide code: red = voltage (height), blue = current (flow) */
+:root{color-scheme:light dark;--field:light-dark(#ffcf24,#14323b);--bg:light-dark(#fff,#0c1d23);--ink:light-dark(#23262b,#eef3f2);--soft:light-dark(#565b63,#a9bcc0);--line:light-dark(#d5d7da,#2c4a53);--v:light-dark(#c8102e,#ff7f8a);--i:light-dark(#1252d6,#84b2ff);--btn:light-dark(#23262b,#ffcf24);--btnink:light-dark(#fff,#23262b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:clamp(34px,5vw,50px);line-height:1.05;font-weight:700}h2{font-size:25px;line-height:1.15;font-weight:700}
+.band{padding:clamp(20px,3vw,44px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+.m{font-family:"STIX Two Text",Georgia,serif;font-style:italic}.m sub,.m b{font-style:normal;font-weight:400}sub,sup{font-size:.68em;line-height:0}
+.v{color:var(--v)}.i{color:var(--i)}
+button{font:600 16px/1.2 Barlow,'Segoe UI',sans-serif;min-height:44px;padding:10px 18px;border-radius:6px;border:2px solid var(--btn);background:var(--btn);color:var(--btnink);cursor:pointer}
+button.q{background:transparent;color:var(--ink);border-color:currentColor}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--i);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--field);padding-bottom:0}
+.crumb{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;font-weight:500;margin-bottom:14px}.crumb b{font-weight:700}.crumb a{color:inherit;text-underline-offset:3px}
+.head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px 40px;align-items:end}
+.head p{font-size:19px;max-width:56ch;margin-top:8px}
+.eq{font-size:clamp(23px,2.7vw,31px);line-height:1.35}
+@media(max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band top"><div class="in">
+  <div class="crumb"><a href="../../../"><b>Analog Design Made Easy</b></a><span>Basic Analog Design, lesson 10</span></div>
+  <div class="head">
+    <div><h1>Amplifier bandwidth</h1><p>An amplifier has to charge the capacitance at its output. The large resistance that gives it gain also makes that charging slow.</p></div>
+    <div class="eq m">gain = g<sub>m</sub> R<sub>D</sub>, &nbsp;f<sub>c</sub> = <b>1</b> / (<b>2</b>π R<sub>D</sub> C<sub>L</sub>)<br>gain × f<sub>c</sub> = g<sub>m</sub> / (<b>2</b>π C<sub>L</sub>)</div>
+  </div>
+</div></header>
+
+<style>
+.lab{background:var(--field);padding-top:10px}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:15px;line-height:1.25;padding:2px 7px;border-radius:4px;background:#fff;color:#23262b;pointer-events:none;box-shadow:0 1px 3px #0004}
+.tag.v{color:#c8102e}.tag.i{color:#1252d6}
+#cap{min-height:52px;font-size:19px;line-height:1.35;font-weight:500;margin:0 0 6px;max-width:70ch}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:14px 28px;align-items:center;margin-top:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.ctl label{display:block;font-weight:600}.ctl output{float:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);display:block;cursor:pointer}
+@media(max-width:900px){.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.acts{grid-column:1/-1}}
+</style>
+<style>
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px}
+.stage{position:relative;height:clamp(260px,27vw,350px);touch-action:pan-y;cursor:grab;overflow:hidden;border-radius:8px}
+.stage canvas{display:block;width:100%;height:100%}
+.tag b{color:#1252d6;font-weight:600}
+.pair+.ctl{grid-template-columns:auto repeat(2,minmax(0,1fr));gap:10px 28px;margin:8px 0 18px}
+.acts [aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}.acts #play{margin-left:10px}
+.card{background:var(--bg);border-radius:8px;padding:14px 18px 12px;font-variant-numeric:tabular-nums}
+.live{font-size:clamp(17px,1.5vw,20px);font-weight:600;margin-bottom:4px}
+.plot{display:block;width:100%;height:270px}
+.plot text{font:500 14px Barlow,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.duo{border-collapse:collapse;width:100%;margin-top:12px}.duo th,.duo td{text-align:left;padding:9px 12px 9px 0;border-top:1px solid var(--line);vertical-align:top}.duo thead th{border:0}.duo tbody th{font-weight:500;color:var(--soft)}
+@media(max-width:1000px){.pair+.ctl{grid-template-columns:repeat(2,minmax(0,1fr))}.pair+.ctl .acts{grid-column:1/-1}}
+@media(max-width:760px){.pair h2{font-size:21px}.pair{grid-template-columns:minmax(0,1fr)}.pair+.ctl{gap:4px 20px}.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.acts button{padding:8px 4px;font-size:15px}.acts #play{display:none}}
+/* stacked circuits: keep the caption and the controls in view */
+@media(max-width:760px) and (min-height:640px){#cap{position:sticky;top:0;z-index:2;background:var(--field);padding:8px 0;font-size:17px}.pair+.ctl{position:sticky;bottom:0;z-index:2;background:var(--field);padding:8px 0}.pair>section{scroll-margin-top:96px}}
+</style>
+<style>
+.pair+.ctl{grid-template-columns:auto repeat(3,minmax(0,1fr));margin-bottom:0}.acts #play{margin-left:0}
+.stage{height:clamp(330px,36vw,470px)}.plot{height:clamp(330px,33vw,430px)}.live small{font-size:16px;font-weight:500;color:var(--soft)}
+@media(max-width:1000px){.pair+.ctl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.pair+.ctl{gap:4px 14px}.ctl output{float:none;display:block}.acts{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}.acts #play{display:block}.stage{height:300px}.plot{height:350px}}
+.opts[hidden]{display:none}
+
+.eq{font-size:clamp(20px,2.2vw,27px)}
+</style>
+<main>
+<section class="band lab" aria-label="Amplifier bandwidth bench"><div class="in">
+  <p id="cap" aria-live="polite"></p>
+  <div class="pair">
+    <section class="card"><h2>Against frequency</h2><div class="live" id="nA"></div><svg class="plot" id="pA" role="img" aria-label="Gain against frequency, with the bandwidth and the unity-gain frequency marked"></svg></section>
+    <section class="card"><h2>Against time</h2><div class="live" id="nB"></div><svg class="plot" id="pB" role="img" aria-label="Output against time after a 10 millivolt input step"></svg></section>
+  </div>
+  <div class="ctl">
+    <div class="acts"><button id="play" class="q"></button></div>
+    <label for="G">g<sub>m</sub> <output id="oG"></output><input id="G" type="range" min="0.2" max="4" step="0.05"></label>
+    <label for="R">R<sub>D</sub> <output id="oR"></output><input id="R" type="range" min="1" max="30" step="0.2"></label>
+    <label for="C">C<sub>L</sub> <output id="oC"></output><input id="C" type="range" min="0.1" max="2" step="0.05"></label>
+  </div>
+</div></section>
+
+<style>
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 44px}
+.three section{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.opts{display:grid;gap:8px;width:100%}.opts button{text-align:left;font-weight:500}
+.opts button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.say{min-height:3em;font-weight:500}
+@media(max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
+</style>
+<div class="band"><div class="in three">
+  <section><h2>Predict</h2><p>You double R<sub>D</sub> and change nothing else. What happens?</p>
+    <div class="opts" id="opts"><button class="q" aria-pressed="false">Gain and bandwidth both double</button><button class="q" aria-pressed="false">Gain doubles, bandwidth halves</button><button class="q" aria-pressed="false">Gain doubles, bandwidth stays</button></div>
+    <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
+  <section><h2>Watch</h2><p>A short captioned run: trade gain for speed, then buy more of both.</p>
+    <button id="watch">Watch the demonstration</button></section>
+  <section><h2>Challenge</h2><p>Drive 0.5 pF with a gain of at least 10 and a bandwidth of at least 50 MHz, using g<sub>m</sub> of at most 2 mS.</p>
+    <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
+</div></div>
+
+<style>
+.why{background:var(--field)}
+details{background:var(--bg);border-radius:8px;padding:6px 22px}summary{font-size:25px;font-weight:700;min-height:52px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:3px}details[open] summary::after{content:"Close"}
+.wg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 44px;padding:4px 0 18px}.wg .m{font-size:21px;line-height:1.7}
+.bars{display:grid;gap:12px;margin-top:18px}.bars div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center;font-size:20px;font-weight:600}
+.bars i{display:block;font-style:normal;background:var(--v);color:var(--bg);padding:7px 12px;border-radius:4px;text-align:right}
+.last{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 56px}.last ul{margin:14px 0 0;padding-left:20px}.last li{margin-bottom:8px}
+@media(max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
+.left div{grid-template-columns:112px minmax(0,1fr)}
+</style>
+<div class="band why"><div class="in"><details id="why"><summary>Why is the product fixed?</summary><div class="wg">
+  <div><p>At first, all of the signal current g<sub>m</sub>v<sub>in</sub> goes into the capacitor, and none into R<sub>D</sub>. So the output starts moving at a rate set only by g<sub>m</sub> and C<sub>L</sub>.</p><p style=margin-top:12px>R<sub>D</sub> only decides where the output stops. A larger R<sub>D</sub> lets it climb further, which is more gain, but it takes longer to get there, which is less bandwidth.</p><p style=margin-top:12px>At high frequency the capacitor takes nearly all the current, so curves with different R<sub>D</sub> all meet on the same slope. To move that slope you need more g<sub>m</sub> or less C<sub>L</sub>.</p></div>
+  <div class="m">Low frequency: A<sub>0</sub> = g<sub>m</sub> R<sub>D</sub><br>Corner: f<sub>c</sub> = <b>1</b> / (<b>2</b>π R<sub>D</sub> C<sub>L</sub>)<br>High frequency: |A| = g<sub>m</sub> / (<b>2</b>π f C<sub>L</sub>)<br>|A| = <b>1</b> at f<sub>u</sub> = g<sub>m</sub> / (<b>2</b>π C<sub>L</sub>)</div>
+</div></details></div></div>
+
+<div class="band"><div class="in last">
+  <section><h2>Remember what each knob does</h2><table class="duo"><thead><tr><th>Double</th><th>Gain</th><th>Bandwidth</th><th>Product</th></tr></thead><tbody><tr><th>R<sub>D</sub></th><td>× 2</td><td>÷ 2</td><td><b>same</b></td></tr><tr><th>g<sub>m</sub></th><td>× 2</td><td>same</td><td><b>× 2</b></td></tr><tr><th>C<sub>L</sub></th><td>same</td><td>÷ 2</td><td><b>÷ 2</b></td></tr></tbody></table><p style="margin-top:12px">More g<sub>m</sub> usually costs more current. That is the real price of speed.</p></section>
+  <section><h2>Where you'll meet it again</h2><ul><li>Op-amp data sheets quote this product as GBW, or unity-gain frequency.</li><li>Feedback trades gain for bandwidth on purpose, as the next lesson shows.</li><li>High-speed receivers use small R<sub>D</sub> and several low-gain stages.</li></ul>
+  <p style="margin-top:14px;font-weight:600"><a href="../op-amp-and-feedback/" style="color:inherit">Next lesson: Op-amp and feedback</a></p>
+  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: a common source stage with a single pole at its output, driven by an ideal voltage source with a 10 mV step. r<sub>o</sub> and the transistor's own capacitances are left out, so C<sub>L</sub> stands for everything at the output. The minus sign of the gain is not shown.</p></section>
+</div></div>
+</main>
+
+<script>
+{
+/* ---------- shared bench code: controls, captions, scripted runs ---------- */
+const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches, PI=Math.PI, clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), mix=(a,b,f)=>a+(b-a)*f;
+let dirty=true, script=null, caption='';
+const say=x=>{if(x!==caption){caption=x;$('cap').innerHTML=x}};
+const fR=r=>r>=.9995?+r.toFixed(r<10?2:1)+' kΩ':Math.round(r*1000)+' Ω', fI=i=>i>=.9995?i.toFixed(2)+' mA':Math.round(i*1000)+' µA', fG=g=>g>=1?g.toFixed(2)+' mS':Math.round(g*1000)+' µS', fV=v=>v.toFixed(2)+' V', fm=v=>Math.round(v*1000)+' mV';
+function sync(){
+  for(const q of K.sliders){const e=$(q.id);e.value=q.to?q.to(s[q.k]):s[q.k];$('o'+q.id).innerHTML=q.f(s[q.k]);e.disabled=!!s.chal&&(K.chal?.lock||[]).includes(q.id)}
+  if($('play'))$('play').textContent=s.run?'Pause':'Play';
+  if($('view'))$('view').textContent=s.flat?'3D view':'Flat view';
+  $('watch').textContent=script&&script.demo?'Stop the demonstration':'Watch the demonstration';
+  K.nums();dirty=true;
+}
+/* scripted runs: each step sets values, then glides others to a target */
+function play(steps,opt={}){script={steps,n:0,p:0,...opt};s.run=!still;enter();sync()}
+function enter(){const k=script.steps[script.n];if(k.set)Object.assign(s,k.set);script.from={...s};say(k.say);if(k.show&&innerWidth<=760)$(k.show).parentNode.scrollIntoView({behavior:still?'auto':'smooth'});sync()}
+function stepScript(dt){
+  const k=script.steps[script.n];script.p=Math.min(1,script.p+dt/k.d);const e=Math.min(1,script.p/.7),f=still?1:e*e*(3-2*e);
+  if(k.to){for(const q in k.to)s[q]=mix(script.from[q],k.to[q],f);sync()}
+  if(script.p===1){script.p=0;if(++script.n<script.steps.length)enter();else{const g=script.end;script=null;if(g)g();sync()}}
+}
+const toBench=always=>{if(innerWidth<900||always&&$('cap').getBoundingClientRect().top<0)$('cap').scrollIntoView({behavior:still?'auto':'smooth'})};
+const endChal=()=>{if(s.chal){s.chal=false;$('csay').innerHTML='';$('chal').textContent='Start the challenge'}};
+const moved=()=>{script=null;if(s.chal)$('csay').innerHTML=K.chal.judge();say(K.live());sync()};
+function wire(){
+  for(const q of K.sliders)$(q.id).addEventListener('input',()=>{const x=+$(q.id).value;s[q.k]=q.from?q.from(x):x;moved()});
+  if($('play'))$('play').onclick=()=>{s.run=!s.run;if(!s.run)script=null;sync()};
+  if($('view'))$('view').onclick=()=>{s.flat=!s.flat;sync()};
+  $('watch').onclick=()=>{if(script&&script.demo){script=null;say(K.live());sync();return}endChal();play(K.demo,{demo:true,end:()=>say(K.demoEnd)});toBench(true)};
+  if(K.predict)$('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=[...$('opts').children].indexOf(b);
+    [...$('opts').children].forEach(x=>x.setAttribute('aria-pressed',x===b));endChal();$('psay').textContent='Testing your choice.';toBench(true);
+    play(K.predict.steps,{end:()=>{say(K.predict.after);$('psay').innerHTML=(n===K.predict.right?'Right. ':'Not quite. ')+K.predict.why}})};
+  if(K.chal)$('chal').onclick=()=>{script=null;if(s.chal){endChal();say(K.live());sync();return}
+    s.chal=true;Object.assign(s,K.chal.set);$('chal').textContent='End the challenge';$('csay').innerHTML=K.chal.judge();say(K.chal.say);sync();toBench(false)};
+}
+/* ---------- plots ---------- */
+function chart(id){
+  const el=$(id),W=el.clientWidth,H=el.clientHeight;let o='';
+  return{W,H,ok:W>0,add:x=>o+=x,done:()=>el.innerHTML=o,
+    panel(t,h,{x,y,xt=[],yt=[],title='',c='v',note='',L=50,R=14,log=false}){
+      const w=W-L-R,X=v=>L+(v-x[0])/(x[1]-x[0])*w,Y=v=>t+h-(v-y[0])/(y[1]-y[0])*h,cy=v=>clamp(v,Math.min(...y),Math.max(...y));
+      for(const[v,l]of yt)o+=`<path d="M${L} ${Y(v)}H${W-R}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+5}" text-anchor="end">${l}</text>`;
+      for(const[v,l]of xt)o+=`<text x="${X(v)}" y="${t+h+20}" text-anchor="${X(v)>W-R-16?'end':'middle'}">${l}</text>`;
+      if(title)o+=`<text x="${L}" y="${t-12}" style="fill:var(--${c});font-weight:700">${title}</text>`;
+      if(note)o+=`<text x="${W-R}" y="${t-12}" text-anchor="end">${note}</text>`;
+      return{X,Y,
+        curve(fn,e='stroke="var(--v)" stroke-width="4"',a=x[0],b=x[1],n=120){let d='',out=true;for(let k=0;k<=n;k++){const v=a+(b-a)*k/n,f=fn(v),q=cy(f),z=Math.abs(q-f)>1e-6;if(z&&out)continue;d+=(out?'M':'L')+X(v).toFixed(1)+' '+Y(q).toFixed(1);out=z}o+=`<path d="${d}" fill="none" ${e}/>`},
+        seg(a,b,c2,d2,e){o+=`<path d="M${X(a)} ${Y(cy(b))}L${X(c2)} ${Y(cy(d2))}" fill="none" ${e}/>`},
+        box(a,b,c2,d2,e){o+=`<rect x="${X(a)}" y="${Y(cy(d2))}" width="${Math.max(0,X(c2)-X(a))}" height="${Math.max(0,Y(cy(b))-Y(cy(d2)))}" ${e}/>`},
+        dot(a,b,c2='v',r=7){o+=`<circle cx="${X(a)}" cy="${Y(cy(b))}" r="${r}" fill="var(--${c2})" stroke="var(--bg)" stroke-width="2"/>`},
+        text(a,b,l,e=''){o+=`<text x="${X(a)}" y="${Y(cy(b))}" ${e}>${l}</text>`}};
+    }};
+}
+const DASH='stroke="var(--soft)" stroke-width="2" stroke-dasharray="5 4"', INKT='style="fill:var(--ink);font-weight:600"';
+/* ---------- transistor: long-channel NMOS. Volts, mA, kohm ---------- */
+const VT=.4, UC=.2, VDD=1.8, LA=.1;
+const ids=(wl,vgs,vds)=>{const o=vgs-VT;if(o<=0||vds<=0)return 0;const v=Math.min(vds,o);return UC*wl*(o*v-v*v/2)*(1+LA*vds)};
+const root=(f,a,b)=>{const u=f(a)>0;for(let k=0;k<44;k++){const m=(a+b)/2;if(f(m)>0===u)a=m;else b=m}return(a+b)/2};
+/* ---------- loop: draws only when something changed ---------- */
+let B3=null,last=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  if(script)stepScript(dt);
+  if(s.run&&K.rate){s.ph+=2*PI*dt*K.rate;dirty=true}
+  if(dirty){dirty=false;K.plots();if(B3){B3.begin(dt);if(B3.on){K.draw(B3,s.run?dt:0);B3.end()}}}
+  requestAnimationFrame(frame);
+}
+function start(){wire();const ro=new ResizeObserver(()=>dirty=true);document.querySelectorAll('.plot').forEach(e=>ro.observe(e));say(K.live());sync();requestAnimationFrame(frame)}
+const s={g:1,r:10,c:1,ph:PI/2,run:!still,chal:false,old:null};
+/* mS, kohm, pF: f in MHz, time in ns */
+const A0=(p=s)=>p.g*p.r,fc=(p=s)=>1000/(2*PI*p.r*p.c),fu=(p=s)=>p.g*1000/(2*PI*p.c),mag=(f,p=s)=>A0(p)/Math.hypot(1,f/fc(p)),f2=f=>f>=999.5?(f/1000).toFixed(2)+' GHz':f>=99.5?Math.round(f)+' MHz':f.toFixed(1)+' MHz',N=x=>x<9.95?x.toFixed(1):Math.round(x);
+const K={rate:.22,sliders:[{id:'G',k:'g',f:fG},{id:'R',k:'r',f:fR},{id:'C',k:'c',f:x=>x.toFixed(2)+' pF'}],
+  live(){const a=A0();return a<1.5?'Very fast, but there is almost no gain left.':fc()<8?'High gain, but slow: the output takes a long time to charge C<sub>L</sub>.':a>=10&&fc()>=50?'Both high gain and high speed. That took plenty of g<sub>m</sub> for this C<sub>L</sub>.':'Change R<sub>D</sub>: the corner slides along the same slope, and the product stays fixed.'},
+  nums(){$('nA').innerHTML=`${N(A0())} × ${f2(fc())} = ${f2(fu())}`;$('nB').innerHTML=`Settles to ${Math.round(A0()*10)} mV <small>τ = R<sub>D</sub>C<sub>L</sub> = ${(s.r*s.c).toFixed(1)} ns</small>`},
+  plots(){
+    const c=chart('pA');if(c.ok){const p=c.panel(28,c.H-74,{x:[0,4],y:[-1,2.15],xt:[[0,'1 MHz'],[1,'10'],[2,'100'],[3,'1 GHz'],[4,'10']],yt:[[-1,.1],[0,1],[1,10],[2,100]],title:'Gain',note:s.old?'dashed: before':''}),L=Math.log10,l=L(fc()),u=L(fu());
+      if(s.old)p.curve(x=>L(mag(10**x,s.old)),DASH);
+      if(s.chal){p.box(0,-1,L(50),L(10/Math.SQRT2),'fill="var(--field)" opacity=".55"');p.text(.06,-.5,'clear this box',INKT)}
+      p.curve(x=>L(mag(10**x)),undefined,0,4,160);p.seg(l,-1,l,L(A0()/Math.SQRT2),'stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 4"');p.dot(l,L(A0()/Math.SQRT2),'v',8);p.dot(u,0,'i',8);
+      p.text(l+(l>2.4?-.07:.07),-.85,'f<tspan font-size="11" dy="3">c</tspan><tspan dy="-3"> '+f2(fc())+'</tspan>',`text-anchor="${l>2.4?'end':'start'}" ${INKT}`);p.text(u+(u>2?-.1:.1),u>2?-.28:.14,'gain of 1 at '+f2(fu()),`text-anchor="${u>2?'end':'start'}" style="fill:var(--i);font-weight:600"`);c.done()}
+    const d=chart('pB');if(!d.ok)return;const M=[20,50,100,200,500,1200].find(x=>x>=Math.max(A0(),s.old?A0(s.old):0)*10*1.05)||1200,T=60,y=(t,p=s)=>A0(p)*10*(1-Math.exp(-t/p.r/p.c)),q=d.panel(28,d.H-74,{x:[0,T],y:[0,M],xt:[[0,0],[20,20],[40,40],[60,'60 ns']],yt:[[0,0],[M/2,M/2],[M,M]],title:'Output (mV)',note:'thin: starting slope'});
+    q.seg(0,0,Math.min(T,M/(s.g*10/s.c)),Math.min(M,T*s.g*10/s.c),'stroke="var(--i)" stroke-width="2"');if(s.old)q.curve(t=>y(t,s.old),DASH);q.curve(t=>y(t));const t=(s.ph/2/PI%1)*T;q.dot(t,y(t));d.done();
+  },
+  demo:[{say:'A gain of 10, up to 16 MHz. Beyond that, the capacitor takes the current and the gain falls.',d:6.5,set:{g:1,r:10,c:1,old:null},show:'pA'},
+    {say:'Cut R<sub>D</sub> by five. The gain falls to 2, but the bandwidth is five times larger.',d:8,set:{old:{g:1,r:10,c:1}},to:{r:2}},
+    {say:'In time, both start with the same slope. The low-gain one just stops sooner.',d:7,show:'pB'},
+    {say:'To move the slope itself, raise g<sub>m</sub>. Now the gain grows at the same bandwidth.',d:8,set:{old:{g:1,r:2,c:1}},to:{g:4},show:'pA'},
+    {say:'Or cut C<sub>L</sub>. The bandwidth grows at the same gain.',d:7,set:{old:{g:4,r:2,c:1}},to:{c:.4}}],
+  demoEnd:'Your turn: change one knob at a time and watch the blue dot.',
+  predict:{right:1,steps:[{say:'Gain 5, bandwidth 32 MHz.',d:4,set:{g:1,r:5,c:1,old:null},show:'pA'},{say:'Doubling R<sub>D</sub>. The dashed line is the original.',d:7,set:{old:{g:1,r:5,c:1}},to:{r:10}}],after:'The top moved up, the corner moved in, and the slope stayed put.',why:'Gain doubles and bandwidth halves. Their product, g<sub>m</sub>/(2πC<sub>L</sub>), has no R<sub>D</sub> in it.'},
+  chal:{set:{g:1,r:10,c:.5,old:null},lock:['C'],say:'Use g<sub>m</sub> and R<sub>D</sub>. The load is held at 0.5 pF.',judge(){const a=A0()>=9.995,b=fc()>=49.95,c=s.g<=2.001;return a&&b&&c?`Solved: gain ${N(A0())} up to ${f2(fc())} with g<sub>m</sub> = ${fG(s.g)}. R<sub>D</sub> comes from the bandwidth, then g<sub>m</sub> from the gain.`:`Gain ${N(A0())}${a?', enough':', too low'}. ${f2(fc())}${b?', fast enough':', too slow'}.${c?'':' g<sub>m</sub> is over 2 mS.'}`}}};
+for(const q of K.sliders)$(q.id).addEventListener('input',()=>{s.old=null});
+
+start();
+}
+</script>
+</body>
+</html>

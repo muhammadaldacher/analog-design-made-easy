@@ -23,10 +23,10 @@ For EE undergraduates and new grads. Each lesson covers one basic concept with o
 5. **Common drain**: Follows the input, drives loads ([ready](../lessons/analog/common-drain/))
 6. **Common gate**: Low input resistance, passes current ([ready](../lessons/analog/common-gate/))
 7. **Choosing between the three**: Gain, Rin and Rout side by side ([ready](../lessons/analog/choosing-a-stage/))
-8. **Current sources and mirrors**: Copy a current
-9. **Differential pair**: Amplify the difference, reject the common
-10. **Amplifier bandwidth**: Gain trades against speed
-11. **Op-amp and feedback**: High gain plus feedback makes precise gain
+8. **Current sources and mirrors**: Copy a current ([ready](../lessons/analog/current-mirrors/))
+9. **Differential pair**: Amplify the difference, reject the common ([ready](../lessons/analog/differential-pair/))
+10. **Amplifier bandwidth**: Gain trades against speed ([ready](../lessons/analog/amplifier-bandwidth/))
+11. **Op-amp and feedback**: High gain plus feedback makes precise gain ([ready](../lessons/analog/op-amp-and-feedback/))
 
 ## Basic SerDes and IO
 
