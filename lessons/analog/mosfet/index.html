@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The MOSFET | Analog Design Made Easy</title>
+<meta name="description" content="Interactive lesson: how a gate voltage builds the channel of an NMOS transistor, and how the drain pinches it off.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<style>
+/* Course-wide code: red = voltage (height), blue = current (flow) */
+:root{color-scheme:light dark;--field:light-dark(#ffcf24,#14323b);--bg:light-dark(#fff,#0c1d23);--ink:light-dark(#23262b,#eef3f2);--soft:light-dark(#565b63,#a9bcc0);--line:light-dark(#d5d7da,#2c4a53);--v:light-dark(#c8102e,#ff7f8a);--i:light-dark(#1252d6,#84b2ff);--btn:light-dark(#23262b,#ffcf24);--btnink:light-dark(#fff,#23262b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:clamp(34px,5vw,50px);line-height:1.05;font-weight:700}h2{font-size:25px;line-height:1.15;font-weight:700}
+.band{padding:clamp(20px,3vw,44px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+.m{font-family:"STIX Two Text",Georgia,serif;font-style:italic}.m sub,.m b{font-style:normal;font-weight:400}sub,sup{font-size:.68em;line-height:0}
+.v{color:var(--v)}.i{color:var(--i)}
+button{font:600 16px/1.2 Barlow,'Segoe UI',sans-serif;min-height:44px;padding:10px 18px;border-radius:6px;border:2px solid var(--btn);background:var(--btn);color:var(--btnink);cursor:pointer}
+button.q{background:transparent;color:var(--ink);border-color:currentColor}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--i);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--field);padding-bottom:0}
+.crumb{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;font-weight:500;margin-bottom:14px}.crumb b{font-weight:700}.crumb a{color:inherit;text-underline-offset:3px}
+.head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px 40px;align-items:end}
+.head p{font-size:19px;max-width:56ch;margin-top:8px}
+.eq{font-size:clamp(23px,2.7vw,31px);line-height:1.35}
+@media(max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band top"><div class="in">
+  <div class="crumb"><a href="../../../"><b>Analog Design Made Easy</b></a><span>Basic Analog Design, lesson 1</span></div>
+  <div class="head">
+    <div><h1>The MOSFET</h1><p>A voltage on the gate gathers a thin layer of electrons beneath it. That layer, the channel, connects source to drain.</p></div>
+    <div class="eq m"><span class="v">V<sub>OV</sub></span> = <span class="v">V<sub>GS</sub></span> − V<sub>TH</sub><br><span class="say2">Channel forms: <span class="v">V<sub>OV</sub></span> &gt; <b>0</b><br>Pinches off: <span class="v">V<sub>DS</sub></span> ≥ <span class="v">V<sub>OV</sub></span></span></div>
+  </div>
+</div></header>
+<style>
+.lab{background:var(--field);padding-top:10px}
+.bench{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:stretch}
+#stage{position:relative;height:clamp(330px,46vw,540px);touch-action:pan-y;cursor:grab;overflow:hidden;border-radius:8px}
+#stage canvas{display:block;width:100%;height:100%}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:15px;line-height:1.25;padding:2px 7px;border-radius:4px;background:#fff;color:#23262b;pointer-events:none;box-shadow:0 1px 3px #0004}
+.tag.v{color:#c8102e}.tag.i{color:#1252d6}
+#cap{min-height:52px;font-size:19px;line-height:1.35;font-weight:500;margin:0 0 6px;max-width:70ch}
+.scope{background:var(--bg);border-radius:8px;padding:14px 14px 8px;display:flex;flex-direction:column}
+.scope svg{width:100%;flex:1;min-height:340px;display:block;touch-action:pan-y;cursor:ew-resize}
+.scope svg text{font:500 14px Barlow,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:14px 28px;align-items:center;margin-top:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.ctl label{display:block;font-weight:600}.ctl output{float:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);display:block;cursor:pointer}
+.tau{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.acts{grid-column:1/-1}.scope svg{min-height:300px}}
+</style>
+<style>.say2{font-size:.74em}.ctl{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) 9.2em}@media(max-width:900px){.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}</style>
+<main>
+<section class="band lab" aria-label="Transistor bench"><div class="in">
+  <p id="cap" aria-live="polite"></p>
+  <div class="bench">
+    <div id="stage" tabindex="0" role="img" aria-label="3D cutaway of an NMOS transistor: a gate sits on thin oxide between two n-type regions, the source and the drain, in p-type silicon. The channel appears under the gate as the gate voltage rises. Use the arrow keys to turn the view."></div>
+    <div class="scope"><svg id="plot" role="img" aria-label="Drain current against gate voltage, and against drain voltage"></svg></div>
+  </div>
+  <div class="ctl">
+    <div class="acts"><button id="play"></button><button id="view" class="q"></button></div>
+    <label for="G">Gate voltage V<sub>GS</sub> <output id="oG"></output><input id="G" type="range" min="0" max="1" step="0.01" value="0.8"></label>
+    <label for="D">Drain voltage V<sub>DS</sub> <output id="oD"></output><input id="D" type="range" min="0" max="1" step="0.01" value="0.2"></label>
+    <div class="tau"><span class="m">V<sub>OV</sub></span> = <span id="oV"></span></div>
+  </div>
+</div></section>
+<style>
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 44px}
+.three section{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.opts{display:grid;gap:8px;width:100%}.opts button{text-align:left;font-weight:500}
+.opts button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.say{min-height:3em;font-weight:500}
+@media(max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
+</style>
+<div class="band"><div class="in three">
+  <section><h2>Predict</h2><p>The drain is at 0.5 V and the threshold V<sub>TH</sub> is 0.4 V. You raise the gate from 0 to 0.3 V. What flows?</p>
+    <div class="opts" id="opts"><button class="q" aria-pressed="false">About three quarters of the full current</button><button class="q" aria-pressed="false">Almost nothing</button><button class="q" aria-pressed="false">Full current: the drain pulls electrons across</button></div>
+    <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
+  <section><h2>Watch</h2><p>A short captioned run: the gate builds the channel, then the drain pinches it off.</p>
+    <button id="watch"></button></section>
+  <section><h2>Challenge</h2><p>The drain is stuck at 0.3 V. Find the highest gate voltage that still keeps the channel pinched off.</p>
+    <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
+</div></div>
+<style>
+.why{background:var(--field)}
+details{background:var(--bg);border-radius:8px;padding:6px 22px}summary{font-size:25px;font-weight:700;min-height:52px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:3px}details[open] summary::after{content:"Close"}
+.wg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 44px;padding:4px 0 18px}.wg .m{font-size:21px;line-height:1.7}
+.bars{display:grid;gap:12px;margin-top:18px}.bars div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center;font-size:20px;font-weight:600}
+.bars i{display:block;font-style:normal;background:var(--v);color:var(--bg);padding:7px 12px;border-radius:4px;text-align:right}
+.last{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 56px}.last ul{margin:14px 0 0;padding-left:20px}.last li{margin-bottom:8px}
+@media(max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="band why"><div class="in"><details id="why"><summary>Why doesn't pinch-off stop the current?</summary><div class="wg">
+  <div><p>The channel's voltage climbs from 0 at the source to V<sub>DS</sub> at the drain. The higher it climbs, the less gate voltage is left to hold electrons there, so the channel thins toward the drain.</p><p style="margin-top:12px">At pinch-off the drain end runs out of channel. Raising V<sub>DS</sub> further leaves V<sub>OV</sub> across the channel itself. The extra voltage drops across the small gap, where a strong field sweeps every arriving electron into the drain. Same push along the channel, so about the same current.</p></div>
+  <div class="m">Channel charge at any point:<br>Q ∝ <span class="v">V<sub>GS</sub></span> − V<sub>TH</sub> − <span class="v">V</span>(x)<br>At the source: Q ∝ <span class="v">V<sub>OV</sub></span><br>At the drain: Q ∝ <span class="v">V<sub>OV</sub></span> − <span class="v">V<sub>DS</sub></span><br>Zero at the drain when <span class="v">V<sub>DS</sub></span> = <span class="v">V<sub>OV</sub></span></div>
+</div></details></div></div>
+
+<style>
+.st{display:grid;gap:14px;margin-top:18px}.st div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}.st svg{width:100%;display:block}.st b{display:block;font-size:19px}
+.sym{display:grid;grid-template-columns:130px minmax(0,1fr);gap:20px;align-items:center;margin:14px 0 6px}
+@media(max-width:420px){.st div{grid-template-columns:110px minmax(0,1fr)}}
+</style>
+<div class="band"><div class="in last">
+  <section><h2>Remember three pictures</h2><div class="st" id="st"></div></section>
+  <section><h2>The symbol</h2><div class="sym"><svg viewBox="0 0 130 130" role="img" aria-label="NMOS symbol with gate, drain and source" fill="none" stroke="currentColor" stroke-width="4"><path d="M8 65H46M46 40V90M58 34V96M58 42H88V12M58 88H88V118"/><path d="M70 81l13 7-13 7z" fill="currentColor" stroke-width="1"/><g stroke="none" fill="currentColor" font-size="17" font-weight="600" font-family="Barlow,sans-serif"><text x="8" y="56">G</text><text x="98" y="24">D</text><text x="98" y="118">S</text></g><path d="M112 44V80" stroke="var(--i)"/><path d="M105 76h14l-7 13z" fill="var(--i)" stroke="none"/></svg><p>Gate, drain, source. Current I<sub>D</sub> runs from drain to source, opposite to the electrons. The gate itself draws no steady current, because the oxide insulates it.</p></div>
+  <h2 style="margin-top:20px">Where you'll meet it again</h2><ul><li>Common source: a small wiggle on the gate steers the current.</li><li>Current sources: a pinched-off transistor holds its current steady.</li></ul>
+  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal long-channel NMOS, body tied to source, V<sub>TH</sub> = 0.4 V, µC<sub>ox</sub>W/L = 2 mA/V². It ignores the tiny current below threshold and the slight rise after pinch-off. The layers are not to scale. A PMOS works the same way with every sign flipped.</p></section>
+</div></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* ---------- model: ideal long-channel NMOS. Volts and microamps ---------- */
+const VT=.4,K=2000;
+const s={g:.8,d:.2,run:!still,flat:false,chal:false};
+const ID=(g,d)=>{const o=g-VT;if(o<=1e-9)return 0;const v=Math.min(d,o);return K*(o*v-v*v/2)};
+const off=()=>s.g-VT<=1e-9,pinched=()=>!off()&&s.d>=s.g-VT-1e-9;
+/* channel along x (0 source, 1 drain): a, b are the charges at its two ends, xp is where it ends */
+function chan(){const a=Math.max(0,s.g-VT),v=Math.min(s.d,a),b=a-v,xp=pinched()?1-.2*Math.sqrt(Math.max(0,s.d-a)):1;
+  return{a,b,xp,q:x=>x>=xp?(pinched()?0:b):Math.sqrt(Math.max(0,a*a-(a*a-b*b)*x/xp))}}
+let dirty=true,script=null,caption='',phase=0;
+const f2=x=>x.toFixed(2)+' V',fI=i=>i<.5?'0 µA':Math.round(i)+' µA';
+function say(x){if(x!==caption){caption=x;$('cap').textContent=x}}
+function sync(){
+  $('G').value=s.g;$('D').value=s.d;$('D').disabled=s.chal;$('oG').textContent=f2(s.g);$('oD').textContent=f2(s.d);
+  const o=Math.round((s.g-VT)*100)/100;$('oV').textContent=(o<0?'−':'')+f2(Math.abs(o));
+  $('play').textContent=s.run?'Pause electrons':'Run electrons';$('view').textContent=s.flat?'3D cutaway':'Flat cross-section';
+  $('watch').textContent=script&&script.demo?'Stop the demonstration':'Watch the demonstration';dirty=true;
+}
+function live(){
+  if(s.g<.02)return'No gate voltage: p-type silicon separates source and drain, so nothing flows.';
+  if(off())return'Below threshold: the gate pushes holes away, but too few electrons gather to form a channel.';
+  if(s.d<.005)return'The channel is there, but with no drain voltage nothing pulls the electrons along.';
+  if(pinched())return'Pinched off: the channel ends just before the drain. More drain voltage barely changes the current.';
+  return s.d<.35*(s.g-VT)?'The channel links source and drain. For now it behaves like a resistor set by the gate.':'The channel is thinner at the drain end, because less gate voltage is left there.';
+}
+/* ---------- scripted runs: g and d move from the last value to the given one ---------- */
+function play(steps,opt={}){script={steps,n:0,p:0,...opt};s.run=true;enter();sync()}
+function enter(){const k=script.steps[script.n];if(k.set)Object.assign(s,k.set);k.g0=s.g;k.d0=s.d;say(k.say);sync()}
+function stepScript(dt){
+  const k=script.steps[script.n];script.p+=dt/k.t;const q=Math.min(1,script.p);
+  s.g=k.g0+((k.g??k.g0)-k.g0)*q;s.d=k.d0+((k.d??k.d0)-k.d0)*q;
+  if(q===1){script.p=0;if(++script.n<script.steps.length)enter();else{const e=script.end;script=null;s.g=Math.round(s.g*100)/100;s.d=Math.round(s.d*100)/100;if(still)s.run=false;if(e)e()}}
+  sync();
+}
+const see=()=>{if(innerWidth<900||$('stage').getBoundingClientRect().top<0)$('cap').scrollIntoView({behavior:still?'auto':'smooth'})};
+$('watch').onclick=()=>{
+  if(script&&script.demo){script=null;say(live());sync();return}
+  endChal();see();
+  play([
+    {say:'Gate at 0 V. Source and drain are two n-type islands with p-type silicon between them. No path.',set:{g:0,d:.1},t:4.5},
+    {say:'Raise the gate. Its positive voltage pushes the holes away and leaves an empty region behind.',g:.4,t:5},
+    {say:'Past the 0.4 V threshold, electrons gather under the oxide: a channel. More gate voltage, more electrons.',g:.8,t:5.5},
+    {say:'A small drain voltage pulls them from source to drain. Current points the other way.',t:4.5},
+    {say:'Raise the drain. Current grows, but the channel thins at the drain end.',d:.4,t:5.5},
+    {say:'At 0.4 V the drain has caught up with the overdrive, 0.8 − 0.4. The channel pinches off.',t:4.5},
+    {say:'Beyond that the current holds steady: electrons are swept across the small gap.',d:1,t:6}
+  ],{demo:true,end:()=>say('Your turn: move the gate and drain, or drag along the plots.')});
+};
+$('opts').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const n=[...$('opts').children].indexOf(b);
+  [...$('opts').children].forEach(x=>x.setAttribute('aria-pressed',x===b));endChal();$('psay').textContent='Testing with the drain at 0.5 V.';see();
+  play([{say:'Gate from 0 to 0.3 V. Holes move away, but no channel forms.',set:{g:0,d:.5},g:.3,t:4},{say:'Still 0.3 V: the drain alone can\'t pull electrons across without a channel.',t:3},{say:'Now past the threshold to 0.7 V. The channel forms and current flows.',g:.7,t:4}],
+    {end:()=>{say('Below 0.4 V: almost nothing. Above it: the gate sets the current.');$('psay').textContent=(n===1?'Right. ':'Not quite: almost nothing flows. ')+'Until the gate passes the threshold there is no channel, so the drain voltage has nothing to work with.'}});
+};
+function endChal(){if(s.chal){s.chal=false;$('csay').textContent='';$('chal').textContent='Start the challenge'}}
+function judge(){
+  const o=Math.round((s.g-VT)*100);
+  $('csay').textContent=o<=0?'No channel yet. Raise the gate past 0.4 V.':o<30?`Pinched off at ${f2(s.g)}, but you can go higher.`:o>30?`At ${f2(s.g)} the channel reaches all the way to the drain. Come back down.`:'Solved: 0.70 V. The overdrive is then 0.3 V, the same as the drain voltage. Amplifier designers call the spare drain voltage headroom.';
+}
+$('chal').onclick=()=>{script=null;if(s.chal)endChal();else{s.chal=true;s.g=.5;s.d=.3;$('chal').textContent='End the challenge';judge();see()}say(live());sync()};
+for(const[id,k]of[['G','g'],['D','d']])$(id).addEventListener('input',()=>{script=null;s[k]=+$(id).value;if(s.chal)judge();say(live());sync()});
+$('play').onclick=()=>{s.run=!s.run;sync()};
+$('view').onclick=()=>{s.flat=!s.flat;sync()};
+/* ---------- plots ---------- */
+let geo=null;
+function plot(){
+  const el=$('plot'),W=el.clientWidth,H=el.clientHeight;if(!W)return;
+  const L=44,Rr=14,top=28,gap=78,h=(H-top-gap-42)/2,w=W-L-Rr,X=v=>L+v*w,M=400,b=top+h+gap,Y=(o,i)=>o+h-i/M*h;geo={L,w,mid:top+h+gap/2};
+  const path=(f,o)=>{let d='';for(let k=0;k<=100;k++)d+=(k?'L':'M')+X(k/100).toFixed(1)+' '+Y(o,f(k/100)).toFixed(1);return d};
+  const ln=(x1,a,x2,c,col,e='')=>`<path d="M${x1} ${a}L${x2} ${c}" stroke="${col}" fill="none" ${e}/>`;let o='';
+  for(const t of[top,b]){for(const g of[0,200,400])o+=ln(L,Y(t,g),W-Rr,Y(t,g),'var(--line)')+`<text x="${L-7}" y="${Y(t,g)+5}" text-anchor="end">${g}</text>`;
+    for(const v of[0,.5,1])o+=`<text x="${X(v)}" y="${t+h+18}" text-anchor="${v===1?'end':'middle'}">${v}</text>`;
+    o+=`<text x="${X(.75)}" y="${t+h+18}" text-anchor="middle" style="fill:var(--v);font-weight:600">${t===top?'V_GS':'V_DS'} (V)</text>`.replace(/V_(\w+)/,'V<tspan font-size="11" dy="3">$1</tspan><tspan dy="-3"> </tspan>')}
+  o+=`<text x="${L}" y="17" style="fill:var(--i);font-weight:700">Current (µA) as the gate rises</text><text x="${L}" y="${b-11}" style="fill:var(--i);font-weight:700">Current (µA) as the drain rises</text>`;
+  o+=ln(X(VT),top,X(VT),top+h,'var(--soft)','stroke-dasharray="2 4"')+`<text x="${X(VT)-6}" y="${top+16}" text-anchor="end">threshold</text>`;
+  const ov=s.g-VT;if(ov>.005&&!s.chal)o+=ln(X(ov),b,X(ov),b+h,'var(--soft)','stroke-dasharray="2 4"')+`<text x="${X(ov)+6}" y="${b+16}">pinch-off</text>`;
+  const i=ID(s.g,s.d);
+  o+=`<path d="${path(v=>ID(v,s.d),top)}" stroke="var(--i)" stroke-width="3.5" fill="none"/><path d="${path(v=>ID(s.g,v),b)}" stroke="var(--i)" stroke-width="3.5" fill="none"/><circle cx="${X(s.g)}" cy="${Y(top,i)}" r="8" fill="var(--v)"/><circle cx="${X(s.d)}" cy="${Y(b,i)}" r="8" fill="var(--v)"/>`;
+  el.innerHTML=o;
+}
+let scrub=null;
+const sc=e=>{const r=$('plot').getBoundingClientRect(),v=Math.round(Math.max(0,Math.min(1,(e.clientX-r.left-geo.L)/geo.w))*100)/100;if(scrub==='d'&&s.chal)return;script=null;s[scrub]=v;if(s.chal)judge();say(live());sync()};
+$('plot').addEventListener('pointerdown',e=>{scrub=e.clientY-$('plot').getBoundingClientRect().top<geo.mid?'g':'d';$('plot').setPointerCapture(e.pointerId);sc(e)});
+$('plot').addEventListener('pointermove',e=>{if(scrub)sc(e)});
+for(const x of['pointerup','pointercancel'])$('plot').addEventListener(x,()=>scrub=null);
+/* ---------- three pictures ---------- */
+$('st').innerHTML=[['V<sub>GS</sub> &lt; V<sub>TH</sub>','No channel. Off.',''],['V<sub>DS</sub> &lt; V<sub>OV</sub>','The channel reaches the drain. Acts like a resistor.','M46 27H104V31L46 40Z'],['V<sub>DS</sub> ≥ V<sub>OV</sub>','Pinched off. Acts like a current source.','M46 27H96L46 40Z']]
+ .map(([a,b,p])=>`<div><svg viewBox="0 0 150 72" aria-hidden="true"><path d="M2 27H148V70H2Z" fill="#e4e1da"/><path d="M10 27H46V46H10ZM104 27H140V46H104Z" fill="#a9c4f5"/><path d="M44 21H106V27H44Z" fill="#fff" stroke="#8f98a0"/><path d="M44 5H106V21H44Z" fill="${p?'#c8102e':'#343941'}"/><path d="${p||'M0 0'}" fill="#1252d6"/></svg><p><b>${a}</b>${b}</p></div>`).join('');
+
+/* ---------- 3D cutaway ---------- */
+let draw3=()=>{},onscreen=true;
+try{
+  const st=$('stage'),V=(x,y,z)=>new THREE.Vector3(x,y,z),C=c=>new THREE.Color(c),INK=C('#343941'),RED=C('#d3122f'),SI=C('#e4e1da'),NW=C('#a9c4f5'),CH=C('#5d92ee');
+  const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(2,devicePixelRatio));st.append(ren.domElement);
+  const sce=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,100);
+  const XE=5,D=3,ZF=2.2,ZB=-2.2,XI=1.6,XO=4.4,WD=1.05;                    // block half-width, depth, front, back, well edges, well depth
+  const bas=(c,o={})=>new THREE.MeshBasicMaterial({color:c,...o});
+  function box(x0,x1,y0,y1,z0,z1,c,side=.86){                              // light from above: top full, sides darker
+    const cs=[side*.95,side*.95,1,.7,side,side],mats=cs.map(k=>bas(C(c).multiplyScalar(k)));
+    const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),mats);m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);
+    m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:'#23262b'})));m.userData=c2=>mats.forEach((q,k)=>q.color.copy(c2).multiplyScalar(cs[k]));sce.add(m);return m}
+  box(-XE,XE,-D,0,ZB,ZF,'#e4e1da');
+  const top=(x0,x1,z0,z1,c,y)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),bas(c));m.rotation.x=-Math.PI/2;m.position.set((x0+x1)/2,y,(z0+z1)/2);sce.add(m)};
+  top(-XO,-XI,ZB,ZF,NW,.008);top(XI,XO,ZB,ZF,NW,.008);
+  /* gate stack, cut back so the channel shows in front of it */
+  box(-XI-.12,XI+.12,.012,.26,ZB,.85,'#ffffff',.93);const gate=box(-XI-.12,XI+.12,.26,1,ZB,.45,'#343941',.8);
+  const cS=box(-3.55,-2.45,.012,.4,ZB+.3,.2,'#343941',.8),cD=box(2.45,3.55,.012,.4,ZB+.3,.2,'#343941',.8);
+  const pin=(x,y)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,1.5,12),bas('#343941'));m.position.set(x,y+.75,-1);sce.add(m);return m},pS=pin(-3,.4),pG=pin(0,1),pD=pin(3,.4);
+  /* cast shadow */
+  const sh=document.createElement('canvas');sh.width=256;sh.height=128;const sg=sh.getContext('2d');sg.filter='blur(9px)';sg.fillStyle='#0009';sg.fillRect(24,24,208,80);
+  const shm=new THREE.Mesh(new THREE.PlaneGeometry(12.6,7.4),bas('#fff',{map:new THREE.CanvasTexture(sh),transparent:true,opacity:.5,depthWrite:false}));shm.rotation.x=-Math.PI/2;shm.position.set(.2,-D-.02,.35);sce.add(shm);
+  /* cut face, painted as a 2D cross-section */
+  const U=180,cv=document.createElement('canvas');cv.width=XE*2*U;cv.height=D*U;const c=cv.getContext('2d'),tex=new THREE.CanvasTexture(cv);tex.anisotropy=8;tex.minFilter=THREE.LinearFilter;
+  const face=new THREE.Mesh(new THREE.PlaneGeometry(XE*2,D),bas('#fff',{map:tex}));face.position.set(0,-D/2,ZF+.006);sce.add(face);
+  const px=x=>(x+XE)*U,py=d=>d*U,TH=1.15;                                   // TH: drawn channel depth per volt, exaggerated
+  const holes=[];for(let r=0;r<6;r++)for(let k=0;k<17;k++)holes.push([-4.75+k*.59+(r%2)*.29+Math.sin(k*7+r*3)*.07,.25+r*.47+Math.cos(k*5+r)*.06]);
+  const depth=(x,ch)=>{                                                    // edge of the region emptied of holes
+    const u=(x+XI)/(2*XI),wS=.2,wD=.2*Math.sqrt(1+3*s.d);let d=0;
+    if(u>0&&u<1){const vx=off()?0:u<ch.xp?ch.a-ch.q(u):ch.a+(s.d-ch.a)*(u-ch.xp)/(1-ch.xp);d=.62*Math.sqrt(Math.min(1,s.g/VT)+1.2*vx)}
+    for(const[a,b,w]of[[-XO,-XI,wS],[XI,XO,wD]]){const e=x<a?a-x:x>b?x-b:0;if(e<w)d=Math.max(d,WD+Math.sqrt(w*w-e*e))}return d};
+  function paint(ch){
+    c.fillStyle='#e4e1da';c.fillRect(0,0,cv.width,cv.height);
+    const N=300,xs=k=>-XE+2*XE*k/N;c.beginPath();c.moveTo(0,0);for(let k=0;k<=N;k++)c.lineTo(px(xs(k)),py(depth(xs(k),ch)));c.lineTo(cv.width,0);c.fillStyle='#f8f7f4';c.fill();
+    c.setLineDash([12,9]);c.strokeStyle='#8d8a83';c.lineWidth=3;c.beginPath();for(let k=0;k<=N;k++)c[k?'lineTo':'moveTo'](px(xs(k)),py(depth(xs(k),ch)));c.stroke();c.setLineDash([]);
+    c.lineWidth=3;c.strokeStyle='#85817a';for(const[x,y]of holes){const d=depth(x,ch),q=d+(d?.13:0)+y*(D-d-.13)/D;if(q>D-.1||(Math.abs(x+3.4)<.95&&Math.abs(q-2.35)<.27))continue;c.beginPath();c.arc(px(x),py(q),11,0,7);c.moveTo(px(x)-6,py(q));c.lineTo(px(x)+6,py(q));c.moveTo(px(x),py(q)-6);c.lineTo(px(x),py(q)+6);c.stroke()}
+    for(const a of[-XO,XI]){c.fillStyle='#a9c4f5';c.strokeStyle='#23262b';c.lineWidth=4;const x=px(a),w=(XO-XI)*U,h=WD*U,r=46;c.beginPath();c.moveTo(x,0);c.lineTo(x,h-r);c.quadraticCurveTo(x,h,x+r,h);c.lineTo(x+w-r,h);c.quadraticCurveTo(x+w,h,x+w,h-r);c.lineTo(x+w,0);c.fill();c.stroke()}
+    if(ch.a>0){c.beginPath();c.moveTo(px(-XI),0);for(let k=0;k<=80;k++){const u=ch.xp*k/80;c.lineTo(px(-XI+2*XI*u),py(TH*(k===80&&pinched()?0:ch.q(Math.min(u,ch.xp-1e-6)))))}c.lineTo(px(-XI+2*XI*ch.xp),0);c.fillStyle='#5d92ee';c.fill()}
+    c.fillStyle='#23262b';c.textAlign='center';c.font='600 46px Barlow,sans-serif';c.fillText('n-type',px(-3),py(.72));c.fillText('n-type',px(3),py(.72));
+    c.font='500 42px Barlow,sans-serif';const t='p-type silicon';c.fillStyle='#4b4a46';c.fillText(t,px(-3.4),py(2.42));tex.needsUpdate=true;
+  }
+  /* channel seen from above */
+  const NC=60,cg=new THREE.BufferGeometry(),pos=new Float32Array((NC+1)*6),col=new Float32Array((NC+1)*6),idx=[];for(let k=0;k<NC;k++){const a=k*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
+  cg.setAttribute('position',new THREE.BufferAttribute(pos,3));cg.setAttribute('color',new THREE.BufferAttribute(col,3));cg.setIndex(idx);
+  const cm=new THREE.Mesh(cg,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));cm.frustumCulled=false;sce.add(cm);const tc=C('#fff');
+  /* electrons: evenly spaced in charge, so they crowd where the channel is thick and speed up where it thins */
+  const LN=[1.08,1.38,1.68,1.98],G=.2,MAX=420,em=new THREE.InstancedMesh(new THREE.SphereGeometry(.085,10,8),bas('#0d3fae'),MAX),M4=new THREE.Matrix4();em.frustumCulled=false;sce.add(em);
+  const WL=XO-XI-.2;
+  function electrons(ch){
+    let n=0;const put=(x,z)=>{if(n<MAX){if(s.flat){const l=LN.indexOf(z),t=(x+XI)/(2*XI);M4.setPosition(x,t>0&&t<1?-TH*ch.q(t)*(l+.5)/4-.03:-.12-l*.11,ZF+.05)}else M4.setPosition(x,.06,z);em.setMatrixAt(n++,M4)}},ln=2*XI,open=!off();
+    const a=ch.a,b=ch.b,aa=a*a-b*b,Lc=ln*ch.xp,tot=!open?0:aa<1e-6?a*Lc:(a*a*a-b*b*b)/(1.5*aa)*Lc,gapQ=pinched()?.03*ln*(1-ch.xp)+.004:0,qw=.62,cw=qw*WL;
+    LN.forEach((z,l)=>{const end=cw*2+tot+gapQ,N=Math.floor(end/G),g=end/N;for(let k=0;k<N;k++){let q=(k*g+((phase+l*.37*g)%g));
+      if(q<cw){put(-XI-WL+q/qw,z);continue}q-=cw;
+      if(q<tot){const u=aa<1e-6?q/(a*Lc):(a*a-Math.pow(Math.max(0,a*a*a-1.5*aa*q/Lc),2/3))/aa;put(-XI+Lc*Math.min(1,u),z);continue}q-=tot;
+      if(q<gapQ){put(-XI+Lc+(ln-Lc)*q/gapQ,z);continue}q-=gapQ;put(XI+q/qw,z)}});
+    em.count=n;em.instanceMatrix.needsUpdate=true;
+  }
+  /* labels */
+  const tag=k=>{const e=document.createElement('span');e.className='tag '+k;st.append(e);return e},tg={s:tag('v'),g:tag('v'),d:tag('v'),i:tag('i'),c:tag(''),o:tag('')};tg.s.textContent='Source 0 V';tg.o.textContent='oxide';
+  let W=1,Hh=1;
+  const put=(e,p,ax=.5,ay=.5)=>{p.project(cam);const w=e.offsetWidth,h=e.offsetHeight,x=Math.max(2,Math.min(W-w-2,(p.x+1)/2*W-w*ax)),y=Math.max(2,Math.min(Hh-h-2,(1-p.y)/2*Hh-h*ay));e.style.transform=`translate(${x}px,${y}px)`};
+  const eye={yaw:.3,pit:.52},want={yaw:.3,pit:.52};
+  const size=()=>{W=st.clientWidth;Hh=st.clientHeight;ren.setSize(W,Hh,false);cam.aspect=W/Hh;dirty=true};const ro3=new ResizeObserver(size);ro3.observe(st);size();
+  let drag=null;const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+  st.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,...want};st.setPointerCapture(e.pointerId)});
+  st.addEventListener('pointermove',e=>{if(!drag||s.flat)return;want.yaw=cl(drag.yaw-(e.clientX-drag.x)*.006,-.9,.9);if(e.pointerType==='mouse')want.pit=cl(drag.pit+(e.clientY-drag.y)*.005,.08,1.2);dirty=true});
+  for(const x of['pointerup','pointercancel'])st.addEventListener(x,()=>drag=null);
+  st.addEventListener('keydown',e=>{const k={ArrowLeft:['yaw',-.12],ArrowRight:['yaw',.12],ArrowUp:['pit',.1],ArrowDown:['pit',-.1]}[e.key];if(!k)return;e.preventDefault();want[k[0]]=k[0]==='yaw'?cl(want.yaw+k[1],-.9,.9):cl(want.pit+k[1],.08,1.2);dirty=true});
+  const ease=(o,k,to,r)=>{const x=to-o[k];if(Math.abs(x)<.002){o[k]=to;return}o[k]+=x*r;dirty=true};
+  const io=new IntersectionObserver(e=>{onscreen=e[e.length-1].isIntersecting});io.observe(st);
+  if(document.fonts)document.fonts.ready.then(()=>{key='';dirty=true});
+  let key='';
+  draw3=dt=>{
+    const r=still?1:1-Math.exp(-dt*7);ease(eye,'yaw',s.flat?0:want.yaw,r);ease(eye,'pit',s.flat?.02:want.pit,r);
+    const ch=chan(),i=ID(s.g,s.d);
+    if(key!==s.g+'|'+s.d){key=s.g+'|'+s.d;paint(ch);
+      const gc=INK.clone().lerp(RED,s.g),dc=INK.clone().lerp(RED,s.d);gate.userData(gc);pG.material.color.copy(gc);cD.userData(dc);pD.material.color.copy(dc);
+      for(let k=0;k<=NC;k++){const u=k/NC,x=-XI+2*XI*u;pos.set([x,.01,.85,x,.01,ZF],k*6);tc.copy(SI).lerp(CH,Math.min(1,Math.pow(ch.q(u)/.6,.55)));col.set([tc.r,tc.g,tc.b,tc.r,tc.g,tc.b],k*6)}
+      cg.attributes.position.needsUpdate=cg.attributes.color.needsUpdate=true}
+    electrons(ch);
+    const A=W/Hh,Ds=18.2*(A<1.4?Math.pow(1.4/A,.95):1),cy=-.55;
+    cam.position.set(Math.sin(eye.yaw)*Math.cos(eye.pit)*Ds,cy+Math.sin(eye.pit)*Ds,Math.cos(eye.yaw)*Math.cos(eye.pit)*Ds);cam.lookAt(0,cy,0);cam.updateMatrixWorld();cam.updateProjectionMatrix();ren.render(sce,cam);
+    const sm=W<520;tg.s.textContent=(sm?'S':'Source')+' 0 V';tg.g.textContent=(sm?'G ':'Gate ')+f2(s.g);tg.d.textContent=(sm?'D ':'Drain ')+f2(s.d);tg.i.innerHTML=i<.5?'no current':'I<sub>D</sub> = '+fI(i)+' ←';
+    tg.c.textContent=off()?'no channel':pinched()?'pinched off':'channel';
+    put(tg.s,V(-3,1.9,-1),.5,1);put(tg.g,V(0,2.5,-1),.5,1);put(tg.d,V(3,1.9,-1),.5,1);put(tg.i,V(3,-1.75,ZF));
+    put(tg.c,V(off()?0:pinched()?-XI+2*XI*ch.xp:-.2,-.95,ZF),.5,.2);tg.o.style.display=s.flat||W<520?'none':'';put(tg.o,V(XI+.2,.14,.85),-.05,.5);
+  };
+}catch(e){$('stage').innerHTML='<p style="padding:24px;font-weight:600">The 3D transistor needs WebGL, which is off in this browser. The plots, sliders and challenge still work.</p>';console.warn(e)}
+/* ---------- loop: electrons keep it moving only while they flow and are on screen ---------- */
+let last=0,plotKey='';
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000||0);last=now;if(script)stepScript(dt);
+  if(s.run&&onscreen){const i=ID(s.g,s.d);if(i>.5){phase+=dt*i/260;dirty=true}}
+  if(dirty){dirty=false;const k=[s.g,s.d,s.chal,$('plot').clientWidth,$('plot').clientHeight].join();if(k!==plotKey){plotKey=k;plot()}draw3(dt)}
+  requestAnimationFrame(frame);
+}
+const rop=new ResizeObserver(()=>dirty=true);rop.observe($('plot'));
+say(live());sync();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

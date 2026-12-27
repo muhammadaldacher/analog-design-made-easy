@@ -18,7 +18,7 @@ For EE undergraduates and new grads. Each lesson covers one basic concept with o
 
 ## Basic Analog Design
 
-1. **The MOSFET**: Gate voltage controls a channel
+1. **The MOSFET**: Gate voltage controls a channel ([ready](../lessons/analog/mosfet/))
 2. **Modes of operation**: Cutoff, triode, saturation
 3. **I-V curves**: The square law, and where you sit on it
 4. **Small signal**: gm and ro are local slopes
