@@ -18,11 +18,11 @@ For EE undergraduates and new grads. Each lesson covers one basic concept with o
 
 1. **The MOSFET**: Gate voltage controls a channel ([ready](../lessons/analog/mosfet/))
 2. **Modes and I-V curves**: Cutoff, triode, saturation and the square law ([ready](../lessons/analog/modes-and-iv-curves/))
-3. **Small signal**: gm and ro are local slopes
-4. **Common source**: Voltage gain, inverted
-5. **Common drain**: Follows the input, drives loads
-6. **Common gate**: Low input resistance, passes current
-7. **Choosing between the three**: Gain, Rin and Rout side by side
+3. **Small signal**: gm and ro are local slopes ([ready](../lessons/analog/small-signal/))
+4. **Common source**: Voltage gain, inverted ([ready](../lessons/analog/common-source/))
+5. **Common drain**: Follows the input, drives loads ([ready](../lessons/analog/common-drain/))
+6. **Common gate**: Low input resistance, passes current ([ready](../lessons/analog/common-gate/))
+7. **Choosing between the three**: Gain, Rin and Rout side by side ([ready](../lessons/analog/choosing-a-stage/))
 8. **Current sources and mirrors**: Copy a current
 9. **Differential pair**: Amplify the difference, reject the common
 10. **Amplifier bandwidth**: Gain trades against speed
