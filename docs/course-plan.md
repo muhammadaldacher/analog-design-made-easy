@@ -7,7 +7,7 @@ For EE undergraduates and new grads. Each lesson covers one basic concept with o
 1. **Voltage, current, resistance**: V = IR ([ready](../lessons/basic-ee/voltage-current-resistance/))
 2. **Series and parallel**: Share the voltage, or share the current ([ready](../lessons/basic-ee/series-and-parallel/))
 3. **KCL and KVL**: Count at a node, walk around a loop ([ready](../lessons/basic-ee/kcl-and-kvl/))
-4. **Thevenin and loading**: Any linear source is a voltage source plus a resistor
+4. **Thevenin and loading**: Any linear source is a voltage source plus a resistor ([ready](../lessons/basic-ee/thevenin-and-loading/))
 5. **Capacitors**: Voltage can't jump
 6. **Inductors**: Current can't jump
 7. **RC step response**: 63% of the way after one τ ([ready](../lessons/basic-ee/rc-step-response/))
