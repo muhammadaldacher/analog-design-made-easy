@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tx FFE | Analog Design Made Easy</title>
+<meta name="description" content="Interactive lesson: the transmitter subtracts a little of each bit from the next, so slow bits are sent smaller and the eye opens.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<style>
+/* Course-wide code: red = voltage (height), blue = current (flow) */
+:root{color-scheme:light dark;--field:light-dark(#ffcf24,#14323b);--bg:light-dark(#fff,#0c1d23);--ink:light-dark(#23262b,#eef3f2);--soft:light-dark(#565b63,#a9bcc0);--line:light-dark(#d5d7da,#2c4a53);--v:light-dark(#c8102e,#ff7f8a);--i:light-dark(#1252d6,#84b2ff);--btn:light-dark(#23262b,#ffcf24);--btnink:light-dark(#fff,#23262b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:clamp(34px,5vw,50px);line-height:1.05;font-weight:700}h2{font-size:25px;line-height:1.15;font-weight:700}
+.band{padding:clamp(20px,3vw,44px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+.m{font-family:"STIX Two Text",Georgia,serif;font-style:italic}.m sub,.m b{font-style:normal;font-weight:400}sub,sup{font-size:.68em;line-height:0}
+.v{color:var(--v)}.i{color:var(--i)}
+button{font:600 16px/1.2 Barlow,'Segoe UI',sans-serif;min-height:44px;padding:10px 18px;border-radius:6px;border:2px solid var(--btn);background:var(--btn);color:var(--btnink);cursor:pointer}
+button.q{background:transparent;color:var(--ink);border-color:currentColor}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--i);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--field);padding-bottom:0}
+.crumb{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;font-weight:500;margin-bottom:14px}.crumb b{font-weight:700}.crumb a{color:inherit;text-underline-offset:3px}
+.head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px 40px;align-items:end}
+.head p{font-size:19px;max-width:56ch;margin-top:8px}
+.eq{font-size:clamp(23px,2.7vw,31px);line-height:1.35}
+@media(max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band top"><div class="in">
+  <div class="crumb"><a href="../../../"><b>Analog Design Made Easy</b></a><span>Basic SerDes and IO, lesson 6</span></div>
+  <div class="head">
+    <div><h1>Tx FFE</h1><p>The channel shrinks fast bits more than slow ones. So shrink the slow ones first. The transmitter subtracts a share of the previous bit, and what arrives is even.</p></div>
+    <div class="eq m">out = c<sub>0</sub> b<sub>0</sub> − c<sub>1</sub> b<sub>1</sub><br>c<sub>0</sub> + c<sub>1</sub> = <b>1</b></div>
+  </div>
+</div></header>
+
+<style>
+.lab{background:var(--field);padding-top:10px}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:15px;line-height:1.25;padding:2px 7px;border-radius:4px;background:#fff;color:#23262b;pointer-events:none;box-shadow:0 1px 3px #0004}
+.tag.v{color:#c8102e}.tag.i{color:#1252d6}
+#cap{min-height:52px;font-size:19px;line-height:1.35;font-weight:500;margin:0 0 6px;max-width:70ch}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:14px 28px;align-items:center;margin-top:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.ctl label{display:block;font-weight:600}.ctl output{float:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);display:block;cursor:pointer}
+@media(max-width:900px){.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.acts{grid-column:1/-1}}
+</style>
+<style>
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px}
+.stage{position:relative;height:clamp(260px,27vw,350px);touch-action:pan-y;cursor:grab;overflow:hidden;border-radius:8px}
+.stage canvas{display:block;width:100%;height:100%}
+.tag b{color:#1252d6;font-weight:600}
+.pair+.ctl{grid-template-columns:auto repeat(2,minmax(0,1fr));gap:10px 28px;margin:8px 0 18px}
+.acts [aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}.acts #play{margin-left:10px}
+.card{background:var(--bg);border-radius:8px;padding:14px 18px 12px;font-variant-numeric:tabular-nums}
+.live{font-size:clamp(17px,1.5vw,20px);font-weight:600;margin-bottom:4px}
+.plot{display:block;width:100%;height:270px}
+.plot text{font:500 14px Barlow,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.duo{border-collapse:collapse;width:100%;margin-top:12px}.duo th,.duo td{text-align:left;padding:9px 12px 9px 0;border-top:1px solid var(--line);vertical-align:top}.duo thead th{border:0}.duo tbody th{font-weight:500;color:var(--soft)}
+@media(max-width:1000px){.pair+.ctl{grid-template-columns:repeat(2,minmax(0,1fr))}.pair+.ctl .acts{grid-column:1/-1}}
+@media(max-width:760px){.pair h2{font-size:21px}.pair{grid-template-columns:minmax(0,1fr)}.pair+.ctl{gap:4px 20px}.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.acts button{padding:8px 4px;font-size:15px}.acts #play{display:none}}
+/* stacked circuits: keep the caption and the controls in view */
+@media(max-width:760px) and (min-height:640px){#cap{position:sticky;top:0;z-index:2;background:var(--field);padding:8px 0;font-size:17px}.pair+.ctl{position:sticky;bottom:0;z-index:2;background:var(--field);padding:8px 0}.pair>section{scroll-margin-top:96px}}
+</style>
+<style>
+.pair+.ctl{grid-template-columns:auto repeat(2,minmax(0,1fr));margin-bottom:0}.acts #play{margin-left:0}
+.stage{height:clamp(330px,36vw,470px)}.plot{height:clamp(330px,33vw,430px)}.live small{font-size:16px;font-weight:500;color:var(--soft)}
+@media(max-width:1000px){.pair+.ctl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.pair+.ctl{gap:4px 14px}.ctl output{float:none;display:block}.acts{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}.acts #play{display:block}.stage{height:300px}.plot{height:350px}}
+.opts[hidden]{display:none}
+
+</style>
+<main>
+<section class="band lab" aria-label="Tx FFE bench"><div class="in">
+  <p id="cap" aria-live="polite"></p><span id="clr" hidden></span>
+  <div class="pair">
+    <section class="card"><h2>What is sent</h2><div class="live" id="nA"></div><svg class="plot" id="pA" role="img" aria-label="Transmitted wave with and without the FFE"></svg></section>
+    <section class="card"><h2>What arrives</h2><div class="live" id="nB"></div><canvas class="plot" id="ey" role="img" aria-label="Eye diagram at the receiver"></canvas></section>
+  </div>
+  <div class="ctl">
+    <style>.pair+.ctl{grid-template-columns:repeat(2,minmax(0,1fr))}</style>
+    <label for="P">Share subtracted, c<sub>1</sub> <output id="oP"></output><input id="P" type="range" min="0" max="0.45" step="0.01"></label>
+    <label for="L">Channel loss <output id="oL"></output><input id="L" type="range" min="0" max="20" step="0.5"></label>
+  </div>
+</div></section>
+
+<style>
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 44px}
+.three section{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.opts{display:grid;gap:8px;width:100%}.opts button{text-align:left;font-weight:500}
+.opts button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.say{min-height:3em;font-weight:500}
+@media(max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
+</style>
+<div class="band"><div class="in three">
+  <section><h2>Predict</h2><p>The transmitter has a fixed maximum swing. You turn the FFE up. What happens to a long run of 1s as it leaves the chip?</p>
+    <div class="opts" id="opts"><button class="q" aria-pressed="false">It gets taller</button><button class="q" aria-pressed="false">It gets smaller</button><button class="q" aria-pressed="false">It stays the same</button></div>
+    <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
+  <section><h2>Watch</h2><p>A short captioned run: a closing eye, the right amount of FFE, then too much.</p>
+    <button id="watch">Watch the demonstration</button></section>
+  <section><h2>Challenge</h2><p>With 12 dB of loss, open the eye to at least 235 mV.</p>
+    <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
+</div></div>
+
+<style>
+.why{background:var(--field)}
+details{background:var(--bg);border-radius:8px;padding:6px 22px}summary{font-size:25px;font-weight:700;min-height:52px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:3px}details[open] summary::after{content:"Close"}
+.wg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 44px;padding:4px 0 18px}.wg .m{font-size:21px;line-height:1.7}
+.bars{display:grid;gap:12px;margin-top:18px}.bars div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center;font-size:20px;font-weight:600}
+.bars i{display:block;font-style:normal;background:var(--v);color:var(--bg);padding:7px 12px;border-radius:4px;text-align:right}
+.last{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 56px}.last ul{margin:14px 0 0;padding-left:20px}.last li{margin-bottom:8px}
+@media(max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
+.left div{grid-template-columns:112px minmax(0,1fr)}
+</style>
+<div class="band why"><div class="in"><details id="why"><summary>Why does subtracting the last bit help?</summary><div class="wg">
+  <div><p>Through this channel, each bit leaves a tail h<sub>1</sub> on the next one. The FFE sends a small upside-down copy of each bit, one bit later. It arrives just in time to cancel that tail.</p><p style=margin-top:12px>When the bit changes, the copy adds to the new bit and the output goes to full swing. When the bit repeats, the copy works against it and the output steps down. That is why it is also called de-emphasis.</p><p style=margin-top:12px>The driver can't go beyond its supply, so the boost is really a cut: slow bits lose amplitude. Too much of it, and the slow bits become the small ones.</p></div>
+  <div class="m">Bit changes: ±(c<sub>0</sub> + c<sub>1</sub>) = ±<b>1</b><br>Bit repeats: ±(c<sub>0</sub> − c<sub>1</sub>)<br>Goal: c<sub>1</sub> / c<sub>0</sub> ≈ h<sub>1</sub> / h<sub>0</sub><br>De-emphasis in dB:<br><b>20</b> log<sub>10</sub>(c<sub>0</sub> − c<sub>1</sub>)</div>
+</div></details></div></div>
+
+<div class="band"><div class="in last">
+  <section><h2>Remember the settings</h2><div class="bars left"><div><span class="m">c<sub>1</sub> = <b>0.1</b></span><i style="width:80%">repeats at 80%</i></div><div><span class="m">c<sub>1</sub> = <b>0.2</b></span><i style="width:60%">60%</i></div><div><span class="m">c<sub>1</sub> = <b>0.3</b></span><i style="width:40%">40%</i></div></div><p style="margin-top:12px">Its strength: the transmitter knows every bit exactly, so it adds no noise. Its cost: a smaller signal arrives.</p></section>
+  <section><h2>Where you'll meet it again</h2><ul><li>PCI Express and Ethernet links tune these taps while the link starts up.</li><li>Real transmitters have more taps. One before the main bit, the precursor tap, cancels ISI that arrives early.</li><li>The receiver's DFE attacks the same tail without costing amplitude.</li></ul>
+  <p style="margin-top:14px;font-weight:600"><a href="../rx-ctle/" style="color:inherit">Next lesson: Rx CTLE</a></p>
+  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: 1 V peak-to-peak transmitter, two taps, skin-effect channel with its loss quoted at half the bit rate, and a repeating 127-bit pattern. Noise is left out.</p></section>
+</div></div>
+</main>
+
+<script>
+{
+/* ---------- shared bench code: controls, captions, scripted runs ---------- */
+const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches, PI=Math.PI, clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), mix=(a,b,f)=>a+(b-a)*f;
+let dirty=true, script=null, caption='';
+const say=x=>{if(x!==caption){caption=x;$('cap').innerHTML=x}};
+const fR=r=>r>=.9995?+r.toFixed(r<10?2:1)+' kΩ':Math.round(r*1000)+' Ω', fI=i=>i>=.9995?i.toFixed(2)+' mA':Math.round(i*1000)+' µA', fG=g=>g>=1?g.toFixed(2)+' mS':Math.round(g*1000)+' µS', fV=v=>v.toFixed(2)+' V', fm=v=>Math.round(v*1000)+' mV';
+function sync(){
+  for(const q of K.sliders){const e=$(q.id);e.value=q.to?q.to(s[q.k]):s[q.k];$('o'+q.id).innerHTML=q.f(s[q.k]);e.disabled=!!s.chal&&(K.chal?.lock||[]).includes(q.id)}
+  if($('play'))$('play').textContent=s.run?'Pause':'Play';
+  if($('view'))$('view').textContent=s.flat?'3D view':'Flat view';
+  $('watch').textContent=script&&script.demo?'Stop the demonstration':'Watch the demonstration';
+  K.nums();dirty=true;
+}
+/* scripted runs: each step sets values, then glides others to a target */
+function play(steps,opt={}){script={steps,n:0,p:0,...opt};s.run=!still;enter();sync()}
+function enter(){const k=script.steps[script.n];if(k.set)Object.assign(s,k.set);script.from={...s};say(k.say);if(k.show&&innerWidth<=760)$(k.show).parentNode.scrollIntoView({behavior:still?'auto':'smooth'});sync()}
+function stepScript(dt){
+  const k=script.steps[script.n];script.p=Math.min(1,script.p+dt/k.d);const e=Math.min(1,script.p/.7),f=still?1:e*e*(3-2*e);
+  if(k.to){for(const q in k.to)s[q]=mix(script.from[q],k.to[q],f);sync()}
+  if(script.p===1){script.p=0;if(++script.n<script.steps.length)enter();else{const g=script.end;script=null;if(g)g();sync()}}
+}
+const toBench=always=>{if(innerWidth<900||always&&$('cap').getBoundingClientRect().top<0)$('cap').scrollIntoView({behavior:still?'auto':'smooth'})};
+const endChal=()=>{if(s.chal){s.chal=false;$('csay').innerHTML='';$('chal').textContent='Start the challenge'}};
+const moved=()=>{script=null;K.nums();if(s.chal)$('csay').innerHTML=K.chal.judge();say(K.live());sync()};
+function wire(){
+  for(const q of K.sliders)$(q.id).addEventListener('input',()=>{const x=+$(q.id).value;s[q.k]=q.from?q.from(x):x;moved()});
+  if($('play'))$('play').onclick=()=>{s.run=!s.run;if(!s.run)script=null;sync()};
+  if($('view'))$('view').onclick=()=>{s.flat=!s.flat;sync()};
+  $('watch').onclick=()=>{if(script&&script.demo){script=null;say(K.live());sync();return}endChal();play(K.demo,{demo:true,end:()=>say(K.demoEnd)});toBench(true)};
+  if(K.predict)$('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=[...$('opts').children].indexOf(b);
+    [...$('opts').children].forEach(x=>x.setAttribute('aria-pressed',x===b));endChal();$('psay').textContent='Testing your choice.';toBench(true);
+    play(K.predict.steps,{end:()=>{say(K.predict.after);$('psay').innerHTML=(n===K.predict.right?'Right. ':'Not quite. ')+K.predict.why}})};
+  if(K.chal)$('chal').onclick=()=>{script=null;if(s.chal){endChal();say(K.live());sync();return}
+    s.chal=true;Object.assign(s,K.chal.set);$('chal').textContent='End the challenge';$('csay').innerHTML=K.chal.judge();say(K.chal.say);sync();toBench(false)};
+}
+/* ---------- plots ---------- */
+function chart(id){
+  const el=$(id),W=el.clientWidth,H=el.clientHeight;let o='';
+  return{W,H,ok:W>0,add:x=>o+=x,done:()=>el.innerHTML=o,
+    panel(t,h,{x,y,xt=[],yt=[],title='',c='v',note='',L=50,R=14,log=false}){
+      const w=W-L-R,X=v=>L+(v-x[0])/(x[1]-x[0])*w,Y=v=>t+h-(v-y[0])/(y[1]-y[0])*h,cy=v=>clamp(v,Math.min(...y),Math.max(...y));
+      for(const[v,l]of yt)o+=`<path d="M${L} ${Y(v)}H${W-R}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+5}" text-anchor="end">${l}</text>`;
+      for(const[v,l]of xt)o+=`<text x="${X(v)}" y="${t+h+20}" text-anchor="${X(v)>W-R-16?'end':'middle'}">${l}</text>`;
+      if(title)o+=`<text x="${L}" y="${t-12}" style="fill:var(--${c});font-weight:700">${title}</text>`;
+      if(note)o+=`<text x="${W-R}" y="${t-12}" text-anchor="end">${note}</text>`;
+      return{X,Y,
+        curve(fn,e='stroke="var(--v)" stroke-width="4"',a=x[0],b=x[1],n=120){let d='',out=true;for(let k=0;k<=n;k++){const v=a+(b-a)*k/n,f=fn(v),q=cy(f),z=Math.abs(q-f)>1e-6;if(z&&out)continue;d+=(out?'M':'L')+X(v).toFixed(1)+' '+Y(q).toFixed(1);out=z}o+=`<path d="${d}" fill="none" ${e}/>`},
+        seg(a,b,c2,d2,e){o+=`<path d="M${X(a)} ${Y(cy(b))}L${X(c2)} ${Y(cy(d2))}" fill="none" ${e}/>`},
+        box(a,b,c2,d2,e){o+=`<rect x="${X(a)}" y="${Y(cy(d2))}" width="${Math.max(0,X(c2)-X(a))}" height="${Math.max(0,Y(cy(b))-Y(cy(d2)))}" ${e}/>`},
+        dot(a,b,c2='v',r=7){o+=`<circle cx="${X(a)}" cy="${Y(cy(b))}" r="${r}" fill="var(--${c2})" stroke="var(--bg)" stroke-width="2"/>`},
+        text(a,b,l,e=''){o+=`<text x="${X(a)}" y="${Y(cy(b))}" ${e}>${l}</text>`}};
+    }};
+}
+const DASH='stroke="var(--soft)" stroke-width="2" stroke-dasharray="5 4"', INKT='style="fill:var(--ink);font-weight:600"';
+/* ---------- link model: time in bit periods (UI), voltage in V, 1 V peak to peak at the transmitter ---------- */
+const N=32, PL=48, NB=127;                 // samples per bit, bits of memory, pattern length
+const BITS=(()=>{let r=127;return Array.from({length:NB},()=>{const b=(r>>6^r>>5)&1;r=(r<<1|b)&127;return b?1:-1})})();   // PRBS-7: every run of up to 7 bits
+const erfc=x=>{const t=1/(1+.3275911*x);return((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x)};
+const lowpass=(a,tau)=>{const c=1-Math.exp(-1/N/tau);let y=0;return a.map(x=>y+=c*(x-y))};
+const P1=.12, P2=1;                        // CTLE pole frequencies, in units of the bit rate
+/* pulse response of one bit. loss: channel loss at half the bit rate, dB. boost: CTLE peaking, dB. pre, post: FFE taps */
+function pulse({loss=0,boost=0,pre=0,post=0}={}){
+  const k=loss/8.686/Math.sqrt(PI/2);let a=Array.from({length:(PL+1)*N},(_,n)=>n?k?erfc(k/2/Math.sqrt(n/N)):1:0);   // skin effect: loss in dB grows as the square root of frequency
+  a=lowpass(lowpass(a,.12),.12);                         // finite edge speed of the transmitter and receiver
+  if(boost){const g=10**(-boost/20),l=lowpass(a,1/(2*PI*P1));a=lowpass(a.map((x,n)=>x+(g-1)*l[n]),1/(2*PI*P2))}
+  const p=a.map((x,n)=>x-(n>=N?a[n-N]:0)),m=1-Math.abs(pre)-Math.abs(post);
+  return pre||post?p.map((x,n)=>pre*x+(n>=N?m*p[n-N]:0)+(n>=2*N?post*p[n-2*N]:0)):p;
+}
+const at=(p,i)=>i>=0&&i<p.length?p[i]:0;
+/* sampling instant: where an edge-tracking clock settles, midway between edges, so the pulse is equally high half a bit before and after */
+function cursor(p){let m=0;for(let i=0;i<p.length;i++)if(p[i]>p[m])m=i;let c=m-N/2;while(c<m+N&&at(p,c-N/2)<at(p,c+N/2))c++;return c}
+/* received wave for a repeating pattern, lined up so that bit b is sampled at (b+.5)N */
+function wave(p,c,dfe=[],bits=BITS){
+  const M=bits.length,w=new Float32Array(M*N);
+  for(let b=0;b<M;b++){const v=bits[b]/2;for(let n=0;n<p.length;n++){let i=(b*N+n-c+N/2)%(M*N);if(i<0)i+=M*N;w[i]+=v*p[n]}
+    dfe.forEach((d,k)=>{for(let n=0;n<N;n++)w[((b+k+1)*N+n)%(M*N)]-=v*d})}
+  return w;
+}
+/* gap between the lowest 1 and the highest 0, at an offset from the center */
+function height(w,off=0,bits=BITS){let a=9,b=-9;const M=bits.length;for(let k=0;k<M;k++){const v=w[(k*N+N/2+Math.round(off*N)+M*N)%(M*N)];if(bits[k]>0)a=Math.min(a,v);else b=Math.max(b,v)}return a-b}
+function width(w){let l=0,r=0;if(height(w)<=0)return 0;while(l<N&&height(w,-(l+1)/N)>0)l++;while(r<N&&height(w,(r+1)/N)>0)r++;return Math.min(1,(l+r+1)/N)}
+const mV=v=>(v<-.0005?'−':'')+Math.abs(Math.round(v*1000))+' mV';
+/* eye diagram on a canvas: every stretch of two bits, drawn on top of each other */
+function eye2(id,w,{n=NB,amp=Math.max(.6,w.reduce((a,v)=>Math.max(a,Math.abs(v)),0)*1.05),off=0,mark=true,box=0,noise=0,lone=-1}={}){
+  const el=$(id),W=el.clientWidth,H=el.clientHeight;if(!W)return;const d=Math.min(2,devicePixelRatio||1);if(el.width!==Math.round(W*d)||el.height!==Math.round(H*d)){el.width=Math.round(W*d);el.height=Math.round(H*d)}
+  const g=el.getContext('2d'),css=k=>{$('clr').style.color=`var(--${k})`;return getComputedStyle($('clr')).color},L=50,R=14,T=28,Bm=30,X=t=>L+(t+1)/2*(W-L-R),Y=v=>T+(amp-v)/(2*amp)*(H-T-Bm),M=w.length,ink=css('ink'),soft=css('soft'),line=css('line'),red=css('v'),fld=css('field');
+  g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);g.font='500 14px Barlow,sans-serif';g.lineWidth=1;g.strokeStyle=line;g.fillStyle=soft;g.textAlign='right';
+  for(const v of[-.5,0,.5].map(x=>x*amp/.6)){g.beginPath();g.moveTo(L,Y(v));g.lineTo(W-R,Y(v));g.stroke();g.fillText(v?(v<0?'−':'')+Math.abs(Math.round(v*1000)):'0',L-8,Y(v)+5)}
+  g.textAlign='center';for(const[t,l]of[[-1,'−1'],[0,'0'],[1,'+1 bit']]){g.textAlign=t===1?'right':'center';g.fillText(l,X(t),H-8)}
+  g.textAlign='left';g.fillStyle=red;g.font='700 14px Barlow,sans-serif';g.fillText('Received (mV)',L,14);
+  if(box){g.fillStyle=fld;g.globalAlpha=.75;g.fillRect(X(-.12),Y(box/2),X(.12)-X(-.12),Y(-box/2)-Y(box/2));g.globalAlpha=1}
+  g.save();g.beginPath();g.rect(L,T,W-L-R,H-T-Bm);g.clip();g.strokeStyle=red;g.lineJoin='round';
+  const tr=b=>{g.beginPath();for(let q=-N;q<=N;q++){const i=((b*N+N/2+q)%M+M)%M;g[q>-N?'lineTo':'moveTo'](X(q/N),Y(w[i]))}g.stroke()};
+  if(noise){g.globalAlpha=.05;g.lineWidth=Math.max(1,noise*5/(2*amp)*(H-T-Bm));for(let b=0;b<n;b++)tr(b)}
+  g.lineWidth=n>12?1.6:2.5;g.globalAlpha=n>60?.3:n>12?.5:.85;for(let b=0;b<n;b++)tr(b);
+  if(lone>=0){g.globalAlpha=1;g.lineWidth=4;g.strokeStyle=css('i');tr(lone)}
+  g.restore();g.globalAlpha=1;
+  if(mark){g.strokeStyle=ink;g.lineWidth=2;g.setLineDash([5,5]);g.beginPath();g.moveTo(X(off),T);g.lineTo(X(off),H-Bm);g.stroke();g.setLineDash([]);g.fillStyle=ink;g.font='600 14px Barlow,sans-serif';g.textAlign='center';g.fillText('sample',clamp(X(off),L+130,W-R-30),14)}
+}
+/* pulse between samples, for plotting */
+const atf=(p,x)=>{const i=Math.floor(x);return at(p,i)+(at(p,i+1)-at(p,i))*(x-i)};
+/* noise after the CTLE, for flat noise up to the bit rate at its input */
+const ngain=b=>{const g=10**(-b/20);let t=0;for(let k=0;k<100;k++){const f=(k+.5)/100,q=f/P1;t+=(g*g+q*q)/(1+q*q)/(1+f*f/P2/P2)/100}return Math.sqrt(t)};
+/* the whole receive path in one call */
+function link(o={},dfe=[],bits=BITS){const p=pulse(o),c=cursor(p),w=wave(p,c,dfe,bits);return{p,c,w,h:height(w,0,bits)}}
+const val=(w,x)=>w[((Math.round(x*N)%w.length)+w.length)%w.length], sq=x=>x*x;
+/* ---------- loop: draws only when something changed ---------- */
+let B3=null,last=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  if(script)stepScript(dt);
+  if(s.run&&K.rate){s.ph+=2*PI*dt*K.rate;dirty=true}
+  if(dirty){dirty=false;K.plots();if(B3){B3.begin(dt);if(B3.on){K.draw(B3,s.run?dt:0);B3.end()}}}
+  requestAnimationFrame(frame);
+}
+function start(){wire();const ro=new ResizeObserver(()=>dirty=true);document.querySelectorAll('.plot').forEach(e=>ro.observe(e));K.nums();say(K.live());sync();requestAnimationFrame(frame)}
+const s={p:0,l:12,chal:false};const PAT=[-1,-1,-1,1,1,1,1,-1,1,-1,-1,-1,1,1,-1,1];let S;
+const H=()=>Math.max(0,S.h),lev=()=>1-2*s.p;
+const K={sliders:[{id:'P',k:'p',f:x=>Math.round(x*100)+'%'},{id:'L',k:'l',f:x=>x.toFixed(1)+' dB'}],
+  live(){const p=S.p,r=at(p,S.c+N)/at(p,S.c);return s.p<.02?S.h<.12?'No FFE: the tail of each bit spoils the next, and the eye is nearly closed.':'No FFE yet.':r>.1?'Better, but part of the tail is still there. Try a little more.':r>-.1?'About right: the tail on the next bit is nearly gone.':'Too much: now the slow bits are the small ones.'},
+  nums(){S=link({loss:s.l,post:-s.p});$('nA').innerHTML=`Repeated bits: ±${mV(lev()/2)} <small>changing bits: ±500 mV</small>`;$('nB').innerHTML=`Eye ${S.h>0?mV(S.h):'closed'} <small>tail on the next bit ${mV(at(S.p,S.c+N))}</small>`},
+  plots(){
+    const c=chart('pA');if(c.ok){const p=c.panel(28,c.H-62,{x:[0,16],y:[-.6,.6],yt:[[-.5,'−500'],[0,0],[.5,500]],title:'Sent (mV)',note:'dashed: no FFE'}),b=k=>PAT[(k+16)%16];
+      p.curve(x=>b(Math.floor(x))/2,DASH,0,15.999,480);p.curve(x=>((1-s.p)*b(Math.floor(x))-s.p*b(Math.floor(x)-1))/2,undefined,0,15.999,480);for(let k=0;k<16;k++)p.text(k+.5,-.6,PAT[k]>0?1:0,'dy="20" text-anchor="middle" style="fill:var(--ink);font-size:15px"');c.done()}
+    eye2('ey',S.w,{box:s.chal?.235:0});
+  },
+  demo:[{say:'12 dB of loss, no FFE. The eye is almost closed.',d:5.5,set:{p:0,l:12},show:'ey'},
+    {say:'Now subtract a share of the previous bit. Repeated bits are sent smaller.',d:7.5,to:{p:.14},show:'pA'},
+    {say:'At the receiver, slow and fast bits now arrive at similar heights, and the eye opens.',d:8,to:{p:.27},show:'ey'},
+    {say:'Too much, and the repeated bits become the weak ones. The eye shrinks again.',d:7.5,to:{p:.42}},
+    {say:'A cleaner channel needs less. Every link has its own best setting.',d:7.5,set:{p:.27},to:{l:6,p:.15}}],
+  demoEnd:'Your turn: pick a loss, then find its best FFE setting.',
+  predict:{right:1,steps:[{say:'No FFE: repeated bits leave at ±500 mV, like all the others.',d:4,set:{p:0,l:12},show:'pA'},{say:'Turning the FFE up to 25%.',d:6.5,to:{p:.25}}],after:'Repeated bits now leave at ±250 mV.',why:'It gets smaller. The swing is fixed, so the FFE can\'t boost the fast bits. It turns the slow ones down instead.'},
+  chal:{set:{p:0,l:12},lock:['L'],say:'Adjust the FFE until the eye clears the box.',judge(){K.nums();return S.h>=.2345?`Solved: ${Math.round(s.p*100)}% opens the eye to ${mV(S.h)}. The tail on the next bit is down to ${mV(at(S.p,S.c+N))}.`:`Eye ${mV(H())}. ${at(S.p,S.c+N)>.0?'Part of the tail is still there.':'That is more than the tail needs.'}`}}};
+
+start();
+}
+</script>
+</body>
+</html>

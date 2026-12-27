@@ -30,16 +30,16 @@ For EE undergraduates and new grads. Each lesson covers one basic concept with o
 
 ## Basic SerDes and IO
 
-1. **The whole link**: From serializer to deserializer
-2. **Bits and the eye diagram**: Overlay every bit; look for the opening
-3. **The lossy channel**: High frequencies fade most
-4. **ISI and pulse response**: One bit smears into its neighbors
-5. **Termination**: A mismatch reflects
-6. **Tx FFE**: Pre-shape the bits before sending
-7. **Rx CTLE**: Boost high frequencies, noise included
-8. **Rx DFE**: Subtract the tails of bits already decided
-9. **Clock recovery**: Sample at the center of the eye
-10. **Open the eye**: Tune FFE, CTLE and DFE together
+1. **The whole link**: From serializer to deserializer ([ready](../lessons/serdes/the-whole-link/))
+2. **Bits and the eye diagram**: Overlay every bit; look for the opening ([ready](../lessons/serdes/eye-diagram/))
+3. **The lossy channel**: High frequencies fade most ([ready](../lessons/serdes/lossy-channel/))
+4. **ISI and pulse response**: One bit smears into its neighbors ([ready](../lessons/serdes/isi-and-pulse-response/))
+5. **Termination**: A mismatch reflects ([ready](../lessons/serdes/termination/))
+6. **Tx FFE**: Pre-shape the bits before sending ([ready](../lessons/serdes/tx-ffe/))
+7. **Rx CTLE**: Boost high frequencies, noise included ([ready](../lessons/serdes/rx-ctle/))
+8. **Rx DFE**: Subtract the tails of bits already decided ([ready](../lessons/serdes/rx-dfe/))
+9. **Clock recovery**: Sample at the center of the eye ([ready](../lessons/serdes/clock-recovery/))
+10. **Open the eye**: Tune FFE, CTLE and DFE together ([ready](../lessons/serdes/open-the-eye/))
 
 ## Lesson format
 
