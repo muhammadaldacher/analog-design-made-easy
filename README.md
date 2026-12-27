@@ -4,7 +4,7 @@
 
 Short interactive lessons for EE undergraduates and new grads, covering basic electrical engineering, basic analog design, and basic SerDes/IO.
 
-**Ready now:** [Voltage, current, resistance](https://muhammadaldacher.github.io/analog-design-made-easy/lessons/basic-ee/voltage-current-resistance/), [RC step response](https://muhammadaldacher.github.io/analog-design-made-easy/lessons/basic-ee/rc-step-response/), [The MOSFET](https://muhammadaldacher.github.io/analog-design-made-easy/lessons/analog/mosfet/) and [Modes and I-V curves](https://muhammadaldacher.github.io/analog-design-made-easy/lessons/analog/modes-and-iv-curves/). See the [course plan](docs/course-plan.md) for the rest.
+**Ready now:** [Voltage, current, resistance](https://muhammadaldacher.github.io/analog-design-made-easy/lessons/basic-ee/voltage-current-resistance/), [Series and parallel](https://muhammadaldacher.github.io/analog-design-made-easy/lessons/basic-ee/series-and-parallel/), [RC step response](https://muhammadaldacher.github.io/analog-design-made-easy/lessons/basic-ee/rc-step-response/), [The MOSFET](https://muhammadaldacher.github.io/analog-design-made-easy/lessons/analog/mosfet/) and [Modes and I-V curves](https://muhammadaldacher.github.io/analog-design-made-easy/lessons/analog/modes-and-iv-curves/). See the [course plan](docs/course-plan.md) for the rest.
 
 ## Run it
 
