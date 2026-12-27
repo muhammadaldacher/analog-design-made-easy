@@ -8,11 +8,12 @@ For EE undergraduates and new grads. Each lesson covers one basic concept with o
 2. **Series and parallel**: Share the voltage, or share the current ([ready](../lessons/basic-ee/series-and-parallel/))
 3. **KCL and KVL**: Count at a node, walk around a loop ([ready](../lessons/basic-ee/kcl-and-kvl/))
 4. **Thevenin and loading**: Any linear source is a voltage source plus a resistor ([ready](../lessons/basic-ee/thevenin-and-loading/))
-5. **Capacitors**: Voltage can't jump
-6. **Inductors**: Current can't jump
-7. **RC step response**: 63% of the way after one τ ([ready](../lessons/basic-ee/rc-step-response/))
-8. **RL and RLC steps**: L/R, then ringing and damping
-9. **Frequency response**: The same RC, seen as a filter
+5. **Norton equivalent**: The same source as a current with a resistor beside it ([ready](../lessons/basic-ee/norton-equivalent/))
+6. **Capacitors**: Voltage can't jump
+7. **Inductors**: Current can't jump
+8. **RC step response**: 63% of the way after one τ ([ready](../lessons/basic-ee/rc-step-response/))
+9. **RL and RLC steps**: L/R, then ringing and damping
+10. **Frequency response**: The same RC, seen as a filter
 
 ## Basic Analog Design
 

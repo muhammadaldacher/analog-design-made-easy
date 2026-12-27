@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Norton equivalent | Analog Design Made Easy</title>
+<meta name="description" content="Interactive lesson: the Thevenin and Norton forms of one source, side by side, driving the same load. Open, short or load the output and compare.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<style>
+/* Course-wide code: red = voltage (height), blue = current (flow) */
+:root{color-scheme:light dark;--field:light-dark(#ffcf24,#14323b);--bg:light-dark(#fff,#0c1d23);--ink:light-dark(#23262b,#eef3f2);--soft:light-dark(#565b63,#a9bcc0);--line:light-dark(#d5d7da,#2c4a53);--v:light-dark(#c8102e,#ff7f8a);--i:light-dark(#1252d6,#84b2ff);--btn:light-dark(#23262b,#ffcf24);--btnink:light-dark(#fff,#23262b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:clamp(34px,5vw,50px);line-height:1.05;font-weight:700}h2{font-size:25px;line-height:1.15;font-weight:700}
+.band{padding:clamp(20px,3vw,44px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+.m{font-family:"STIX Two Text",Georgia,serif;font-style:italic}.m sub,.m b{font-style:normal;font-weight:400}sub,sup{font-size:.68em;line-height:0}
+.v{color:var(--v)}.i{color:var(--i)}
+button{font:600 16px/1.2 Barlow,'Segoe UI',sans-serif;min-height:44px;padding:10px 18px;border-radius:6px;border:2px solid var(--btn);background:var(--btn);color:var(--btnink);cursor:pointer}
+button.q{background:transparent;color:var(--ink);border-color:currentColor}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--i);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--field);padding-bottom:0}
+.crumb{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;font-weight:500;margin-bottom:14px}.crumb b{font-weight:700}.crumb a{color:inherit;text-underline-offset:3px}
+.head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px 40px;align-items:end}
+.head p{font-size:19px;max-width:56ch;margin-top:8px}
+.eq{font-size:clamp(23px,2.7vw,31px);line-height:1.35}
+@media(max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band top"><div class="in">
+  <div class="crumb"><a href="../../../"><b>Analog Design Made Easy</b></a><span>Basic Electrical Engineering, lesson 5</span></div>
+  <div class="head">
+    <div><h1>Norton equivalent</h1><p>The same source, drawn the other way: a fixed current with a resistor beside it. The load can't tell the two apart.</p></div>
+    <div class="eq m"><span class="i">I<sub>N</sub></span> = <span class="v">V<sub>th</sub></span> / R<sub>th</sub><br>R<sub>N</sub> = R<sub>th</sub></div>
+  </div>
+</div></header>
+
+<style>
+.lab{background:var(--field);padding-top:10px}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:15px;line-height:1.25;padding:2px 7px;border-radius:4px;background:#fff;color:#23262b;pointer-events:none;box-shadow:0 1px 3px #0004}
+.tag.v{color:#c8102e}.tag.i{color:#1252d6}
+#cap{min-height:52px;font-size:19px;line-height:1.35;font-weight:500;margin:0 0 6px;max-width:70ch}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:14px 28px;align-items:center;margin-top:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.ctl label{display:block;font-weight:600}.ctl output{float:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);display:block;cursor:pointer}
+@media(max-width:900px){.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.acts{grid-column:1/-1}}
+</style>
+<style>
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px}
+.stage{position:relative;height:clamp(260px,27vw,350px);touch-action:pan-y;cursor:grab;overflow:hidden;border-radius:8px}
+.stage canvas{display:block;width:100%;height:100%}
+.tag b{color:#1252d6;font-weight:600}
+.pair+.ctl{grid-template-columns:auto repeat(3,minmax(0,1fr));gap:10px 24px;margin:8px 0 18px}
+.card{background:var(--bg);border-radius:8px;padding:14px 18px 16px;font-variant-numeric:tabular-nums}
+.card h2{font-size:21px;margin-bottom:8px}
+#plot{display:block;width:100%;height:270px;touch-action:pan-y}
+#plot text{font:500 14px Barlow,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}.steps li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:baseline;border-top:1px solid var(--line);padding-top:12px}
+.steps li:first-child{border-top:0;padding-top:0}.steps b{font-weight:600}.steps output{font-size:23px;font-weight:700}.steps span{grid-column:1/-1;color:var(--soft);font-size:16px}
+@media(max-width:1000px){.pair+.ctl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.pair{grid-template-columns:minmax(0,1fr)}.pair+.ctl{gap:4px 14px}.ctl output{float:none;display:block}.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.acts button{padding:8px 4px;font-size:15px}}
+/* stacked circuits: keep the caption and the sliders in view */
+@media(max-width:760px) and (min-height:640px){#cap{position:sticky;top:0;z-index:2;background:var(--field);padding:8px 0;font-size:17px}.pair+.ctl{position:sticky;bottom:0;z-index:2;background:var(--field);padding:8px 0}.pair>section{scroll-margin-top:96px}}
+</style>
+<style>
+.acts [aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}.acts #play{margin-left:10px}
+.bar{display:flex;height:30px;background:var(--line);border-radius:4px;overflow:hidden;grid-column:1/-1}
+.bar i{display:block;font:600 15px/30px Barlow,"Segoe UI",sans-serif;padding-left:8px;overflow:hidden;white-space:nowrap;background:var(--i);color:var(--bg)}
+.bar i+i{border-left:2px solid var(--bg);background:color-mix(in srgb,var(--i) 40%,var(--bg));color:var(--ink)}
+@media(max-width:1180px){.pair+.ctl{grid-template-columns:repeat(3,minmax(0,1fr))}.pair+.ctl .acts{grid-column:1/-1}}
+@media(max-width:760px){.acts{grid-template-columns:repeat(4,minmax(0,1fr))}.acts #play{display:none}}
+</style>
+<main>
+<section class="band lab" aria-label="Two equivalent sources driving the same load"><div class="in">
+  <p id="cap" aria-live="polite"></p>
+  <div class="pair">
+    <section><h2>Thevenin: fixed voltage</h2>
+      <div class="stage" id="stA" tabindex="0" role="img" aria-label="3D schematic: a battery with a resistor in series, driving a load. Use the arrow keys to turn the view."></div></section>
+    <section><h2>Norton: fixed current</h2>
+      <div class="stage" id="stB" tabindex="0" role="img" aria-label="3D schematic: a current source with the same resistor in parallel, driving the same load. Use the arrow keys to turn the view."></div></section>
+  </div>
+  <div class="ctl">
+    <div class="acts"><button class="q" data-m="open">Open</button><button class="q" data-m="load">Load</button><button class="q" data-m="short">Short</button><button id="play" class="q"></button><button id="view" class="q"></button></div>
+    <label for="V">Battery Vth <output id="oV"></output><input id="V" type="range" min="0.2" max="2" step="0.1" value="1"></label>
+    <label for="R">R, in both <output id="oR"></output><input id="R" type="range" min="500" max="5000" step="100" value="500"></label>
+    <label for="RL">Load RL <output id="oL"></output><input id="RL" type="range" min="500" max="10000" step="100" value="1000"></label>
+  </div>
+  <div class="pair">
+    <section class="card"><h2>One line, two ends</h2><svg id="plot" role="img" aria-label="Output voltage against load current. The line runs from V th with the output open to I N with the output shorted."></svg></section>
+    <section class="card"><h2>How to convert</h2><ol class="steps">
+      <li><b>I<sub>N</sub>: short the output and read the current</b><output class="i" id="nI"></output><span id="nIs"></span></li>
+      <li><b>R<sub>N</sub>: the same resistor, moved beside the source</b><output id="nR"></output><span>R<sub>N</sub> = R<sub>th</sub></span></li>
+      <li><b>Where I<sub>N</sub> goes now</b><output class="i" id="nO"></output><div class="bar" id="split"></div><span id="nS"></span></li></ol></section>
+  </div>
+</div></section>
+
+<style>
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 44px}
+.three section{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.opts{display:grid;gap:8px;width:100%}.opts button{text-align:left;font-weight:500}
+.opts button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.say{min-height:3em;font-weight:500}
+@media(max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
+</style>
+<div class="band"><div class="in three">
+  <section><h2>Predict</h2><p>A 2 mA Norton source has R<sub>N</sub> = 500 Ω. You connect a 500 Ω load. How much current reaches the load?</p>
+    <div class="opts" id="opts"><button class="q" aria-pressed="false">All 2 mA</button><button class="q" aria-pressed="false">1 mA</button><button class="q" aria-pressed="false">0.5 mA</button></div>
+    <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
+  <section><h2>Watch</h2><p>A short captioned run: open the output, short it, then connect a load, and compare the two forms.</p>
+    <button id="watch">Watch the demonstration</button></section>
+  <section><h2>Challenge</h2><p>The load is fixed at 500 Ω. Build a source with I<sub>N</sub> = 0.40 mA that still delivers at least 0.36 mA to it.</p>
+    <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
+</div></div>
+
+<style>
+.why{background:var(--field)}
+details{background:var(--bg);border-radius:8px;padding:6px 22px}summary{font-size:25px;font-weight:700;min-height:52px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:3px}details[open] summary::after{content:"Close"}
+.wg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 44px;padding:4px 0 18px}.wg .m{font-size:21px;line-height:1.7}
+.bars{display:grid;gap:12px;margin-top:18px}.bars div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center;font-size:20px;font-weight:600}
+.bars i{display:block;font-style:normal;background:var(--v);color:var(--bg);padding:7px 12px;border-radius:4px;text-align:right}
+.last{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 56px}.last ul{margin:14px 0 0;padding-left:20px}.last li{margin-bottom:8px}
+@media(max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="band why"><div class="in"><details id="why"><summary>Why can a voltage source become a current source?</summary><div class="wg">
+  <div><p>The load only sees a straight line of voltage against current. Thevenin describes that line by where it meets the voltage axis. Norton describes the same line by where it meets the current axis. The slope is R in both.</p><p style="margin-top:12px">A battery holds its height and lets the current change. A current source holds its flow and lets the height change.</p><p style="margin-top:12px">Inside they still differ. Leave the output open, and Thevenin carries no current, while Norton's whole current circles through R<sub>N</sub>.</p></div>
+  <div class="m">Thevenin: <span class="v">V</span> = <span class="v">V<sub>th</sub></span> − <span class="i">I</span> R<br>Divide by R: <span class="i">I</span> = <span class="v">V<sub>th</sub></span>/R − <span class="v">V</span>/R<br>Norton: <span class="i">I</span> = <span class="i">I<sub>N</sub></span> − <span class="v">V</span>/R<br>Load's share: <span class="i">I</span> = <span class="i">I<sub>N</sub></span> · R / (R + R<sub>L</sub>)</div>
+</div></details></div></div>
+
+<div class="band"><div class="in last">
+  <section><h2>Remember which one to reach for</h2><ul><li><b>To pass on a voltage</b>, keep R<sub>th</sub> much smaller than the load. Think Thevenin.</li><li><b>To pass on a current</b>, keep R<sub>N</sub> much larger than the load. Think Norton.</li><li>To convert, use Ohm's law: V<sub>th</sub> = I<sub>N</sub> R. The resistor never changes.</li></ul></section>
+  <section><h2>Where you'll meet it again</h2><ul><li>Transistors: in saturation, a MOSFET is a Norton source. Its current is set by the gate, with r<sub>o</sub> beside it.</li><li>Amplifier gain: that current into r<sub>o</sub> in parallel with the load gives the output voltage.</li><li>Current mirrors: a larger r<sub>o</sub> makes a better copy.</li></ul>
+  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal sources, wires and resistors. Dots show conventional current. The shaded area on each board is the source, seen from the load.</p></section>
+</div></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const VM=2, IM=4;                         // full scale: volts and mA on the plot
+/* ---------- model: V in volts, R in kohm, I in mA; mode is what sits across the output ---------- */
+const s={V:1,R:.5,RL:1,mode:'load',run:!still,chal:false,flat:false};
+function solve(){
+  const iN=s.V/s.R,g=s.mode==='open'?0:s.mode==='short'?Infinity:1/s.RL;
+  /* each form solved on its own: Thevenin as a series loop, Norton as a current split */
+  const it=g===0?0:g===Infinity?s.V/s.R:s.V/(s.R+s.RL), vt=s.V-it*s.R;
+  const vn=g===Infinity?0:iN/(1/s.R+g), ir=vn/s.R, il=iN-ir;
+  return{iN,it,vt,vn,ir,il};
+}
+let dirty=true, script=null, caption='';
+/* fx nudges exact ties up, so both boards always round the same way */
+const fR=r=>r>=.9995?+r.toFixed(2)+' kΩ':Math.round(r*1000)+' Ω', fx=x=>(Math.abs(x)+1e-9).toFixed(2), fV=v=>fx(v)+' V', fI=i=>fx(i)+' mA';
+
+function say(x){if(x!==caption){caption=x;$('cap').textContent=x}}
+function nums(){
+  const m=solve(),a=m.ir/m.iN;
+  $('oV').textContent=s.V.toFixed(1)+' V';$('oR').textContent=fR(s.R);$('oL').textContent=fR(s.RL);
+  $('V').value=s.V;$('R').value=Math.round(s.R*1000);$('RL').value=Math.round(s.RL*1000);
+  $('nI').textContent=fI(m.iN);$('nIs').textContent=`Vth / Rth = ${s.V.toFixed(1)} V / ${fR(s.R)}`;$('nR').textContent=fR(s.R);
+  $('nO').textContent=fI(m.il)+(s.mode==='short'?' to short':' to load');
+  $('split').innerHTML=[['load',1-a],['R N',a]].filter(x=>x[1]>.0005).map(([n,w])=>`<i style="width:${w*100}%${n==='load'?'':';background:color-mix(in srgb,var(--i) 40%,var(--bg));color:var(--ink)'}">${w<.13?'':n==='load'?(s.mode==='short'?'Short':'Load'):'R<sub>N</sub>'}</i>`).join('');
+  $('nS').textContent=s.mode==='open'?'Nothing is connected, so all of it returns through the resistor.':s.mode==='short'?'The short takes everything. The resistor has no voltage, so no current.':`${Math.round((1-a)*100)}% goes to the load and ${100-Math.round((1-a)*100)}% returns through the resistor.`;
+  dirty=true;
+}
+function sync(){
+  for(const b of document.querySelectorAll('[data-m]')){b.setAttribute('aria-pressed',b.dataset.m===s.mode);b.disabled=s.chal}
+  $('RL').disabled=s.chal;
+  $('play').textContent=s.run?'Pause dots':'Move dots';
+  $('view').textContent=s.flat?'3D view':'Flat view';
+  $('watch').textContent=script&&script.demo?'Stop the demonstration':'Watch the demonstration';
+  nums();
+}
+function live(){
+  const m=solve(),k=s.R/s.RL;
+  if(s.mode==='open')return `Open: both outputs rise to ${fV(m.vn)}. That is Vth, and also the Norton current times R.`;
+  if(s.mode==='short')return `Shorted: both outputs are at 0 V, and both deliver ${fI(m.il)}. That is the Norton current.`;
+  if(k>=9)return `R is much larger than the load, so the load gets almost all of the current: ${fI(m.il)}.`;
+  if(k<=.101)return `R is much smaller than the load, so the output stays close to Vth: ${fV(m.vn)}.`;
+  return `Same load, same result: ${fV(m.vn)} and ${fI(m.il)} on both boards.`;
+}
+/* ---------- scripted runs: each step glides values ---------- */
+function play(steps,opt={}){script={steps,n:0,p:0,...opt};if(!still)s.run=true;enter();sync()}
+function enter(){const k=script.steps[script.n];if(k.set)k.set();script.from={V:s.V,R:s.R,RL:s.RL};say(k.say);sync()}
+function stop(){script=null;say(live());sync()}
+function stepScript(dt){
+  const k=script.steps[script.n];script.p+=dt/k.d;
+  const q=Math.min(1,script.p),g=still?1:Math.min(1,q*k.d/Math.min(2.5,k.d)),e=g*g*(3-2*g);
+  if(k.to){for(const x in k.to)s[x]=script.from[x]+(k.to[x]-script.from[x])*e;nums()}
+  if(q===1){script.p=0;if(++script.n<script.steps.length)enter();else{const f=script.end;script=null;if(f)f();sync()}}
+}
+const base=(mode,RL=1)=>{s.V=1;s.R=.5;s.RL=RL;s.mode=mode};
+const show=id=>{if(innerWidth<=760)$(id).parentNode.scrollIntoView({behavior:still?'auto':'smooth'})};   // stacked layout: bring what is described into view
+function demo(){
+  endChal();
+  play([
+    {say:'Start with the outputs open. Both sit at 1.00 V, but only the Norton form has current circling inside.',d:6.5,set:()=>base('open')},
+    {say:'Short both outputs. They fall to 0 V, and both deliver 2.00 mA. That is the Norton current.',d:6.5,set:()=>{s.mode='short'}},
+    {say:'Now a 1 kΩ load. In the Norton form, 2 mA reaches the node and splits between R and the load.',d:6.5,set:()=>{s.mode='load';show('stB')}},
+    {say:'Raise the load to 5 kΩ. The battery keeps its height. The current source keeps its flow, so its height rises.',d:7,to:{RL:5}},
+    {say:'On the plot it is one line. Thevenin names its top end, Norton names its right end.',d:6,to:{RL:1},set:()=>show('plot')}
+  ],{demo:true,end:()=>say('Your turn: open it, short it, or change the load, and compare the two boards.')});
+}
+/* ---------- controls ---------- */
+const toBench=always=>{if(innerWidth<900||always&&$('cap').getBoundingClientRect().top<0)$('cap').scrollIntoView({behavior:still?'auto':'smooth'})};
+for(const b of document.querySelectorAll('[data-m]'))b.onclick=()=>{script=null;s.mode=b.dataset.m;say(live());sync()};
+$('play').onclick=()=>{s.run=!s.run;sync()};
+$('view').onclick=()=>{s.flat=!s.flat;sync()};
+$('watch').onclick=()=>{if(script&&script.demo){stop();return}demo();toBench(true)};
+for(const id of['V','R','RL'])$(id).addEventListener('input',()=>{const x=+$(id).value;script=null;s[id]=id==='V'?x:x/1000;if(id==='RL')s.mode='load';if(s.chal)judge();say(live());sync()});
+$('opts').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const n=[...$('opts').children].indexOf(b);
+  [...$('opts').children].forEach(x=>x.setAttribute('aria-pressed',x===b));endChal();$('psay').textContent='Testing: watch where the 2 mA goes.';toBench(true);
+  play([
+    {say:'Output open. All 2 mA of the Norton source circles back through its own resistor.',d:5,set:()=>{base('open',.5);show('stB')}},
+    {say:'Connect the 500 Ω load. The current now has two equal paths.',d:5.5,set:()=>{s.mode='load'}}
+  ],{end:()=>{say('Two equal paths, so the current splits evenly: 1.00 mA each.');
+    $('psay').textContent=(n===1?'Right. ':'Not quite: 1 mA reaches it. ')+'The load and the source resistor sit in parallel, so equal resistors share the current equally. The Thevenin form agrees: 1 V across 1 kΩ in total is 1 mA.'}});
+};
+function endChal(){if(s.chal){s.chal=false;$('csay').textContent='';$('chal').textContent='Start the challenge'}}
+function judge(){
+  const m=solve(),a=Math.abs(m.iN-.4)<1e-6,b=m.il>=.36-1e-6;
+  $('csay').textContent=a&&b?`Solved: ${fI(m.il)} of 0.40 mA, with R = ${fR(s.R)}. A good current source needs a large R, and a tall Vth of ${s.V.toFixed(1)} V behind it.`
+    :`Norton current ${m.iN.toFixed(3)} mA${a?', done':', need 0.40'}. The load gets ${m.il.toFixed(3)} mA${b?(a?', done':''):', need 0.36'}.`+(a?' Now raise R, and raise Vth to match.':'');
+}
+$('chal').onclick=()=>{
+  script=null;if(s.chal){endChal();say(live());sync();return}
+  s.chal=true;s.V=.4;s.R=1;s.RL=.5;s.mode='load';$('chal').textContent='End the challenge';judge();sync();say('The 500 Ω load is fixed. Change Vth and R.');toBench(false);
+};
+/* ---------- plot: output voltage against load current ---------- */
+function plot(){
+  const el=$('plot'),W=el.clientWidth,H=el.clientHeight;if(!W)return;
+  const L=34,Rr=18,top=28,bot=42,w=W-L-Rr,h=H-top-bot,X=i=>L+i/IM*w,Y=v=>top+h-v/VM*h,m=solve();
+  const ln=(x1,ya,x2,yb,c,e='')=>`<path d="M${x1} ${ya}L${x2} ${yb}" stroke="${c}" fill="none" ${e}/>`;
+  let o='';
+  for(const g of[0,1,2])o+=ln(L,Y(g),W-Rr,Y(g),'var(--line)')+`<text x="${L-8}" y="${Y(g)+5}" text-anchor="end">${g}</text>`;
+  for(let g=0;g<=IM;g++)o+=ln(X(g),top,X(g),top+h,'var(--line)')+`<text x="${X(g)}" y="${top+h+19}" text-anchor="middle">${g}</text>`;
+  o+=`<text x="${L}" y="15" style="fill:var(--v);font-weight:700">Output voltage (V)</text><text x="${W-Rr}" y="${H-3}" text-anchor="end" style="fill:var(--i);font-weight:700">Load current (mA)</text>`;
+  if(s.mode==='load'){const iE=Math.min(IM,VM/s.RL);o+=ln(X(0),Y(0),X(iE),Y(iE*s.RL),'var(--soft)','stroke-width="2" stroke-dasharray="6 5"')}
+  o+=ln(X(0),Y(s.V),X(m.iN),Y(0),'var(--ink)','stroke-width="3"');
+  const x=X(m.il),y=Y(m.vn);
+  if(s.mode==='load')o+=ln(x,y,x,top+h,'var(--i)','stroke-width="2.5"')+ln(L,y,x,y,'var(--v)','stroke-width="2.5"');
+  o+=`<circle cx="${X(0)}" cy="${Y(s.V)}" r="6" fill="var(--v)"/><circle cx="${X(m.iN)}" cy="${Y(0)}" r="6" fill="var(--i)"/>`;
+  o+=`<text x="${X(0)+12}" y="${Y(s.V)-(s.V>1.85?-20:8)}" style="fill:var(--v);font-weight:700">open: Vth</text>`;
+  const far=X(m.iN)>W-90;o+=`<text x="${X(m.iN)+(far?0:10)}" y="${Y(0)-(far?26:10)}" text-anchor="${far?'end':'start'}" style="fill:var(--i);font-weight:700">short: I<tspan dy="4" font-size="11">N</tspan></text>`;
+  o+=`<circle cx="${x}" cy="${y}" r="8" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/>`;
+  el.innerHTML=o;
+}
+
+/* ---------- 3D benches: one scene per form, turned together ---------- */
+let draw3=()=>{};
+try{
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z),H=2.5,Y0=.07,INK=new THREE.Color('#23262b'),RED=new THREE.Color('#d3122f'),NZ=12;   // H: height of 2 V
+  const X0=-3.5,XC=3.3,XJ=-.85,ZT=-1.8,ZB=2,Z1=-.9,Z2=1.2,A1=-2.6,A2=-1;
+  const cyl=new THREE.CylinderGeometry(1,1,1,10),ball=new THREE.SphereGeometry(1,14,10),up=V(0,1,0),d=V(0,0,0);
+  const eye={yaw:-.24,pit:.62,lift:1},want={yaw:-.24,pit:.62};
+  const lerp=(a,b,f)=>a+(b-a)*f;
+  function bench(st,printed,area){
+    const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(2,devicePixelRatio));st.append(ren.domElement);
+    const sce=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,100);
+    /* the paper: grid plus the printed schematic */
+    const cv=document.createElement('canvas');cv.width=2048;cv.height=1340;const g=cv.getContext('2d'),PW=9.6,PH=PW*1340/2048,u=2048/PW,px=x=>(x+PW/2)*u,pz=z=>(z+PH/2)*u;
+    g.fillStyle='#fdfdfb';g.fillRect(0,0,2048,1340);
+    for(let k=0;k<=48;k++){g.strokeStyle=k%5?'#dfe9ee':'#bdd2dc';g.lineWidth=k%5?1.5:2.5;const p=k*u/5;g.beginPath();g.moveTo(p,0);g.lineTo(p,1340);g.moveTo(0,p);g.lineTo(2048,p);g.stroke()}
+    g.fillStyle='#ffcf2440';g.fillRect(px(area[0]),pz(area[1]),area[2]*u,area[3]*u);
+    for(const a of printed){g.strokeStyle='#8f98a0';g.lineWidth=6;g.lineJoin='round';g.beginPath();a.forEach((p,k)=>g[k?'lineTo':'moveTo'](px(p[0]),pz(p[1])));g.stroke()}
+    const box=new THREE.Mesh(new THREE.BoxGeometry(PW,.22,PH),new THREE.MeshBasicMaterial({color:'#d9dcd8'}));box.position.y=-.125;sce.add(box);
+    const tex=new THREE.CanvasTexture(cv);tex.anisotropy=8;const paper=new THREE.Mesh(new THREE.PlaneGeometry(PW,PH),new THREE.MeshBasicMaterial({map:tex}));paper.rotation.x=-Math.PI/2;sce.add(paper);
+    /* flat cast shadow on the desk */
+    const sh=document.createElement('canvas');sh.width=256;sh.height=192;const sg=sh.getContext('2d');sg.filter='blur(9px)';sg.fillStyle='#0009';sg.fillRect(24,24,208,144);
+    const shm=new THREE.Mesh(new THREE.PlaneGeometry(PW*1.23,PH*1.33),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sh),transparent:true,opacity:.45,depthWrite:false}));shm.rotation.x=-Math.PI/2;shm.position.set(.15,-.26,.25);sce.add(shm);
+    /* wires: unit cylinders stretched between points, with a red curtain down to 0 V */
+    function wire(r=.055){
+      const m=new THREE.Mesh(cyl,new THREE.MeshBasicMaterial()),j=new THREE.Mesh(ball,m.material);j.scale.setScalar(r);
+      const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(18),3));
+      const w=new THREE.Mesh(bg,new THREE.MeshBasicMaterial({color:'#d3122f',transparent:true,opacity:.24,side:THREE.DoubleSide,depthWrite:false}));w.frustumCulled=false;sce.add(m,j,w);
+      return(a,b)=>{d.subVectors(b,a);const l=d.length()||1e-4;m.position.addVectors(a,b).multiplyScalar(.5);m.scale.set(r,l,r);m.quaternion.setFromUnitVectors(up,d.normalize());j.position.copy(b);
+        m.material.color.copy(INK).lerp(RED,Math.max(0,Math.min(1,((a.y+b.y)/2-Y0)/H)));
+        const f=Y0;bg.attributes.position.array.set([a.x,f,a.z,b.x,f,b.z,b.x,b.y,b.z,a.x,f,a.z,b.x,b.y,b.z,a.x,a.y,a.z]);bg.attributes.position.needsUpdate=true};
+    }
+    /* a run of wire through a list of points; wires are made on first use */
+    const run=()=>{const w=[];return(P,r)=>{for(let k=1;k<P.length;k++)(w[k]||(w[k]=wire(r)))(P[k-1],P[k])}};
+    /* battery: scaled to its voltage */
+    const bat=new THREE.Group(),cell=(y,h,r,c)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,36),new THREE.MeshBasicMaterial({color:c}));m.position.y=y;bat.add(m)};
+    cell(.35,.7,.42,'#343941');cell(.8,.2,.42,'#ffcf24');cell(.905,.02,.38,'#e8e8e4');cell(.95,.1,.14,'#aeb4b8');bat.position.set(X0,Y0,.1);sce.add(bat);
+    /* charge: even spacing everywhere, so speed alone shows the current */
+    const bm=new THREE.MeshBasicMaterial({color:'#1252d6'});
+    const flow=()=>{let x0=0;const dots=Array.from({length:46},()=>{const m=new THREE.Mesh(ball,bm);m.scale.setScalar(.115);sce.add(m);return m});
+      return(P,step)=>{x0+=step;const L=[0];for(let k=1;k<P.length;k++)L.push(L[k-1]+P[k].distanceTo(P[k-1]));
+        const len=L[L.length-1],n=Math.min(46,Math.round(len/.5)),gap=len/(n||1)||1;x0%=gap;let k=1;
+        dots.forEach((m,q)=>{m.visible=q<n;if(q>=n)return;const x=q*gap+x0;while(k<P.length-1&&L[k]<x)k++;m.position.lerpVectors(P[k-1],P[k],Math.min(1,(x-L[k-1])/(L[k]-L[k-1]||1)))})}};
+    const tag=(c,h='')=>{const e=document.createElement('span');e.className='tag '+c;e.innerHTML=h;st.append(e);return e};
+    const b={W:1,Hh:1,on:true,run,flow,tag,bat};
+    b.put=(e,p,ax=.5,ay=1.2)=>{p.project(cam);const w=e.offsetWidth,h=e.offsetHeight,x=Math.max(2,Math.min(b.W-w-2,(p.x+1)/2*b.W-w*ax)),y=Math.max(2,Math.min(b.Hh-h-2,(1-p.y)/2*b.Hh-h*ay));e.style.transform=`translate(${x}px,${y}px)`};
+    b.shoot=()=>{const A=b.W/b.Hh,D=16*(A<1.45?Math.pow(1.45/A,.9):1),yy=s.flat?0:.75*eye.lift;
+      cam.position.set(Math.sin(eye.yaw)*Math.cos(eye.pit)*D,yy+Math.sin(eye.pit)*D,Math.cos(eye.yaw)*Math.cos(eye.pit)*D);cam.lookAt(0,yy,s.flat?0:.35);cam.updateMatrixWorld();cam.updateProjectionMatrix();ren.render(sce,cam)};
+    const size=()=>{b.W=st.clientWidth;b.Hh=st.clientHeight;ren.setSize(b.W,b.Hh,false);cam.aspect=b.W/b.Hh;dirty=true};b.ro=new ResizeObserver(size);b.ro.observe(st);size();
+    b.io=new IntersectionObserver(e=>{b.on=e[e.length-1].isIntersecting;dirty=true});b.io.observe(st);
+    let drag=null;
+    st.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw:want.yaw,pit:want.pit};st.setPointerCapture(e.pointerId)});
+    st.addEventListener('pointermove',e=>{if(!drag||s.flat)return;want.yaw=Math.max(-1.1,Math.min(1.1,drag.yaw-(e.clientX-drag.x)*.006));if(e.pointerType==='mouse')want.pit=Math.max(.2,Math.min(1.3,drag.pit+(e.clientY-drag.y)*.005));dirty=true});
+    for(const x of['pointerup','pointercancel'])st.addEventListener(x,()=>drag=null);
+    st.addEventListener('keydown',e=>{const k={ArrowLeft:['yaw',-.12],ArrowRight:['yaw',.12],ArrowUp:['pit',.1],ArrowDown:['pit',-.1]}[e.key];if(!k)return;e.preventDefault();want[k[0]]=Math.max(k[0]==='yaw'?-1.1:.2,Math.min(k[0]==='yaw'?1.1:1.3,want[k[0]]+k[1]));dirty=true});
+    return b;
+  }
+  /* zigzag from p to q; its teeth grow with R */
+  const zig=(p,q,R)=>{const o=[p],amp=.14+.055*R,ax=p.x===q.x;for(let k=1;k<NZ;k++){const f=k/NZ,t=k%2?(k%4===1?-amp:amp):0;o.push(V(lerp(p.x,q.x,f)+(ax?t:0),lerp(p.y,q.y,f),lerp(p.z,q.z,f)+(ax?0:t)))}o.push(q);return o};
+  const inside=[-4.45,-2.55,XJ+1.05+4.45,5.15];   // the source, shaded on the paper: x, z, width, depth
+  const A=bench($('stA'),[[[A1,ZT],[X0,ZT],[X0,ZB],[XC,ZB],[XC,Z2]],[[A2,ZT],[XC,ZT],[XC,Z1]]],inside);
+  const B=bench($('stB'),[[[XC,Z2],[XC,ZB],[X0,ZB],[X0,ZT],[XC,ZT],[XC,Z1]],[[XJ,ZT],[XJ,Z1]],[[XJ,Z2],[XJ,ZB]]],inside);
+  /* the current source: its schematic symbol, always facing the viewer */
+  B.bat.visible=false;
+  const sc=document.createElement('canvas');sc.width=sc.height=256;{const g=sc.getContext('2d');g.beginPath();g.arc(128,128,112,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=18;g.strokeStyle='#23262b';g.stroke();
+    g.strokeStyle=g.fillStyle='#1252d6';g.lineWidth=20;g.beginPath();g.moveTo(128,200);g.lineTo(128,104);g.stroke();g.beginPath();g.moveTo(128,44);g.lineTo(172,112);g.lineTo(84,112);g.fill()}
+  const src=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(sc),transparent:true,depthTest:false}));src.scale.set(1.05,1.05,1);src.renderOrder=9;B.bat.parent.add(src);
+  const parts=b=>({g:b.run(),a:b.run(),r:b.run(),t:b.run(),l:b.run(),e:b.run(),f:b.flow(),fo:b.flow(),fb:b.flow()}),wa=parts(A),wb=parts(B),dn2=B.run(),fr=B.flow();
+  const tags=b=>({v:b.tag(b===A?'v':'i'),r:b.tag(''),o:b.tag('v'),l:b.tag(''),g:b.tag('v','0 V')}),ta=tags(A),tb=tags(B);
+  if(document.fonts)document.fonts.ready.then(()=>dirty=true);
+  const ease=(o,k,to,r)=>{const x=to-o[k];if(Math.abs(x)<.002){o[k]=to;return}o[k]+=x*r;dirty=true};
+  const jb=V(XJ,Y0,ZB),dn=V(XC,Y0,Z2),line=(p,q)=>Array.from({length:NZ+1},(_,k)=>p.clone().lerp(q,k/NZ));
+  /* output wires and whatever sits across them; returns nothing, draws from the node onwards */
+  function output(b,w,ho,il,go){
+    const nd=V(XJ,ho,ZT),up1=V(XC,ho,Z1),out=[nd,V(XC,ho,ZT),up1],back=[dn,V(XC,Y0,ZB),jb];
+    /* open: the resistor collapses onto the terminal; short: a plain wire */
+    const zl=s.mode==='load'?zig(up1,dn,Math.min(4,s.RL)):s.mode==='short'?line(up1,dn):Array.from({length:NZ+1},()=>up1);
+    w.t(out);w.l(zl,.06);w.e(back);w.fo(s.mode==='open'?out:[...out,...zl.slice(1)],go*il);w.fb(back,go*il);
+  }
+  function labels(b,t,ho,i,sm){
+    t.o.textContent=(sm?'':'out ')+fV(ho[1]);t.l.innerHTML=s.mode==='open'?'open':(s.mode==='short'?(sm?'short ':''):'RL ')+'<b>'+(sm?'↓':fI(i)+' ↓')+'</b>';
+    b.put(t.o,V(XC-.3,ho[0],ZT),.5,1.5);b.put(t.l,V(XC-.5,Y0,.45),1,.5);b.put(t.g,V(1.7,Y0,ZB),.5,-.45);
+  }
+  draw3=dt=>{
+    const r=still?1:1-Math.exp(-dt*7),m=solve(),h=v=>Y0+v/2*H*eye.lift,go=s.run?dt*.75:0;
+    ease(eye,'yaw',s.flat?0:want.yaw,r);ease(eye,'pit',s.flat?1.5:want.pit,r);ease(eye,'lift',s.flat?.001:1,r);
+    if(A.on){
+      const hs=h(s.V),ho=h(m.vt),p=[jb,V(X0,Y0,ZB),V(X0,Y0,.1),V(X0,hs,.1),V(X0,hs,ZT),V(A1,hs,ZT)],z=zig(p[5],V(A2,ho,ZT),s.R),nd=V(XJ,ho,ZT);
+      A.bat.scale.y=Math.max(.03,hs-Y0);wa.g(p.slice(0,3));wa.a(p.slice(3));wa.r([...z,nd],.065);wa.f([...p,...z.slice(1),nd],go*m.it);
+      output(A,wa,ho,m.it,go);A.shoot();
+      const sm=A.W<430;ta.v.innerHTML='V<sub>th</sub> '+fV(s.V);ta.r.innerHTML='R<sub>th</sub>'+(sm?'':' '+fR(s.R));
+      A.put(ta.v,V(X0,hs,ZT),.5,1.5);A.put(ta.r,V(-1.7,Y0,ZT+.85),.5,.5);labels(A,ta,[ho,m.vt],m.it,sm);
+    }
+    if(B.on){
+      const ho=h(m.vn),nd=V(XJ,ho,ZT),p=[jb,V(X0,Y0,ZB),V(X0,Y0,.1),V(X0,ho,.1),V(X0,ho,ZT),nd],z=zig(V(XJ,ho,Z1),V(XJ,Y0,Z2),s.R);
+      wb.g(p.slice(0,4));wb.a(p.slice(3));wb.r([nd,z[0]]);dn2([...z,jb],.065);src.position.set(X0,Y0+Math.max(.5*eye.lift,(ho-Y0)/2),.1);
+      wb.f(p,go*m.iN);fr([nd,...z,jb],go*m.ir);output(B,wb,ho,m.il,go);B.shoot();
+      const sm=B.W<430;tb.v.innerHTML='I<sub>N</sub> '+fI(m.iN);tb.r.innerHTML='R<sub>N</sub>'+(m.ir<.005?'':' <b>↓</b>');
+      B.put(tb.v,V(X0+.3,ho,ZT),.5,1.5);B.put(tb.r,V(XJ-.4,Y0,.55),1,.5);labels(B,tb,[ho,m.vn],m.il,sm);
+    }
+  };
+}catch(e){for(const id of['stA','stB'])$(id).innerHTML='<p style="padding:24px;font-weight:600">The 3D circuit needs WebGL, which is off in this browser. The plot, sliders and challenge still work.</p>';console.warn(e)}
+
+/* ---------- loop: draws only when something changed or charge is moving ---------- */
+let last=0,plotKey='';
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  if(script)stepScript(dt);
+  if(dirty||s.run){dirty=false;const k=[s.V,s.R,s.RL,s.mode,$('plot').clientWidth].join();if(k!==plotKey){plotKey=k;plot()}draw3(dt)}
+  requestAnimationFrame(frame);
+}
+const rop=new ResizeObserver(()=>dirty=true);rop.observe($('plot'));
+say(live());sync();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
