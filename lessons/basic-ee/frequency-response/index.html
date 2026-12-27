@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frequency response | Analog Design Made Easy</title>
+<meta name="description" content="Interactive lesson: one resistor and one capacitor as a low-pass and a high-pass filter, side by side. Sweep the frequency and watch what gets through.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<style>
+/* Course-wide code: red = voltage (height), blue = current (flow) */
+:root{color-scheme:light dark;--field:light-dark(#ffcf24,#14323b);--bg:light-dark(#fff,#0c1d23);--ink:light-dark(#23262b,#eef3f2);--soft:light-dark(#565b63,#a9bcc0);--line:light-dark(#d5d7da,#2c4a53);--v:light-dark(#c8102e,#ff7f8a);--i:light-dark(#1252d6,#84b2ff);--btn:light-dark(#23262b,#ffcf24);--btnink:light-dark(#fff,#23262b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:clamp(34px,5vw,50px);line-height:1.05;font-weight:700}h2{font-size:25px;line-height:1.15;font-weight:700}
+.band{padding:clamp(20px,3vw,44px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+.m{font-family:"STIX Two Text",Georgia,serif;font-style:italic}.m sub,.m b{font-style:normal;font-weight:400}sub,sup{font-size:.68em;line-height:0}
+.v{color:var(--v)}.i{color:var(--i)}
+button{font:600 16px/1.2 Barlow,'Segoe UI',sans-serif;min-height:44px;padding:10px 18px;border-radius:6px;border:2px solid var(--btn);background:var(--btn);color:var(--btnink);cursor:pointer}
+button.q{background:transparent;color:var(--ink);border-color:currentColor}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--i);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--field);padding-bottom:0}
+.crumb{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;font-weight:500;margin-bottom:14px}.crumb b{font-weight:700}.crumb a{color:inherit;text-underline-offset:3px}
+.head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px 40px;align-items:end}
+.head p{font-size:19px;max-width:56ch;margin-top:8px}
+.eq{font-size:clamp(23px,2.7vw,31px);line-height:1.35}
+@media(max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band top"><div class="in">
+  <div class="crumb"><a href="../../../"><b>Analog Design Made Easy</b></a><span>Basic Electrical Engineering, lesson 9</span></div>
+  <div class="head">
+    <div><h1>Frequency response</h1><p>Drive an RC with a sine wave and it becomes a filter. Take the output across C and low frequencies pass. Take it across R and high frequencies pass.</p></div>
+    <div class="eq m">f<sub>c</sub> = <b>1</b> / (<b>2</b>π R C)</div>
+  </div>
+</div></header>
+
+<style>
+.lab{background:var(--field);padding-top:10px}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:15px;line-height:1.25;padding:2px 7px;border-radius:4px;background:#fff;color:#23262b;pointer-events:none;box-shadow:0 1px 3px #0004}
+.tag.v{color:#c8102e}.tag.i{color:#1252d6}
+#cap{min-height:52px;font-size:19px;line-height:1.35;font-weight:500;margin:0 0 6px;max-width:70ch}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:14px 28px;align-items:center;margin-top:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.ctl label{display:block;font-weight:600}.ctl output{float:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);display:block;cursor:pointer}
+@media(max-width:900px){.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.acts{grid-column:1/-1}}
+</style>
+<style>
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px}
+.stage{position:relative;height:clamp(260px,27vw,350px);touch-action:pan-y;cursor:grab;overflow:hidden;border-radius:8px}
+.stage canvas{display:block;width:100%;height:100%}
+.tag b{color:#1252d6;font-weight:600}
+.pair+.ctl{grid-template-columns:auto repeat(2,minmax(0,1fr));gap:10px 28px;margin:8px 0 18px}
+.acts [aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}.acts #play{margin-left:10px}
+.card{background:var(--bg);border-radius:8px;padding:14px 18px 12px;font-variant-numeric:tabular-nums}
+.live{font-size:clamp(17px,1.5vw,20px);font-weight:600;margin-bottom:4px}
+.plot{display:block;width:100%;height:270px}
+.plot text{font:500 14px Barlow,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.duo{border-collapse:collapse;width:100%;margin-top:12px}.duo th,.duo td{text-align:left;padding:9px 12px 9px 0;border-top:1px solid var(--line);vertical-align:top}.duo thead th{border:0}.duo tbody th{font-weight:500;color:var(--soft)}
+@media(max-width:1000px){.pair+.ctl{grid-template-columns:repeat(2,minmax(0,1fr))}.pair+.ctl .acts{grid-column:1/-1}}
+@media(max-width:760px){.pair h2{font-size:21px}.pair{grid-template-columns:minmax(0,1fr)}.pair+.ctl{gap:4px 20px}.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.acts button{padding:8px 4px;font-size:15px}.acts #play{display:none}}
+/* stacked circuits: keep the caption and the controls in view */
+@media(max-width:760px) and (min-height:640px){#cap{position:sticky;top:0;z-index:2;background:var(--field);padding:8px 0;font-size:17px}.pair+.ctl{position:sticky;bottom:0;z-index:2;background:var(--field);padding:8px 0}.pair>section{scroll-margin-top:96px}}
+</style>
+<style>
+.pair+.ctl{grid-template-columns:auto repeat(3,minmax(0,1fr))}.acts #play{margin-left:0}
+.plot{height:310px;touch-action:pan-y;cursor:ew-resize}
+.live small{font-size:16px;font-weight:500;color:var(--soft)}
+@media(max-width:1000px){.pair+.ctl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.pair+.ctl{gap:4px 14px}.ctl output{float:none;display:block}.acts{grid-template-columns:repeat(3,minmax(0,1fr))}.acts #play{display:block}}
+</style>
+<main>
+<section class="band lab" aria-label="The same resistor and capacitor as a low-pass and a high-pass filter"><div class="in">
+  <p id="cap" aria-live="polite"></p>
+  <div class="pair">
+    <section><h2>Low-pass: output across C</h2>
+      <div class="stage" id="stA" tabindex="0" role="img" aria-label="3D schematic: a sine source, a resistor, and a capacitor to 0 V. The output is across the capacitor and shrinks at high frequency. Use the arrow keys to turn the view."></div></section>
+    <section><h2>High-pass: output across R</h2>
+      <div class="stage" id="stB" tabindex="0" role="img" aria-label="3D schematic: a sine source, a capacitor, and a resistor to 0 V. The output is across the resistor and shrinks at low frequency. Use the arrow keys to turn the view."></div></section>
+  </div>
+  <div class="ctl">
+    <div class="acts"><button id="atfc">Go to f<sub>c</sub></button><button id="play" class="q"></button><button id="view" class="q"></button></div>
+    <label for="F">Frequency <output id="oF"></output><input id="F" type="range" min="3" max="7" step="0.01" value="4"></label>
+    <label for="R">R, in both <output id="oR"></output><input id="R" type="range" min="200" max="4000" step="100" value="1000"></label>
+    <label for="C">C, in both <output id="oC"></output><input id="C" type="range" min="0.5" max="2" step="0.1" value="1"></label>
+  </div>
+  <div class="pair">
+    <section class="card"><div class="live" id="nA"></div><svg class="plot" id="plA" role="img" aria-label="Low-pass input and output waves, and output divided by input against frequency"></svg></section>
+    <section class="card"><div class="live" id="nB"></div><svg class="plot" id="plB" role="img" aria-label="High-pass input and output waves, and output divided by input against frequency"></svg></section>
+  </div>
+</div></section>
+
+<style>
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 44px}
+.three section{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.opts{display:grid;gap:8px;width:100%}.opts button{text-align:left;font-weight:500}
+.opts button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.say{min-height:3em;font-weight:500}
+@media(max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
+</style>
+<div class="band"><div class="in three">
+  <section><h2>Predict</h2><p>At the corner frequency, R and C oppose the current equally. The input peaks at 1 V. How high does the low-pass output peak?</p>
+    <div class="opts" id="opts"><button class="q" aria-pressed="false">0.5 V</button><button class="q" aria-pressed="false">0.71 V</button><button class="q" aria-pressed="false">1 V</button></div>
+    <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
+  <section><h2>Watch</h2><p>A short captioned run: sweep from 1 kHz to 10 MHz and see the two outputs trade places.</p>
+    <button id="watch">Watch the demonstration</button></section>
+  <section><h2>Challenge</h2><p>A 20 kHz signal arrives with 2 MHz noise. With C = 1 nF, choose R so the low-pass keeps at least 0.9 of the signal and at most 0.03 of the noise.</p>
+    <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
+</div></div>
+
+<style>
+.why{background:var(--field)}
+details{background:var(--bg);border-radius:8px;padding:6px 22px}summary{font-size:25px;font-weight:700;min-height:52px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:3px}details[open] summary::after{content:"Close"}
+.wg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 44px;padding:4px 0 18px}.wg .m{font-size:21px;line-height:1.7}
+.bars{display:grid;gap:12px;margin-top:18px}.bars div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center;font-size:20px;font-weight:600}
+.bars i{display:block;font-style:normal;background:var(--v);color:var(--bg);padding:7px 12px;border-radius:4px;text-align:right}
+.last{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 56px}.last ul{margin:14px 0 0;padding-left:20px}.last li{margin-bottom:8px}
+@media(max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
+.left div{grid-template-columns:100px minmax(0,1fr)}
+</style>
+<div class="band why"><div class="in"><details id="why"><summary>Why does frequency matter?</summary><div class="wg">
+  <div><p>A capacitor needs time to charge through R. A slow wave gives it plenty, so its voltage keeps up. A fast wave reverses before much charge arrives, so its voltage barely moves, and nearly all of the input lands on R.</p><p style="margin-top:12px">So the capacitor acts like a large resistance at low frequency and a small one at high frequency. But its voltage peaks a quarter cycle after its current, so the two voltages don't peak together. At f<sub>c</sub> they add like the sides of a right triangle: 0.71² + 0.71² = 1².</p><p style="margin-top:12px">It is the same RC as in the step lesson: a large τ means a slow step, and a low f<sub>c</sub>.</p></div>
+  <div class="m">Capacitor's opposition: |Z<sub>C</sub>| = <b>1</b> / (<b>2</b>π f C)<br>Corner, where |Z<sub>C</sub>| = R: f<sub>c</sub> = <b>1</b> / (<b>2</b>π τ)<br>Low-pass: <b>1</b> / √(<b>1</b> + (f / f<sub>c</sub>)²)<br>High-pass: (f / f<sub>c</sub>) / √(<b>1</b> + (f / f<sub>c</sub>)²)<br>In decibels: dB = <b>20</b> log<sub>10</sub>(out / in)</div>
+</div></details></div></div>
+
+<div class="band"><div class="in last">
+  <section><h2>Remember the low-pass</h2><div class="bars left"><div><span class="m">f<sub>c</sub> / <b>10</b></span><i style="width:99%">1.00, 0 dB</i></div><div><span class="m">f<sub>c</sub></span><i style="width:71%">0.71, −3 dB</i></div><div><span class="m"><b>10</b> f<sub>c</sub></span><i style="width:10%;min-width:134px;white-space:nowrap">0.10, −20 dB</i></div></div><p style="margin-top:12px">Well past the corner, 10 times the frequency gives a tenth of the output. That slope is called <b>−20 dB per decade</b>.</p><p style="margin-top:8px">The high-pass is the mirror image.</p></section>
+  <section><h2>Where you'll meet it again</h2><ul><li>Amplifier bandwidth: an output resistance and a load capacitance make a low-pass.</li><li>AC coupling: a series capacitor is a high-pass that blocks DC.</li><li>SerDes: the channel fades high frequencies, and the CTLE boosts them back.</li></ul>
+  <p style="margin-top:14px;font-weight:600"><a href="../../analog/mosfet/" style="color:inherit">Next course: The MOSFET</a></p>
+  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal 1 V peak sine source, R and C, long after switch-on. Height above or below the 0 V wire is voltage. Motion is slowed far more at high frequency than at low, so every wave can be followed.</p></section>
+</div></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches, PI=Math.PI;
+/* ---------- model: R in kohm, C in nF, f in kHz, V in volts peak, I in mA peak; lf is log10 of f in Hz ---------- */
+const s={lf:4,R:1,C:1,ph:PI/2,run:!still,chal:false,flat:false,ghost:null};
+const fc=(p=s)=>1000/(2*PI*p.R*p.C), kHz=lf=>10**(lf-3);
+const lp=(f,p=s)=>{const x=f/fc(p);return{g:1/Math.hypot(1,x),a:-Math.atan(x)}};
+const hp=(f,p=s)=>{const x=f/fc(p);return{g:x/Math.hypot(1,x),a:Math.atan(1/x)}};
+let dirty=true, script=null, caption='';
+const fR=r=>r>=.9995?+r.toFixed(2)+' kΩ':Math.round(r*1000)+' Ω', p3=x=>x>=100?Math.round(x):+x.toPrecision(2);
+const fF=k=>k>=999.5?p3(k/1000)+' MHz':p3(k)+' kHz', fV=g=>g>=.0995?g.toFixed(2)+' V':g>=.00995?(g*1000).toFixed(0)+' mV':(g*1000).toFixed(1)+' mV';
+const dB=g=>{const d=Math.round(20*Math.log10(g));return d?'−'+-d+' dB':'0 dB'};
+
+function say(x){if(x!==caption){caption=x;$('cap').textContent=x}}
+function nums(){
+  const f=kHz(s.lf),a=lp(f),b=hp(f),deg=x=>Math.round(Math.abs(x)*180/PI)+'°';
+  $('oF').textContent=fF(f);$('oR').textContent=fR(s.R);$('oC').textContent=s.C.toFixed(1)+' nF';
+  $('F').value=s.lf;$('R').value=Math.round(s.R*1000);$('C').value=s.C;
+  $('nA').innerHTML=`Out: ${fV(a.g)} <small>${dB(a.g)}, ${deg(a.a)} late</small>`;
+  $('nB').innerHTML=`Out: ${fV(b.g)} <small>${dB(b.g)}, ${deg(b.a)} early</small>`;
+  dirty=true;
+}
+function sync(){
+  $('C').disabled=s.chal;
+  $('play').textContent=s.run?'Pause':'Play';
+  $('view').textContent=s.flat?'3D view':'Flat view';
+  $('watch').textContent=script&&script.demo?'Stop the demonstration':'Watch the demonstration';
+  nums();
+}
+function live(){
+  const x=kHz(s.lf)/fc();
+  return x<.12?'Slow wave: the capacitor keeps up, so nearly all of the input appears across C.':x<.8?'Getting faster: the capacitor starts to fall behind, and R takes a share.'
+    :x<=1.25?`At the corner, ${fF(fc())}, the two outputs are equal, at 0.71 of the input.`:x<9?'Past the corner: the capacitor can no longer keep up, so more of the input lands on R.':'Fast wave: the capacitor barely moves, so nearly all of the input appears across R.';
+}
+/* ---------- scripted runs: each step glides the frequency from a to b ---------- */
+function play(steps,opt={}){script={steps,n:0,p:0,...opt};s.run=!still;enter();sync()}
+function enter(){const k=script.steps[script.n];if(k.set)k.set();s.lf=k.a;say(k.say);nums()}
+function stop(){script=null;sync()}
+function stepScript(dt){
+  const k=script.steps[script.n];script.p=Math.min(1,script.p+dt/k.d);const e=Math.min(1,script.p/.7);s.lf=k.a+(k.b-k.a)*(still?1:e*e*(3-2*e));nums();
+  if(script.p===1){script.p=0;if(++script.n<script.steps.length)enter();else{const f=script.end;script=null;if(f)f();sync()}}
+}
+const base=()=>{s.R=1;s.C=1;s.ghost=null}, FC=Math.log10(1e6/(2*PI));
+const show=id=>{if(innerWidth<=760)$(id).parentNode.scrollIntoView({behavior:still?'auto':'smooth'})};   // stacked layout: bring what is described into view
+function demo(){
+  endChal();
+  play([
+    {say:'A slow 1 kHz wave. The low-pass passes it whole, and the high-pass blocks it.',a:3,b:3,d:5,set:base},
+    {say:'Raise the frequency. The low-pass output shrinks as the high-pass output grows.',a:3,b:FC,d:8,set:()=>show('plA')},
+    {say:'At 159 kHz they are equal. This is the corner: 0.71 of the input, or −3 dB.',a:FC,b:FC,d:6},
+    {say:'Keep going. The capacitor can\'t keep up, so the low-pass fades and the high-pass passes.',a:FC,b:7,d:8,set:()=>show('stB')},
+    {say:'Make R four times larger. Both corners move to a frequency four times lower.',a:7,b:FC-Math.log10(4),d:8,set:()=>{s.ghost={R:1,C:1};s.R=4;show('plA')}}
+  ],{demo:true,end:()=>say('Your turn: move the sliders, or drag along a frequency plot.')});
+}
+/* ---------- controls ---------- */
+const toBench=always=>{if(innerWidth<900||always&&$('cap').getBoundingClientRect().top<0)$('cap').scrollIntoView({behavior:still?'auto':'smooth'})};
+const setF=x=>{script=null;s.lf=Math.max(3,Math.min(7,x));say(live());sync()};
+$('atfc').onclick=()=>setF(Math.log10(fc()*1000));
+$('play').onclick=()=>{s.run=!s.run;if(!s.run)script=null;sync()};
+$('view').onclick=()=>{s.flat=!s.flat;sync()};
+$('watch').onclick=()=>{if(script&&script.demo){stop();return}demo();toBench(true)};
+$('F').addEventListener('input',()=>setF(+$('F').value));
+for(const id of['R','C']){
+  let was=null;
+  $(id).addEventListener('input',()=>{const x=+$(id).value;script=null;if(!was)was={R:s.R,C:s.C};s.ghost=was;s[id]=id==='R'?x/1000:x;if(s.chal)judge();say(`The corner is now at ${fF(fc())}. The dashed curves are the previous values.`);sync()});
+  $(id).addEventListener('change',()=>was=null);
+}
+$('opts').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const n=[...$('opts').children].indexOf(b);
+  [...$('opts').children].forEach(x=>x.setAttribute('aria-pressed',x===b));endChal();$('psay').textContent='Testing your choice on the low-pass.';toBench(true);
+  play([
+    {say:'Start slow, at 1 kHz. The output peaks at the full 1 V.',a:3,b:3,d:3,set:()=>{base();show('stA')}},
+    {say:'Now raise the frequency to the corner, 159 kHz.',a:3,b:FC,d:7,set:()=>show('plA')}
+  ],{end:()=>{say('The output peaks at 0.71 V, and it peaks late.');
+    $('psay').textContent=n===1?'Right. The voltages on R and C peak at different times, so each can reach 0.71 V while they still add up to the input.':n===0?'Not quite: it is 0.71 V. Two equal resistors would give 0.5 V, but the voltages on R and C peak at different times.':'Not quite: it is 0.71 V. The output only stays near 1 V well below the corner.'}});
+};
+function endChal(){if(s.chal){s.chal=false;$('csay').textContent='';$('chal').textContent='Start the challenge'}}
+function judge(){
+  const a=lp(20).g,b=lp(2000).g,A=a>=.9,B=b<=.03;
+  $('csay').textContent=A&&B?`Solved with ${fR(s.R)}: it keeps ${a.toFixed(2)} of the signal and ${b.toFixed(3)} of the noise. The corner, ${fF(fc())}, sits between them.`
+    :`${fR(s.R)}: ${a.toFixed(2)} of the signal${A?', enough':', too little'}. ${b.toFixed(3)} of the noise${B?', low enough':', too much'}.`;
+}
+$('chal').onclick=()=>{
+  script=null;if(s.chal){endChal();say(live());sync();return}
+  s.chal=true;base();$('chal').textContent='End the challenge';judge();say('Move R until the low-pass curve clears both marks.');sync();toBench(false);
+};
+/* ---------- plots: two cycles on top, output / input against frequency below ---------- */
+let geo=null;
+function plot(el,fn,box){
+  const W=el.clientWidth,H=el.clientHeight;if(!W)return;
+  const Lm=50,Rr=14,w=W-Lm-Rr,t1=26,h1=(H-t1-40-26)*.42,t2=t1+h1+40,h2=H-t2-26,X=t=>Lm+t*w,Y1=v=>t1+h1/2-v*h1/2,XF=l=>Lm+(l-3)/4*w,Y2=g=>t2-Math.max(-3,Math.log10(g))/3*h2;geo={L:Lm,w,t:t2-30};
+  const f=kHz(s.lf),q=fn(f),ln=y=>`<path d="M${Lm} ${y}H${W-Rr}" stroke="var(--line)"/>`,tx=(y,x)=>`<text x="${Lm-8}" y="${y+5}" text-anchor="end">${x}</text>`;
+  const wave=(g,a)=>{let d='';for(let n=0;n<=120;n++)d+=(n?'L':'M')+X(n/120).toFixed(1)+' '+Y1(g*Math.sin(4*PI*n/120+a)).toFixed(1);return d};
+  const gain=p=>{let d='';for(let n=0;n<=160;n++){const l=3+n/40;d+=(n?'L':'M')+XF(l).toFixed(1)+' '+Y2(fn(kHz(l),p).g).toFixed(1)}return d};
+  let o='';for(const v of[-1,0,1])o+=ln(Y1(v))+tx(Y1(v),v<0?'−1':v);for(const g of[1,.1,.01,.001])o+=ln(Y2(g))+tx(Y2(g),g);
+  ['1 kHz','10','100','1 MHz','10'].forEach((x,k)=>o+=`<text x="${XF(3+k)}" y="${H-4}" text-anchor="${k===4?'end':'middle'}">${x}</text>`);
+  const T=2/f*1000,sp=T>=1000?p3(T/1000)+' ms':T>=1?p3(T)+' µs':p3(T*1000)+' ns';
+  o+=`<text x="${Lm}" y="14" style="fill:var(--v);font-weight:700">Output (V)</text><text x="${W-Rr}" y="14" text-anchor="end">dashed: input, ${sp}</text><text x="${Lm}" y="${t2-12}" style="fill:var(--v);font-weight:700">Output / input</text>`;
+  const lc=Math.log10(fc()*1000);o+=`<path d="M${XF(lc)} ${t2}V${t2+h2}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 4"/><text x="${XF(lc)+(lc>5.6?-7:7)}" y="${Y2(.0016)}" text-anchor="${lc>5.6?'end':'start'}" style="fill:var(--ink);font-weight:600">fc ${fF(fc())}</text>`;
+  if(box){const a=XF(Math.log10(2e4)),b=XF(Math.log10(2e6));
+    o+=`<rect x="${a-13}" y="${Y2(.9)}" width="26" height="${Y2(.001)-Y2(.9)}" fill="var(--field)" opacity=".6"/><rect x="${b-13}" y="${t2}" width="26" height="${Y2(.03)-t2}" fill="var(--field)" opacity=".6"/><text x="${a}" y="${Y2(.0016)}" text-anchor="middle" style="fill:var(--ink);font-weight:600">signal</text><text x="${b+18}" y="${t2+16}" style="fill:var(--ink);font-weight:600">noise</text>`}
+  if(s.ghost)o+=`<path d="${gain(s.ghost)}" stroke="var(--v)" stroke-width="2" stroke-dasharray="6 5" opacity=".6" fill="none"/>`;
+  o+=`<path d="${gain(s)}" stroke="var(--v)" stroke-width="4" fill="none"/><path d="${wave(1,0)}" stroke="var(--soft)" stroke-width="2" stroke-dasharray="5 4" fill="none"/><path d="${wave(q.g,q.a)}" stroke="var(--v)" stroke-width="4" fill="none"/>`;
+  const u=(s.ph/(4*PI))%1;o+=`<circle cx="${X(u)}" cy="${Y1(q.g*Math.sin(s.ph+q.a))}" r="7" fill="var(--v)"/><circle cx="${XF(s.lf)}" cy="${Y2(q.g)}" r="8" fill="var(--v)" stroke="var(--card,#fff)" stroke-width="2"/>`;
+  el.innerHTML=o;
+}
+for(const id of['plA','plB']){
+  const el=$(id);let on=false;
+  const go=e=>{const r=el.getBoundingClientRect();setF(3+(e.clientX-r.left-geo.L)/geo.w*4)};
+  el.addEventListener('pointerdown',e=>{if(e.clientY-el.getBoundingClientRect().top<geo.t)return;on=true;el.setPointerCapture(e.pointerId);go(e)});el.addEventListener('pointermove',e=>{if(on)go(e)});
+  for(const x of['pointerup','pointercancel'])el.addEventListener(x,()=>on=false);
+}
+
+/* ---------- 3D benches: the 0 V wire floats above the board, so voltages can swing below it ---------- */
+let draw3=()=>{};
+try{
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z),H=1.05,INK=new THREE.Color('#23262b'),RED=new THREE.Color('#d3122f'),NZ=12;   // H: height of 1 V
+  let Y0=1.25;                              // height of the 0 V wire
+  const X0=-3.5,XC=3,ZT=-1.8,ZB=2,Z1=-.9,Z2=1.2,M0=-1.6,M1=.6,MC=-.5;
+  const cyl=new THREE.CylinderGeometry(1,1,1,10),ball=new THREE.SphereGeometry(1,14,10),up=V(0,1,0),d=V(0,0,0);
+  const eye={yaw:-.24,pit:.62,lift:1},want={yaw:-.24,pit:.62};
+  const lerp=(a,b,f)=>a+(b-a)*f;
+  function bench(st,printed,area){
+    const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(2,devicePixelRatio));st.append(ren.domElement);
+    const sce=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,100);
+    /* the paper: grid plus the printed schematic */
+    const cv=document.createElement('canvas');cv.width=2048;cv.height=1340;const g=cv.getContext('2d'),PW=9.6,PH=PW*1340/2048,u=2048/PW,px=x=>(x+PW/2)*u,pz=z=>(z+PH/2)*u;
+    g.fillStyle='#fdfdfb';g.fillRect(0,0,2048,1340);
+    for(let k=0;k<=48;k++){g.strokeStyle=k%5?'#dfe9ee':'#bdd2dc';g.lineWidth=k%5?1.5:2.5;const p=k*u/5;g.beginPath();g.moveTo(p,0);g.lineTo(p,1340);g.moveTo(0,p);g.lineTo(2048,p);g.stroke()}
+    g.fillStyle='#ffcf2440';g.fillRect(px(area[0]),pz(area[1]),area[2]*u,area[3]*u);
+    for(const a of printed){g.strokeStyle='#8f98a0';g.lineWidth=6;g.lineJoin='round';g.beginPath();a.forEach((p,k)=>g[k?'lineTo':'moveTo'](px(p[0]),pz(p[1])));g.stroke()}
+    const box=new THREE.Mesh(new THREE.BoxGeometry(PW,.22,PH),new THREE.MeshBasicMaterial({color:'#d9dcd8'}));box.position.y=-.125;sce.add(box);
+    const tex=new THREE.CanvasTexture(cv);tex.anisotropy=8;const paper=new THREE.Mesh(new THREE.PlaneGeometry(PW,PH),new THREE.MeshBasicMaterial({map:tex}));paper.rotation.x=-Math.PI/2;sce.add(paper);
+    /* flat cast shadow on the desk */
+    const sh=document.createElement('canvas');sh.width=256;sh.height=192;const sg=sh.getContext('2d');sg.filter='blur(9px)';sg.fillStyle='#0009';sg.fillRect(24,24,208,144);
+    const shm=new THREE.Mesh(new THREE.PlaneGeometry(PW*1.23,PH*1.33),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sh),transparent:true,opacity:.45,depthWrite:false}));shm.rotation.x=-Math.PI/2;shm.position.set(.15,-.26,.25);sce.add(shm);
+    /* wires: unit cylinders stretched between points, with a red curtain down to 0 V */
+    function wire(r=.055){
+      const m=new THREE.Mesh(cyl,new THREE.MeshBasicMaterial()),j=new THREE.Mesh(ball,m.material);j.scale.setScalar(r);
+      const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(18),3));
+      const w=new THREE.Mesh(bg,new THREE.MeshBasicMaterial({color:'#d3122f',transparent:true,opacity:.24,side:THREE.DoubleSide,depthWrite:false}));w.frustumCulled=false;sce.add(m,j,w);
+      return(a,b)=>{d.subVectors(b,a);const l=d.length()||1e-4;m.position.addVectors(a,b).multiplyScalar(.5);m.scale.set(r,l,r);m.quaternion.setFromUnitVectors(up,d.normalize());j.position.copy(b);
+        m.material.color.copy(INK).lerp(RED,Math.max(0,Math.min(1,((a.y+b.y)/2-Y0)/H)));
+        const f=Y0;bg.attributes.position.array.set([a.x,f,a.z,b.x,f,b.z,b.x,b.y,b.z,a.x,f,a.z,b.x,b.y,b.z,a.x,a.y,a.z]);bg.attributes.position.needsUpdate=true};
+    }
+    /* a run of wire through a list of points; wires are made on first use */
+    const run=()=>{const w=[];return(P,r)=>{for(let k=1;k<P.length;k++)(w[k]||(w[k]=wire(r)))(P[k-1],P[k])}};
+    /* battery: scaled to its voltage */
+    const bat=new THREE.Group(),cell=(y,h,r,c)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,36),new THREE.MeshBasicMaterial({color:c}));m.position.y=y;bat.add(m)};
+    cell(.35,.7,.42,'#343941');cell(.8,.2,.42,'#ffcf24');cell(.905,.02,.38,'#e8e8e4');cell(.95,.1,.14,'#aeb4b8');bat.position.set(X0,Y0,.1);sce.add(bat);
+    /* charge: even spacing everywhere, so speed alone shows the current */
+    const bm=new THREE.MeshBasicMaterial({color:'#1252d6'});
+    const flow=()=>{let x0=0;const dots=Array.from({length:46},()=>{const m=new THREE.Mesh(ball,bm);m.scale.setScalar(.115);sce.add(m);return m});
+      return(P,step)=>{x0+=step;const L=[0];for(let k=1;k<P.length;k++)L.push(L[k-1]+P[k].distanceTo(P[k-1]));
+        const len=L[L.length-1],n=Math.min(46,Math.round(len/.5)),gap=len/(n||1)||1;x0=(x0%gap+gap)%gap;let k=1;
+        dots.forEach((m,q)=>{m.visible=q<n;if(q>=n)return;const x=q*gap+x0;while(k<P.length-1&&L[k]<x)k++;m.position.lerpVectors(P[k-1],P[k],Math.min(1,(x-L[k-1])/(L[k]-L[k-1]||1)))})}};
+    const tag=(c,h='')=>{const e=document.createElement('span');e.className='tag '+c;e.innerHTML=h;st.append(e);return e};
+    const b={W:1,Hh:1,on:true,run,flow,tag,bat};
+    b.put=(e,p,ax=.5,ay=1.2)=>{p.project(cam);const w=e.offsetWidth,h=e.offsetHeight,x=Math.max(2,Math.min(b.W-w-2,(p.x+1)/2*b.W-w*ax)),y=Math.max(2,Math.min(b.Hh-h-2,(1-p.y)/2*b.Hh-h*ay));e.style.transform=`translate(${x}px,${y}px)`};
+    b.shoot=()=>{const A=b.W/b.Hh,D=16*(A<1.45?Math.pow(1.45/A,.9):1),yy=s.flat?0:.75*eye.lift;
+      cam.position.set(Math.sin(eye.yaw)*Math.cos(eye.pit)*D,yy+Math.sin(eye.pit)*D,Math.cos(eye.yaw)*Math.cos(eye.pit)*D);cam.lookAt(0,yy,s.flat?0:.35);cam.updateMatrixWorld();cam.updateProjectionMatrix();ren.render(sce,cam)};
+    const size=()=>{b.W=st.clientWidth;b.Hh=st.clientHeight;ren.setSize(b.W,b.Hh,false);cam.aspect=b.W/b.Hh;dirty=true};b.ro=new ResizeObserver(size);b.ro.observe(st);size();
+    b.io=new IntersectionObserver(e=>{b.on=e[e.length-1].isIntersecting;dirty=true});b.io.observe(st);
+    let drag=null;
+    st.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw:want.yaw,pit:want.pit};st.setPointerCapture(e.pointerId)});
+    st.addEventListener('pointermove',e=>{if(!drag||s.flat)return;want.yaw=Math.max(-1.1,Math.min(1.1,drag.yaw-(e.clientX-drag.x)*.006));if(e.pointerType==='mouse')want.pit=Math.max(.2,Math.min(1.3,drag.pit+(e.clientY-drag.y)*.005));dirty=true});
+    for(const x of['pointerup','pointercancel'])st.addEventListener(x,()=>drag=null);
+    st.addEventListener('keydown',e=>{const k={ArrowLeft:['yaw',-.12],ArrowRight:['yaw',.12],ArrowUp:['pit',.1],ArrowDown:['pit',-.1]}[e.key];if(!k)return;e.preventDefault();want[k[0]]=Math.max(k[0]==='yaw'?-1.1:.2,Math.min(k[0]==='yaw'?1.1:1.3,want[k[0]]+k[1]));dirty=true});
+    return b;
+  }
+  /* zigzag from p to q; its teeth grow with R */
+  const zig=(p,q,R)=>{const o=[p],amp=.14+.055*R,ax=p.x===q.x;for(let k=1;k<NZ;k++){const f=k/NZ,t=k%2?(k%4===1?-amp:amp):0;o.push(V(lerp(p.x,q.x,f)+(ax?t:0),lerp(p.y,q.y,f),lerp(p.z,q.z,f)+(ax?0:t)))}o.push(q);return o};
+  const none=[0,0,0,0],loop=[[X0,ZT],[X0,ZB],[XC,ZB]];
+  const A=bench($('stA'),[[[M0,ZT],...loop,[XC,.4]],[[M1,ZT],[XC,ZT],[XC,-.1]]],none);
+  const B=bench($('stB'),[[[MC-.27,ZT],...loop,[XC,Z2]],[[MC+.27,ZT],[XC,ZT],[XC,Z1]]],none);
+  /* sine source: a disc with its symbol, in place of the battery */
+  const face=document.createElement('canvas');face.width=face.height=128;{const g=face.getContext('2d');g.fillStyle='#ffcf24';g.fillRect(0,0,128,128);g.strokeStyle='#23262b';g.lineWidth=9;g.lineCap='round';g.beginPath();for(let k=0;k<=40;k++)g[k?'lineTo':'moveTo'](26+k*1.9,64-26*Math.sin(k/40*2*PI));g.stroke()}
+  const edge=new THREE.MeshBasicMaterial({color:'#343941'}),top=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(face)}),disc=new THREE.CylinderGeometry(.55,.55,.22,40);
+  const src=b=>{b.bat.visible=false;const m=new THREE.Mesh(disc,[edge,top,edge]);m.rotation.y=PI/2;b.bat.parent.add(m);return m},sa=src(A),sb=src(B);
+  /* posts that hold the 0 V wire up */
+  const pm=new THREE.MeshBasicMaterial({color:'#aeb4b8'}),posts=[A,B].flatMap(b=>[X0,XC].map(x=>{const m=new THREE.Mesh(cyl,pm);m.userData=x;b.bat.parent.add(m);return m}));
+  /* capacitor: two plates across a gap, and the charge on them */
+  const qm=new THREE.MeshBasicMaterial({color:'#1252d6'});
+  function capa(b,side){                    // side: plates face x (in the top run) instead of z
+    const mk=()=>{const m=new THREE.Mesh(new THREE.BoxGeometry(1.4,.8,.08),new THREE.MeshBasicMaterial({color:'#c9ced2'}));if(side)m.rotation.y=PI/2;m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:'#23262b'})));b.bat.parent.add(m);
+      m.userData=Array.from({length:12},(_,c)=>{const e=new THREE.Mesh(ball,qm);e.scale.setScalar(.075);e.position.set(-.55+(c%6)*.22,c<6?-.18:.16,.07);m.add(e);return e});return m};
+    const p=mk(),q=mk();
+    return(u,w,ya,yb,v)=>{p.position.set(u.x,ya,u.z);q.position.set(w.x,yb,w.z);const n=6+Math.round(6*v);p.userData.forEach((e,c)=>e.visible=c<n);q.userData.forEach((e,c)=>e.visible=c<12-n)};
+  }
+  const ca=capa(A,false),cb=capa(B,true);
+  const a1=A.run(),a2=A.run(),a3=A.run(),a4=A.run(),fa=A.flow(),b1=B.run(),b2=B.run(),b3=B.run(),b4=B.run(),fb=B.flow();
+  const mkT=(b,x,y)=>({s:b.tag('v','in 1 V peak'),t:b.tag('',x),r:b.tag('',y),o:b.tag('v'),i:b.tag('i'),g:b.tag('v','0 V')}),ta=mkT(A,'R','C'),tb=mkT(B,'C','R');
+  if(document.fonts)document.fonts.ready.then(()=>dirty=true);
+  const ease=(o,k,to,r)=>{const x=to-o[k];if(Math.abs(x)<.002){o[k]=to;return}o[k]+=x*r;dirty=true};
+  let ph0=s.ph;
+  draw3=dt=>{
+    const r=still?1:1-Math.exp(-dt*7);ease(eye,'yaw',s.flat?0:want.yaw,r);ease(eye,'pit',s.flat?1.5:want.pit,r);ease(eye,'lift',s.flat?.001:1,r);
+    Y0=.07+1.18*eye.lift;const h=v=>Y0+v*H*eye.lift,f=kHz(s.lf),l=lp(f),k=hp(f),vi=Math.sin(s.ph),vc=l.g*Math.sin(s.ph+l.a),vr=vi-vc;
+    /* the dots move by the charge that has flowed: its swing follows the capacitor's voltage */
+    const go=1.6*l.g*(Math.sin(s.ph+l.a)-Math.sin(ph0+l.a));ph0=s.ph;
+    posts.forEach(m=>{m.position.set(m.userData,Y0/2,ZB);m.scale.set(.035,Y0,.035)});
+    const mA=k.g/s.R,I=mA>=.0995?mA.toFixed(2)+' mA peak':(mA*1000).toFixed(0)+' µA peak';
+    const wires=(P,end,w1,w2,x)=>{const p=[end,V(XC,Y0,ZB),V(X0,Y0,ZB),V(X0,Y0,.1)],q=[V(X0,h(vi),.1),V(X0,h(vi),ZT),V(x,h(vi),ZT)];w1(p);w2(q);return[p,q]};
+    if(A.on){
+      const ho=h(vc),[p,q]=wires(A,V(XC,Y0,.46),a1,a2,M0),z=zig(q[2],V(M1,ho,ZT),s.R),o=[z[NZ],V(XC,ho,ZT),V(XC,ho,-.16)];
+      a3(z,.065);a4(o);fa([...p,...q,...z.slice(1),...o.slice(1)],go);ca(V(XC,0,-.12),V(XC,0,.42),ho,Y0,vc);sa.position.set(X0,Y0,.1);A.shoot();
+      ta.o.textContent='out '+fV(l.g)+' peak';ta.i.textContent=I;
+      A.put(ta.s,V(X0,h(1),ZT),.4,1.3);A.put(ta.t,V((M0+M1)/2,Y0,ZT+1.1),.5,.5);A.put(ta.r,V(XC-1,Y0,.3),1,.5);A.put(ta.o,V(XC-.2,h(1),ZT),.6,1.3);A.put(ta.i,V(.9,Y0,ZB),.5,-.45);A.put(ta.g,V(-2.3,Y0,ZB),.5,-.45);
+    }
+    if(B.on){
+      const ho=h(vr),[p,q]=wires(B,V(XC,Y0,Z2),b1,b2,MC-.3),o=[V(MC+.3,ho,ZT),V(XC,ho,ZT),V(XC,ho,Z1)],z=zig(o[2],p[0],s.R);
+      b3(o);b4(z,.065);fb([...o,...z.slice(1),...p.slice(1),...q],go);cb(V(MC-.27,0,ZT),V(MC+.27,0,ZT),h(vi),ho,vc);sb.position.set(X0,Y0,.1);B.shoot();
+      tb.o.textContent='out '+fV(k.g)+' peak';tb.i.textContent=I;
+      B.put(tb.s,V(X0,h(1),ZT),.4,1.3);B.put(tb.t,V(MC,Y0,ZT+1.35),.5,.5);B.put(tb.r,V(XC-.55,Y0,.3),1,.5);B.put(tb.o,V(XC-.2,h(1),ZT),.6,1.3);B.put(tb.i,V(.9,Y0,ZB),.5,-.45);B.put(tb.g,V(-2.3,Y0,ZB),.5,-.45);
+    }
+  };
+}catch(e){for(const id of['stA','stB'])$(id).innerHTML='<p style="padding:24px;font-weight:600">The 3D circuit needs WebGL, which is off in this browser. The plots, sliders and challenge still work.</p>';console.warn(e)}
+
+/* ---------- loop: draws only when something changed ---------- */
+let last=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  if(script)stepScript(dt);
+  if(s.run){s.ph+=2*PI*dt*(.3+.22*(s.lf-3));dirty=true}
+  if(dirty){dirty=false;plot($('plA'),lp,s.chal);plot($('plB'),hp,false);draw3(dt)}
+  requestAnimationFrame(frame);
+}
+const rop=new ResizeObserver(()=>dirty=true);rop.observe($('plA'));
+say(live());sync();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
