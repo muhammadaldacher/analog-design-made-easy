@@ -11,8 +11,8 @@ For EE undergraduates and new grads. Each lesson covers one basic concept with o
 5. **Norton equivalent**: The same source as a current with a resistor beside it ([ready](../lessons/basic-ee/norton-equivalent/))
 6. **Capacitors and inductors**: One's voltage can't jump, the other's current can't ([ready](../lessons/basic-ee/capacitors-and-inductors/))
 7. **RC step response**: 63% of the way after one τ ([ready](../lessons/basic-ee/rc-step-response/))
-8. **RL and RLC steps**: L/R, then ringing and damping
-9. **Frequency response**: The same RC, seen as a filter
+8. **RL and RLC steps**: L/R, then ringing and damping ([ready](../lessons/basic-ee/rl-and-rlc-steps/))
+9. **Frequency response**: The same RC, seen as a filter ([ready](../lessons/basic-ee/frequency-response/))
 
 ## Basic Analog Design
 
