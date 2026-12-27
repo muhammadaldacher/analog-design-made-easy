@@ -1,8 +1,10 @@
 # Analog Design Made Easy
 
+**Website: [https://muhammadaldacher.github.io/analog-design-made-easy/](https://muhammadaldacher.github.io/analog-design-made-easy/)**
+
 Short interactive lessons for EE undergraduates and new grads, covering basic electrical engineering, basic analog design, and basic SerDes/IO.
 
-**Ready now:** [RC step response](lessons/basic-ee/rc-step-response/) and [The MOSFET](lessons/analog/mosfet/). See the [course plan](docs/course-plan.md) for the rest.
+**Ready now:** [RC step response](https://muhammadaldacher.github.io/analog-design-made-easy/lessons/basic-ee/rc-step-response/), [The MOSFET](https://muhammadaldacher.github.io/analog-design-made-easy/lessons/analog/mosfet/) and [Modes and I-V curves](https://muhammadaldacher.github.io/analog-design-made-easy/lessons/analog/modes-and-iv-curves/). See the [course plan](docs/course-plan.md) for the rest.
 
 ## Run it
 
