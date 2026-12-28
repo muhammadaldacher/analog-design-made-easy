@@ -1,7 +1,8 @@
 /* The one list of topics, modules and lessons. It feeds the main page and the lesson list on every lesson.
    To add a lesson: add a line here and use an existing lesson page as the template.
    A topic appears on the main page as soon as it is listed, so list it when its first module is ready.
-   Lesson: [folder, title, one-line idea]. A lesson's page is lessons/<topic folder>/<folder>/. */
+   Lesson: [folder, title, one-line idea]. A lesson's page is lessons/<topic folder>/<folder>/.
+   A topic can end with a 'Summary' module whose one page is in the folder summary. It isn't numbered or counted as a lesson. */
 const TOPICS=[
   {dir:'basic-ee',name:'Basic EE',text:'Sources, resistors, capacitors and inductors: the ideas every circuit is built from.',modules:[
     ['Electrical quantities',[
@@ -28,7 +29,9 @@ const TOPICS=[
       ['bode-plots','Bode plots','Gain and phase at every frequency'],
       ['low-pass-filter','Low-pass filter','Slow waves pass, fast ones fade'],
       ['high-pass-filter','High-pass filter','Fast waves pass, DC is blocked'],
-      ['band-pass-filter','Band-pass filter','Only a band in the middle passes']]]]},
+      ['band-pass-filter','Band-pass filter','Only a band in the middle passes']]],
+    ['Summary',[
+      ['summary','Summary slides','Key equations and plots, with a PDF']]]]},
   {dir:'analog',name:'Analog Circuits Basics',text:'From one transistor to an op-amp with feedback.',modules:[
     ['The transistor',[
       ['mosfet','The MOSFET','Gate voltage controls a channel'],
@@ -65,23 +68,24 @@ const KEY='analog-design-made-easy';
 const read=()=>{let p={};try{p=JSON.parse(localStorage.getItem(KEY))||{}}catch{}return{shut:p.shut,done:p.done||{},last:p.last||{}}};
 const change=f=>{const p=read();f(p);try{localStorage.setItem(KEY,JSON.stringify(p))}catch{}return p};
 const lessons=t=>t.modules.flatMap(([,l])=>l.map(([d,title,idea])=>({id:t.dir+'/'+d,title,idea})));
+const extra=id=>id.endsWith('/summary');
 const url=id=>root+'lessons/'+id+'/';
 
 function home(){
   const p=read();
   $('topics').innerHTML=TOPICS.map(t=>{
-    const all=lessons(t),n=all.filter(l=>p.done[l.id]).length,at=all.find(l=>l.id===p.last[t.dir])||all[0];
-    return `<a href="${url(at.id)}"><img class="lt" src="${root}assets/topics/${t.dir}-light.jpg" alt=""><img class="dk" src="${root}assets/topics/${t.dir}-dark.jpg" alt=""><div><h2>${t.name}</h2><p>${t.text}</p><span>${n?`${n} of ${all.length} lessons done`:`${all.length} lessons`}</span></div></a>`}).join('');
+    const all=lessons(t),count=all.filter(l=>!extra(l.id)),n=count.filter(l=>p.done[l.id]).length,at=all.find(l=>l.id===p.last[t.dir])||all[0];
+    return `<a href="${url(at.id)}"><img class="lt" src="${root}assets/topics/${t.dir}-light.jpg" alt=""><img class="dk" src="${root}assets/topics/${t.dir}-dark.jpg" alt=""><div><h2>${t.name}</h2><p>${t.text}</p><span>${n?`${n} of ${count.length} lessons done`:`${count.length} lessons`}</span></div></a>`}).join('');
 }
 
 function lesson(topic,id){
   const all=lessons(topic),k=all.findIndex(l=>l.id===id),next=all[k+1],prev=all[k-1],narrow=matchMedia('(max-width:820px)');
   let p=change(p=>p.last[topic.dir]=id);
   html.classList.toggle('c-shut',!!p.shut);
-  $('c-bar').innerHTML=`<a id="c-home" href="${root}">All topics</a><button class="c-b" id="c-menu" aria-controls="c-side">Lessons</button><span id="c-pos">${k+1} of ${all.length}</span>`+
+  $('c-bar').innerHTML=`<a id="c-home" href="${root}">All topics</a><button class="c-b" id="c-menu" aria-controls="c-side">Lessons</button><span id="c-pos">${extra(id)?'Summary':`${k+1} of ${all.filter(l=>!extra(l.id)).length}`}</span>`+
     (prev?`<a class="c-b" href="${url(prev.id)}">Previous</a>`:'<span class="c-b c-off" aria-hidden="true">Previous</span>')+`<a class="c-b" id="c-next" href="${next?url(next.id):root}">${next?'Next':'Finish'}</a>`;
   $('c-side').innerHTML=`<a id="c-up" href="${root}">All topics</a><div class="c-hd"><h2>${topic.name}</h2><button class="c-x" aria-label="Hide the lesson list">×</button></div>`+
-    topic.modules.map(([name,l],m)=>`<details${l.some(x=>topic.dir+'/'+x[0]===id)?' open':''}><summary><span>Module ${m+1}</span><b>${name}</b></summary><ol>${l.map(([d,title,idea])=>{const i=topic.dir+'/'+d;
+    topic.modules.map(([name,l],m)=>`<details${l.some(x=>topic.dir+'/'+x[0]===id)?' open':''}><summary><span>${extra(topic.dir+'/'+l[0][0])?'After all modules':`Module ${m+1}`}</span><b>${name}</b></summary><ol>${l.map(([d,title,idea])=>{const i=topic.dir+'/'+d;
       return `<li${i===id?' class="c-on"':''}><button class="c-tick" data-id="${i}" aria-label="Finished: ${title}"></button><a href="${url(i)}"${i===id?' aria-current="page"':''}>${title}<small>${idea}</small></a></li>`}).join('')}</ol></details>`).join('');
   const ticks=()=>{p=read();document.querySelectorAll('.c-tick').forEach(b=>b.setAttribute('aria-pressed',!!p.done[b.dataset.id]))};
   const shown=()=>narrow.matches?html.classList.contains('c-open'):!html.classList.contains('c-shut');
