@@ -51,6 +51,7 @@ button:disabled{opacity:.5;cursor:default}
 #stage{position:relative;height:clamp(330px,46cqi,540px);touch-action:pan-y;cursor:grab;overflow:hidden;border-radius:8px}
 #stage canvas{display:block;width:100%;height:100%}
 .tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:15px;line-height:1.25;padding:2px 7px;border-radius:4px;background:#fff;color:#23262b;pointer-events:none;box-shadow:0 1px 3px #0004}
+.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .tag.v{color:#c8102e}.tag.i{color:#1252d6}
 #cap{min-height:52px;font-size:19px;line-height:1.35;font-weight:500;margin:0 0 6px;max-width:70ch}
 .scope{background:var(--bg);border-radius:8px;padding:14px 14px 8px;display:flex;flex-direction:column}
@@ -68,7 +69,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
 <section class="band lab" aria-label="Circuit bench"><div class="in">
   <p id="cap" aria-live="polite"></p>
   <div class="bench">
-    <div id="stage" tabindex="0" role="img" aria-label="Schematic: a 1 V battery, a resistor, an inductor and a capacitor in a loop. The output across the capacitor can overshoot 1 V and ring. In the 3D view, the arrow keys turn it."></div>
+    <div id="stage" tabindex="0" role="img" aria-label="Schematic: a 1 V battery, a resistor, an inductor and a capacitor in a loop. The output across the capacitor can overshoot 1 V and ring. Arrows show the inductor voltage, the capacitor voltage and the current. In the 3D view, the arrow keys turn it."></div>
     <div class="scope"><div class="live" id="nB"></div><svg id="plot" role="img" aria-label="Output voltage and current against time"></svg></div>
   </div>
   <div class="ctl">
@@ -117,7 +118,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <section><h2>Remember the overshoot</h2><div class="bars left"><div><span class="m">ζ = <b>0.2</b></span><i style="width:53%">53%</i></div><div><span class="m">ζ = <b>0.5</b></span><i style="width:16%;min-width:64px">16%</i></div><div><span class="m">ζ = <b>0.7</b></span><i style="width:5%;min-width:52px">5%</i></div></div><p style="margin-top:12px">ζ near 0.7 is a common target: quick, with barely any overshoot.</p></section>
   <section><h2>Where you'll meet it again</h2><ul><li>Feedback amplifiers: too little phase margin rings just like a low ζ.</li><li>Supplies and bond wires: package inductance rings with on-chip capacitance.</li><li>SerDes: inductive peaking uses a touch of this to sharpen edges.</li></ul>
   <p style="margin-top:14px;font-weight:600"><a data-next href="../dc-and-ac/" style="color:inherit">Next lesson: DC vs. AC</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal 1 V step, R, L and C, starting empty. The output is the voltage across C. Dots show conventional current. Time is slowed about 400,000 times.</p></section>
+  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal 1 V step, R, L and C, starting empty. The output is the voltage across C. Dots show conventional current. Arrows grow and shrink with the voltage and current. Time is slowed about 400,000 times.</p></section>
 </div></div>
 </main>
 </div>
@@ -231,7 +232,7 @@ function plot(){
   const path=(k,Y,a,p)=>{let d='';for(let n=0;n<=240;n++){const t=a*n/240;d+=(n?'L':'M')+X(t).toFixed(1)+' '+Y(fn(t,p)[k]).toFixed(1)}return d};
   let o='';for(const g of[0,1,2])o+=ln(Y1(g))+tx(Y1(g),g);for(const g of[-m,0,m])o+=ln(Y2(g))+tx(Y2(g),g<0?'−'+-g:g);
   for(let t=0;t<=T;t+=5)o+=`<text x="${X(t)}" y="${H-4}" text-anchor="${t===T?'end':'middle'}">${t===T?'20 µs':t}</text>`;
-  o+=`<text x="${Lm}" y="14" style="fill:var(--v);font-weight:700">Output voltage (V)</text><text x="${Lm}" y="${t2-10}" style="fill:var(--i);font-weight:700">Current (mA)</text>`;
+  o+=`<text x="${Lm}" y="14" style="fill:var(--v);font-weight:700">Output voltage V<tspan dy="3" font-size="11">C</tspan><tspan dy="-3"> (V)</tspan></text><text x="${Lm}" y="${t2-10}" style="fill:var(--i);font-weight:700">Current (mA)</text>`;
   if(s.chal)o+=`<rect x="${X(0)}" y="${Y1(2)}" width="${w}" height="${Y1(1.05)-Y1(2)}" fill="var(--field)" opacity=".45"/><text x="${X(T)-6}" y="${Y1(1.6)}" text-anchor="end" style="fill:var(--ink);font-weight:600">keep out</text><path d="M${X(3)} ${Y1(0)}V${Y1(.9)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 3"/><circle cx="${X(3)}" cy="${Y1(.9)}" r="5" fill="var(--ink)"/><text x="${X(3)+8}" y="${Y1(.35)}" style="fill:var(--ink);font-weight:600">0.9 V by 3 µs</text>`;
   if(s.ghost)o+=`<path d="${path('v',Y1,T,s.ghost)}" stroke="var(--v)" stroke-width="2" stroke-dasharray="6 5" opacity=".6" fill="none"/><path d="${path('i',Y2,T,s.ghost)}" stroke="var(--i)" stroke-width="2" stroke-dasharray="6 5" opacity=".6" fill="none"/>`;
   o+=`<path d="${path('v',Y1,T,s)}" stroke="var(--v)" stroke-width="2" opacity=".35" fill="none"/><path d="${path('i',Y2,T,s)}" stroke="var(--i)" stroke-width="2" opacity=".35" fill="none"/>`;
@@ -289,8 +290,20 @@ try{
       return(P,step)=>{x0+=step;const L=[0];for(let k=1;k<P.length;k++)L.push(L[k-1]+P[k].distanceTo(P[k-1]));
         const len=L[L.length-1],n=Math.min(46,Math.round(len/.5)),gap=len/(n||1)||1;x0=(x0%gap+gap)%gap;let k=1;
         dots.forEach((m,q)=>{m.visible=q<n;if(q>=n)return;const x=q*gap+x0;while(k<P.length-1&&L[k]<x)k++;m.position.lerpVectors(P[k-1],P[k],Math.min(1,(x-L[k-1])/(L[k]-L[k-1]||1)))})}};
+    /* arrows: length follows the value, and the direction follows its sign. at(f) gives the path, with f running from -.5 to .5 at full size */
+    const NS='http://www.w3.org/2000/svg',ov=document.createElementNS(NS,'svg');ov.setAttribute('class','arrows');st.append(ov);
+    const arrow=c=>{const g=[0,1].map(()=>{const e=document.createElementNS(NS,'path');e.setAttribute('stroke-linejoin','round');ov.append(e);return e});
+      return(at,m)=>{
+        const P=Array.from({length:25},(_,k)=>{const q=at((k/24-.5)*m).project(cam);return[(q.x+1)/2*b.W,(1-q.y)/2*b.Hh]}),a=Math.abs(m),u=Math.max(.62,Math.min(1,b.W/700)),e=P[24];
+        let len=0;for(let k=1;k<25;k++)len+=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]);
+        for(const x of g)x.style.display=len<4?'none':'';if(len<4)return;
+        const w=(4.5+4*Math.min(1,a))*u,hl=Math.min(len*.7,w*3.2);let n=24;while(n>0&&Math.hypot(P[n][0]-e[0],P[n][1]-e[1])<hl)n--;
+        const l=Math.hypot(e[0]-P[n][0],e[1]-P[n][1])||1,x=(e[0]-P[n][0])/l,y=(e[1]-P[n][1])/l,bx=e[0]-x*hl,by=e[1]-y*hl,s2=hl*.56;
+        const d='M'+P.slice(0,n+1).concat([[bx+x,by+y]]).map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L');
+        g[0].setAttribute('d',d);g[0].setAttribute('fill','none');g[0].setAttribute('stroke',c);g[0].setAttribute('stroke-width',Math.min(w,hl*.6));
+        g[1].setAttribute('d',`M${e[0]} ${e[1]}L${bx-y*s2} ${by+x*s2}L${bx+y*s2} ${by-x*s2}Z`);g[1].setAttribute('fill',c)}};
     const tag=(c,h='')=>{const e=document.createElement('span');e.className='tag '+c;e.innerHTML=h;st.append(e);return e};
-    const b={W:1,Hh:1,on:true,run,flow,tag,bat};
+    const b={W:1,Hh:1,on:true,run,flow,tag,bat,arrow};
     b.put=(e,p,ax=.5,ay=1.2)=>{p.project(cam);const w=e.offsetWidth,h=e.offsetHeight,x=Math.max(2,Math.min(b.W-w-2,(p.x+1)/2*b.W-w*ax)),y=Math.max(2,Math.min(b.Hh-h-2,(1-p.y)/2*b.Hh-h*ay));e.style.transform=`translate(${x}px,${y}px)`};
     b.shoot=()=>{const A=b.W/b.Hh,D=16*(A<1.45?Math.pow(1.45/A,.9):1)*(.76+.24*eye.lift),yy=s.flat?0:.75*eye.lift;
       cam.position.set(Math.sin(eye.yaw)*Math.cos(eye.pit)*D,yy+Math.sin(eye.pit)*D,Math.cos(eye.yaw)*Math.cos(eye.pit)*D);cam.lookAt(0,yy,s.flat?0:.35);cam.updateMatrixWorld();cam.updateProjectionMatrix();sce.traverse(o=>{if(typeof o.userData.flat==='boolean')o.visible=o.userData.flat===s.flat});ren.render(sce,cam)};
@@ -323,7 +336,7 @@ try{
   const plate=z=>{const m=new THREE.Mesh(new THREE.BoxGeometry(1.5,.85,.08),new THREE.MeshBasicMaterial({color:'#c9ced2'}));m.position.set(XC,.5,z);m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:'#23262b'})));sB.add(m);return m},pa=plate(-.12),pb=plate(.42);
   const qm=new THREE.MeshBasicMaterial({color:'#1252d6'}),Q=Array.from({length:32},()=>{const m=new THREE.Mesh(ball,qm);m.scale.setScalar(.075);sB.add(m);return m});
   const b1=B.run(),b2=B.run(),b3=B.run(),b4=B.run(),b5=B.run(),fb=B.flow();
-  const tb={s:B.tag('v','1 V'),r:B.tag('','R'),l:B.tag('','L'),c:B.tag('','C'),o:B.tag('v'),i:B.tag('i'),g:B.tag('v','0 V')};
+  const tb={s:B.tag('v','1 V'),r:B.tag('','R'),l:B.tag('','L'),c:B.tag('','C'),o:B.tag('v'),i:B.tag('i'),g:B.tag('v','0 V'),av:B.tag('v','V<sub>C</sub>'),vl:B.tag('v'),ai:B.tag('i','I')},aC=B.arrow('#c8102e'),aL=B.arrow('#c8102e'),aI=B.arrow('#1252d6');
   if(document.fonts)document.fonts.ready.then(()=>dirty=true);
   const ease=(o,k,to,r)=>{const x=to-o[k];if(Math.abs(x)<.002){o[k]=to;return}o[k]+=x*r;dirty=true};
   const cur=i=>Math.abs(i)<.005?'0 mA':Math.abs(i).toFixed(2)+' mA '+(i>0?'←':'→');
@@ -337,8 +350,14 @@ try{
       b1(p);b2(q);b3(z,.065);b4(n);b5(o);fb([...p,...q,...z.slice(1),n[1],...c,...o],go*m.i);
       pa.position.y=ho+.4;pb.position.y=Y0+.4;pa.material.color.set('#c9ced2').lerp(RED,Math.min(1,m.v/2)*.6);
       const nq=Math.round(Math.min(16,s.C*m.v*5));Q.forEach((e,k)=>{const c=k%16,a=k<16;e.visible=a?c<nq:c>=nq;e.position.set(XC-.63+(c%8)*.18,(a?ho:Y0)+(c<8?.25:.55),a?-.06:.48)});
-      B.shoot();tb.o.textContent='out '+m.v.toFixed(2)+' V';tb.i.textContent=cur(m.i);
+      B.shoot();tb.o.innerHTML='V<sub>C</sub> = '+m.v.toFixed(2)+' V';tb.i.textContent=(Math.abs(m.i)<.005?'':'I = ')+cur(m.i);
       B.put(tb.s,V(X0,h1,ZT),.5,1.5);B.put(tb.r,V((RB[0]+RB[1])/2,Y0,ZT+1.05),.5,.5);B.put(tb.l,V(LB+CL/2,Y0,ZT+1.05),.5,.5);B.put(tb.c,V(XC-1,Y0,.35),1,.5);B.put(tb.o,V(XC-.2,ho,ZT),.5,1.5);B.put(tb.i,V(.9,Y0,ZB),.5,-.45);B.put(tb.g,V(-2.3,Y0,ZB),.5,-.45);
+      /* arrows share one voltage scale. V_L points to the higher side of the coil, so it flips as the circuit rings */
+      const e=eye.lift,vl=1-m.i*s.R-m.v,mi=m.i/Math.max(1,pk),bow=f=>.4*(1-4*f*f);
+      const pC=f=>V(XC+1.05+.4*(1-f*f),Y0,.15-1.9*f).lerp(V(XC+1.05,Y0+(m.v?f/m.v+.5:0)*(ho-Y0),.15),e>.01?e:0),pL=f=>V(LB+CL/2-1.9*f,(hm+ho)/2+(hm-ho)*f+(2*RAD+.2+bow(f))*e,ZT-(.5+bow(f))*(1-e)),pI=f=>V(-2+1.5*f,h1+.55*e,ZT-.75*(1-e));
+      aC(pC,m.v);aL(pL,vl);aI(pI,mi);
+      tb.vl.innerHTML='V<sub>L</sub>'+(B.W<480?'':' = '+(vl<-.005?'−':'')+Math.abs(vl).toFixed(2)+' V');
+      if(s.flat)B.put(tb.av,pC(-m.v/2),.5,-.3);else{const p=pC(0);p.x+=.2;B.put(tb.av,p,0,.5)}B.put(tb.vl,pL(0),.5,1.45);B.put(tb.ai,pI(0),.5,1.55);tb.av.style.opacity=m.v<.01?.45:1;tb.ai.style.opacity=Math.abs(mi)<.01?.45:1;
     }
   };
 }catch(e){$('stage').innerHTML='<p style="padding:24px;font-weight:600">The 3D circuit needs WebGL, which is off in this browser. The plots, sliders and challenge still work.</p>';console.warn(e)}
