@@ -41,7 +41,7 @@ button:disabled{opacity:.5;cursor:default}
 <header class="band top"><div class="in">
   <div class="head">
     <div><h1>RL step response</h1><p>An inductor's current can't jump. Through a resistor it climbs quickly at first, then slower and slower.</p></div>
-    <div class="eq m"><span class="i">I</span> = (<span class="v">V</span> / R) (<b>1</b> − e<sup>−t/τ</sup>)<br>τ = L / R</div>
+    <div class="eq m"><span class="i">I<sub>L</sub></span> = (<span class="v">V</span> / R) (<b>1</b> − e<sup>−t/τ</sup>)<br>τ = L / R</div>
   </div>
 </div></header>
 
@@ -51,6 +51,7 @@ button:disabled{opacity:.5;cursor:default}
 #stage{position:relative;height:clamp(330px,46cqi,540px);touch-action:pan-y;cursor:grab;overflow:hidden;border-radius:8px}
 #stage canvas{display:block;width:100%;height:100%}
 .tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:15px;line-height:1.25;padding:2px 7px;border-radius:4px;background:#fff;color:#23262b;pointer-events:none;box-shadow:0 1px 3px #0004}
+.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .tag.v{color:#c8102e}.tag.i{color:#1252d6}
 #cap{min-height:52px;font-size:19px;line-height:1.35;font-weight:500;margin:0 0 6px;max-width:70ch}
 .scope{background:var(--bg);border-radius:8px;padding:14px 14px 8px;display:flex;flex-direction:column}
@@ -67,7 +68,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
 <section class="band lab" aria-label="Circuit bench"><div class="in">
   <p id="cap" aria-live="polite"></p>
   <div class="bench">
-    <div id="stage" tabindex="0" role="img" aria-label="Schematic: battery, switch, inductor and resistor in a loop. Redder wires are at a higher voltage. In the 3D view, the arrow keys turn it."></div>
+    <div id="stage" tabindex="0" role="img" aria-label="Schematic: battery, switch, inductor and resistor in a loop. Redder wires are at a higher voltage. Arrows show the inductor voltage and the current. In the 3D view, the arrow keys turn it."></div>
     <div class="scope"><svg id="plot" role="img" aria-label="Current and inductor voltage against time"></svg></div>
   </div>
   <div class="ctl">
@@ -109,7 +110,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 </style>
 <div class="band why"><div class="in"><details id="why"><summary>Why does it slow down?</summary><div class="wg">
   <div><p>The inductor only gets what's left: the supply minus the voltage across R. As the current climbs, R takes more of the supply, so less is left to push the inductor, so the current climbs more slowly.</p><p style="margin-top:12px">Doubling L halves the climb rate at every current, so it takes twice as long. Doubling R halves the final current, but the climb starts at the same rate, so it gets there in half the time.</p></div>
-  <div class="m">Resistor: <span class="v">V<sub>R</sub></span> = <span class="i">I</span> R<br>Inductor: <span class="v">V<sub>L</sub></span> = L · d<span class="i">I</span>/dt<br>They share the supply: L · d<span class="i">I</span>/dt = <span class="v">V</span> − <span class="i">I</span> R<br>Start from <b>0</b>: <span class="i">I</span> = (<span class="v">V</span> / R) (<b>1</b> − e<sup>−t R/L</sup>)</div>
+  <div class="m">Resistor: <span class="v">V<sub>R</sub></span> = <span class="i">I<sub>L</sub></span> R<br>Inductor: <span class="v">V<sub>L</sub></span> = L · d<span class="i">I<sub>L</sub></span>/dt<br>They share the supply: L · d<span class="i">I<sub>L</sub></span>/dt = <span class="v">V</span> − <span class="i">I<sub>L</sub></span> R<br>Start from <b>0</b>: <span class="i">I<sub>L</sub></span> = (<span class="v">V</span> / R) (<b>1</b> − e<sup>−t R/L</sup>)</div>
 </div></details></div></div>
 
 <div class="band"><div class="in last">
@@ -121,7 +122,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
     <tr><th>A larger R is</th><td>Slower</td><td>Faster</td></tr></tbody></table></section>
   <section><h2>Where you'll meet it again</h2><ul><li>RLC step response, next: add a capacitor and the output can ring.</li><li>Switching power supplies: an inductor keeps the current flowing between pulses.</li><li>SerDes: small on-chip inductors help sharpen fast edges.</li></ul>
   <p style="margin-top:14px;font-weight:600"><a data-next href="../rlc-step-response/" style="color:inherit">Next lesson: RLC step response</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal 1 V source, switch, R and L. The switch changes over without breaking the current. Dots show conventional current. Time is slowed about 1.6 million times.</p></section>
+  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal 1 V source, switch, R and L. The switch changes over without breaking the current. Dots show conventional current. Arrows grow and shrink with the voltage and current. Time is slowed about 1.6 million times.</p></section>
 </div></div>
 </main>
 </div>
@@ -223,7 +224,7 @@ function plot(){
   for(const g of[0,iM/2,iM])o+=ln(L,y1(g),W-Rr,y1(g),'var(--line)')+`<text x="${L-7}" y="${y1(g)+5}" text-anchor="end">${g}</text>`;
   for(const g of[0,neg?-1:1])o+=ln(L,y2(g),W-Rr,y2(g),'var(--line)')+`<text x="${L-7}" y="${y2(g)+5}" text-anchor="end">${g<0?'−1':g}</text>`;
   for(let t=0;t<=T;t++)o+=`<text x="${X(t)}" y="${H-6}" text-anchor="${t==T?'end':'middle'}">${t==T?'5 µs':t}</text>`;
-  o+=`<text x="${L}" y="16" style="fill:var(--i);font-weight:700">Current (mA)</text><text x="${L}" y="${b-12}" style="fill:var(--v);font-weight:700">Inductor voltage (V)</text>`;
+  o+=`<text x="${L}" y="16" style="fill:var(--i);font-weight:700">Current I<tspan dy="3" font-size="11">L</tspan><tspan dy="-3"> (mA)</tspan></text><text x="${L}" y="${b-12}" style="fill:var(--v);font-weight:700">Inductor voltage (V)</text>`;
   if(tau<T)o+=ln(X(tau),y1(iM),X(tau),b+h,'var(--soft)','stroke-dasharray="2 4"')+`<text x="${X(tau)+5}" y="${top+h-8}">1 τ</text>`;
   if(s.chal){const g=1/s.R;o+=ln(L,y1(g),W-Rr,y1(g),'var(--ink)','stroke-dasharray="2 4"')+ln(X(1),y1(0),X(1),y1(.9*g),'var(--ink)','stroke-width="2" stroke-dasharray="4 3"')+`<circle cx="${X(1)}" cy="${y1(.9*g)}" r="5" fill="var(--ink)"/><text x="${X(1)+10}" y="${y1(.9*g)+20}" style="fill:var(--ink);font-weight:600">90% by 1 µs</text>`}
   const both=(p,z,e)=>`<path d="${path(t=>y1(iAt(t,p)),0,z)}" stroke="var(--i)" fill="none" ${e}/><path d="${path(t=>y2(lAt(t,p)),0,z)}" stroke="var(--v)" fill="none" ${e}/>`;
@@ -286,9 +287,22 @@ try{
   const XR=XC+.62;rule(V(XR,0,ZT),V(XR,Y0+H,ZT));for(const k of[0,.632,1])rule(V(XR-.14,Y0+k*H,ZT),V(XR+.14,Y0+k*H,ZT));
   /* charge */
   const bm=new THREE.MeshBasicMaterial({color:'#1252d6'}),dots=Array.from({length:60},()=>{const m=new THREE.Mesh(ball,bm);m.scale.setScalar(.105);sce.add(m);return m});
+  /* arrows: length follows the value, and the direction follows its sign. at(f) gives the path, with f running from -.5 to .5 at full size */
+  const NS='http://www.w3.org/2000/svg',ov=document.createElementNS(NS,'svg');ov.setAttribute('class','arrows');st.append(ov);
+  const arrow=c=>{const g=[0,1].map(()=>{const e=document.createElementNS(NS,'path');e.setAttribute('stroke-linejoin','round');ov.append(e);return e});
+    return(at,m)=>{
+      const P=Array.from({length:25},(_,k)=>{const q=at((k/24-.5)*m).project(cam);return[(q.x+1)/2*W,(1-q.y)/2*Hh]}),a=Math.abs(m),u=Math.max(.62,Math.min(1,W/700)),e=P[24];
+      let len=0;for(let k=1;k<25;k++)len+=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]);
+      for(const x of g)x.style.display=len<4?'none':'';if(len<4)return;
+      const w=(4.5+4*Math.min(1,a))*u,hl=Math.min(len*.7,w*3.2);let n=24;while(n>0&&Math.hypot(P[n][0]-e[0],P[n][1]-e[1])<hl)n--;
+      const l=Math.hypot(e[0]-P[n][0],e[1]-P[n][1])||1,x=(e[0]-P[n][0])/l,y=(e[1]-P[n][1])/l,bx=e[0]-x*hl,by=e[1]-y*hl,s2=hl*.56;
+      const d='M'+P.slice(0,n+1).concat([[bx+x,by+y]]).map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L');
+      g[0].setAttribute('d',d);g[0].setAttribute('fill','none');g[0].setAttribute('stroke',c);g[0].setAttribute('stroke-width',Math.min(w,hl*.6));
+      g[1].setAttribute('d',`M${e[0]} ${e[1]}L${bx-y*s2} ${by+x*s2}L${bx+y*s2} ${by-x*s2}Z`);g[1].setAttribute('fill',c)}};
+  const aV=arrow('#c8102e'),aI=arrow('#1252d6');
   /* labels */
-  const tag=c=>{const e=document.createElement('span');e.className='tag '+c;st.append(e);return e},tg={vs:tag('v'),vl:tag('v'),r:tag(''),l:tag(''),i:tag('i'),k:tag(''),g:tag('v')};
-  tg.k.textContent='63%';tg.g.textContent='0 V';tg.vs.textContent='1 V';
+  const tag=c=>{const e=document.createElement('span');e.className='tag '+c;st.append(e);return e},tg={vs:tag('v'),vl:tag('v'),r:tag(''),l:tag(''),i:tag('i'),k:tag(''),g:tag('v'),ai:tag('i')};
+  tg.k.textContent='63%';tg.ai.innerHTML='I<sub>L</sub>';tg.g.textContent='0 V';tg.vs.textContent='1 V';
   let W=1,Hh=1;
   const put=(e,p,ax=.5,ay=1.2)=>{p.project(cam);const w=e.offsetWidth,h=e.offsetHeight,x=Math.max(2,Math.min(W-w-2,(p.x+1)/2*W-w*ax)),y=Math.max(2,Math.min(Hh-h-2,(1-p.y)/2*Hh-h*ay));e.style.transform=`translate(${x}px,${y}px)`};
   /* camera */
@@ -327,8 +341,13 @@ try{
     const D=(W/Hh<1.25?16*Math.pow(1.25/(W/Hh),.9):16)*(.86+.14*eye.lift),yy=s.flat?0:.75*eye.lift;
     cam.position.set(Math.sin(eye.yaw)*Math.cos(eye.pit)*D,yy+Math.sin(eye.pit)*D,Math.cos(eye.yaw)*Math.cos(eye.pit)*D);cam.lookAt(0,yy,s.flat?0:.35);cam.updateMatrixWorld();cam.updateProjectionMatrix();
     sce.traverse(o=>{if(typeof o.userData.flat==='boolean')o.visible=o.userData.flat===s.flat});ren.render(sce,cam);
-    rl.visible=!s.flat;tg.vl.innerHTML='V<sub>L</sub> = '+(vl<-.005?'−':'')+Math.abs(vl).toFixed(2)+' V';tg.r.textContent='R '+fR(s.R);tg.l.textContent='L '+s.L.toFixed(1)+' mH';tg.i.textContent=i<.005?'no current':'I = '+i.toFixed(2)+' mA ←';
-    put(tg.vs,V(X0,hs,ZT),.5,1.5);put(tg.vl,V(LA+CL/2,Math.max(ha,hr)+(s.flat?0:2*RAD),ZT-(s.flat?.62:0)),.5,1.2);put(tg.l,V(LA+CL/2,Y0,ZT+.95),.5,.5);put(tg.i,V(1.5,Y0,ZB),.5,-.45);put(tg.r,V(XC-.6,Y0,.2),1,.5);put(tg.g,V(-2.7,Y0,ZB),.5,-.45);
+    rl.visible=!s.flat;tg.vl.innerHTML='V<sub>L</sub> = '+(vl<-.005?'−':'')+Math.abs(vl).toFixed(2)+' V';tg.r.textContent='R '+fR(s.R);tg.l.textContent='L '+s.L.toFixed(1)+' mH';tg.i.innerHTML=i<.005?'no current':'I<sub>L</sub> = '+i.toFixed(2)+' mA ←';
+    put(tg.vs,V(X0,hs,ZT),.5,1.5);
+    /* the V_L arrow points to the higher side of the coil, so it flips when V_L turns negative. 1 V is full size, and the current uses the plot's scale */
+    const mi=i/(Math.max(1/s.R,s.ghost?1/s.ghost.R:0)>1.001?2:1),bow=f=>.4*(1-4*f*f),pV=f=>V(LA+CL/2-2*f,(ha+hr)/2+(ha-hr)*f+(2*RAD+.2+bow(f))*eye.lift,ZT-(.55+bow(f))*(1-eye.lift)),pI=f=>V(-1.75+1.8*f,ha+.55*eye.lift,ZT-.75*(1-eye.lift));
+    aV(pV,vl);aI(pI,mi);
+    put(tg.vl,pV(0),.5,1.45);put(tg.ai,pI(0),.5,1.55);tg.ai.style.opacity=mi<.01?.45:1;
+    put(tg.l,V(LA+CL/2,Y0,ZT+.95),.5,.5);put(tg.i,V(1.5,Y0,ZB),.5,-.45);put(tg.r,V(XC-.6,Y0,.2),1,.5);put(tg.g,V(-2.7,Y0,ZB),.5,-.45);
     tg.k.style.display=s.flat?'none':'';put(tg.k,V(XR+.2,Y0+.632*H,ZT),0,.5);
   };
   const wT2=wire(),sw={v:s.on?1:0};

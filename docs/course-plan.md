@@ -4,16 +4,42 @@ For EE undergraduates and new grads. Each lesson covers one basic concept with o
 
 ## Basic EE
 
-1. **Voltage, current, resistance**: V = IR ([ready](../lessons/basic-ee/voltage-current-resistance/))
-2. **Series and parallel**: Share the voltage, or share the current ([ready](../lessons/basic-ee/series-and-parallel/))
-3. **KCL and KVL**: Count at a node, walk around a loop ([ready](../lessons/basic-ee/kcl-and-kvl/))
-4. **Thevenin and loading**: Any linear source is a voltage source plus a resistor ([ready](../lessons/basic-ee/thevenin-and-loading/))
-5. **Norton equivalent**: The same source as a current with a resistor beside it ([ready](../lessons/basic-ee/norton-equivalent/))
-6. **Capacitors and inductors**: One's voltage can't jump, the other's current can't ([ready](../lessons/basic-ee/capacitors-and-inductors/))
-7. **RC step response**: 63% of the way after one τ ([ready](../lessons/basic-ee/rc-step-response/))
-8. **RL step response**: The same climb, now for current ([ready](../lessons/basic-ee/rl-step-response/))
-9. **RLC step response**: Overshoot, ringing and damping ([ready](../lessons/basic-ee/rlc-step-response/))
-10. **Frequency response**: The same RC, seen as a filter ([ready](../lessons/basic-ee/frequency-response/))
+**Electrical quantities**
+
+1. **Charge, current and voltage**: What flows, how fast, and with how much energy ([ready](../lessons/basic-ee/charge-current-voltage/))
+2. **Power and energy**: P = VI, and energy is power over time ([ready](../lessons/basic-ee/power-and-energy/))
+
+**Components**
+
+3. **Resistors and Ohm's law**: V = IR ([ready](../lessons/basic-ee/resistors-and-ohms-law/))
+4. **Capacitors and inductors**: One's voltage can't jump, the other's current can't ([ready](../lessons/basic-ee/capacitors-and-inductors/))
+
+**Circuit laws and analysis**
+
+5. **KCL and KVL**: Count at a node, walk around a loop ([ready](../lessons/basic-ee/kcl-and-kvl/))
+6. **Series, parallel and dividers**: Share the voltage, or share the current ([ready](../lessons/basic-ee/series-and-parallel/))
+7. **Nodal and mesh analysis**: A recipe that solves any resistor circuit ([ready](../lessons/basic-ee/nodal-and-mesh-analysis/))
+8. **Thevenin and loading**: Any linear source is a voltage source plus a resistor ([ready](../lessons/basic-ee/thevenin-and-loading/))
+9. **Norton equivalent**: The same source as a current with a resistor beside it ([ready](../lessons/basic-ee/norton-equivalent/))
+
+**Step response**
+
+10. **RC step response**: 63% of the way after one τ ([ready](../lessons/basic-ee/rc-step-response/))
+11. **RL step response**: The same climb, now for current ([ready](../lessons/basic-ee/rl-step-response/))
+12. **RLC step response**: Overshoot, ringing and damping ([ready](../lessons/basic-ee/rlc-step-response/))
+
+**AC circuits**
+
+13. **DC vs. AC**: One way, or back and forth ([ready](../lessons/basic-ee/dc-and-ac/))
+14. **AC + DC**: A sine wave riding on a steady level ([ready](../lessons/basic-ee/ac-plus-dc/))
+15. **Impedance**: Ohm's law for sine waves ([ready](../lessons/basic-ee/impedance/))
+
+**Frequency response**
+
+16. **Bode plots**: Gain and phase at every frequency ([ready](../lessons/basic-ee/bode-plots/))
+17. **Low-pass filter**: Slow waves pass, fast ones fade ([ready](../lessons/basic-ee/low-pass-filter/))
+18. **High-pass filter**: Fast waves pass, DC is blocked ([ready](../lessons/basic-ee/high-pass-filter/))
+19. **Band-pass filter**: Only a band in the middle passes ([ready](../lessons/basic-ee/band-pass-filter/))
 
 ## Analog Circuits Basics
 
