@@ -4,18 +4,31 @@
    Lesson: [folder, title, one-line idea]. A lesson's page is lessons/<topic folder>/<folder>/. */
 const TOPICS=[
   {dir:'basic-ee',name:'Basic EE',text:'Sources, resistors, capacitors and inductors: the ideas every circuit is built from.',modules:[
-    ['Sources and resistors',[
-      ['voltage-current-resistance','Voltage, current, resistance','V = IR'],
-      ['series-and-parallel','Series and parallel','Share the voltage, or share the current'],
+    ['Electrical quantities',[
+      ['charge-current-voltage','Charge, current and voltage','What flows, how fast, and with how much energy'],
+      ['power-and-energy','Power and energy','P = VI, and energy is power over time']]],
+    ['Components',[
+      ['resistors-and-ohms-law',"Resistors and Ohm's law",'V = IR'],
+      ['capacitors-and-inductors','Capacitors and inductors',"One's voltage can't jump, the other's current can't"]]],
+    ['Circuit laws and analysis',[
       ['kcl-and-kvl','KCL and KVL','Count at a node, walk around a loop'],
+      ['series-and-parallel','Series, parallel and dividers','Share the voltage, or share the current'],
+      ['nodal-and-mesh-analysis','Nodal and mesh analysis','A recipe that solves any resistor circuit'],
       ['thevenin-and-loading','Thevenin and loading','Any linear source is a voltage source plus a resistor'],
       ['norton-equivalent','Norton equivalent','The same source as a current with a resistor beside it']]],
-    ['Capacitors, inductors and time',[
-      ['capacitors-and-inductors','Capacitors and inductors',"One's voltage can't jump, the other's current can't"],
+    ['Step response',[
       ['rc-step-response','RC step response','63% of the way after one τ'],
       ['rl-step-response','RL step response','The same climb, now for current'],
-      ['rlc-step-response','RLC step response','Overshoot, ringing and damping'],
-      ['frequency-response','Frequency response','The same RC, seen as a filter']]]]},
+      ['rlc-step-response','RLC step response','Overshoot, ringing and damping']]],
+    ['AC circuits',[
+      ['dc-and-ac','DC vs. AC','One way, or back and forth'],
+      ['ac-plus-dc','AC + DC','A sine wave riding on a steady level'],
+      ['impedance','Impedance',"Ohm's law for sine waves"]]],
+    ['Frequency response',[
+      ['bode-plots','Bode plots','Gain and phase at every frequency'],
+      ['low-pass-filter','Low-pass filter','Slow waves pass, fast ones fade'],
+      ['high-pass-filter','High-pass filter','Fast waves pass, DC is blocked'],
+      ['band-pass-filter','Band-pass filter','Only a band in the middle passes']]]]},
   {dir:'analog',name:'Analog Circuits Basics',text:'From one transistor to an op-amp with feedback.',modules:[
     ['The transistor',[
       ['mosfet','The MOSFET','Gate voltage controls a channel'],

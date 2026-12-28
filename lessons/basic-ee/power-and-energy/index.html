@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Power and energy | Analog Design Made Easy</title>
+<meta name="description" content="Interactive lesson: power is voltage times current, and energy is power over time. Charge a laptop at different voltages and currents.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="../../../assets/course.css">
+<style>
+/* Course-wide code: red = voltage (height), blue = current (flow) */
+:root{color-scheme:light dark;--field:light-dark(#ffcf24,#14323b);--bg:light-dark(#fff,#0c1d23);--ink:light-dark(#23262b,#eef3f2);--soft:light-dark(#565b63,#a9bcc0);--line:light-dark(#d5d7da,#2c4a53);--v:light-dark(#c8102e,#ff7f8a);--i:light-dark(#1252d6,#84b2ff);--btn:light-dark(#23262b,#ffcf24);--btnink:light-dark(#fff,#23262b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:clamp(34px,5cqi,50px);line-height:1.05;font-weight:700}h2{font-size:25px;line-height:1.15;font-weight:700}
+.band{padding:clamp(20px,3cqi,44px) max(4cqi,16px)}.in{max-width:1240px;margin:auto}
+.m{font-family:"STIX Two Text",Georgia,serif;font-style:italic}.m sub,.m b{font-style:normal;font-weight:400}sub,sup{font-size:.68em;line-height:0}
+.v{color:var(--v)}.i{color:var(--i)}
+button{font:600 16px/1.2 Barlow,'Segoe UI',sans-serif;min-height:44px;padding:10px 18px;border-radius:6px;border:2px solid var(--btn);background:var(--btn);color:var(--btnink);cursor:pointer}
+button.q{background:transparent;color:var(--ink);border-color:currentColor}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--i);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="c-bar"><a href="../../../">All topics</a></div>
+<div id="c-shell">
+<nav id="c-side" aria-label="Lessons"></nav>
+<script src="../../../assets/course.js"></script>
+<div class="page" id="page">
+
+<style>
+.top{background:var(--field);padding-bottom:0}
+.head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px 40px;align-items:end}
+.head p{font-size:19px;max-width:56ch;margin-top:8px}
+.eq{font-size:clamp(23px,2.7cqi,31px);line-height:1.35}
+@container (max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band top"><div class="in">
+  <div class="head">
+    <div><h1>Power and energy</h1><p>Power is how fast energy is delivered. Energy is how much has been delivered in total. Voltage and current set the first, and time builds up the second.</p></div>
+    <div class="eq m">P = <span class="v">V</span> · <span class="i">I</span><br>E = P · t</div>
+  </div>
+</div></header>
+
+<style>
+.lab{background:var(--field);padding-top:10px}
+.bench{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.stage{position:relative;height:clamp(330px,46cqi,540px);overflow:hidden;border-radius:8px}
+.paper{display:block;width:100%;height:100%}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:15px;line-height:1.25;padding:2px 7px;border-radius:4px;background:#fff;color:#23262b;pointer-events:none;box-shadow:0 1px 3px #0004}
+.tag.v{color:#c8102e}.tag.i{color:#1252d6}
+#cap{min-height:52px;font-size:19px;line-height:1.35;font-weight:500;margin:0 0 6px;max-width:70ch}
+.scope{background:var(--bg);border-radius:8px;padding:14px 14px 8px;display:flex;flex-direction:column}
+.plot{width:100%;flex:1;min-height:340px;display:block}
+.plot text{font:500 14px Barlow,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:14px 28px;align-items:center;margin-top:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.ctl label{display:block;font-weight:600}.ctl output{float:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);display:block;cursor:pointer}
+.tau{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+@container (max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.acts{grid-column:1/-1}.plot{min-height:300px}}
+.ctl output{white-space:nowrap}.acts [aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.live{font-size:clamp(17px,1.5cqi,20px);font-weight:600;margin-bottom:6px;font-variant-numeric:tabular-nums}.live small{font-size:16px;font-weight:500;color:var(--soft)}
+.duo{border-collapse:collapse;width:100%;margin-top:14px}.duo th,.duo td{text-align:left;padding:9px 12px 9px 0;border-top:1px solid var(--line);vertical-align:top}.duo thead th{border:0}.duo tbody th{font-weight:500}
+@container (max-width:900px){.plot{min-height:300px}}
+</style>
+<style>
+.left div{grid-template-columns:86px minmax(0,1fr)}
+</style>
+<main>
+<section class="band lab" aria-label="Circuit bench"><div class="in">
+  <p id="cap" aria-live="polite"></p>
+  <div class="bench">
+    <div class="stage" id="stage" role="img" aria-label="Schematic: a charger drives current into a laptop battery, which fills up as energy arrives."></div>
+    <div class="scope"><svg class="plot" id="plot" role="img" aria-label="Power as the area of a rectangle, voltage wide and current high, and energy against time"></svg></div>
+  </div>
+  <div class="ctl">
+    <div class="acts"><button id="again">Start again</button><button id="play" class="q">Pause</button></div>
+    <label for="V">Voltage V <output id="oV"></output><input id="V" type="range" min="5" max="20" step="1" value="10"></label>
+    <label for="I">Current I <output id="oI"></output><input id="I" type="range" min="0.5" max="3" step="0.1" value="1"></label>
+    <div class="tau"><span class="m">P</span> = <span id="oP"></span></div>
+  </div>
+</div></section>
+
+<style>
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 44px}
+.three section{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.opts{display:grid;gap:8px;width:100%}.opts button{text-align:left;font-weight:500}
+.opts button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.say{min-height:3em;font-weight:500}
+@container (max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
+</style>
+<div class="band"><div class="in three">
+  <section><h2>Predict</h2><p>A charger delivers 5 V at 1 A. You double the voltage and also double the current. What happens to the power?</p>
+    <div class="opts" id="opts"><button class="q" aria-pressed="false">It doubles</button><button class="q" aria-pressed="false">It triples</button><button class="q" aria-pressed="false">It goes up four times</button></div>
+    <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
+  <section><h2>Watch</h2><p>A short captioned run: see power as an area, watch energy build up, then deliver the same power with half the current.</p>
+    <button id="watch">Watch the demonstration</button></section>
+  <section><h2>Challenge</h2><p>Fill the 60 Wh battery within 2 hours. The cable gets too hot above 2 A, so stay at 2 A or less.</p>
+    <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
+</div></div>
+
+<style>
+.why{background:var(--field)}
+details{background:var(--bg);border-radius:8px;padding:6px 22px}summary{font-size:25px;font-weight:700;min-height:52px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:3px}details[open] summary::after{content:"Close"}
+.wg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 44px;padding:4px 0 18px}.wg .m{font-size:21px;line-height:1.7}
+.bars{display:grid;gap:12px;margin-top:18px}.bars div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center;font-size:20px;font-weight:600}
+.bars i{display:block;font-style:normal;background:var(--v);color:var(--bg);padding:7px 12px;border-radius:4px;text-align:right}
+.last{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 56px}.last ul{margin:14px 0 0;padding-left:20px}.last li{margin-bottom:8px}
+@container (max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="band why"><div class="in"><details id="why"><summary>Why multiply voltage by current?</summary><div class="wg">
+  <div><p>Voltage is energy per charge. Current is charge per second. Multiply them and the charge cancels: energy per second. That is power.</p><p style="margin-top:12px">Energy never disappears. Whatever the source gives, the parts of the circuit take in, so the powers always balance. A resistor turns its share into heat, and a battery being charged stores it.</p><p style="margin-top:12px">A watt is small and a second is short, so homes are billed in kilowatt-hours: 1000 W for one hour.</p></div>
+  <div class="m"><span class="v">V</span> · <span class="i">I</span> = (E/Q) · (Q/t) = E/t<br>Power: P = dE/dt<br><b>1</b> W = <b>1</b> V × <b>1</b> A = <b>1</b> J/s<br><b>1</b> Wh = <b>3600</b> J<br><b>1</b> kWh = <b>3.6</b> million J</div>
+</div></details></div></div>
+
+<div class="band"><div class="in last">
+  <section><h2>Remember typical powers</h2><div class="bars left"><div><span>Phone</span><i style="width:15%;min-width:64px">5 W</i></div><div><span>Laptop</span><i style="width:35%">60 W</i></div><div><span>Kettle</span><i style="width:100%">2000 W</i></div></div><p style="margin-top:12px">Rough values, and the bars are not to scale. A kettle run for half an hour uses 1 kWh.</p><p style="margin-top:8px"><b>Watts</b> say how fast. <b>Joules and kWh</b> say how much.</p></section>
+  <section><h2>Where you'll meet it again</h2><ul><li>Resistors: the power they take in becomes heat, so each one has a power limit.</li><li>Amplifiers: bias current times supply voltage is the power you pay for speed and gain.</li><li>SerDes: links are compared by energy per bit, in pJ/bit.</li></ul>
+  <p style="margin-top:14px;font-weight:600"><a data-next href="../resistors-and-ohms-law/" style="color:inherit">Next lesson: Resistors and Ohm's law</a></p>
+  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: an ideal charger and a battery that stores everything it receives. A real one takes less near the end and wastes some as heat. One second on screen is one hour.</p></section>
+</div></div>
+</main>
+</div>
+</div>
+
+<script>
+{
+/* ---------- model: V in volts, I in amps, t in hours, so energy is in watt-hours ---------- */
+const T=6, FULL=60;                       // plot window in hours, battery size in Wh
+const s={V:10,I:1,t:0,run:true,chal:false,ghost:null,restart(){if(s.t>=T)s.t=0}};
+/* ---------- captions and scripted runs: each step says a line and glides values to new ones ---------- */
+const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches, PI=Math.PI;
+let dirty=true, script=null, caption='';
+function say(x){if(x!==caption){caption=x;$('cap').textContent=x}}
+function play(steps,opt={}){script={steps,n:0,p:0,...opt};s.run=!still;enter();sync()}
+function enter(){const k=script.steps[script.n];if(k.set)k.set();script.from={...s};say(k.say);sync()}
+function stop(){script=null;say(live());sync()}
+function stepScript(dt){
+  const k=script.steps[script.n];script.p=Math.min(1,script.p+dt/k.d);
+  const g=still?1:Math.min(1,script.p*k.d/Math.min(2.5,k.d)),e=g*g*(3-2*g);
+  if(k.to){for(const x in k.to)s[x]=script.from[x]+(k.to[x]-script.from[x])*e;sync()}
+  if(script.p===1){script.p=0;if(++script.n<script.steps.length)enter();else{const f=script.end;script=null;if(f)f();sync()}}
+}
+const toBench=always=>{if($('page').clientWidth<900||always&&$('cap').getBoundingClientRect().top<60)$('cap').scrollIntoView({behavior:still?'auto':'smooth'})};
+function endChal(){if(s.chal){s.chal=false;$('csay').textContent='';$('chal').textContent='Start the challenge'}}
+/* demo(): steps; predict(n): steps and verdict; challenge(): sets the start values and returns the caption; judge(): text */
+function wireUp({demo,done,predict,challenge,judge}){
+  wireUp.judge=judge;
+  $('play').onclick=()=>{if(script)stop();else{s.run=!s.run;if(s.run&&s.restart)s.restart()}sync()};
+  $('watch').onclick=()=>{if(script&&script.demo){stop();return}endChal();play(demo(),{demo:true,end:()=>say(done)});toBench(true)};
+  $('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=[...$('opts').children].indexOf(b);
+    [...$('opts').children].forEach(x=>x.setAttribute('aria-pressed',x===b));endChal();$('psay').textContent='Testing your answer on the bench.';toBench(true);
+    const {steps,end,verdict}=predict(n);play(steps,{end:()=>{say(end);$('psay').textContent=verdict}})};
+  $('chal').onclick=()=>{script=null;if(s.chal){endChal();say(live());sync();return}
+    s.chal=true;$('chal').textContent='End the challenge';say(challenge());$('csay').textContent=judge();sync();toBench(false)};
+}
+const common=()=>{$('play').textContent=script?'Stop':s.run?'Pause':'Play';$('watch').textContent=script&&script.demo?'Stop the demonstration':'Watch the demonstration';dirty=true};
+
+/* ---------- flat schematic on grid paper, 9.6 by 6.3 units; dark wire is 0 V, red wire is high ---------- */
+const tint=v=>{const k=Math.max(0,Math.min(1,v)),c=(a,b)=>Math.round(a+(b-a)*k);return `rgb(${c(35,211)},${c(38,18)},${c(43,47)})`};
+function board(st){
+  const id='g'+st.id;let W=1,H=1;
+  st.insertAdjacentHTML('beforeend',`<svg class="paper" viewBox="-4.95 -3.3 9.9 6.75" aria-hidden="true"><defs><pattern id="${id}" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M.2 0V1M.4 0V1M.6 0V1M.8 0V1M0 .2H1M0 .4H1M0 .6H1M0 .8H1" stroke="#dfe9ee" stroke-width=".008"/><path d="M0 0V1M0 0H1" stroke="#bdd2dc" stroke-width=".024"/></pattern></defs><rect x="-4.7" y="-3" width="9.6" height="6.3" fill="#0002"/><rect x="-4.8" y="-3.14" width="9.6" height="6.28" fill="#fdfdfb"/><rect x="-4.8" y="-3.14" width="9.6" height="6.28" fill="url(#${id})"/><g stroke-linecap="round" stroke-linejoin="round"></g></svg>`);
+  const g=st.querySelector('g'),tags={},b={o:'',st};
+  const size=()=>{W=st.clientWidth;H=st.clientHeight;dirty=true};b.ro=new ResizeObserver(size);b.ro.observe(st);size();
+  const pts=P=>P.map(p=>p[0].toFixed(3)+' '+p[1].toFixed(3)).join('L');
+  b.path=(P,c,w=.11,x='')=>b.o+=`<path d="M${pts(P)}" stroke="${c}" stroke-width="${w}" fill="none" ${x}/>`;
+  b.wire=(P,v)=>b.path(P,tint(v));
+  b.part=(P,va,vb)=>{if(va===vb)return b.path(P,tint(va),.125);const n=P.length-1;for(let k=0;k<n;k++)b.path([P[k],P[k+1]],tint(va+(vb-va)*(k+.5)/n),.125)};
+  b.node=(x,y,v,r=.13)=>b.o+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${tint(v)}"/>`;
+  b.ground=(x,y)=>{for(const[w,d]of[[.42,.28],[.27,.42],[.12,.56]])b.path([[x-w,y+d],[x+w,y+d]],'#23262b',.09);b.path([[x,y],[x,y+.28]],'#23262b')};
+  b.battery=(x,y)=>{b.path([[x-.48,y-.13],[x+.48,y-.13]],'#23262b',.08);b.o+=`<rect x="${x-.25}" y="${y+.06}" width=".5" height=".15" fill="#23262b"/>`;b.path([[x-.74,y-.4],[x-.5,y-.4]],'#c8102e',.06);b.path([[x-.62,y-.52],[x-.62,y-.28]],'#c8102e',.06)};
+  b.disc=(x,y)=>b.o+=`<circle cx="${x}" cy="${y}" r=".52" fill="#ffcf24" stroke="#343941" stroke-width=".09"/>`;
+  b.sine=(x,y)=>{b.disc(x,y);b.path(Array.from({length:21},(_,k)=>[x-.3+k*.03,y-.2*Math.sin(k/20*2*PI)]),'#23262b',.07)};
+  b.source=(x,y)=>{b.disc(x,y);b.path([[x,y+.3],[x,y-.3]],'#1252d6',.09);b.path([[x-.16,y-.12],[x,y-.32],[x+.16,y-.12]],'#1252d6',.09)};
+  b.plates=(x,y,v)=>{b.path([[x-.6,y-.16],[x+.6,y-.16]],tint(v),.11);b.path([[x-.6,y+.16],[x+.6,y+.16]],'#23262b',.11)};
+  b.glow=(x,y,a,rx=1.1,ry=1.1,c='#ff7a00')=>{for(const k of[1,.72,.46])b.o+=`<ellipse cx="${x}" cy="${y}" rx="${rx*k}" ry="${ry*k}" fill="${c}" opacity="${(.22*Math.min(1,a)).toFixed(3)}"/>`};
+  /* charge along a path: evenly spaced dots, moved by off */
+  b.dots=(P,off,minus)=>{const gap=.5,L=[0];for(let k=1;k<P.length;k++)L.push(L[k-1]+Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]));let k=1;
+    for(let x=((off%gap)+gap)%gap;x<=L[L.length-1];x+=gap){while(k<P.length-1&&L[k]<x)k++;const f=(x-L[k-1])/(L[k]-L[k-1]||1),X=P[k-1][0]+(P[k][0]-P[k-1][0])*f,Y=P[k-1][1]+(P[k][1]-P[k-1][1])*f;
+      b.o+=minus?`<circle cx="${X}" cy="${Y}" r=".15" fill="#fff" stroke="#1252d6" stroke-width=".05"/><path d="M${X-.075} ${Y}h.15" stroke="#1252d6" stroke-width=".05"/>`:`<circle cx="${X}" cy="${Y}" r=".115" fill="#1252d6"/>`}};
+  b.tag=(key,html,x,y,c='',ax=.5,ay=.5)=>{let t=tags[key];if(!t){t=tags[key]={e:document.createElement('span')};st.append(t.e)}if(t.h!==html)t.e.innerHTML=t.h=html;t.e.className='tag '+c;Object.assign(t,{x,y,ax,ay,on:true})};
+  b.show=()=>{g.innerHTML=b.o;b.o='';const u=Math.min(W/9.9,H/6.75);
+    for(const t of Object.values(tags)){t.e.style.display=t.on?'':'none';if(!t.on)continue;t.on=false;const w=t.e.offsetWidth,h=t.e.offsetHeight,x=W/2+t.x*u-w*t.ax,y=H/2+(t.y-.075)*u-h*t.ay;t.e.style.transform=`translate(${Math.max(2,Math.min(W-w-2,x))}px,${Math.max(2,Math.min(H-h-2,y))}px)`}};
+  return b;
+}
+/* resistor and coil shapes between two points, along x or y */
+const zig=(p,q,amp=.24)=>{const n=12,o=[p],up=p[0]===q[0];for(let k=1;k<n;k++){const f=k/n,t=k%2?(k%4===1?-amp:amp):0;o.push([p[0]+(q[0]-p[0])*f+(up?t:0),p[1]+(q[1]-p[1])*f+(up?0:t)])}o.push(q);return o};
+const coil=(p,q,loops=4)=>{const o=[p],up=p[0]===q[0],l=(up?q[1]-p[1]:q[0]-p[0])/loops;for(let k=1;k<=loops*10;k++){const f=k/10,n=Math.min(loops-1,Math.floor(f-1e-9)),a=PI*(f-n),d=n*l+l/2-Math.cos(a)*l/2,h=Math.sin(a)*Math.abs(l)*.62;o.push(up?[p[0]+h,p[1]+d]:[p[0]+d,p[1]-h])}return o};
+
+/* ---------- charts: draw into a pixel box; X and Y turn values into pixels ---------- */
+function chart(o,{x0,x1,y0,y1,xm,ym,xt,yt,xl='',title,c='var(--v)',note=''}){
+  const X=v=>x0+(v-xm[0])/(xm[1]-xm[0])*(x1-x0),Y=v=>y1-(v-ym[0])/(ym[1]-ym[0])*(y1-y0),n=v=>String(v).replace('-','−');
+  for(const v of yt)o.push(`<path d="M${x0} ${Y(v)}H${x1}" stroke="var(--line)"/><text x="${x0-7}" y="${Y(v)+5}" text-anchor="end">${n(v)}</text>`);
+  xt.forEach((v,k)=>o.push(`<text x="${X(v)}" y="${y1+19}" text-anchor="${k===xt.length-1?'end':'middle'}">${n(v)}${k===xt.length-1?xl:''}</text>`));
+  o.push(`<text x="${x0}" y="${y0-11}" style="fill:${c};font-weight:700">${title}</text>`+(note?`<text x="${x1}" y="${y0-11}" text-anchor="end">${note}</text>`:''));
+  const line=(f,a,b,st,n=120)=>{let d='';for(let k=0;k<=n;k++){const t=a+(b-a)*k/n;d+=(k?'L':'M')+X(t).toFixed(1)+' '+Y(f(t)).toFixed(1)}o.push(`<path d="${d}" fill="none" ${st}/>`)};
+  const dot=(x,y,c,r=7)=>o.push(`<circle cx="${X(x)}" cy="${Y(y)}" r="${r}" fill="${c}"/>`);
+  return{X,Y,line,dot};
+}
+const V4='stroke="var(--v)" stroke-width="4"',V2='stroke="var(--v)" stroke-width="2" opacity=".35"',I4='stroke="var(--i)" stroke-width="4"',I2='stroke="var(--i)" stroke-width="2" opacity=".35"',DASH='stroke-dasharray="6 5"';
+const f1=x=>x.toFixed(1),f2=x=>(Math.abs(x)<.005?0:x).toFixed(2).replace('-','−');
+
+s.run=!still;if(still)s.t=2;
+const P=(p=s)=>p.V*p.I, E=(t=s.t,p=s)=>Math.min(FULL,P(p)*t), full=()=>FULL/P();
+const fW=x=>+x.toFixed(1)+' W', fH=h=>{const m=Math.round(h*60);return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')};
+function sync(){
+  $('oV').textContent=Math.round(s.V)+' V';$('oI').textContent=f1(s.I)+' A';$('V').value=s.V;$('I').value=s.I;$('oP').textContent=fW(P());common();
+}
+function live(){
+  if(E()>=FULL)return `Full: 60 Wh in ${fH(full())}. That is 0.06 kWh, or 216,000 J.`;
+  return `${fW(P())} means ${+P().toFixed(1)} joules every second, or ${+P().toFixed(1)} Wh every hour.`;
+}
+function advance(dt){const was=E()<FULL;s.t+=dt;if(s.t>=T){s.t=T;if(!script){s.run=false;sync()}}if(!script&&!s.chal&&was&&E()>=FULL)say(live())}
+const base=()=>{s.V=10;s.I=1;s.t=0;s.ghost=null};
+wireUp({done:'Your turn: change V and I, and watch the area and the slope.',
+  demo:()=>[
+    {say:'10 V at 1 A. The rectangle is 10 wide and 1 high, so its area is 10 W.',d:5,set:base},
+    {say:'Energy adds up with time: 10 Wh after one hour, 20 Wh after two.',d:4},
+    {say:'Double the voltage to 20 V. The area doubles to 20 W, and energy builds twice as fast.',d:5.5,set:()=>{s.t=0;s.ghost={V:10,I:1};s.V=20}},
+    {say:'10 V at 2 A is also 20 W. The rectangle has a different shape but the same area.',d:5.5,set:()=>{s.t=0;s.ghost={V:20,I:1};s.V=10;s.I=2}}],
+  predict:n=>({steps:[
+    {say:'5 V at 1 A is 5 W.',d:4,set:()=>{base();s.V=5}},
+    {say:'Double both. The dashed box is the old power. Count how many fit in the new one.',d:6,set:()=>{s.t=0;s.ghost={V:5,I:1};s.V=10;s.I=2}}],
+    end:'Four of the old boxes fit: 10 V × 2 A = 20 W.',
+    verdict:(n===2?'Right. ':'Not quite: it goes up four times. ')+'Each doubling doubles the power, so two of them make four. The energy line climbs four times as steeply too.'}),
+  challenge(){s.V=5;s.I=2;s.t=still?2:0;s.run=!still;s.ghost=null;return 'Fill the battery by the 2 hour mark, with no more than 2 A.'},
+  judge(){const a=s.I<=2.001,b=P()*2>=FULL-.01;
+    return a&&b?`Solved: ${fW(P())} fills it in ${fH(full())} with only ${f1(s.I)} A. Raising the voltage is how USB-C chargers go fast without thick cables.`:`${fW(P())} takes ${fH(full())}${b?', fast enough':', too slow'}. ${f1(s.I)} A is ${a?'fine for the cable':'too much for the cable'}.`}});
+for(const id of['V','I']){let was=null;
+  $(id).addEventListener('input',()=>{script=null;if(!was)was={V:s.V,I:s.I};s.ghost=was;s[id]=+$(id).value;s.t=still?2:0;s.run=!still;if(s.chal)$('csay').textContent=wireUp.judge();else say(live());sync()});
+  $(id).addEventListener('change',()=>was=null)}
+$('again').onclick=()=>{script=null;s.t=still?2:0;s.run=!still;if(!s.chal)say(live());sync()};
+/* ---------- drawing ---------- */
+const B=board($('stage'));let off=0,was=0;
+function draw(){
+  const X0=-3.5,XC=2.6,ZT=-1.8,ZB=2,v=s.V/20,done=E()>=FULL;
+  if(!done&&s.t>was)off+=(s.t-was)*s.I*1.4;was=s.t;
+  const top=[[X0,0],[X0,ZT],[XC,ZT],[XC,-1]],bot=[[XC,1],[XC,ZB],[X0,ZB],[X0,.2]];
+  B.wire([[X0,-.13],...top.slice(1)],v);B.wire(bot,0);B.dots([...top,...bot],off);B.battery(X0,0);
+  /* the laptop battery fills from the bottom */
+  const f=E()/FULL,sm=B.st.clientWidth<480;B.o+=`<rect x="${XC-1}" y="-1" width="2" height="2" rx=".15" fill="#fff" stroke="#23262b" stroke-width=".1"/><rect x="${XC-.88}" y="${.88-1.76*f}" width="1.76" height="${1.76*f}" rx=".08" fill="#ffcf24"/>`;
+  B.tag('v',Math.round(s.V)+' V',X0,ZT-.15,'v',.5,1.3);B.tag('s','gives '+fW(done?0:P()),X0+.7,sm?-.55:0,'',0);B.tag('g','0 V',-2.3,ZB+.1,'v',.5,-.3);B.tag('i',done?'no current':f1(s.I)+' A ←',.4,ZB+.1,'i',.5,-.3);
+  B.tag('l','takes '+fW(done?0:P()),XC-1.2,sm?.45:0,'',1);B.tag('n','laptop battery',XC,-1.15,'',.5,1);B.tag('e',f1(E())+' Wh',XC,0,'');B.show();
+  const el=$('plot'),W=el.clientWidth,H=el.clientHeight,o=[],h=(H-28-52-24)/2;if(!W)return;
+  const a=chart(o,{x0:36,x1:W-12,y0:28,y1:28+h,xm:[0,20],ym:[0,3],xt:[0,5,10,15,20],yt:[0,1,2,3],xl:' V',title:'Current (A)',c:'var(--i)',note:'area = power'});
+  const box=(p,st)=>o.push(`<rect x="${a.X(0)}" y="${a.Y(p.I)}" width="${a.X(p.V)-a.X(0)}" height="${a.Y(0)-a.Y(p.I)}" ${st}/>`);
+  box(s,'fill="var(--field)" stroke="var(--ink)" stroke-width="2.5"');if(s.ghost&&!s.chal)box(s.ghost,'fill="none" stroke="var(--soft)" stroke-width="2" '+DASH);
+  if(s.chal)o.push(`<path d="M${a.X(0)} ${a.Y(2)}H${a.X(20)}" stroke="var(--i)" stroke-width="2" ${DASH}/><text x="${a.X(20)}" y="${a.Y(2)-6}" text-anchor="end" style="fill:var(--ink);font-weight:600">cable limit</text>`);
+  o.push(`<text x="${a.X(s.V/2)}" y="${a.Y(s.I/2)+6}" text-anchor="middle" style="fill:var(--ink);font-weight:700;font-size:17px;stroke:var(--field)">${fW(P())}</text>`);
+  const b=chart(o,{x0:36,x1:W-12,y0:28+h+54,y1:H-24,xm:[0,T],ym:[0,68],xt:[0,1,2,3,4,5,6],yt:[0,20,40,60],xl:' h',title:'Energy stored (Wh)',c:'var(--ink)',note:'slope = power'});
+  if(s.ghost&&!s.chal)b.line(t=>E(t,s.ghost),0,T,'stroke="var(--soft)" stroke-width="2" '+DASH);
+  if(s.chal)o.push(`<circle cx="${b.X(2)}" cy="${b.Y(60)}" r="12" fill="var(--field)" stroke="var(--ink)" stroke-width="2"/>`);
+  b.line(t=>E(t),0,T,'stroke="var(--ink)" stroke-width="2" opacity=".35"');b.line(t=>E(t),0,s.t,'stroke="var(--ink)" stroke-width="4"');b.dot(s.t,E(),'var(--ink)');
+  el.innerHTML=o.join('');
+}
+
+/* ---------- loop: draws only when something changed ---------- */
+let last=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  if(script)stepScript(dt);
+  if(s.run){advance(dt);dirty=true}
+  if(dirty){dirty=false;draw()}
+  requestAnimationFrame(frame);
+}
+const rop=new ResizeObserver(()=>dirty=true);document.querySelectorAll('.plot').forEach(e=>rop.observe(e));
+if(document.fonts)document.fonts.ready.then(()=>dirty=true);
+say(live());sync();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
