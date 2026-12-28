@@ -41,6 +41,8 @@ For EE undergraduates and new grads. Each lesson covers one basic concept with o
 18. **High-pass filter**: Fast waves pass, DC is blocked ([ready](../lessons/basic-ee/high-pass-filter/))
 19. **Band-pass filter**: Only a band in the middle passes ([ready](../lessons/basic-ee/band-pass-filter/))
 
+After all modules: **Summary slides**, the key equations and plots as a PDF ([ready](../lessons/basic-ee/summary/))
+
 ## Analog Circuits Basics
 
 1. **The MOSFET**: Gate voltage controls a channel ([ready](../lessons/analog/mosfet/))

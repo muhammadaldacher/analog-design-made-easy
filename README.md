@@ -6,7 +6,7 @@ Short interactive lessons for EE undergraduates and new grads. Each lesson cover
 
 **Topics ready now:**
 
-- Basic EE: 19 lessons
+- Basic EE: 19 lessons and a [summary PDF](lessons/basic-ee/summary/basic-ee-summary.pdf)
 - Analog Circuits Basics: 11 lessons
 - Wireline (SerDes) Systems: 10 lessons
 
