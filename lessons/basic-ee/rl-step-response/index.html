@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RL step response | Analog Design Made Easy</title>
+<meta name="description" content="Interactive lesson: how the current builds up in an inductor. Drag R and L and watch voltage and current respond.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="../../../assets/course.css">
+<style>
+/* Course-wide code: red = voltage (height), blue = current (flow) */
+:root{color-scheme:light dark;--field:light-dark(#ffcf24,#14323b);--bg:light-dark(#fff,#0c1d23);--ink:light-dark(#23262b,#eef3f2);--soft:light-dark(#565b63,#a9bcc0);--line:light-dark(#d5d7da,#2c4a53);--v:light-dark(#c8102e,#ff7f8a);--i:light-dark(#1252d6,#84b2ff);--btn:light-dark(#23262b,#ffcf24);--btnink:light-dark(#fff,#23262b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:clamp(34px,5cqi,50px);line-height:1.05;font-weight:700}h2{font-size:25px;line-height:1.15;font-weight:700}
+.band{padding:clamp(20px,3cqi,44px) max(4cqi,16px)}.in{max-width:1240px;margin:auto}
+.m{font-family:"STIX Two Text",Georgia,serif;font-style:italic}.m sub,.m b{font-style:normal;font-weight:400}sub,sup{font-size:.68em;line-height:0}
+.v{color:var(--v)}.i{color:var(--i)}
+button{font:600 16px/1.2 Barlow,'Segoe UI',sans-serif;min-height:44px;padding:10px 18px;border-radius:6px;border:2px solid var(--btn);background:var(--btn);color:var(--btnink);cursor:pointer}
+button.q{background:transparent;color:var(--ink);border-color:currentColor}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--i);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="c-bar"><a href="../../../">All topics</a></div>
+<div id="c-shell">
+<nav id="c-side" aria-label="Lessons"></nav>
+<script src="../../../assets/course.js"></script>
+<div class="page" id="page">
+
+<style>
+.top{background:var(--field);padding-bottom:0}
+.head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px 40px;align-items:end}
+.head p{font-size:19px;max-width:56ch;margin-top:8px}
+.eq{font-size:clamp(23px,2.7cqi,31px);line-height:1.35}
+@container (max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band top"><div class="in">
+  <div class="head">
+    <div><h1>RL step response</h1><p>An inductor's current can't jump. Through a resistor it climbs quickly at first, then slower and slower.</p></div>
+    <div class="eq m"><span class="i">I</span> = (<span class="v">V</span> / R) (<b>1</b> − e<sup>−t/τ</sup>)<br>τ = L / R</div>
+  </div>
+</div></header>
+
+<style>
+.lab{background:var(--field);padding-top:10px}
+.bench{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:stretch}
+#stage{position:relative;height:clamp(330px,46cqi,540px);touch-action:pan-y;cursor:grab;overflow:hidden;border-radius:8px}
+#stage canvas{display:block;width:100%;height:100%}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:15px;line-height:1.25;padding:2px 7px;border-radius:4px;background:#fff;color:#23262b;pointer-events:none;box-shadow:0 1px 3px #0004}
+.tag.v{color:#c8102e}.tag.i{color:#1252d6}
+#cap{min-height:52px;font-size:19px;line-height:1.35;font-weight:500;margin:0 0 6px;max-width:70ch}
+.scope{background:var(--bg);border-radius:8px;padding:14px 14px 8px;display:flex;flex-direction:column}
+.scope svg{width:100%;flex:1;min-height:340px;display:block;touch-action:pan-y;cursor:ew-resize}
+.scope svg text{font:500 14px Barlow,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:14px 28px;align-items:center;margin-top:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.ctl label{display:block;font-weight:600}.ctl output{float:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);display:block;cursor:pointer}
+.tau{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+@container (max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.acts{grid-column:1/-1}.scope svg{min-height:300px}}
+</style>
+<main>
+<section class="band lab" aria-label="Circuit bench"><div class="in">
+  <p id="cap" aria-live="polite"></p>
+  <div class="bench">
+    <div id="stage" tabindex="0" role="img" aria-label="Schematic: battery, switch, inductor and resistor in a loop. Redder wires are at a higher voltage. In the 3D view, the arrow keys turn it."></div>
+    <div class="scope"><svg id="plot" role="img" aria-label="Current and inductor voltage against time"></svg></div>
+  </div>
+  <div class="ctl">
+    <div class="acts"><button id="flip"></button><button id="play" class="q">Pause</button><button id="view" class="q">3D view</button></div>
+    <label for="R">Resistor R <output id="oR"></output><input id="R" type="range" min="500" max="4000" step="50" value="1000"></label>
+    <label for="L">Inductor L <output id="oL"></output><input id="L" type="range" min="0.5" max="2" step="0.1" value="1"></label>
+    <div class="tau"><span class="m">τ</span> = <span id="oT"></span></div>
+  </div>
+</div></section>
+
+<style>
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 44px}
+.three section{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.opts{display:grid;gap:8px;width:100%}.opts button{text-align:left;font-weight:500}
+.opts button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.say{min-height:3em;font-weight:500}
+@container (max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
+</style>
+<div class="band"><div class="in three">
+  <section><h2>Predict</h2><p>You double R and flip the switch again. What changes?</p>
+    <div class="opts" id="opts"><button class="q" aria-pressed="false">Only the final current</button><button class="q" aria-pressed="false">Only the speed</button><button class="q" aria-pressed="false">Both</button></div>
+    <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
+  <section><h2>Watch</h2><p>A short captioned run: the switch closes, the current builds up, then the inductor keeps it going.</p>
+    <button id="watch">Watch the demonstration</button></section>
+  <section><h2>Challenge</h2><p>With L fixed at 1 mH, get the current to 90% of its final value within 1 µs. Which R does it?</p>
+    <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
+</div></div>
+
+<style>
+.why{background:var(--field)}
+details{background:var(--bg);border-radius:8px;padding:6px 22px}summary{font-size:25px;font-weight:700;min-height:52px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:3px}details[open] summary::after{content:"Close"}
+.wg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 44px;padding:4px 0 18px}.wg .m{font-size:21px;line-height:1.7}
+.bars{display:grid;gap:12px;margin-top:18px}.bars div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center;font-size:20px;font-weight:600}
+.bars i{display:block;font-style:normal;background:var(--i);color:var(--bg);padding:7px 12px;border-radius:4px;text-align:right}
+.duo{border-collapse:collapse;width:100%;margin-top:22px}.duo th,.duo td{text-align:left;padding:9px 12px 9px 0;border-top:1px solid var(--line)}.duo thead th{border:0}.duo tbody th{font-weight:500;color:var(--soft)}
+.last{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 56px}.last ul{margin:14px 0 0;padding-left:20px}.last li{margin-bottom:8px}
+@container (max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="band why"><div class="in"><details id="why"><summary>Why does it slow down?</summary><div class="wg">
+  <div><p>The inductor only gets what's left: the supply minus the voltage across R. As the current climbs, R takes more of the supply, so less is left to push the inductor, so the current climbs more slowly.</p><p style="margin-top:12px">Doubling L halves the climb rate at every current, so it takes twice as long. Doubling R halves the final current, but the climb starts at the same rate, so it gets there in half the time.</p></div>
+  <div class="m">Resistor: <span class="v">V<sub>R</sub></span> = <span class="i">I</span> R<br>Inductor: <span class="v">V<sub>L</sub></span> = L · d<span class="i">I</span>/dt<br>They share the supply: L · d<span class="i">I</span>/dt = <span class="v">V</span> − <span class="i">I</span> R<br>Start from <b>0</b>: <span class="i">I</span> = (<span class="v">V</span> / R) (<b>1</b> − e<sup>−t R/L</sup>)</div>
+</div></details></div></div>
+
+<div class="band"><div class="in last">
+  <section><h2>Remember how far it gets</h2><div class="bars"><div><span>1 <span class="m">τ</span></span><i style="width:63%">63%</i></div><div><span>2.3 <span class="m">τ</span></span><i style="width:90%">90%</i></div><div><span>4.6 <span class="m">τ</span></span><i style="width:99%">99%</i></div></div>
+    <table class="duo"><thead><tr><th></th><th>RC</th><th>RL</th></tr></thead><tbody>
+    <tr><th>What climbs</th><td class="v">Voltage</td><td class="i">Current</td></tr>
+    <tr><th>What fades</th><td class="i">Current</td><td class="v">Voltage</td></tr>
+    <tr><th>Time constant</th><td class="m">R C</td><td class="m">L / R</td></tr>
+    <tr><th>A larger R is</th><td>Slower</td><td>Faster</td></tr></tbody></table></section>
+  <section><h2>Where you'll meet it again</h2><ul><li>RLC step response, next: add a capacitor and the output can ring.</li><li>Switching power supplies: an inductor keeps the current flowing between pulses.</li><li>SerDes: small on-chip inductors help sharpen fast edges.</li></ul>
+  <p style="margin-top:14px;font-weight:600"><a data-next href="../rlc-step-response/" style="color:inherit">Next lesson: RLC step response</a></p>
+  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal 1 V source, switch, R and L. The switch changes over without breaking the current. Dots show conventional current. Time is slowed about 1.6 million times.</p></section>
+</div></div>
+</main>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const T=5, SEC=1.6;                       // plot window (us), seconds of playback per us
+/* ---------- model: exact first-order response, V in volts, R in kohm, L in mH, I in mA, t in us ----------
+   vAt is the voltage across R, so the current is vAt/R and the inductor gets the rest of the supply. */
+const s={R:1,L:1,on:true,v0:0,t:0,run:!still,ghost:null,chal:false,flat:true};
+const vAt=(t,p=s)=>{const f=s.on?1:0;return f+(s.v0-f)*Math.exp(-t*p.R/p.L)};
+const iAt=(t,p=s)=>vAt(t,p)/p.R, lAt=(t,p=s)=>(s.on?1:0)-vAt(t,p);
+const qAt=t=>{const f=s.on?1:0,k=s.L/s.R;return(f*t+(s.v0-f)*k*(1-Math.exp(-t/k)))/s.R};   // charge moved since t = 0, in nC
+if(still)s.t=1;
+let dirty=true, script=null, caption='';
+const fR=r=>r>=1?+r.toFixed(2)+' kΩ':Math.round(r*1000)+' Ω', fT=t=>t<1?Math.round(t*1000)+' ns':t.toFixed(2)+' µs';
+
+function say(x){if(x!==caption){caption=x;$('cap').textContent=x}}
+function sync(){
+  $('oR').textContent=fR(s.R);$('oL').textContent=s.L.toFixed(1)+' mH';$('oT').textContent=fT(s.L/s.R);
+  $('R').value=Math.round(s.R*1000);$('L').value=s.L;$('L').disabled=s.chal;
+  $('flip').textContent=s.on?'Switch to ground':'Switch to 1 V';
+  $('play').textContent=s.run||script?'Pause':(s.t>=T?'Replay':'Play');
+  document.documentElement.classList.toggle('flat',s.flat);$('view').textContent=s.flat?'3D view':'Flat view';
+  $('watch').textContent=script&&script.demo?'Stop the demonstration':'Watch the demonstration';
+  dirty=true;
+}
+function go(v0,on){s.v0=v0;s.on=on;s.t=0;s.run=true}
+function live(){
+  const k=s.t*s.R/s.L;
+  if(s.t===0&&!s.run)return s.on?'The switch is at 1 V. Press Play.':'The switch is at ground.';
+  if(s.on)return k<.35?'Most of the supply is across the inductor, so the current climbs at close to its fastest.':k<1.6?'The current is climbing, so R takes more of the supply and the inductor gets less.':k<4.6?'Little voltage is left across the inductor, so the last stretch is slow.':'Settled: R takes the whole supply, and the inductor acts like a plain wire.';
+  return k<1?'The inductor keeps the current flowing, and its voltage has turned negative.':k<4.6?'R turns the stored energy into heat, so the current fades.':'No current left: everything sits at 0 V.';
+}
+/* ---------- scripted runs: each step moves time from a to b (in us) ---------- */
+function play(steps,opt={}){script={steps,n:0,p:0,...opt};s.run=false;enter();sync()}
+function enter(){const k=script.steps[script.n];if(k.set)k.set();s.t=k.a;say(k.say);sync()}
+function stop(){script=null;sync()}
+function stepScript(dt){
+  const k=script.steps[script.n];script.p+=dt/k.d;
+  const q=Math.min(1,script.p);s.t=k.a+(k.b-k.a)*q;dirty=true;
+  if(q===1){script.p=0;if(++script.n<script.steps.length)enter();else{const e=script.end;script=null;s.run=false;if(e)e();sync()}}
+}
+function demo(){
+  endChal();s.ghost=null;
+  const set=()=>{s.R=1;s.L=1;s.v0=0;s.on=true};
+  play([
+    {say:'The switch is at ground, and no current flows in the inductor.',a:0,b:0,d:3.2,set:()=>{s.R=1;s.L=1;s.v0=0;s.on=false}},
+    {say:'Flip the switch. The current can\'t jump, so R drops nothing yet and the inductor gets the full 1 V.',a:0,b:.25,d:4.5,set},
+    {say:'The current climbs. R takes a growing share of the 1 V, so the inductor gets less.',a:.25,b:1,d:4.5},
+    {say:'After one time constant, 1 µs here, the current has reached 63% of its final 1 mA.',a:1,b:1,d:3.5},
+    {say:'It keeps closing the gap by the same fraction each τ, until the inductor acts like a plain wire.',a:1,b:5,d:6},
+    {say:'Switch to ground. The inductor keeps the current going, its voltage turns negative, and both fade.',a:0,b:5,d:7,set:()=>{s.v0=1;s.on=false}}
+  ],{demo:true,end:()=>say('Your turn: drag R and L, or flip the switch.')});
+}
+/* ---------- controls ---------- */
+$('flip').onclick=()=>{const v=vAt(s.t);script=null;s.ghost=null;go(v,!s.on);if(s.chal&&s.on)s.v0=0;sync()};
+$('play').onclick=()=>{if(script)stop();else if(s.run)s.run=false;else{if(s.t>=T)s.t=0;s.run=true}sync()};
+$('view').onclick=()=>{s.flat=!s.flat;sync()};
+$('watch').onclick=()=>{if(script&&script.demo){stop();return}demo();if($('page').clientWidth<900||$('stage').getBoundingClientRect().top<60)$('cap').scrollIntoView({behavior:still?'auto':'smooth'})};
+for(const id of['R','L']){
+  let was=null;
+  $(id).addEventListener('input',()=>{script=null;if(!was)was={R:s.R,L:s.L};s.ghost=was;s[id]=id==='R'?$(id).value/1000:+$(id).value;s.t=0;s.run=false;if(s.chal)judge(false);sync()});
+  $(id).addEventListener('change',()=>{was=null;s.t=still?s.L/s.R:0;s.run=!still;if(s.chal)judge(true);sync()});
+}
+$('opts').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const n=[...$('opts').children].indexOf(b);
+  [...$('opts').children].forEach(x=>x.setAttribute('aria-pressed',x===b));endChal();$('psay').textContent='Testing: first 1 kΩ, then 2 kΩ.';
+  if($('page').clientWidth<900)$('cap').scrollIntoView({behavior:still?'auto':'smooth'});
+  play([
+    {say:'First run, R = 1 kΩ. Watch where it settles and how fast.',a:0,b:5,d:still?.5:5,set:()=>{s.ghost=null;s.R=1;s.L=1;s.v0=0;s.on=true}},
+    {say:'Second run, R = 2 kΩ. The dashed curve is the first run.',a:0,b:5,d:still?.5:6,set:()=>{s.ghost={R:1,L:1};s.R=2}}
+  ],{end:()=>{say('Twice the R: half the final current, and half the τ.');
+    $('psay').textContent=(n===2?'Right. ':'Not quite: both change. ')+'The final current is V/R, so it halves. The climb starts at the same rate either way, so it reaches the lower level in half the time.'}});
+};
+function endChal(){if(s.chal){s.chal=false;$('csay').textContent='';$('chal').textContent='Start the challenge'}}
+function judge(done){
+  const v=vAt(1);
+  $('csay').textContent=v>=.9?`Solved: ${Math.floor(v*100)}% at 1 µs with ${fR(s.R)}. The price is a smaller final current, ${(1/s.R).toFixed(2)} mA.`:`${Math.floor(v*1000)/10}% at 1 µs with ${fR(s.R)}. You need 90%.`+(done?' You need 2.3 τ to fit inside 1 µs.':'');
+}
+$('chal').onclick=()=>{
+  script=null;if(s.chal){endChal();sync();return}
+  s.chal=true;s.ghost=null;s.R=1;s.L=1;s.v0=0;s.on=true;s.t=0;s.run=!still;$('chal').textContent='End the challenge';judge(false);sync();
+  if($('page').clientWidth<900)$('cap').scrollIntoView({behavior:still?'auto':'smooth'});
+};
+/* ---------- plots ---------- */
+let geo=null;
+function plot(){
+  const el=$('plot'),W=el.clientWidth,H=el.clientHeight;if(!W)return;
+  const L=44,Rr=12,top=26,gap=52,h=(H-top-gap-30)/2,w=W-L-Rr,X=t=>L+t/T*w;geo={L,w};
+  const iM=Math.max(1/s.R,s.ghost?1/s.ghost.R:0)>1.001?2:1, y1=i=>top+h-i/iM*h, b=top+h+gap;
+  const neg=!s.on, y2=neg?v=>b-v*h:v=>b+h-v*h;
+  const path=(f,a,z)=>{let d='';for(let k=0;k<=120;k++){const t=a+(z-a)*k/120;d+=(k?'L':'M')+X(t).toFixed(1)+' '+f(t).toFixed(1)}return d};
+  const tau=s.L/s.R,v=lAt(s.t),i=iAt(s.t),ln=(x1,ya,x2,yb,c,e='')=>`<path d="M${x1} ${ya}L${x2} ${yb}" stroke="${c}" fill="none" ${e}/>`;
+  let o='';
+  for(const g of[0,iM/2,iM])o+=ln(L,y1(g),W-Rr,y1(g),'var(--line)')+`<text x="${L-7}" y="${y1(g)+5}" text-anchor="end">${g}</text>`;
+  for(const g of[0,neg?-1:1])o+=ln(L,y2(g),W-Rr,y2(g),'var(--line)')+`<text x="${L-7}" y="${y2(g)+5}" text-anchor="end">${g<0?'−1':g}</text>`;
+  for(let t=0;t<=T;t++)o+=`<text x="${X(t)}" y="${H-6}" text-anchor="${t==T?'end':'middle'}">${t==T?'5 µs':t}</text>`;
+  o+=`<text x="${L}" y="16" style="fill:var(--i);font-weight:700">Current (mA)</text><text x="${L}" y="${b-12}" style="fill:var(--v);font-weight:700">Inductor voltage (V)</text>`;
+  if(tau<T)o+=ln(X(tau),y1(iM),X(tau),b+h,'var(--soft)','stroke-dasharray="2 4"')+`<text x="${X(tau)+5}" y="${top+h-8}">1 τ</text>`;
+  if(s.chal){const g=1/s.R;o+=ln(L,y1(g),W-Rr,y1(g),'var(--ink)','stroke-dasharray="2 4"')+ln(X(1),y1(0),X(1),y1(.9*g),'var(--ink)','stroke-width="2" stroke-dasharray="4 3"')+`<circle cx="${X(1)}" cy="${y1(.9*g)}" r="5" fill="var(--ink)"/><text x="${X(1)+10}" y="${y1(.9*g)+20}" style="fill:var(--ink);font-weight:600">90% by 1 µs</text>`}
+  const both=(p,z,e)=>`<path d="${path(t=>y1(iAt(t,p)),0,z)}" stroke="var(--i)" fill="none" ${e}/><path d="${path(t=>y2(lAt(t,p)),0,z)}" stroke="var(--v)" fill="none" ${e}/>`;
+  if(s.ghost)o+=both(s.ghost,T,'stroke-width="2" stroke-dasharray="6 5" opacity=".6"');
+  o+=both(s,T,'stroke-width="2" opacity=".35"');
+  if(s.t>0)o+=both(s,s.t,'stroke-width="4"');
+  o+=`<circle cx="${X(s.t)}" cy="${y1(i)}" r="7" fill="var(--i)"/><circle cx="${X(s.t)}" cy="${y2(v)}" r="7" fill="var(--v)"/>`;
+  el.innerHTML=o;
+}
+let scrub=false;
+const sc=e=>{const r=$('plot').getBoundingClientRect();s.t=Math.max(0,Math.min(T,(e.clientX-r.left-geo.L)/geo.w*T));script=null;s.run=false;say(live());sync()};
+$('plot').addEventListener('pointerdown',e=>{scrub=true;$('plot').setPointerCapture(e.pointerId);sc(e)});
+$('plot').addEventListener('pointermove',e=>{if(scrub)sc(e)});
+for(const x of['pointerup','pointercancel'])$('plot').addEventListener(x,()=>scrub=false);
+
+/* ---------- 3D bench ---------- */
+let draw3=()=>{};
+try{
+  const st=$('stage'),V=(x,y,z)=>new THREE.Vector3(x,y,z),H=2.3,Y0=.07,INK=new THREE.Color('#23262b'),RED=new THREE.Color('#d3122f');
+  const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(2,devicePixelRatio));st.append(ren.domElement);
+  const sce=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,100);
+  /* the paper: grid plus the printed schematic */
+  const X0=-3.5,XC=3.2,ZT=-1.8,ZB=2,XG=-2,XP=-1.35,XT=-2.55,LA=-.35,CL=2,Z1=-.9,Z2=1.2,NZ=12;   // LA, CL: where the coil starts and its length
+  const cv=document.createElement('canvas');cv.width=2048;cv.height=1340;const g=cv.getContext('2d'),PW=9.6,PH=PW*1340/2048,u=2048/PW,px=x=>(x+PW/2)*u,pz=z=>(z+PH/2)*u;
+  g.fillStyle='#fdfdfb';g.fillRect(0,0,2048,1340);
+  for(let k=0;k<=48;k++){g.strokeStyle=k%5?'#dfe9ee':'#bdd2dc';g.lineWidth=k%5?1.5:2.5;const p=k*u/5;g.beginPath();g.moveTo(p,0);g.lineTo(p,1340);g.moveTo(0,p);g.lineTo(2048,p);g.stroke()}
+  const pl=(a,w=6)=>{g.strokeStyle='#8f98a0';g.lineWidth=w;g.lineJoin='round';g.beginPath();a.forEach((p,k)=>g[k?'lineTo':'moveTo'](px(p[0]),pz(p[1])));g.stroke()};
+  pl([[XC,Z2],[XC,ZB],[X0,ZB],[X0,.3]]);pl([[X0,-.1],[X0,ZT],[XT,ZT]]);pl([[XG,ZB],[XG,-.75]]);pl([[XC,Z1],[XC,ZT],[LA+CL,ZT]]);
+  const box=new THREE.Mesh(new THREE.BoxGeometry(PW,.22,PH),new THREE.MeshBasicMaterial({color:'#d9dcd8'}));box.position.y=-.125;sce.add(box);
+  const tex=new THREE.CanvasTexture(cv);tex.anisotropy=8;const paper=new THREE.Mesh(new THREE.PlaneGeometry(PW,PH),new THREE.MeshBasicMaterial({map:tex}));paper.rotation.x=-Math.PI/2;sce.add(paper);
+  /* flat cast shadow on the desk */
+  const sh=document.createElement('canvas');sh.width=256;sh.height=192;const sg=sh.getContext('2d');sg.filter='blur(9px)';sg.fillStyle='#0009';sg.fillRect(24,24,208,144);
+  const shm=new THREE.Mesh(new THREE.PlaneGeometry(PW*1.23,PH*1.33),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sh),transparent:true,opacity:.45,depthWrite:false}));shm.rotation.x=-Math.PI/2;shm.position.set(.15,-.26,.25);sce.add(shm);
+  /* wires: unit cylinders stretched between points, with a red curtain down to 0 V */
+  const cyl=new THREE.CylinderGeometry(1,1,1,10),ball=new THREE.SphereGeometry(1,14,10),up=V(0,1,0),d=V(0,0,0);
+  const tint=(m,y)=>m.color.copy(INK).lerp(RED,Math.max(0,Math.min(1,(y-Y0)/H/eye.lift)));
+  function wire(r=.055){
+    const m=new THREE.Mesh(cyl,new THREE.MeshBasicMaterial()),j=new THREE.Mesh(ball,m.material);j.scale.setScalar(r);
+    const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(18),3));
+    const w=new THREE.Mesh(bg,new THREE.MeshBasicMaterial({color:'#d3122f',transparent:true,opacity:.24,side:THREE.DoubleSide,depthWrite:false}));w.frustumCulled=false;sce.add(m,j,w);
+    return(a,b)=>{d.subVectors(b,a);const l=d.length()||1e-4;m.position.addVectors(a,b).multiplyScalar(.5);m.scale.set(r,l,r);m.quaternion.setFromUnitVectors(up,d.normalize());j.position.copy(b);tint(m.material,(a.y+b.y)/2);
+      const f=Y0;bg.attributes.position.array.set([a.x,f,a.z,b.x,f,b.z,b.x,b.y,b.z,a.x,f,a.z,b.x,b.y,b.z,a.x,a.y,a.z]);bg.attributes.position.needsUpdate=true};
+  }
+  const mk=n=>Array.from({length:n},()=>wire()),wB=mk(4),wT=mk(1),wG=mk(1),lever=wire(.085),wL=mk(1),wR=mk(2),zig=Array.from({length:NZ},()=>wire(.06));
+  const dot=(x,z)=>{const m=new THREE.Mesh(ball,new THREE.MeshBasicMaterial());m.scale.setScalar(.12);m.position.set(x,Y0,z);sce.add(m);return m},cT=dot(XT,ZT),cG=dot(XG,-.7),cP=dot(XP,ZT);
+  /* battery: a cell standing 1 V tall */
+  const cell=(y,h,r,c)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,36),new THREE.MeshBasicMaterial({color:c}));m.position.set(X0,y,.1);m.userData.flat=false;sce.add(m)};
+  cell(H*.35,H*.7,.4,'#343941');cell(H*.8,H*.2,.4,'#ffcf24');cell(H*.905,.02,.36,'#e8e8e4');cell(H*.95,H*.1,.13,'#aeb4b8');
+  const bat=new THREE.Group();bat.position.set(X0,Y0,.1);sce.add(bat);
+  /* flat view: the battery as its schematic symbol, long plate positive */
+  const bar=(x,z,w,h,c)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:c,depthTest:false}));m.rotation.x=-Math.PI/2;m.position.set(x,0,z);m.renderOrder=5;m.userData.flat=true;bat.add(m)};
+  bar(0,0,.27,.26,'#fdfdfb');bar(0,-.13,1,.08,'#23262b');bar(0,.13,.5,.14,'#23262b');bar(-.62,-.36,.24,.06,'#c8102e');bar(-.62,-.36,.06,.24,'#c8102e');
+  /* inductor: a coil sheared to follow the voltage across it, with a glow for its field */
+  const TURN=5,RAD=.34,helix=f=>{const a=f*TURN*2*Math.PI-Math.PI/2;return V(f*CL,Math.sin(a)*RAD+RAD,Math.cos(a)*RAD)};
+  class Coil extends THREE.Curve{getPoint(f){return helix(f)}}
+  const coil=new THREE.Mesh(new THREE.TubeGeometry(new Coil(),150,.055,8),new THREE.MeshBasicMaterial());coil.matrixAutoUpdate=false;sce.add(coil);
+  const glow=[1,.72,.46].map(k=>{const m=new THREE.Mesh(ball,new THREE.MeshBasicMaterial({color:'#1252d6',transparent:true,opacity:0,depthWrite:false}));m.scale.set(1.6*k,.85*k,1*k);sce.add(m);return m});
+  /* 63% ruler for the voltage across R, which rises in step with the current */
+  const rl=new THREE.Group(),rule=(a,b)=>{const m=new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),new THREE.LineBasicMaterial({color:'#565b63'}));rl.add(m)};sce.add(rl);
+  const XR=XC+.62;rule(V(XR,0,ZT),V(XR,Y0+H,ZT));for(const k of[0,.632,1])rule(V(XR-.14,Y0+k*H,ZT),V(XR+.14,Y0+k*H,ZT));
+  /* charge */
+  const bm=new THREE.MeshBasicMaterial({color:'#1252d6'}),dots=Array.from({length:60},()=>{const m=new THREE.Mesh(ball,bm);m.scale.setScalar(.105);sce.add(m);return m});
+  /* labels */
+  const tag=c=>{const e=document.createElement('span');e.className='tag '+c;st.append(e);return e},tg={vs:tag('v'),vl:tag('v'),r:tag(''),l:tag(''),i:tag('i'),k:tag(''),g:tag('v')};
+  tg.k.textContent='63%';tg.g.textContent='0 V';tg.vs.textContent='1 V';
+  let W=1,Hh=1;
+  const put=(e,p,ax=.5,ay=1.2)=>{p.project(cam);const w=e.offsetWidth,h=e.offsetHeight,x=Math.max(2,Math.min(W-w-2,(p.x+1)/2*W-w*ax)),y=Math.max(2,Math.min(Hh-h-2,(1-p.y)/2*Hh-h*ay));e.style.transform=`translate(${x}px,${y}px)`};
+  /* camera */
+  const eye={yaw:0,pit:1.565,lift:.001},want={yaw:-.24,pit:.62};let va=Y0+(s.on?H:0);
+  const size=()=>{W=st.clientWidth;Hh=st.clientHeight;ren.setSize(W,Hh,false);cam.aspect=W/Hh;dirty=true};const ro3=new ResizeObserver(size);ro3.observe(st);size();
+  let drag=null;
+  st.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw:want.yaw,pit:want.pit};st.setPointerCapture(e.pointerId)});
+  st.addEventListener('pointermove',e=>{if(!drag||s.flat)return;want.yaw=Math.max(-1.1,Math.min(1.1,drag.yaw-(e.clientX-drag.x)*.006));if(e.pointerType==='mouse')want.pit=Math.max(.2,Math.min(1.3,drag.pit+(e.clientY-drag.y)*.005));dirty=true});
+  for(const x of['pointerup','pointercancel'])st.addEventListener(x,()=>drag=null);
+  st.addEventListener('keydown',e=>{const k={ArrowLeft:['yaw',-.12],ArrowRight:['yaw',.12],ArrowUp:['pit',.1],ArrowDown:['pit',-.1]}[e.key];if(!k||s.flat)return;e.preventDefault();want[k[0]]=Math.max(k[0]==='yaw'?-1.1:.2,Math.min(k[0]==='yaw'?1.1:1.3,want[k[0]]+k[1]));dirty=true});
+  const ease=(o,k,to,r)=>{const x=to-o[k];if(Math.abs(x)<.002){o[k]=to;return}o[k]+=x*r;dirty=true};
+  draw3=dt=>{
+    const r=still?1:1-Math.exp(-dt*7),h=o=>Y0+o*H*eye.lift;
+    ease(eye,'yaw',s.flat?0:want.yaw,r);ease(eye,'pit',s.flat?1.565:want.pit,r);ease(eye,'lift',s.flat?.001:1,r);
+    const vr=vAt(s.t),vl=lAt(s.t),i=iAt(s.t),tgt=s.on?1:0;
+    sw.v+=(tgt-sw.v)*(still?1:1-Math.exp(-dt*22));if(Math.abs(tgt-sw.v)>.003)dirty=true;else sw.v=tgt;
+    const hs=h(1),ha=h(sw.v),hr=h(vr);
+    /* wires */
+    const a=[V(XC,Y0,Z2),V(XC,Y0,ZB),V(XG,Y0,ZB),V(X0,Y0,ZB),V(X0,Y0,.1)];wB.forEach((w,k)=>w(a[k],a[k+1]));
+    const b0=V(X0,hs,.1),b1=V(X0,hs,ZT),b2=V(XT,hs,ZT);wT[0](b0,b1);wT2(b1,b2);
+    const g1=V(XG,Y0,-.7),pole=V(XP,ha,ZT);wG[0](V(XG,Y0,ZB),g1);
+    const tip=V(XG+(XT-XG)*sw.v,ha,-.7+(ZT+.7)*sw.v);lever(pole,tip);
+    const l0=V(LA,ha,ZT),l1=V(LA+CL,hr,ZT),k0=(hr-ha)/CL;wL[0](pole,l0);
+    coil.matrix.set(1,0,0,LA, k0,1,0,ha, 0,0,1,ZT, 0,0,0,1);tint(coil.material,(ha+hr)/2);
+    glow.forEach(m=>{m.position.set(LA+CL/2,(ha+hr)/2+RAD,ZT);m.material.opacity=.24*vr;m.visible=vr>.02});
+    const cp=Array.from({length:51},(_,n)=>{const c=helix(n/50);return V(LA+c.x,ha+c.y+k0*c.x,ZT+c.z)});
+    const c1=V(XC,hr,ZT),c2=V(XC,hr,Z1);wR[0](l1,c1);wR[1](c1,c2);
+    const zp=[c2];for(let k=1;k<NZ;k++){const f=k/NZ;zp.push(V(XC+(k%2?(k%4==1?-.3:.3):0),hr+(Y0-hr)*f,Z1+(Z2-Z1)*f))}zp.push(a[0]);zig.forEach((w,k)=>w(zp[k],zp[k+1]));
+    cT.position.y=hs;cP.position.y=ha;tint(cT.material,hs);tint(cP.material,ha);tint(cG.material,Y0);
+    /* moving charge: distance travelled follows the charge delivered, the area under the current */
+    const P=s.on?[a[0],a[1],a[3],a[4],b0,b1,b2,pole,l0,...cp,c1,...zp]:[a[0],a[1],a[2],g1,pole,l0,...cp,c1,...zp];
+    const L=[0];for(let k=1;k<P.length;k++)L.push(L[k-1]+P[k].distanceTo(P[k-1]));
+    const len=L[L.length-1],n=Math.min(60,Math.round(len/.5)),gap=len/n,ph=((qAt(s.t)*3)%gap+gap)%gap;let k=1;
+    dots.forEach((m,q)=>{m.visible=q<n;if(q>=n)return;const x=q*gap+ph;while(k<P.length-1&&L[k]<x)k++;m.position.lerpVectors(P[k-1],P[k],Math.min(1,(x-L[k-1])/(L[k]-L[k-1]||1)))});
+    /* camera and labels */
+    const D=(W/Hh<1.25?16*Math.pow(1.25/(W/Hh),.9):16)*(.86+.14*eye.lift),yy=s.flat?0:.75*eye.lift;
+    cam.position.set(Math.sin(eye.yaw)*Math.cos(eye.pit)*D,yy+Math.sin(eye.pit)*D,Math.cos(eye.yaw)*Math.cos(eye.pit)*D);cam.lookAt(0,yy,s.flat?0:.35);cam.updateMatrixWorld();cam.updateProjectionMatrix();
+    sce.traverse(o=>{if(typeof o.userData.flat==='boolean')o.visible=o.userData.flat===s.flat});ren.render(sce,cam);
+    rl.visible=!s.flat;tg.vl.innerHTML='V<sub>L</sub> = '+(vl<-.005?'−':'')+Math.abs(vl).toFixed(2)+' V';tg.r.textContent='R '+fR(s.R);tg.l.textContent='L '+s.L.toFixed(1)+' mH';tg.i.textContent=i<.005?'no current':'I = '+i.toFixed(2)+' mA ←';
+    put(tg.vs,V(X0,hs,ZT),.5,1.5);put(tg.vl,V(LA+CL/2,Math.max(ha,hr)+(s.flat?0:2*RAD),ZT-(s.flat?.62:0)),.5,1.2);put(tg.l,V(LA+CL/2,Y0,ZT+.95),.5,.5);put(tg.i,V(1.5,Y0,ZB),.5,-.45);put(tg.r,V(XC-.6,Y0,.2),1,.5);put(tg.g,V(-2.7,Y0,ZB),.5,-.45);
+    tg.k.style.display=s.flat?'none':'';put(tg.k,V(XR+.2,Y0+.632*H,ZT),0,.5);
+  };
+  const wT2=wire(),sw={v:s.on?1:0};
+}catch(e){$('stage').innerHTML='<p style="padding:24px;font-weight:600">The 3D circuit needs WebGL, which is off in this browser. The plots, sliders and challenge still work.</p>';console.warn(e)}
+
+/* ---------- loop: draws only when something changed ---------- */
+let last=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  if(script)stepScript(dt);
+  else if(s.run){s.t+=dt/SEC;dirty=true;if(s.t>=T){s.t=T;s.run=false;sync()}}
+  if(dirty){dirty=false;if(!script&&s.run)say(live());plot();draw3(dt)}
+  requestAnimationFrame(frame);
+}
+const rop=new ResizeObserver(()=>dirty=true);rop.observe($('plot'));
+say(live());sync();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
