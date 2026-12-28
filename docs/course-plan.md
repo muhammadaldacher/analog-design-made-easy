@@ -2,7 +2,7 @@
 
 For EE undergraduates and new grads. Each lesson covers one basic concept with one or a few key equations, and avoids complex topologies.
 
-## Basic Electrical Engineering
+## Basic EE
 
 1. **Voltage, current, resistance**: V = IR ([ready](../lessons/basic-ee/voltage-current-resistance/))
 2. **Series and parallel**: Share the voltage, or share the current ([ready](../lessons/basic-ee/series-and-parallel/))
@@ -14,7 +14,7 @@ For EE undergraduates and new grads. Each lesson covers one basic concept with o
 8. **RL and RLC steps**: L/R, then ringing and damping ([ready](../lessons/basic-ee/rl-and-rlc-steps/))
 9. **Frequency response**: The same RC, seen as a filter ([ready](../lessons/basic-ee/frequency-response/))
 
-## Basic Analog Design
+## Analog Circuits Basics
 
 1. **The MOSFET**: Gate voltage controls a channel ([ready](../lessons/analog/mosfet/))
 2. **Modes and I-V curves**: Cutoff, triode, saturation and the square law ([ready](../lessons/analog/modes-and-iv-curves/))
@@ -28,7 +28,7 @@ For EE undergraduates and new grads. Each lesson covers one basic concept with o
 10. **Amplifier bandwidth**: Gain trades against speed ([ready](../lessons/analog/amplifier-bandwidth/))
 11. **Op-amp and feedback**: High gain plus feedback makes precise gain ([ready](../lessons/analog/op-amp-and-feedback/))
 
-## Basic SerDes and IO
+## Wireline (SerDes) Systems
 
 1. **The whole link**: From serializer to deserializer ([ready](../lessons/serdes/the-whole-link/))
 2. **Bits and the eye diagram**: Overlay every bit; look for the opening ([ready](../lessons/serdes/eye-diagram/))
@@ -43,8 +43,8 @@ For EE undergraduates and new grads. Each lesson covers one basic concept with o
 
 ## Lesson format
 
-Every lesson follows the same steps: idea and equation, predict, watch, try, challenge, why, remember.
+Lessons are grouped into topics and modules in `assets/course.js`. Every lesson follows the same steps: idea and equation, predict, watch, try, challenge, why, remember.
 
-- Height and red mean voltage. Moving blue dots mean current.
-- 3D is used only where it explains something; other views are flat plots.
+- Red means voltage. Moving blue dots mean current.
+- Circuits open in a flat view. Where a 3D view explains something, a button switches to it, and height there means voltage.
 - Derivations sit behind the "Why?" flap.

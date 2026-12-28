@@ -6,14 +6,15 @@
 <title>Modes and I-V curves | Analog Design Made Easy</title>
 <meta name="description" content="Interactive lesson: cutoff, triode and saturation on one draggable map of MOSFET I-V curves.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="../../../assets/course.css">
 <style>
 /* Course-wide code: red = voltage (height), blue = current (flow) */
 :root{color-scheme:light dark;--field:light-dark(#ffcf24,#14323b);--bg:light-dark(#fff,#0c1d23);--ink:light-dark(#23262b,#eef3f2);--soft:light-dark(#565b63,#a9bcc0);--line:light-dark(#d5d7da,#2c4a53);--v:light-dark(#c8102e,#ff7f8a);--i:light-dark(#1252d6,#84b2ff);--btn:light-dark(#23262b,#ffcf24);--btnink:light-dark(#fff,#23262b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
-h1,h2,p{margin:0}h1{font-size:clamp(34px,5vw,50px);line-height:1.05;font-weight:700}h2{font-size:25px;line-height:1.15;font-weight:700}
-.band{padding:clamp(20px,3vw,44px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+h1,h2,p{margin:0}h1{font-size:clamp(34px,5cqi,50px);line-height:1.05;font-weight:700}h2{font-size:25px;line-height:1.15;font-weight:700}
+.band{padding:clamp(20px,3cqi,44px) max(4cqi,16px)}.in{max-width:1240px;margin:auto}
 .m{font-family:"STIX Two Text",Georgia,serif;font-style:italic}.m sub,.m b{font-style:normal;font-weight:400}sub,sup{font-size:.68em;line-height:0}
 .v{color:var(--v)}.i{color:var(--i)}
 button{font:600 16px/1.2 Barlow,'Segoe UI',sans-serif;min-height:44px;padding:10px 18px;border-radius:6px;border:2px solid var(--btn);background:var(--btn);color:var(--btnink);cursor:pointer}
@@ -24,16 +25,19 @@ button:disabled{opacity:.5;cursor:default}
 </style>
 </head>
 <body>
+<div id="c-bar"><a href="../../../">All topics</a></div>
+<div id="c-shell">
+<nav id="c-side" aria-label="Lessons"></nav>
+<script src="../../../assets/course.js"></script>
+<div class="page" id="page">
 <style>
 .top{background:var(--field);padding-bottom:0}
-.crumb{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;font-weight:500;margin-bottom:14px}.crumb b{font-weight:700}.crumb a{color:inherit;text-underline-offset:3px}
 .head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px 40px;align-items:end}
 .head p{font-size:19px;max-width:56ch;margin-top:8px}
-.eq{font-size:clamp(23px,2.7vw,31px);line-height:1.35}
-@media(max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
+.eq{font-size:clamp(23px,2.7cqi,31px);line-height:1.35}
+@container (max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
 </style>
 <header class="band top"><div class="in">
-  <div class="crumb"><a href="../../../"><b>Analog Design Made Easy</b></a><span>Basic Analog Design, lesson 2</span></div>
   <div class="head">
     <div><h1>Modes and I-V curves</h1><p>Two voltages decide what a transistor acts like: an open switch, a resistor or a current source. This map shows which.</p></div>
     <div class="eq m"><span class="k">Triode:</span> <span class="i">I<sub>D</sub></span> = k (<span class="v">V<sub>OV</sub></span> <span class="v">V<sub>DS</sub></span> − <span class="v">V<sub>DS</sub></span><sup>2</sup>/<b>2</b>)<br><span class="k">Saturation:</span> <span class="i">I<sub>D</sub></span> = ½ k <span class="v">V<sub>OV</sub></span><sup>2</sup><br><small><span class="v">V<sub>OV</sub></span> = <span class="v">V<sub>GS</sub></span> − V<sub>TH</sub>, &nbsp;k = µC<sub>ox</sub> W/L</small></div>
@@ -42,7 +46,7 @@ button:disabled{opacity:.5;cursor:default}
 <style>
 .lab{background:var(--field);padding-top:10px}
 .bench{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:stretch}
-#stage{position:relative;height:clamp(330px,46vw,540px);touch-action:pan-y;cursor:grab;overflow:hidden;border-radius:8px}
+#stage{position:relative;height:clamp(330px,46cqi,540px);touch-action:pan-y;cursor:grab;overflow:hidden;border-radius:8px}
 #stage canvas{display:block;width:100%;height:100%}
 .tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:15px;line-height:1.25;padding:2px 7px;border-radius:4px;background:#fff;color:#23262b;pointer-events:none;box-shadow:0 1px 3px #0004}
 .tag.v{color:#c8102e}.tag.i{color:#1252d6}
@@ -55,19 +59,19 @@ button:disabled{opacity:.5;cursor:default}
 .ctl label{display:block;font-weight:600}.ctl output{float:right;font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);display:block;cursor:pointer}
 .tau{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-@media(max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.acts{grid-column:1/-1}.scope svg{min-height:300px}}
+@container (max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.acts{grid-column:1/-1}.scope svg{min-height:300px}}
 </style>
 <style>
 .k{font:600 .72em Barlow,sans-serif}.eq small{font-size:.7em}
-.eq{font-size:clamp(21px,2.3vw,28px)}
+.eq{font-size:clamp(21px,2.3cqi,28px)}
 .ctl{grid-template-columns:auto repeat(3,minmax(0,1fr))}
 #mw{position:relative;display:flex;flex:1}#dot{position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:50%;cursor:grab;touch-action:none}:root{--on:light-dark(#ffe27a,#205a69)}
 #tr{min-height:130px;cursor:default}
-#map{cursor:pointer;min-height:clamp(380px,46vw,540px)}#side{cursor:default;min-height:0;flex:none;height:auto}
+#map{cursor:pointer;min-height:clamp(380px,46cqi,540px)}#side{cursor:default;min-height:0;flex:none;height:auto}
 .mode{font-size:30px;font-weight:700;line-height:1.1}.scope p{font-size:16px}.big{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px!important}
 #act{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center;padding-top:10px}#act svg{min-height:0;width:112px;cursor:default}
-@media(max-width:900px){.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctl label:last-child{grid-column:1/-1}}
-@media(max-width:600px){.scope{padding:12px 8px 6px}}
+@container (max-width:900px){.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctl label:last-child{grid-column:1/-1}}
+@container (max-width:600px){.scope{padding:12px 8px 6px}}
 </style>
 <main>
 <section class="band lab" aria-label="Transistor bench"><div class="in">
@@ -89,7 +93,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
 .opts{display:grid;gap:8px;width:100%}.opts button{text-align:left;font-weight:500}
 .opts button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
 .say{min-height:3em;font-weight:500}
-@media(max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
+@container (max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
 </style>
 <div class="band"><div class="in three">
   <section><h2>Predict</h2><p>The transistor is in saturation. You double the overdrive V<sub>OV</sub> from 0.2 V to 0.4 V. The current becomes...</p>
@@ -108,7 +112,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 .bars{display:grid;gap:12px;margin-top:18px}.bars div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center;font-size:20px;font-weight:600}
 .bars i{display:block;font-style:normal;background:var(--v);color:var(--bg);padding:7px 12px;border-radius:4px;text-align:right}
 .last{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 56px}.last ul{margin:14px 0 0;padding-left:20px}.last li{margin-bottom:8px}
-@media(max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div class="band why"><div class="in"><details id="why"><summary>Where does the square come from?</summary><div class="wg">
   <div><p>Current is charge times speed, and in saturation the overdrive sets both. More overdrive puts more electrons in the channel. It is also the voltage across the channel, so it pushes them harder.</p><p style="margin-top:12px">Double the charge, double the speed: four times the current. The ½ is there because the channel tapers to zero, so on average it holds half the charge it has at the source.</p></div>
@@ -118,18 +122,20 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 <style>
 .rem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 44px;margin:18px 0 40px}.rem div{border-top:4px solid var(--ink);padding-top:12px}.rem b{display:block;font-size:23px}.rem svg{width:112px;display:block;margin:6px 0}.rem .m{font-size:20px}
 .last{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(max-width:820px){.rem,.last{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:820px){.rem,.last{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div class="band"><div class="in">
   <h2>Remember three modes</h2><div class="rem" id="rem"></div>
   <div class="last">
   <section><h2>Where you'll meet it again</h2><ul><li>Amplifiers sit in saturation, where the gate controls the current and the drain barely matters.</li><li>Current mirrors copy a current by sharing one V<sub>GS</sub>.</li><li>Switches and tunable resistors, such as on-chip terminations, use triode.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a href="../small-signal/" style="color:inherit">Next lesson: Small signal</a></p></section>
+  <p style="margin-top:14px;font-weight:600"><a data-next href="../small-signal/" style="color:inherit">Next lesson: Small signal</a></p></section>
   <section><h2>Good to know</h2><p style="margin-top:14px">Saturation means the opposite in a bipolar transistor. There it is the low-voltage region that amplifiers avoid.</p>
   <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal long-channel NMOS, V<sub>TH</sub> = 0.4 V, µC<sub>ox</sub> = 200 µA/V². It ignores the tiny current below threshold and the slight rise in saturation, which arrives with r<sub>o</sub> in the small signal lesson.</p></section>
   </div>
 </div></div>
 </main>
+</div>
+</div>
 
 <script>
 {
@@ -171,7 +177,7 @@ function stepScript(dt){
   if(q===1){s.g=r2(s.g);s.d=r2(s.d);script.p=0;if(++script.n<script.steps.length)enter();else{const e=script.end;script=null;if(still)s.run=false;if(e)e()}}
   sync();
 }
-const see=()=>{if(innerWidth<900||$('map').getBoundingClientRect().top<0)$('cap').scrollIntoView({behavior:still?'auto':'smooth'})};
+const see=()=>{if($('page').clientWidth<900||$('map').getBoundingClientRect().top<60)$('cap').scrollIntoView({behavior:still?'auto':'smooth'})};
 $('watch').onclick=()=>{
   if(script&&script.demo){script=null;say(live());sync();return}
   endChal();see();
