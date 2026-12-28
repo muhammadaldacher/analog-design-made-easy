@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Series and parallel | Analog Design Made Easy</title>
+<title>Series, parallel and dividers | Analog Design Made Easy</title>
 <meta name="description" content="Interactive lesson: the same two resistors in series and in parallel, side by side. Watch the voltage divide in one and the current divide in the other.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="../../../assets/course.css">
@@ -40,7 +40,7 @@ button:disabled{opacity:.5;cursor:default}
 </style>
 <header class="band top"><div class="in">
   <div class="head">
-    <div><h1>Series and parallel</h1><p>The same two resistors, connected two ways. In series they share the voltage. In parallel they share the current.</p></div>
+    <div><h1>Series, parallel and dividers</h1><p>The same two resistors, connected two ways. In series they divide the voltage. In parallel they divide the current.</p></div>
     <div class="eq m">Series: R = R<sub>1</sub> + R<sub>2</sub><br>Parallel: <b>1</b>/R = <b>1</b>/R<sub>1</sub> + <b>1</b>/R<sub>2</sub></div>
   </div>
 </div></header>
@@ -64,6 +64,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
 .tag b{color:#1252d6;font-weight:600}
 .card{background:var(--bg);border-radius:8px;padding:14px 18px 18px;display:grid;gap:12px;font-variant-numeric:tabular-nums}
 .like{font-size:21px;font-weight:600}
+.rule{border-top:1px solid var(--line);padding-top:10px}.rule b{display:block;font-weight:600}.rule .m{font-size:19px}.rule .m b{display:inline}
 .row p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;font-weight:600;margin-bottom:4px}
 .bar{display:flex;height:30px;background:var(--line);border-radius:4px;overflow:hidden}
 .bar i{display:block;font:600 15px/30px Barlow,"Segoe UI",sans-serif;padding-left:8px;overflow:hidden;white-space:nowrap;color:var(--bg)}
@@ -84,12 +85,14 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
       <div class="stage" id="stS" tabindex="0" role="img" aria-label="Schematic: two resistors one after the other. The voltage steps down in two ramps. In the 3D view, the arrow keys turn it."></div>
       <div class="card"><div class="like">Acts like <span id="rS"></span></div>
         <div class="row"><p><span class="v">Voltage is shared</span><span id="tVS"></span></p><div class="bar bv" id="bVS"></div></div>
-        <div class="row"><p><span class="i">Same current in both</span><span id="tIS"></span></p><div class="bar bi" id="bIS"></div></div></div></section>
+        <div class="row"><p><span class="i">Same current in both</span><span id="tIS"></span></p><div class="bar bi" id="bIS"></div></div>
+        <div class="rule"><b>Voltage divider</b><span class="m" id="dS"></span></div></div></section>
     <section><h2>Parallel: two paths</h2>
       <div class="stage" id="stP" tabindex="0" role="img" aria-label="Schematic: two resistors side by side between the same two wires. Both ramps drop the full voltage. In the 3D view, the arrow keys turn it."></div>
       <div class="card"><div class="like">Acts like <span id="rP"></span></div>
         <div class="row"><p><span class="v">Same voltage on both</span><span id="tVP"></span></p><div class="bar bv" id="bVP"></div></div>
-        <div class="row"><p><span class="i">Current is shared</span><span id="tIP"></span></p><div class="bar bi" id="bIP"></div></div></div></section>
+        <div class="row"><p><span class="i">Current is shared</span><span id="tIP"></span></p><div class="bar bi" id="bIP"></div></div>
+        <div class="rule"><b>Current divider</b><span class="m" id="dP"></span></div></div></section>
   </div>
   <div class="ctl">
     <div class="acts"><button id="play">Pause</button><button id="view" class="q">3D view</button></div>
@@ -125,19 +128,21 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 .bars i{display:block;font-style:normal;background:var(--v);color:var(--bg);padding:7px 12px;border-radius:4px;text-align:right}
 .last{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 56px}.last ul{margin:14px 0 0;padding-left:20px}.last li{margin-bottom:8px}
 @container (max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
+.duo{border-collapse:collapse;width:100%;margin-top:16px}.duo th,.duo td{text-align:left;padding:9px 12px 9px 0;border-top:1px solid var(--line)}.duo thead th{border:0}.duo tbody th{font-weight:500}
 .two i{background:var(--btn);color:var(--btnink)}
 </style>
 <div class="band why"><div class="in"><details id="why"><summary>Why does adding a resistor lower R in parallel?</summary><div class="wg">
   <div><p>A second resistor in parallel is a second path. The first path still has the full battery voltage across it, so its current doesn't change. The new path adds its own current on top. More current for the same voltage means less resistance.</p><p style="margin-top:12px">In series there is only one path, so the same current has to get through both. Each resistor needs its own share of the voltage to push that current, and the larger one needs more.</p></div>
-  <div class="m">Series, same <span class="i">I</span>: <span class="v">V</span> = <span class="i">I</span> R<sub>1</sub> + <span class="i">I</span> R<sub>2</sub><br>Voltage divider: <span class="v">V<sub>2</sub></span> = <span class="v">V</span> · R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>)<br>Parallel, same <span class="v">V</span>: <span class="i">I</span> = <span class="v">V</span>/R<sub>1</sub> + <span class="v">V</span>/R<sub>2</sub><br>For two: R = R<sub>1</sub> R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>)</div>
+  <div class="m">Series, same <span class="i">I</span>: <span class="v">V</span> = <span class="i">I</span> R<sub>1</sub> + <span class="i">I</span> R<sub>2</sub><br>Voltage divider: <span class="v">V<sub>2</sub></span> = <span class="v">V</span> · R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>)<br>Parallel, same <span class="v">V</span>: <span class="i">I</span> = <span class="v">V</span>/R<sub>1</sub> + <span class="v">V</span>/R<sub>2</sub><br>For two: R = R<sub>1</sub> R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>)<br>Current divider: <span class="i">I<sub>2</sub></span> = <span class="i">I</span> · R<sub>1</sub> / (R<sub>1</sub> + R<sub>2</sub>)</div>
 </div></details></div></div>
 
 <div class="band"><div class="in last">
   <section><h2>Remember: two equal resistors</h2><div class="bars two"><div><span>Series</span><i style="width:100%">2R</i></div><div><span>One</span><i style="width:50%">R</i></div><div><span>Parallel</span><i style="width:25%">R/2</i></div></div>
-  <ul><li>Series is always more than the larger one. Parallel is always less than the smaller one.</li><li>In series, the larger resistor takes more voltage. In parallel, the smaller one takes more current.</li></ul></section>
+  <ul><li>Series is always more than the larger one. Parallel is always less than the smaller one.</li><li>In series, the larger resistor takes more voltage. In parallel, the smaller one takes more current.</li></ul>
+  <table class="duo"><thead><tr><th></th><th>In series</th><th>In parallel</th></tr></thead><tbody><tr><th>Resistors</th><td>Add</td><td>1/R adds</td></tr><tr><th>Inductors</th><td>Add</td><td>1/L adds</td></tr><tr><th>Capacitors</th><td>1/C adds</td><td>Add</td></tr></tbody></table><p style="margin-top:10px">Capacitors swap the rules: side by side, their plates simply make one larger capacitor.</p></section>
   <section><h2>Where you'll meet it again</h2><ul><li>Bias voltages: two series resistors divide a supply down.</li><li>Amplifiers: the load resistor and the transistor's output resistance sit in parallel, and that sets the gain.</li></ul>
   <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal 1 V batteries, wires and resistors. Dots show conventional current. Both current bars use the same scale, 0 to 4 mA.</p>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../kcl-and-kvl/" style="color:inherit">Next lesson: KCL and KVL</a></p></section>
+  <p style="margin-top:14px;font-weight:600"><a data-next href="../nodal-and-mesh-analysis/" style="color:inherit">Next lesson: Nodal and mesh analysis</a></p></section>
 </div></div>
 </main>
 </div>
@@ -163,6 +168,9 @@ function nums(){
   const v2=m.vm.toFixed(2);$('tVS').textContent=(1-v2).toFixed(2)+' + '+v2+' = 1 V';$('tVP').textContent='1 V each';
   $('tIS').textContent=fI(m.is);$('tIP').textContent=m.i1.toFixed(2)+' + '+m.i2.toFixed(2)+' = '+fI(m.ip);
   seg('bVS',1-m.vm,m.vm);seg('bVP',1,null);seg('bIS',m.is/IM,null);seg('bIP',m.i1/IM,m.i2/IM);
+  const hot=(c,x)=>`<span class="${c}">${x}</span>`;
+  $('dS').innerHTML=hot('v','V<sub>2</sub>')+' = '+hot('v','V')+' · R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>) = <b>'+fV(m.vm)+'</b>';
+  $('dP').innerHTML=hot('i','I<sub>2</sub>')+' = '+hot('i','I')+' · R<sub>1</sub> / (R<sub>1</sub> + R<sub>2</sub>) = <b>'+fI(m.i2)+'</b>';
   dirty=true;
 }
 function sync(){

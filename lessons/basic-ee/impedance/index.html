@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Impedance | Analog Design Made Easy</title>
+<meta name="description" content="Interactive lesson: drive a resistor, a capacitor or an inductor with a sine wave. See how much current flows and how far it is shifted in time.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="../../../assets/course.css">
+<style>
+/* Course-wide code: red = voltage (height), blue = current (flow) */
+:root{color-scheme:light dark;--field:light-dark(#ffcf24,#14323b);--bg:light-dark(#fff,#0c1d23);--ink:light-dark(#23262b,#eef3f2);--soft:light-dark(#565b63,#a9bcc0);--line:light-dark(#d5d7da,#2c4a53);--v:light-dark(#c8102e,#ff7f8a);--i:light-dark(#1252d6,#84b2ff);--btn:light-dark(#23262b,#ffcf24);--btnink:light-dark(#fff,#23262b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:clamp(34px,5cqi,50px);line-height:1.05;font-weight:700}h2{font-size:25px;line-height:1.15;font-weight:700}
+.band{padding:clamp(20px,3cqi,44px) max(4cqi,16px)}.in{max-width:1240px;margin:auto}
+.m{font-family:"STIX Two Text",Georgia,serif;font-style:italic}.m sub,.m b{font-style:normal;font-weight:400}sub,sup{font-size:.68em;line-height:0}
+.v{color:var(--v)}.i{color:var(--i)}
+button{font:600 16px/1.2 Barlow,'Segoe UI',sans-serif;min-height:44px;padding:10px 18px;border-radius:6px;border:2px solid var(--btn);background:var(--btn);color:var(--btnink);cursor:pointer}
+button.q{background:transparent;color:var(--ink);border-color:currentColor}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--i);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="c-bar"><a href="../../../">All topics</a></div>
+<div id="c-shell">
+<nav id="c-side" aria-label="Lessons"></nav>
+<script src="../../../assets/course.js"></script>
+<div class="page" id="page">
+
+<style>
+.top{background:var(--field);padding-bottom:0}
+.head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px 40px;align-items:end}
+.head p{font-size:19px;max-width:56ch;margin-top:8px}
+.eq{font-size:clamp(23px,2.7cqi,31px);line-height:1.35}
+@container (max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band top"><div class="in">
+  <div class="head">
+    <div><h1>Impedance</h1><p>For sine waves, capacitors and inductors obey Ohm's law too. Impedance Z takes the place of R, and it says two things: how much the part opposes the current, and how far the current is shifted.</p></div>
+    <div class="eq m"><span class="v">V</span> = <span class="i">I</span> Z<br>Z<sub>R</sub> = R<br>Z<sub>L</sub> = j <b>2</b>π f L<br>Z<sub>C</sub> = <b>1</b> / (j <b>2</b>π f C)</div>
+  </div>
+</div></header>
+
+<style>
+.lab{background:var(--field);padding-top:10px}
+.bench{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.stage{position:relative;height:clamp(330px,46cqi,540px);overflow:hidden;border-radius:8px}
+.paper{display:block;width:100%;height:100%}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:15px;line-height:1.25;padding:2px 7px;border-radius:4px;background:#fff;color:#23262b;pointer-events:none;box-shadow:0 1px 3px #0004}
+.tag.v{color:#c8102e}.tag.i{color:#1252d6}
+#cap{min-height:52px;font-size:19px;line-height:1.35;font-weight:500;margin:0 0 6px;max-width:70ch}
+.scope{background:var(--bg);border-radius:8px;padding:14px 14px 8px;display:flex;flex-direction:column}
+.plot{width:100%;flex:1;min-height:340px;display:block}
+.plot text{font:500 14px Barlow,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:14px 28px;align-items:center;margin-top:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.ctl label{display:block;font-weight:600}.ctl output{float:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);display:block;cursor:pointer}
+.tau{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+@container (max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.acts{grid-column:1/-1}.plot{min-height:300px}}
+.ctl output{white-space:nowrap}.acts [aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.live{font-size:clamp(17px,1.5cqi,20px);font-weight:600;margin-bottom:6px;font-variant-numeric:tabular-nums}.live small{font-size:16px;font-weight:500;color:var(--soft)}
+.duo{border-collapse:collapse;width:100%;margin-top:14px}.duo th,.duo td{text-align:left;padding:9px 12px 9px 0;border-top:1px solid var(--line);vertical-align:top}.duo thead th{border:0}.duo tbody th{font-weight:500}
+@container (max-width:900px){.plot{min-height:300px}}
+</style>
+<style>
+.ctl{grid-template-columns:repeat(4,minmax(0,1fr))!important}.ctl .acts{grid-column:1/-1}
+@container (max-width:900px){.ctl{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style>
+<main>
+<section class="band lab" aria-label="Circuit bench"><div class="in">
+  <p id="cap" aria-live="polite"></p>
+  <div class="bench">
+    <div class="stage" id="stage" role="img" aria-label="Schematic: a sine source drives the chosen part. In the middle, two arrows turn together: red for voltage and blue for current. The angle between them is the phase shift."></div>
+    <div class="scope"><div class="live" id="nZ"></div><svg class="plot" id="plot" role="img" aria-label="Voltage and current waves over two cycles, and the size of the impedance against frequency"></svg></div>
+  </div>
+  <div class="ctl">
+    <div class="acts"><button class="q" data-p="R">R</button><button class="q" data-p="C">C</button><button class="q" data-p="L">L</button><button class="q" data-p="RC">R and C</button><button id="play" class="q">Pause</button></div>
+    <label for="F">Frequency <output id="oF"></output><input id="F" type="range" min="4" max="6" step="0.01" value="5"></label>
+    <label for="R">Resistor R <output id="oR"></output><input id="R" type="range" min="200" max="4000" step="100" value="1000"></label>
+    <label for="C">Capacitor C <output id="oC"></output><input id="C" type="range" min="0.5" max="2" step="0.1" value="1"></label>
+    <label for="L">Inductor L <output id="oL"></output><input id="L" type="range" min="0.5" max="2" step="0.1" value="1"></label>
+  </div>
+</div></section>
+
+<style>
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 44px}
+.three section{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.opts{display:grid;gap:8px;width:100%}.opts button{text-align:left;font-weight:500}
+.opts button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.say{min-height:3em;font-weight:500}
+@container (max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
+</style>
+<div class="band"><div class="in three">
+  <section><h2>Predict</h2><p>A capacitor is connected to a 1 V sine wave. You double the frequency and keep the 1 V. What happens to the current?</p>
+    <div class="opts" id="opts"><button class="q" aria-pressed="false">It halves</button><button class="q" aria-pressed="false">It stays the same</button><button class="q" aria-pressed="false">It doubles</button></div>
+    <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
+  <section><h2>Watch</h2><p>A short captioned run: a resistor, a capacitor and an inductor, then R and C together.</p>
+    <button id="watch">Watch the demonstration</button></section>
+  <section><h2>Challenge</h2><p>At 100 kHz, choose the capacitor that lets a 1 V sine drive a 1 mA peak current, within 2%.</p>
+    <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
+</div></div>
+
+<style>
+.why{background:var(--field)}
+details{background:var(--bg);border-radius:8px;padding:6px 22px}summary{font-size:25px;font-weight:700;min-height:52px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:3px}details[open] summary::after{content:"Close"}
+.wg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 44px;padding:4px 0 18px}.wg .m{font-size:21px;line-height:1.7}
+.bars{display:grid;gap:12px;margin-top:18px}.bars div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center;font-size:20px;font-weight:600}
+.bars i{display:block;font-style:normal;background:var(--v);color:var(--bg);padding:7px 12px;border-radius:4px;text-align:right}
+.last{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 56px}.last ul{margin:14px 0 0;padding-left:20px}.last li{margin-bottom:8px}
+@container (max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="band why"><div class="in"><details id="why"><summary>What does the j mean?</summary><div class="wg">
+  <div><p>A capacitor's current follows how fast its voltage changes. A sine wave changes fastest as it crosses zero, so the current peaks a quarter cycle before the voltage. In an inductor it is the other way around: the current peaks a quarter cycle late.</p><p style="margin-top:12px">Think of each wave as the height of a turning arrow. Multiplying by j turns an arrow a quarter turn forward, and dividing by j turns it a quarter turn back. So one symbol carries the time shift, and the algebra stays as simple as Ohm's law.</p><p style="margin-top:12px">In series, impedances add, like resistors. But R and Z<sub>C</sub> point in directions at right angles, so their sizes add like the sides of a right triangle.</p></div>
+  <div class="m">Capacitor: <span class="i">i</span> = C · d<span class="v">v</span>/dt<br>so <span class="i">I</span> = j <b>2</b>π f C <span class="v">V</span><br>Inductor: <span class="v">v</span> = L · d<span class="i">i</span>/dt<br>so <span class="v">V</span> = j <b>2</b>π f L <span class="i">I</span><br>R and C in series: Z = R + <b>1</b> / (j <b>2</b>π f C)<br>|Z| = √(R<sup><b>2</b></sup> + <b>1</b> / (<b>2</b>π f C)<sup><b>2</b></sup>)</div>
+</div></details></div></div>
+
+<div class="band"><div class="in last">
+  <section><h2>Remember the three parts</h2><table class="duo"><thead><tr><th></th><th>Size of Z</th><th>As f rises</th><th>Current</th></tr></thead><tbody><tr><th>Resistor</th><td><span class="m">R</span></td><td>Stays the same</td><td>In step</td></tr><tr><th>Capacitor</th><td><span class="m"><b>1</b> / (<b>2</b>π f C)</span></td><td>Falls</td><td>90° early</td></tr><tr><th>Inductor</th><td><span class="m"><b>2</b>π f L</span></td><td>Rises</td><td>90° late</td></tr></tbody></table><p style="margin-top:12px">At DC, f is zero: a capacitor acts like an open, and an inductor acts like a wire.</p></section>
+  <section><h2>Where you'll meet it again</h2><ul><li>Frequency response, next: a voltage divider made of impedances is a filter.</li><li>Amplifier bandwidth: the load capacitor's impedance falls with frequency and takes the gain down with it.</li><li>SerDes: a 50 Ω line needs a 50 Ω termination at every frequency, not just DC.</li></ul>
+  <p style="margin-top:14px;font-weight:600"><a data-next href="../frequency-response/" style="color:inherit">Next lesson: Frequency response and filters</a></p>
+  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: an ideal 1 V peak sine source and ideal parts, long after switch-on. Motion is slowed so every wave can be followed, and the swing of the dots is exaggerated.</p></section>
+</div></div>
+</main>
+</div>
+</div>
+
+<script>
+{
+/* ---------- model: R in kohm, C in nF, L in mH, f in kHz, currents in mA for a 1 V peak sine; lf is log10 of f in Hz ---------- */
+const s={part:'R',lf:5,R:1,C:1,L:1,ph:Math.PI/2,run:true,chal:false};
+/* ---------- captions and scripted runs: each step says a line and glides values to new ones ---------- */
+const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches, PI=Math.PI;
+let dirty=true, script=null, caption='';
+function say(x){if(x!==caption){caption=x;$('cap').textContent=x}}
+function play(steps,opt={}){script={steps,n:0,p:0,...opt};s.run=!still;enter();sync()}
+function enter(){const k=script.steps[script.n];if(k.set)k.set();script.from={...s};say(k.say);sync()}
+function stop(){script=null;say(live());sync()}
+function stepScript(dt){
+  const k=script.steps[script.n];script.p=Math.min(1,script.p+dt/k.d);
+  const g=still?1:Math.min(1,script.p*k.d/Math.min(2.5,k.d)),e=g*g*(3-2*g);
+  if(k.to){for(const x in k.to)s[x]=script.from[x]+(k.to[x]-script.from[x])*e;sync()}
+  if(script.p===1){script.p=0;if(++script.n<script.steps.length)enter();else{const f=script.end;script=null;if(f)f();sync()}}
+}
+const toBench=always=>{if($('page').clientWidth<900||always&&$('cap').getBoundingClientRect().top<60)$('cap').scrollIntoView({behavior:still?'auto':'smooth'})};
+function endChal(){if(s.chal){s.chal=false;$('csay').textContent='';$('chal').textContent='Start the challenge'}}
+/* demo(): steps; predict(n): steps and verdict; challenge(): sets the start values and returns the caption; judge(): text */
+function wireUp({demo,done,predict,challenge,judge}){
+  wireUp.judge=judge;
+  $('play').onclick=()=>{if(script)stop();else{s.run=!s.run;if(s.run&&s.restart)s.restart()}sync()};
+  $('watch').onclick=()=>{if(script&&script.demo){stop();return}endChal();play(demo(),{demo:true,end:()=>say(done)});toBench(true)};
+  $('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=[...$('opts').children].indexOf(b);
+    [...$('opts').children].forEach(x=>x.setAttribute('aria-pressed',x===b));endChal();$('psay').textContent='Testing your answer on the bench.';toBench(true);
+    const {steps,end,verdict}=predict(n);play(steps,{end:()=>{say(end);$('psay').textContent=verdict}})};
+  $('chal').onclick=()=>{script=null;if(s.chal){endChal();say(live());sync();return}
+    s.chal=true;$('chal').textContent='End the challenge';say(challenge());$('csay').textContent=judge();sync();toBench(false)};
+}
+const common=()=>{$('play').textContent=script?'Stop':s.run?'Pause':'Play';$('watch').textContent=script&&script.demo?'Stop the demonstration':'Watch the demonstration';dirty=true};
+
+/* ---------- flat schematic on grid paper, 9.6 by 6.3 units; dark wire is 0 V, red wire is high ---------- */
+const tint=v=>{const k=Math.max(0,Math.min(1,v)),c=(a,b)=>Math.round(a+(b-a)*k);return `rgb(${c(35,211)},${c(38,18)},${c(43,47)})`};
+function board(st){
+  const id='g'+st.id;let W=1,H=1;
+  st.insertAdjacentHTML('beforeend',`<svg class="paper" viewBox="-4.95 -3.3 9.9 6.75" aria-hidden="true"><defs><pattern id="${id}" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M.2 0V1M.4 0V1M.6 0V1M.8 0V1M0 .2H1M0 .4H1M0 .6H1M0 .8H1" stroke="#dfe9ee" stroke-width=".008"/><path d="M0 0V1M0 0H1" stroke="#bdd2dc" stroke-width=".024"/></pattern></defs><rect x="-4.7" y="-3" width="9.6" height="6.3" fill="#0002"/><rect x="-4.8" y="-3.14" width="9.6" height="6.28" fill="#fdfdfb"/><rect x="-4.8" y="-3.14" width="9.6" height="6.28" fill="url(#${id})"/><g stroke-linecap="round" stroke-linejoin="round"></g></svg>`);
+  const g=st.querySelector('g'),tags={},b={o:'',st};
+  const size=()=>{W=st.clientWidth;H=st.clientHeight;dirty=true};b.ro=new ResizeObserver(size);b.ro.observe(st);size();
+  const pts=P=>P.map(p=>p[0].toFixed(3)+' '+p[1].toFixed(3)).join('L');
+  b.path=(P,c,w=.11,x='')=>b.o+=`<path d="M${pts(P)}" stroke="${c}" stroke-width="${w}" fill="none" ${x}/>`;
+  b.wire=(P,v)=>b.path(P,tint(v));
+  b.part=(P,va,vb)=>{if(va===vb)return b.path(P,tint(va),.125);const n=P.length-1;for(let k=0;k<n;k++)b.path([P[k],P[k+1]],tint(va+(vb-va)*(k+.5)/n),.125)};
+  b.node=(x,y,v,r=.13)=>b.o+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${tint(v)}"/>`;
+  b.ground=(x,y)=>{for(const[w,d]of[[.42,.28],[.27,.42],[.12,.56]])b.path([[x-w,y+d],[x+w,y+d]],'#23262b',.09);b.path([[x,y],[x,y+.28]],'#23262b')};
+  b.battery=(x,y)=>{b.path([[x-.48,y-.13],[x+.48,y-.13]],'#23262b',.08);b.o+=`<rect x="${x-.25}" y="${y+.06}" width=".5" height=".15" fill="#23262b"/>`;b.path([[x-.74,y-.4],[x-.5,y-.4]],'#c8102e',.06);b.path([[x-.62,y-.52],[x-.62,y-.28]],'#c8102e',.06)};
+  b.disc=(x,y)=>b.o+=`<circle cx="${x}" cy="${y}" r=".52" fill="#ffcf24" stroke="#343941" stroke-width=".09"/>`;
+  b.sine=(x,y)=>{b.disc(x,y);b.path(Array.from({length:21},(_,k)=>[x-.3+k*.03,y-.2*Math.sin(k/20*2*PI)]),'#23262b',.07)};
+  b.source=(x,y)=>{b.disc(x,y);b.path([[x,y+.3],[x,y-.3]],'#1252d6',.09);b.path([[x-.16,y-.12],[x,y-.32],[x+.16,y-.12]],'#1252d6',.09)};
+  b.plates=(x,y,v)=>{b.path([[x-.6,y-.16],[x+.6,y-.16]],tint(v),.11);b.path([[x-.6,y+.16],[x+.6,y+.16]],'#23262b',.11)};
+  b.glow=(x,y,a,rx=1.1,ry=1.1,c='#ff7a00')=>{for(const k of[1,.72,.46])b.o+=`<ellipse cx="${x}" cy="${y}" rx="${rx*k}" ry="${ry*k}" fill="${c}" opacity="${(.22*Math.min(1,a)).toFixed(3)}"/>`};
+  /* charge along a path: evenly spaced dots, moved by off */
+  b.dots=(P,off,minus)=>{const gap=.5,L=[0];for(let k=1;k<P.length;k++)L.push(L[k-1]+Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]));let k=1;
+    for(let x=((off%gap)+gap)%gap;x<=L[L.length-1];x+=gap){while(k<P.length-1&&L[k]<x)k++;const f=(x-L[k-1])/(L[k]-L[k-1]||1),X=P[k-1][0]+(P[k][0]-P[k-1][0])*f,Y=P[k-1][1]+(P[k][1]-P[k-1][1])*f;
+      b.o+=minus?`<circle cx="${X}" cy="${Y}" r=".15" fill="#fff" stroke="#1252d6" stroke-width=".05"/><path d="M${X-.075} ${Y}h.15" stroke="#1252d6" stroke-width=".05"/>`:`<circle cx="${X}" cy="${Y}" r=".115" fill="#1252d6"/>`}};
+  b.tag=(key,html,x,y,c='',ax=.5,ay=.5)=>{let t=tags[key];if(!t){t=tags[key]={e:document.createElement('span')};st.append(t.e)}if(t.h!==html)t.e.innerHTML=t.h=html;t.e.className='tag '+c;Object.assign(t,{x,y,ax,ay,on:true})};
+  b.show=()=>{g.innerHTML=b.o;b.o='';const u=Math.min(W/9.9,H/6.75);
+    for(const t of Object.values(tags)){t.e.style.display=t.on?'':'none';if(!t.on)continue;t.on=false;const w=t.e.offsetWidth,h=t.e.offsetHeight,x=W/2+t.x*u-w*t.ax,y=H/2+(t.y-.075)*u-h*t.ay;t.e.style.transform=`translate(${Math.max(2,Math.min(W-w-2,x))}px,${Math.max(2,Math.min(H-h-2,y))}px)`}};
+  return b;
+}
+/* resistor and coil shapes between two points, along x or y */
+const zig=(p,q,amp=.24)=>{const n=12,o=[p],up=p[0]===q[0];for(let k=1;k<n;k++){const f=k/n,t=k%2?(k%4===1?-amp:amp):0;o.push([p[0]+(q[0]-p[0])*f+(up?t:0),p[1]+(q[1]-p[1])*f+(up?0:t)])}o.push(q);return o};
+const coil=(p,q,loops=4)=>{const o=[p],up=p[0]===q[0],l=(up?q[1]-p[1]:q[0]-p[0])/loops;for(let k=1;k<=loops*10;k++){const f=k/10,n=Math.min(loops-1,Math.floor(f-1e-9)),a=PI*(f-n),d=n*l+l/2-Math.cos(a)*l/2,h=Math.sin(a)*Math.abs(l)*.62;o.push(up?[p[0]+h,p[1]+d]:[p[0]+d,p[1]-h])}return o};
+
+/* ---------- charts: draw into a pixel box; X and Y turn values into pixels ---------- */
+function chart(o,{x0,x1,y0,y1,xm,ym,xt,yt,xl='',title,c='var(--v)',note=''}){
+  const X=v=>x0+(v-xm[0])/(xm[1]-xm[0])*(x1-x0),Y=v=>y1-(v-ym[0])/(ym[1]-ym[0])*(y1-y0),n=v=>String(v).replace('-','−');
+  for(const v of yt)o.push(`<path d="M${x0} ${Y(v)}H${x1}" stroke="var(--line)"/><text x="${x0-7}" y="${Y(v)+5}" text-anchor="end">${n(v)}</text>`);
+  xt.forEach((v,k)=>o.push(`<text x="${X(v)}" y="${y1+19}" text-anchor="${k===xt.length-1?'end':'middle'}">${n(v)}${k===xt.length-1?xl:''}</text>`));
+  o.push(`<text x="${x0}" y="${y0-11}" style="fill:${c};font-weight:700">${title}</text>`+(note?`<text x="${x1}" y="${y0-11}" text-anchor="end">${note}</text>`:''));
+  const line=(f,a,b,st,n=120)=>{let d='';for(let k=0;k<=n;k++){const t=a+(b-a)*k/n;d+=(k?'L':'M')+X(t).toFixed(1)+' '+Y(f(t)).toFixed(1)}o.push(`<path d="${d}" fill="none" ${st}/>`)};
+  const dot=(x,y,c,r=7)=>o.push(`<circle cx="${X(x)}" cy="${Y(y)}" r="${r}" fill="${c}"/>`);
+  return{X,Y,line,dot};
+}
+const V4='stroke="var(--v)" stroke-width="4"',V2='stroke="var(--v)" stroke-width="2" opacity=".35"',I4='stroke="var(--i)" stroke-width="4"',I2='stroke="var(--i)" stroke-width="2" opacity=".35"',DASH='stroke-dasharray="6 5"';
+const f1=x=>x.toFixed(1),f2=x=>(Math.abs(x)<.005?0:x).toFixed(2).replace('-','−');
+
+s.run=!still;
+const kHz=lf=>10**(lf-3), FQ=Math.log10(1e6/(2*PI));
+/* impedance as real and imaginary parts, in kohm */
+const zc=(f,C=s.C)=>1000/(2*PI*f*C), zl=(f,L=s.L)=>2*PI*f*L/1000;
+const Z=(f=kHz(s.lf),p=s.part)=>{const re=p[0]==='R'?s.R:0,im=p==='L'?zl(f):p==='R'?0:-zc(f);return{m:Math.hypot(re,im),a:Math.atan2(im,re)}};
+const p3=x=>x>=100?Math.round(x):+x.toPrecision(3),fZ=z=>z>=.9995?p3(z)+' kΩ':p3(z*1000)+' Ω',fF=k=>k>=999.5?p3(k/1000)+' MHz':p3(k)+' kHz',fI=i=>i>=.0995?i.toFixed(2)+' mA':Math.round(i*1000)+' µA';
+const deg=()=>Math.round(-Z().a*180/PI);
+function sync(){
+  $('oF').textContent=fF(kHz(s.lf));$('oR').textContent=s.R>=1?f1(s.R)+' kΩ':Math.round(s.R*1000)+' Ω';$('oC').textContent=f1(s.C)+' nF';$('oL').textContent=f1(s.L)+' mH';
+  $('F').value=s.lf;$('R').value=Math.round(s.R*1000);$('C').value=s.C;$('L').value=s.L;
+  $('F').disabled=s.chal;for(const k of['R','C','L'])$(k).disabled=!s.part.includes(k);
+  document.querySelectorAll('[data-p]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.p===s.part);b.disabled=s.chal});
+  const z=Z(),d=deg();$('nZ').innerHTML=`|Z| = ${fZ(z.m)} <small>current ${d?Math.abs(d)+'° '+(d>0?'early':'late'):'in step'}</small>`;common();
+}
+function live(){
+  const f=fF(kHz(s.lf)),z=fZ(Z().m);
+  return s.part==='R'?'A resistor: the current rises and falls exactly with the voltage, at any frequency.'
+    :s.part==='C'?`A capacitor at ${f} opposes the current like ${z}. The current peaks a quarter cycle early.`
+    :s.part==='L'?`An inductor at ${f} opposes the current like ${z}. The current peaks a quarter cycle late.`
+    :`R and C in series: ${z} in total, and the current is ${deg()}° early, between a resistor's 0° and a capacitor's 90°.`;
+}
+function advance(dt){s.ph+=dt*PI*.8}
+const base=p=>{s.part=p;s.lf=FQ;s.R=1;s.C=1;s.L=1};
+wireUp({done:'Your turn: pick a part, then sweep the frequency.',
+  demo:()=>[
+    {say:'A resistor first. The voltage and current arrows point the same way, so the waves rise and fall together.',d:6,set:()=>base('R')},
+    {say:'A capacitor. The blue arrow is a quarter turn ahead, so the current peaks before the voltage.',d:6.5,set:()=>base('C')},
+    {say:'Raise the frequency to 1 MHz. The capacitor opposes less, so more current flows.',d:6,to:{lf:6}},
+    {say:'An inductor does the opposite. Its current is a quarter turn behind.',d:6,set:()=>base('L')},
+    {say:'Raise the frequency again. The inductor opposes more, so the current shrinks.',d:6,to:{lf:6}},
+    {say:'R and C in series, 1 kΩ each at 159 kHz. Together that is 1.41 kΩ, not 2 kΩ, and the current is 45° early.',d:7.5,set:()=>base('RC')}],
+  predict:n=>({steps:[
+    {say:'1 nF at 100 kHz. The peak current is 0.63 mA.',d:4.5,set:()=>{base('C');s.lf=5}},
+    {say:'Now 200 kHz, with the same 1 V.',d:6,to:{lf:5+Math.log10(2)}}],
+    end:'The current is now 1.26 mA, twice as much.',
+    verdict:(n===2?'Right. ':'Not quite: it doubles. ')+'The capacitor has to charge and discharge twice as often, so twice the charge moves each second. Its impedance has halved.'}),
+  challenge(){base('C');s.lf=5;return 'The frequency is fixed at 100 kHz. Aim for 1.00 mA.'},
+  judge(){const i=1/Z().m;return Math.abs(i-1)<.02?`Solved: ${f1(s.C)} nF is ${fZ(Z().m)} at 100 kHz, so 1 V drives ${i.toFixed(2)} mA.`:`${f1(s.C)} nF is ${fZ(Z().m)}, so the current peaks at ${i.toFixed(2)} mA. ${i<1?'Too little: a larger C opposes less.':'Too much: a smaller C opposes more.'}`}});
+const changed=()=>{if(s.chal)$('csay').textContent=wireUp.judge();else say(live());sync()};
+for(const[id,k,d]of[['F','lf',1],['R','R',1000],['C','C',1],['L','L',1]])$(id).addEventListener('input',()=>{script=null;s[k]=$(id).value/d;changed()});
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{script=null;s.part=b.dataset.p;changed()});
+/* ---------- drawing ---------- */
+const B=board($('stage'));
+const nice=i=>[.01,.02,.05,.1,.2,.5,1,2,5,10,20,50].find(x=>x>=i-1e-9)||50;
+function draw(){
+  const X0=-3.5,XC=3.3,ZT=-1.9,ZB=2.1,z=Z(),Ip=1/z.m,v=Math.sin(s.ph),ia=s.ph-z.a,iM=nice(Ip),P=s.part,h=x=>Math.abs(x);
+  /* node after R in the series case: what is left for the capacitor */
+  const vm=P==='RC'?v-Ip*s.R*Math.sin(ia):v,off=-Math.min(1.5,.55*Ip)*Math.cos(ia),r=P==='RC'?zig([-.9,ZT],[1.1,ZT]):null;
+  const top=r?[[X0,0],[X0,ZT],...r,[XC,ZT]]:[[X0,0],[X0,ZT],[XC,ZT]],bot=[[XC,ZB],[X0,ZB],[X0,0]];
+  if(r){B.wire([[X0,0],[X0,ZT],r[0]],h(v));B.part(r,h(v),h(vm));B.wire([r[12],[XC,ZT]],h(vm))}else B.wire(top,h(v));
+  B.wire(bot,0);
+  if(P==='R'||P==='L'){const q=P==='R'?zig([XC,-.9],[XC,1.1]):coil([XC,-.9],[XC,1.1]);B.wire([[XC,ZT],q[0]],h(v));B.part(q,h(v),0);B.wire([q[q.length-1],[XC,ZB]],0);B.dots([...top,...q,...bot],off)}
+  else{B.wire([[XC,ZT],[XC,-.06]],h(vm));B.wire([[XC,.26],[XC,ZB]],0);B.plates(XC,.1,h(vm));B.dots([...top,[XC,-.15]],off);B.dots([[XC,.3],[XC,ZB],[X0,ZB],[X0,0]],off+.3)}
+  B.sine(X0,0);
+  /* the two turning arrows: height above the line is the value right now */
+  const cx=-.35,cy=.12,R=1.15,arrow=(a,l,c)=>{const x=cx+l*Math.cos(a),y=cy-l*Math.sin(a);B.path([[cx,cy],[x,y]],c,.1);if(l>.3)B.path([[x-.24*Math.cos(a-.5),y+.24*Math.sin(a-.5)],[x,y],[x-.24*Math.cos(a+.5),y+.24*Math.sin(a+.5)]],c,.1);return[x,y,a]};
+  B.o+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#fdfdfb" stroke="#8f98a0" stroke-width=".04"/>`;B.path([[cx-R,cy],[cx+R,cy]],'#8f98a0',.03,'stroke-dasharray=".1 .1"');
+  const e=arrow(s.ph,R,'#c8102e'),g=arrow(ia,P==='R'?R*.72:R*.85,'#1252d6'),lab=(p,l)=>[cx+l*Math.cos(p[2]),cy-l*Math.sin(p[2])];
+  B.tag('pv','V',...lab(e,R+.35),'v');B.tag('pi','I',...lab(g,P==='R'?R*.3:R+.35),'i');
+  B.tag('s','1 V peak',X0,ZT-.15,'v',.4,1.2);B.tag('g','0 V',-2.4,ZB+.05,'v',.5,-.25);B.tag('i',fI(Ip)+' peak',1.2,ZB+.05,'i',.5,-.25);
+  B.tag('p',P==='R'?'R':P==='L'?'L':'C',XC-(P==='L'?.35:P==='R'?.5:.8),.1,'',1);if(r)B.tag('r','R',.1,ZT-.3,'',.5,1);B.show();
+  const el=$('plot'),W=el.clientWidth,H=el.clientHeight,o=[],h1=(H-28-52-24)*.5,y1=28+h1,y2=H-24;if(!W)return;
+  const a=chart(o,{x0:46,x1:W-40,y0:28,y1,xm:[0,2],ym:[-1,1],xt:[0,1,2],yt:[-1,0,1],xl:' cycles',title:'Voltage (V)'});
+  o.push(`<text x="${W-6}" y="17" text-anchor="end" style="fill:var(--i);font-weight:700">Current (mA)</text>`);for(const k of[1,0,-1])o.push(`<text x="${W-34}" y="${a.Y(k)+5}" style="fill:var(--i)">${k<0?'−':''}${k?iM:0}</text>`);
+  a.line(t=>Math.sin(2*PI*t),0,2,P==='R'?V4.replace('"4"','"9"'):V4);a.line(t=>Ip/iM*Math.sin(2*PI*t-z.a),0,2,I4);
+  const u=(s.ph/(2*PI))%2;a.dot(u,Math.sin(2*PI*u),'var(--v)');a.dot(u,Ip/iM*Math.sin(2*PI*u-z.a),'var(--i)');
+  const b=chart(o,{x0:62,x1:W-14,y0:y1+54,y1:y2,xm:[4,6],ym:[1,5],xt:[],yt:[],title:'Size of Z',c:'var(--ink)'});
+  ['10 Ω','100 Ω','1 kΩ','10 kΩ','100 kΩ'].forEach((x,k)=>o.push(`<path d="M62 ${b.Y(k+1)}H${W-14}" stroke="var(--line)"/><text x="55" y="${b.Y(k+1)+5}" text-anchor="end">${x}</text>`));
+  ['10 kHz','100 kHz','1 MHz'].forEach((x,k)=>o.push(`<text x="${b.X(4+k)}" y="${y2+19}" text-anchor="${['start','middle','end'][k]}">${x}</text>`));
+  const lg=p=>l=>Math.log10(Z(kHz(l),p).m*1000);
+  for(const p of['R','C','L'])if(p!==P){b.line(lg(p),4,6,'stroke="var(--soft)" stroke-width="2" opacity=".45" '+(P==='RC'&&p!=='L'?DASH:''));}
+  b.line(lg(P),4,6,'stroke="var(--ink)" stroke-width="4"');b.dot(s.lf,lg(P)(s.lf),'var(--ink)',8);
+  for(const[p,l]of[['R',5.85],['C',4.12],['L',4.12]])o.push(`<text x="${b.X(l)}" y="${b.Y(lg(p)(l))-8}" style="fill:var(--ink);font-weight:600">${p}</text>`);
+  el.innerHTML=o.join('');
+}
+
+/* ---------- loop: draws only when something changed ---------- */
+let last=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  if(script)stepScript(dt);
+  if(s.run){advance(dt);dirty=true}
+  if(dirty){dirty=false;draw()}
+  requestAnimationFrame(frame);
+}
+const rop=new ResizeObserver(()=>dirty=true);document.querySelectorAll('.plot').forEach(e=>rop.observe(e));
+if(document.fonts)document.fonts.ready.then(()=>dirty=true);
+say(live());sync();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

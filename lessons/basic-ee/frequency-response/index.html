@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frequency response | Analog Design Made Easy</title>
-<meta name="description" content="Interactive lesson: one resistor and one capacitor as a low-pass and a high-pass filter, side by side. Sweep the frequency and watch what gets through.">
+<title>Frequency response and filters | Analog Design Made Easy</title>
+<meta name="description" content="Interactive lesson: one resistor and one capacitor as a low-pass and a high-pass filter, plus an inductor for a band-pass. Sweep the frequency and watch what gets through.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="../../../assets/course.css">
 <style>
@@ -40,8 +40,8 @@ button:disabled{opacity:.5;cursor:default}
 </style>
 <header class="band top"><div class="in">
   <div class="head">
-    <div><h1>Frequency response</h1><p>Drive an RC with a sine wave and it becomes a filter. Take the output across C and low frequencies pass. Take it across R and high frequencies pass.</p></div>
-    <div class="eq m">f<sub>c</sub> = <b>1</b> / (<b>2</b>π R C)</div>
+    <div><h1>Frequency response and filters</h1><p>Drive an RC with a sine wave and it becomes a filter. Across C, low frequencies pass. Across R, high frequencies pass. Add an inductor and only a band in the middle passes.</p></div>
+    <div class="eq m">f<sub>c</sub> = <b>1</b> / (<b>2</b>π R C)<br>f<sub>0</sub> = <b>1</b> / (<b>2</b>π √(L C))</div>
   </div>
 </div></header>
 
@@ -74,6 +74,8 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
 @media(min-height:640px){@container (max-width:760px){#cap{position:sticky;top:var(--bar);z-index:2;background:var(--field);padding:8px 0;font-size:17px}.pair+.ctl{position:sticky;bottom:0;z-index:2;background:var(--field);padding:8px 0}.pair>section{scroll-margin-top:96px}}}
 </style>
 <style>
+.hd{display:flex;align-items:center;justify-content:space-between;gap:4px 14px;min-height:44px;flex-wrap:wrap}.hd button{white-space:nowrap}
+@container (max-width:760px){.hd:not(:has(button)){min-height:0}}
 .pair+.ctl{grid-template-columns:auto repeat(3,minmax(0,1fr))}.acts #play{margin-left:0}
 .plot{height:310px;touch-action:pan-y;cursor:ew-resize}
 .live small{font-size:16px;font-weight:500;color:var(--soft)}
@@ -84,20 +86,20 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
 <section class="band lab" aria-label="The same resistor and capacitor as a low-pass and a high-pass filter"><div class="in">
   <p id="cap" aria-live="polite"></p>
   <div class="pair">
-    <section><h2>Low-pass: output across C</h2>
+    <section><div class="hd"><h2>Low-pass: output across C</h2></div>
       <div class="stage" id="stA" tabindex="0" role="img" aria-label="Schematic: a sine source, a resistor, and a capacitor to 0 V. The output is across the capacitor and shrinks at high frequency. In the 3D view, the arrow keys turn it."></div></section>
-    <section><h2>High-pass: output across R</h2>
-      <div class="stage" id="stB" tabindex="0" role="img" aria-label="Schematic: a sine source, a capacitor, and a resistor to 0 V. The output is across the resistor and shrinks at low frequency. In the 3D view, the arrow keys turn it."></div></section>
+    <section><div class="hd"><h2 id="hB">High-pass: output across R</h2><button id="band" class="q"></button></div>
+      <div class="stage" id="stB" tabindex="0" role="img" aria-label="Schematic: a sine source, a capacitor, and a resistor to 0 V, with an inductor you can add between them. The output is across the resistor. In the 3D view, the arrow keys turn it."></div></section>
   </div>
   <div class="ctl">
-    <div class="acts"><button id="atfc">Go to f<sub>c</sub></button><button id="play" class="q"></button><button id="view" class="q"></button></div>
+    <div class="acts"><button id="atfc"></button><button id="play" class="q"></button><button id="view" class="q"></button></div>
     <label for="F">Frequency <output id="oF"></output><input id="F" type="range" min="3" max="7" step="0.01" value="4"></label>
     <label for="R">R, in both <output id="oR"></output><input id="R" type="range" min="200" max="4000" step="100" value="1000"></label>
     <label for="C">C, in both <output id="oC"></output><input id="C" type="range" min="0.5" max="2" step="0.1" value="1"></label>
   </div>
   <div class="pair">
     <section class="card"><div class="live" id="nA"></div><svg class="plot" id="plA" role="img" aria-label="Low-pass input and output waves, and output divided by input against frequency"></svg></section>
-    <section class="card"><div class="live" id="nB"></div><svg class="plot" id="plB" role="img" aria-label="High-pass input and output waves, and output divided by input against frequency"></svg></section>
+    <section class="card"><div class="live" id="nB"></div><svg class="plot" id="plB" role="img" aria-label="High-pass or band-pass input and output waves, and output divided by input against frequency"></svg></section>
   </div>
 </div></section>
 
@@ -113,7 +115,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
   <section><h2>Predict</h2><p>At the corner frequency, R and C oppose the current equally. The input peaks at 1 V. How high does the low-pass output peak?</p>
     <div class="opts" id="opts"><button class="q" aria-pressed="false">0.5 V</button><button class="q" aria-pressed="false">0.71 V</button><button class="q" aria-pressed="false">1 V</button></div>
     <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
-  <section><h2>Watch</h2><p>A short captioned run: sweep from 1 kHz to 10 MHz and see the two outputs trade places.</p>
+  <section><h2>Watch</h2><p>A short captioned run: sweep from 1 kHz to 10 MHz and see the two outputs trade places. Then add an inductor.</p>
     <button id="watch">Watch the demonstration</button></section>
   <section><h2>Challenge</h2><p>A 20 kHz signal arrives with 2 MHz noise. With C = 1 nF, choose R so the low-pass keeps at least 0.9 of the signal and at most 0.03 of the noise.</p>
     <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
@@ -131,15 +133,15 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 .left div{grid-template-columns:100px minmax(0,1fr)}
 </style>
 <div class="band why"><div class="in"><details id="why"><summary>Why does frequency matter?</summary><div class="wg">
-  <div><p>A capacitor needs time to charge through R. A slow wave gives it plenty, so its voltage keeps up. A fast wave reverses before much charge arrives, so its voltage barely moves, and nearly all of the input lands on R.</p><p style="margin-top:12px">So the capacitor acts like a large resistance at low frequency and a small one at high frequency. But its voltage peaks a quarter cycle after its current, so the two voltages don't peak together. At f<sub>c</sub> they add like the sides of a right triangle: 0.71² + 0.71² = 1².</p><p style="margin-top:12px">It is the same RC as in the step lesson: a large τ means a slow step, and a low f<sub>c</sub>.</p></div>
-  <div class="m">Capacitor's opposition: |Z<sub>C</sub>| = <b>1</b> / (<b>2</b>π f C)<br>Corner, where |Z<sub>C</sub>| = R: f<sub>c</sub> = <b>1</b> / (<b>2</b>π τ)<br>Low-pass: <b>1</b> / √(<b>1</b> + (f / f<sub>c</sub>)²)<br>High-pass: (f / f<sub>c</sub>) / √(<b>1</b> + (f / f<sub>c</sub>)²)<br>In decibels: dB = <b>20</b> log<sub>10</sub>(out / in)</div>
+  <div><p>A capacitor needs time to charge through R. A slow wave gives it plenty, so its voltage keeps up. A fast wave reverses before much charge arrives, so its voltage barely moves, and nearly all of the input lands on R.</p><p style="margin-top:12px">So the capacitor acts like a large resistance at low frequency and a small one at high frequency. But its voltage peaks a quarter cycle after its current, so the two voltages don't peak together. At f<sub>c</sub> they add like the sides of a right triangle: 0.71² + 0.71² = 1².</p><p style="margin-top:12px">Add an inductor in series and it blocks the high end too. In between, at f<sub>0</sub>, the inductor and the capacitor push equally hard in opposite directions and cancel, so all of the input lands on R. A smaller R makes the band narrower.</p><p style="margin-top:12px">It is the same RC as in the step lesson: a large τ means a slow step, and a low f<sub>c</sub>.</p></div>
+  <div class="m">Capacitor's opposition: |Z<sub>C</sub>| = <b>1</b> / (<b>2</b>π f C)<br>Corner, where |Z<sub>C</sub>| = R: f<sub>c</sub> = <b>1</b> / (<b>2</b>π τ)<br>Low-pass: <b>1</b> / √(<b>1</b> + (f / f<sub>c</sub>)²)<br>High-pass: (f / f<sub>c</sub>) / √(<b>1</b> + (f / f<sub>c</sub>)²)<br>Band-pass width: R / (<b>2</b>π L)<br>In decibels: dB = <b>20</b> log<sub>10</sub>(out / in)</div>
 </div></details></div></div>
 
 <div class="band"><div class="in last">
-  <section><h2>Remember the low-pass</h2><div class="bars left"><div><span class="m">f<sub>c</sub> / <b>10</b></span><i style="width:99%">1.00, 0 dB</i></div><div><span class="m">f<sub>c</sub></span><i style="width:71%">0.71, −3 dB</i></div><div><span class="m"><b>10</b> f<sub>c</sub></span><i style="width:10%;min-width:134px;white-space:nowrap">0.10, −20 dB</i></div></div><p style="margin-top:12px">Well past the corner, 10 times the frequency gives a tenth of the output. That slope is called <b>−20 dB per decade</b>.</p><p style="margin-top:8px">The high-pass is the mirror image.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Amplifier bandwidth: an output resistance and a load capacitance make a low-pass.</li><li>AC coupling: a series capacitor is a high-pass that blocks DC.</li><li>SerDes: the channel fades high frequencies, and the CTLE boosts them back.</li></ul>
+  <section><h2>Remember the low-pass</h2><div class="bars left"><div><span class="m">f<sub>c</sub> / <b>10</b></span><i style="width:99%">1.00, 0 dB</i></div><div><span class="m">f<sub>c</sub></span><i style="width:71%">0.71, −3 dB</i></div><div><span class="m"><b>10</b> f<sub>c</sub></span><i style="width:10%;min-width:134px;white-space:nowrap">0.10, −20 dB</i></div></div><p style="margin-top:12px">Well past the corner, 10 times the frequency gives a tenth of the output. That slope is called <b>−20 dB per decade</b>.</p><p style="margin-top:8px">The high-pass is the mirror image. A band-pass falls away on both sides of f<sub>0</sub>.</p></section>
+  <section><h2>Where you'll meet it again</h2><ul><li>Amplifier bandwidth: an output resistance and a load capacitance make a low-pass.</li><li>AC coupling: a series capacitor is a high-pass that blocks DC.</li><li>Radios: a band-pass picks one station and rejects the rest.</li><li>SerDes: the channel fades high frequencies, and the CTLE boosts them back.</li></ul>
   <p style="margin-top:14px;font-weight:600"><a data-next href="../../analog/mosfet/" style="color:inherit">Next course: The MOSFET</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal 1 V peak sine source, R and C, long after switch-on. In the 3D view, height above or below the 0 V wire is voltage. Motion is slowed far more at high frequency than at low, so every wave can be followed.</p></section>
+  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal 1 V peak sine source, R and C, long after switch-on. The band-pass adds a 1 mH inductor. Near f<sub>0</sub> the voltage between C and L can rise above the input, and the 3D view draws it no higher than 1.2 V. In the 3D view, height above or below the 0 V wire is voltage. Motion is slowed far more at high frequency than at low, so every wave can be followed.</p></section>
 </div></div>
 </main>
 </div>
@@ -150,10 +152,15 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 {
 const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches, PI=Math.PI;
 /* ---------- model: R in kohm, C in nF, f in kHz, V in volts peak, I in mA peak; lf is log10 of f in Hz ---------- */
-const s={lf:4,R:1,C:1,ph:PI/2,run:!still,chal:false,flat:true,ghost:null};
+const s={lf:4,R:1,C:1,ph:PI/2,run:!still,chal:false,flat:true,ghost:null,band:false};
+const LH=1;                               // band-pass inductor, mH
 const fc=(p=s)=>1000/(2*PI*p.R*p.C), kHz=lf=>10**(lf-3);
 const lp=(f,p=s)=>{const x=f/fc(p);return{g:1/Math.hypot(1,x),a:-Math.atan(x)}};
 const hp=(f,p=s)=>{const x=f/fc(p);return{g:x/Math.hypot(1,x),a:Math.atan(1/x)}};
+/* band-pass: C, L and R in series, output across R; x is the leftover reactance over R */
+const f0=(p=s)=>1000/(2*PI*Math.sqrt(LH*p.C)), xl=f=>2*PI*f*LH/1000, xc=(f,p=s)=>1000/(2*PI*f*p.C);
+const bp=(f,p=s)=>{const x=(xl(f)-xc(f,p))/p.R;return{g:1/Math.hypot(1,x),a:-Math.atan(x)}};
+const right=(f,p=s)=>s.band?bp(f,p):hp(f,p), mid=(p=s)=>s.band?f0(p):fc(p);
 let dirty=true, script=null, caption='';
 const fR=r=>r>=.9995?+r.toFixed(2)+' kΩ':Math.round(r*1000)+' Ω', p3=x=>x>=100?Math.round(x):+x.toPrecision(2);
 const fF=k=>k>=999.5?p3(k/1000)+' MHz':p3(k)+' kHz', fV=g=>g>=.0995?g.toFixed(2)+' V':g>=.00995?(g*1000).toFixed(0)+' mV':(g*1000).toFixed(1)+' mV';
@@ -161,22 +168,23 @@ const dB=g=>{const d=Math.round(20*Math.log10(g));return d?'−'+-d+' dB':'0 dB'
 
 function say(x){if(x!==caption){caption=x;$('cap').textContent=x}}
 function nums(){
-  const f=kHz(s.lf),a=lp(f),b=hp(f),deg=x=>Math.round(Math.abs(x)*180/PI)+'°';
+  const f=kHz(s.lf),a=lp(f),b=right(f),deg=x=>Math.round(Math.abs(x)*180/PI)+'°';
   $('oF').textContent=fF(f);$('oR').textContent=fR(s.R);$('oC').textContent=s.C.toFixed(1)+' nF';
   $('F').value=s.lf;$('R').value=Math.round(s.R*1000);$('C').value=s.C;
   $('nA').innerHTML=`Out: ${fV(a.g)} <small>${dB(a.g)}, ${deg(a.a)} late</small>`;
-  $('nB').innerHTML=`Out: ${fV(b.g)} <small>${dB(b.g)}, ${deg(b.a)} early</small>`;
+  $('nB').innerHTML=`Out: ${fV(b.g)} <small>${dB(b.g)}, ${Math.abs(b.a)<.009?'in step':deg(b.a)+(b.a>0?' early':' late')}</small>`;
   dirty=true;
 }
 function sync(){
-  $('C').disabled=s.chal;
+  $('C').disabled=s.chal;$('hB').textContent=s.band?'Band-pass: L added':'High-pass: output across R';$('band').textContent=s.band?'Remove L':'Add L for band-pass';$('atfc').innerHTML='Go to f<sub>'+(s.band?'0':'c')+'</sub>';
   $('play').textContent=s.run?'Pause':'Play';
   document.documentElement.classList.toggle('flat',s.flat);$('view').textContent=s.flat?'3D view':'Flat view';
   $('watch').textContent=script&&script.demo?'Stop the demonstration':'Watch the demonstration';
   nums();
 }
 function live(){
-  const x=kHz(s.lf)/fc();
+  const x=kHz(s.lf)/mid();
+  if(s.band)return x<.8?'Below the band: on the right, the capacitor blocks most of the wave.':x<=1.25?`At f0, ${fF(f0())}, the capacitor and the inductor cancel, so the band-pass passes the whole wave.`:'Above the band: on the right, the inductor blocks most of the wave.';
   return x<.12?'Slow wave: the capacitor keeps up, so nearly all of the input appears across C.':x<.8?'Getting faster: the capacitor starts to fall behind, and R takes a share.'
     :x<=1.25?`At the corner, ${fF(fc())}, the two outputs are equal, at 0.71 of the input.`:x<9?'Past the corner: the capacitor can no longer keep up, so more of the input lands on R.':'Fast wave: the capacitor barely moves, so nearly all of the input appears across R.';
 }
@@ -188,7 +196,7 @@ function stepScript(dt){
   const k=script.steps[script.n];script.p=Math.min(1,script.p+dt/k.d);const e=Math.min(1,script.p/.7);s.lf=k.a+(k.b-k.a)*(still?1:e*e*(3-2*e));nums();
   if(script.p===1){script.p=0;if(++script.n<script.steps.length)enter();else{const f=script.end;script=null;if(f)f();sync()}}
 }
-const base=()=>{s.R=1;s.C=1;s.ghost=null}, FC=Math.log10(1e6/(2*PI));
+const base=()=>{s.R=1;s.C=1;s.ghost=null;s.band=false}, FC=Math.log10(1e6/(2*PI));
 const show=id=>{if($('page').clientWidth<=760)$(id).parentNode.scrollIntoView({behavior:still?'auto':'smooth'})};   // stacked layout: bring what is described into view
 function demo(){
   endChal();
@@ -197,20 +205,22 @@ function demo(){
     {say:'Raise the frequency. The low-pass output shrinks as the high-pass output grows.',a:3,b:FC,d:8,set:()=>show('plA')},
     {say:'At 159 kHz they are equal. This is the corner: 0.71 of the input, or −3 dB.',a:FC,b:FC,d:6},
     {say:'Keep going. The capacitor can\'t keep up, so the low-pass fades and the high-pass passes.',a:FC,b:7,d:8,set:()=>show('stB')},
-    {say:'Make R four times larger. Both corners move to a frequency four times lower.',a:7,b:FC-Math.log10(4),d:8,set:()=>{s.ghost={R:1,C:1};s.R=4;show('plA')}}
+    {say:'Make R four times larger. Both corners move to a frequency four times lower.',a:7,b:FC-Math.log10(4),d:8,set:()=>{s.ghost={R:1,C:1};s.R=4;show('plA')}},
+    {say:'Now add an inductor on the right, and use a small R. Only a band around 159 kHz gets through.',a:3,b:7,d:9,set:()=>{base();s.R=.4;s.band=true;show('plB')}}
   ],{demo:true,end:()=>say('Your turn: move the sliders, or drag along a frequency plot.')});
 }
 /* ---------- controls ---------- */
 const toBench=always=>{if($('page').clientWidth<900||always&&$('cap').getBoundingClientRect().top<60)$('cap').scrollIntoView({behavior:still?'auto':'smooth'})};
 const setF=x=>{script=null;s.lf=Math.max(3,Math.min(7,x));say(live());sync()};
-$('atfc').onclick=()=>setF(Math.log10(fc()*1000));
+$('atfc').onclick=()=>setF(Math.log10(mid()*1000));
+$('band').onclick=()=>{script=null;endChal();s.band=!s.band;s.ghost=null;say(s.band?'With the inductor in series, high frequencies are blocked too. Sweep the frequency to find the band.':live());sync()};
 $('play').onclick=()=>{s.run=!s.run;if(!s.run)script=null;sync()};
 $('view').onclick=()=>{s.flat=!s.flat;sync()};
 $('watch').onclick=()=>{if(script&&script.demo){stop();return}demo();toBench(true)};
 $('F').addEventListener('input',()=>setF(+$('F').value));
 for(const id of['R','C']){
   let was=null;
-  $(id).addEventListener('input',()=>{const x=+$(id).value;script=null;if(!was)was={R:s.R,C:s.C};s.ghost=was;s[id]=id==='R'?x/1000:x;if(s.chal)judge();say(`The corner is now at ${fF(fc())}. The dashed curves are the previous values.`);sync()});
+  $(id).addEventListener('input',()=>{const x=+$(id).value;script=null;if(!was)was={R:s.R,C:s.C};s.ghost=was;s[id]=id==='R'?x/1000:x;if(s.chal)judge();say(s.band&&id==='R'?`The band is now about ${fF(1000*s.R/(2*PI*LH))} wide. The dashed curves are the previous values.`:`${s.band?'The band is now centered':'The corner is now'} at ${fF(mid())}. The dashed curves are the previous values.`);sync()});
   $(id).addEventListener('change',()=>was=null);
 }
 $('opts').onclick=e=>{
@@ -234,7 +244,7 @@ $('chal').onclick=()=>{
 };
 /* ---------- plots: two cycles on top, output / input against frequency below ---------- */
 let geo=null;
-function plot(el,fn,box){
+function plot(el,fn,box,fm=fc(),mark='fc'){
   const W=el.clientWidth,H=el.clientHeight;if(!W)return;
   const Lm=50,Rr=14,w=W-Lm-Rr,t1=26,h1=(H-t1-40-26)*.42,t2=t1+h1+40,h2=H-t2-26,X=t=>Lm+t*w,Y1=v=>t1+h1/2-v*h1/2,XF=l=>Lm+(l-3)/4*w,Y2=g=>t2-Math.max(-3,Math.log10(g))/3*h2;geo={L:Lm,w,t:t2-30};
   const f=kHz(s.lf),q=fn(f),ln=y=>`<path d="M${Lm} ${y}H${W-Rr}" stroke="var(--line)"/>`,tx=(y,x)=>`<text x="${Lm-8}" y="${y+5}" text-anchor="end">${x}</text>`;
@@ -244,7 +254,7 @@ function plot(el,fn,box){
   ['1 kHz','10','100','1 MHz','10'].forEach((x,k)=>o+=`<text x="${XF(3+k)}" y="${H-4}" text-anchor="${k===4?'end':'middle'}">${x}</text>`);
   const T=2/f*1000,sp=T>=1000?p3(T/1000)+' ms':T>=1?p3(T)+' µs':p3(T*1000)+' ns';
   o+=`<text x="${Lm}" y="14" style="fill:var(--v);font-weight:700">Output (V)</text><text x="${W-Rr}" y="14" text-anchor="end">dashed: input, ${sp}</text><text x="${Lm}" y="${t2-12}" style="fill:var(--v);font-weight:700">Output / input</text>`;
-  const lc=Math.log10(fc()*1000);o+=`<path d="M${XF(lc)} ${t2}V${t2+h2}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 4"/><text x="${XF(lc)+(lc>5.6?-7:7)}" y="${Y2(.0016)}" text-anchor="${lc>5.6?'end':'start'}" style="fill:var(--ink);font-weight:600">fc ${fF(fc())}</text>`;
+  const lc=Math.log10(fm*1000);o+=`<path d="M${XF(lc)} ${t2}V${t2+h2}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 4"/><text x="${XF(lc)+(lc>5.6?-7:7)}" y="${Y2(.0016)}" text-anchor="${lc>5.6?'end':'start'}" style="fill:var(--ink);font-weight:600">${mark} ${fF(fm)}</text>`;
   if(box){const a=XF(Math.log10(2e4)),b=XF(Math.log10(2e6));
     o+=`<rect x="${a-13}" y="${Y2(.9)}" width="26" height="${Y2(.001)-Y2(.9)}" fill="var(--field)" opacity=".6"/><rect x="${b-13}" y="${t2}" width="26" height="${Y2(.03)-t2}" fill="var(--field)" opacity=".6"/><text x="${a}" y="${Y2(.0016)}" text-anchor="middle" style="fill:var(--ink);font-weight:600">signal</text><text x="${b+18}" y="${t2+16}" style="fill:var(--ink);font-weight:600">noise</text>`}
   if(s.ghost)o+=`<path d="${gain(s.ghost)}" stroke="var(--v)" stroke-width="2" stroke-dasharray="6 5" opacity=".6" fill="none"/>`;
@@ -264,7 +274,7 @@ let draw3=()=>{};
 try{
   const V=(x,y,z)=>new THREE.Vector3(x,y,z),H=1.05,INK=new THREE.Color('#23262b'),RED=new THREE.Color('#d3122f'),NZ=12;   // H: height of 1 V
   let Y0=1.25;                              // height of the 0 V wire
-  const X0=-3.5,XC=3,ZT=-1.8,ZB=2,Z1=-.9,Z2=1.2,M0=-1.6,M1=.6,MC=-.5;
+  const X0=-3.5,XC=3,ZT=-1.8,ZB=2,Z1=-.9,Z2=1.2,M0=-1.6,M1=.6,MC=-1.9,LA=-.6,CL=1.7;
   const cyl=new THREE.CylinderGeometry(1,1,1,10),ball=new THREE.SphereGeometry(1,14,10),up=V(0,1,0),d=V(0,0,0);
   const eye={yaw:0,pit:1.565,lift:.001},want={yaw:-.24,pit:.62};
   const lerp=(a,b,f)=>a+(b-a)*f;
@@ -338,31 +348,40 @@ try{
     const p=mk(),q=mk();
     return(u,w,ya,yb,v)=>{p.position.set(u.x,ya,u.z);q.position.set(w.x,yb,w.z);const n=6+Math.round(6*v);p.userData.forEach((e,c)=>e.visible=c<n);q.userData.forEach((e,c)=>e.visible=c<12-n)};
   }
+  /* band-pass inductor: a coil in the top run, over a strip of blank paper that hides the printed wire */
+  const helix=f=>{const a=f*10*PI-PI/2;return V(f*CL,Math.sin(a)*.32+.32,Math.cos(a)*.32)};
+  class Coil extends THREE.Curve{getPoint(f){return helix(f)}}
+  const cl=new THREE.Mesh(new THREE.TubeGeometry(new Coil(),150,.055,8),new THREE.MeshBasicMaterial());cl.matrixAutoUpdate=false;
+  const blank=new THREE.Mesh(new THREE.PlaneGeometry(CL,.12),new THREE.MeshBasicMaterial({color:'#fdfdfb'}));blank.rotation.x=-PI/2;blank.position.set(LA+CL/2,.012,ZT);B.bat.parent.add(cl,blank);
   const ca=capa(A,false),cb=capa(B,true);
-  const a1=A.run(),a2=A.run(),a3=A.run(),a4=A.run(),fa=A.flow(),b1=B.run(),b2=B.run(),b3=B.run(),b4=B.run(),fb=B.flow();
+  const a1=A.run(),a2=A.run(),a3=A.run(),a4=A.run(),fa=A.flow(),b1=B.run(),b2=B.run(),b3=B.run(),b4=B.run(),fb=B.flow(),bn=B.run(),tl=B.tag('','L 1 mH');
   const mkT=(b,x,y)=>({s:b.tag('v','in 1 V peak'),t:b.tag('',x),r:b.tag('',y),o:b.tag('v'),i:b.tag('i'),g:b.tag('v','0 V')}),ta=mkT(A,'R','C'),tb=mkT(B,'C','R');
   if(document.fonts)document.fonts.ready.then(()=>dirty=true);
   const ease=(o,k,to,r)=>{const x=to-o[k];if(Math.abs(x)<.002){o[k]=to;return}o[k]+=x*r;dirty=true};
-  let ph0=s.ph;
+  let ph0=s.ph,tlOn=false;
   draw3=dt=>{
     const r=still?1:1-Math.exp(-dt*7);ease(eye,'yaw',s.flat?0:want.yaw,r);ease(eye,'pit',s.flat?1.565:want.pit,r);ease(eye,'lift',s.flat?.001:1,r);
-    Y0=.07+1.18*eye.lift;const h=v=>Y0+v*H*eye.lift,f=kHz(s.lf),l=lp(f),k=hp(f),vi=Math.sin(s.ph),vc=l.g*Math.sin(s.ph+l.a),vr=vi-vc;
+    Y0=.07+1.18*eye.lift;const h=v=>Y0+v*H*eye.lift,f=kHz(s.lf),l=lp(f),k=hp(f),kb=right(f),vi=Math.sin(s.ph),vc=l.g*Math.sin(s.ph+l.a),vr=kb.g*Math.sin(s.ph+kb.a);
+    const cb1=s.band?{g:kb.g/s.R*xc(f),a:kb.a-PI/2}:l,vcb=cb1.g*Math.sin(s.ph+cb1.a);   // capacitor voltage on the right
     /* the dots move by the charge that has flowed: its swing follows the capacitor's voltage */
-    const go=1.6*l.g*(Math.sin(s.ph+l.a)-Math.sin(ph0+l.a));ph0=s.ph;
+    const go=1.6*l.g*(Math.sin(s.ph+l.a)-Math.sin(ph0+l.a));
+    const g2=Math.min(1.5,cb1.g),goB=1.6*g2*(Math.sin(s.ph+cb1.a)-Math.sin(ph0+cb1.a));ph0=s.ph;
     posts.forEach(m=>{m.position.set(m.userData,Y0/2,ZB);m.scale.set(.035,Y0,.035)});
-    const mA=k.g/s.R,I=mA>=.0995?mA.toFixed(2)+' mA peak':(mA*1000).toFixed(0)+' µA peak';
+    const amps=g=>{const mA=g/s.R;return mA>=.0995?mA.toFixed(2)+' mA peak':(mA*1000).toFixed(0)+' µA peak'};
     const wires=(P,end,w1,w2,x)=>{const p=[end,V(XC,Y0,ZB),V(X0,Y0,ZB),V(X0,Y0,.1)],q=[V(X0,h(vi),.1),V(X0,h(vi),ZT),V(x,h(vi),ZT)];w1(p);w2(q);return[p,q]};
     if(A.on){
       const ho=h(vc),[p,q]=wires(A,V(XC,Y0,.46),a1,a2,M0),z=zig(q[2],V(M1,ho,ZT),s.R),o=[z[NZ],V(XC,ho,ZT),V(XC,ho,-.16)];
       a3(z,.065);a4(o);fa([...p,...q,...z.slice(1),...o.slice(1)],go);ca(V(XC,0,-.12),V(XC,0,.42),ho,Y0,vc);sa.position.set(X0,Y0,.1);A.shoot();
-      ta.o.textContent='out '+fV(l.g)+' peak';ta.i.textContent=I;
+      ta.o.textContent='out '+fV(l.g)+' peak';ta.i.textContent=amps(k.g);
       A.put(ta.s,V(X0,h(1),ZT),.4,1.3);A.put(ta.t,V((M0+M1)/2,Y0,ZT+1.1),.5,.5);A.put(ta.r,V(XC-1,Y0,.3),1,.5);A.put(ta.o,V(XC-.2,h(1),ZT),.6,1.3);A.put(ta.i,V(.9,Y0,ZB),.5,-.45);A.put(ta.g,V(-2.3,Y0,ZB),.5,-.45);
     }
     if(B.on){
-      const ho=h(vr),[p,q]=wires(B,V(XC,Y0,Z2),b1,b2,MC-.3),o=[V(MC+.3,ho,ZT),V(XC,ho,ZT),V(XC,ho,Z1)],z=zig(o[2],p[0],s.R);
-      b3(o);b4(z,.065);fb([...o,...z.slice(1),...p.slice(1),...q],go);cb(V(MC-.27,0,ZT),V(MC+.27,0,ZT),h(vi),ho,vc);sb.position.set(X0,Y0,.1);B.shoot();
-      tb.o.textContent='out '+fV(k.g)+' peak';tb.i.textContent=I;
-      B.put(tb.s,V(X0,h(1),ZT),.4,1.3);B.put(tb.t,V(MC,Y0,ZT+1.35),.5,.5);B.put(tb.r,V(XC-.55,Y0,.3),1,.5);B.put(tb.o,V(XC-.2,h(1),ZT),.6,1.3);B.put(tb.i,V(.9,Y0,ZB),.5,-.45);B.put(tb.g,V(-2.3,Y0,ZB),.5,-.45);
+      const ho=h(vr),[p,q]=wires(B,V(XC,Y0,Z2),b1,b2,MC-.3),hn=s.band?h(Math.max(-1.2,Math.min(1.2,vi-vcb))):ho,sl=(ho-hn)/CL;
+      cl.visible=blank.visible=tlOn=s.band;cl.matrix.set(1,0,0,LA, sl,1,0,hn, 0,0,1,ZT, 0,0,0,1);cl.material.color.copy(INK).lerp(RED,Math.max(0,Math.min(1,((hn+ho)/2-Y0)/H/eye.lift)));
+      const pre=[V(MC+.3,hn,ZT),V(LA,hn,ZT)],turn=s.band?Array.from({length:51},(_,n)=>{const c=helix(n/50);return V(LA+c.x,hn+c.y+sl*c.x,ZT+c.z)}):[],o=[V(s.band?LA+CL:LA,ho,ZT),V(XC,ho,ZT),V(XC,ho,Z1)],z=zig(o[2],p[0],s.R);bn(pre);
+      b3(o);b4(z,.065);fb([...pre,...turn,...o,...z.slice(1),...p.slice(1),...q],goB);cb(V(MC-.27,0,ZT),V(MC+.27,0,ZT),h(vi),hn,Math.max(-1,Math.min(1,vcb)));sb.position.set(X0,Y0,.1);B.shoot();
+      tb.o.textContent='out '+fV(kb.g)+' peak';tb.i.textContent=amps(kb.g);
+      B.put(tb.s,V(X0,h(1),ZT),.4,1.3);B.put(tb.t,V(MC,Y0,ZT+1.35),.5,.5);tl.style.display=tlOn?'':'none';if(tlOn)B.put(tl,V(LA+CL/2,Y0,ZT+1.1),.5,.5);B.put(tb.r,V(XC-.55,Y0,.3),1,.5);B.put(tb.o,V(XC-.2,h(1),ZT),.6,1.3);B.put(tb.i,V(.9,Y0,ZB),.5,-.45);B.put(tb.g,V(-2.3,Y0,ZB),.5,-.45);
     }
   };
 }catch(e){for(const id of['stA','stB'])$(id).innerHTML='<p style="padding:24px;font-weight:600">The 3D circuit needs WebGL, which is off in this browser. The plots, sliders and challenge still work.</p>';console.warn(e)}
@@ -373,7 +392,7 @@ function frame(now){
   const dt=Math.min(.05,(now-last)/1000||0);last=now;
   if(script)stepScript(dt);
   if(s.run){s.ph+=2*PI*dt*(.3+.22*(s.lf-3));dirty=true}
-  if(dirty){dirty=false;plot($('plA'),lp,s.chal);plot($('plB'),hp,false);draw3(dt)}
+  if(dirty){dirty=false;plot($('plA'),lp,s.chal);plot($('plB'),right,false,mid(),s.band?'f0':'fc');draw3(dt)}
   requestAnimationFrame(frame);
 }
 const rop=new ResizeObserver(()=>dirty=true);rop.observe($('plA'));
