@@ -51,6 +51,7 @@ button:disabled{opacity:.5;cursor:default}
 .stage{position:relative;height:clamp(330px,46cqi,540px);overflow:hidden;border-radius:8px}
 .paper{display:block;width:100%;height:100%}
 .tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:15px;line-height:1.25;padding:2px 7px;border-radius:4px;background:#fff;color:#23262b;pointer-events:none;box-shadow:0 1px 3px #0004}
+.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .tag.v{color:#c8102e}.tag.i{color:#1252d6}
 #cap{min-height:52px;font-size:19px;line-height:1.35;font-weight:500;margin:0 0 6px;max-width:70ch}
 .scope{background:var(--bg);border-radius:8px;padding:14px 14px 8px;display:flex;flex-direction:column}
@@ -68,30 +69,24 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
 @container (max-width:900px){.plot{min-height:300px}}
 </style>
 <style>
-.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px}.stage{height:clamp(250px,27cqi,350px)}.pair .plot{min-height:300px}
-.pair+.ctl{grid-template-columns:auto repeat(3,minmax(0,1fr));margin:8px 0 18px}
-@container (max-width:900px){.pair+.ctl{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px}}
-@container (max-width:760px){.pair{grid-template-columns:minmax(0,1fr)}.pair h2{font-size:21px}.ctl output{float:none;display:block}}
+.row+.row{margin-top:26px;padding-top:20px;border-top:2px solid var(--ink)}.row h2{margin-bottom:8px}.row .bench{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.stage{height:clamp(270px,34cqi,390px)}.row .plot{min-height:290px}
+.row .ctl{display:flex;gap:8px 28px;margin-top:8px}.row .ctl label{flex:1;max-width:460px}
+@container (max-width:760px){.row .bench{grid-template-columns:minmax(0,1fr)}.row h2{font-size:21px}.row .ctl{gap:8px 14px}}
 </style>
 <main>
 <section class="band lab" aria-label="Circuit bench"><div class="in">
   <p id="cap" aria-live="polite"></p>
-  <div class="pair">
-    <section><h2>DC: one direction</h2>
-      <div class="stage" id="stA" role="img" aria-label="Schematic: a battery and a resistor. Charge flows steadily one way around the loop."></div></section>
-    <section><h2>AC: back and forth</h2>
-      <div class="stage" id="stB" role="img" aria-label="Schematic: a sine source and a resistor. Charge swings back and forth."></div></section>
-  </div>
-  <div class="ctl">
-    <div class="acts"><button id="play">Pause</button></div>
-    <label for="D">DC voltage <output id="oD"></output><input id="D" type="range" min="0" max="2" step="0.05" value="1"></label>
-    <label for="P">AC peak <output id="oP"></output><input id="P" type="range" min="0" max="2" step="0.01" value="1"></label>
+  <section class="row"><h2>DC: one direction</h2>
+    <div class="bench"><div class="stage" id="stA" role="img" aria-label="Schematic: a battery and a resistor. Charge flows steadily one way around the loop. An arrow shows the voltage across the resistor."></div>
+      <div class="scope"><div class="live" id="nA"></div><svg class="plot" id="plA" role="img" aria-label="DC voltage and heat against time"></svg></div></div>
+    <div class="ctl"><div class="acts"><button id="play">Pause</button></div>    <label for="D">DC voltage <output id="oD"></output><input id="D" type="range" min="0" max="2" step="0.05" value="1"></label>
+</div></section>
+  <section class="row"><h2>AC: back and forth</h2>
+    <div class="bench"><div class="stage" id="stB" role="img" aria-label="Schematic: a sine source and a resistor. Charge swings back and forth. The voltage arrow on the resistor grows, shrinks and flips."></div>
+      <div class="scope"><div class="live" id="nB"></div><svg class="plot" id="plB" role="img" aria-label="AC voltage and heat against time"></svg></div></div>
+    <div class="ctl">    <label for="P">AC peak <output id="oP"></output><input id="P" type="range" min="0" max="2" step="0.01" value="1"></label>
     <label for="F">Frequency <output id="oF"></output><input id="F" type="range" min="20" max="100" step="10" value="50"></label>
-  </div>
-  <div class="pair">
-    <section class="scope"><div class="live" id="nA"></div><svg class="plot" id="plA" role="img" aria-label="DC voltage and heat against time"></svg></section>
-    <section class="scope"><div class="live" id="nB"></div><svg class="plot" id="plB" role="img" aria-label="AC voltage and heat against time"></svg></section>
-  </div>
+</div></section>
 </div></section>
 
 <style>
@@ -129,9 +124,9 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 
 <div class="band"><div class="in last">
   <section><h2>Remember the wall outlet</h2><table class="duo"><thead><tr><th></th><th>rms</th><th>Peak</th><th>Frequency</th></tr></thead><tbody><tr><th>Europe</th><td>230 V</td><td>325 V</td><td>50 Hz</td></tr><tr><th>North America</th><td>120 V</td><td>170 V</td><td>60 Hz</td></tr></tbody></table><p style="margin-top:12px">Outlet voltages are quoted in rms. The peak is 1.41 times higher.</p><p style="margin-top:8px"><b>Peak-to-peak</b> is twice the peak: from the lowest point to the highest.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Impedance, next: what capacitors and inductors do to a sine wave.</li><li>Amplifiers: a small AC signal rides on top of a DC bias.</li><li>Supplies: phones and laptops run on DC, so the charger turns AC into DC.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../impedance/" style="color:inherit">Next lesson: Impedance</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal sources and 1 kΩ resistors, so 1 V drives 1 mA. Dots show conventional current. Time is slowed about 100 times.</p></section>
+  <section><h2>Where you'll meet it again</h2><ul><li>AC + DC, next: a sine wave that rides on a steady level.</li><li>Impedance: what capacitors and inductors do to a sine wave.</li><li>Supplies: phones and laptops run on DC, so the charger turns AC into DC.</li></ul>
+  <p style="margin-top:14px;font-weight:600"><a data-next href="../ac-plus-dc/" style="color:inherit">Next lesson: AC + DC</a></p>
+  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal sources and 1 kΩ resistors, so 1 V drives 1 mA. Dots show conventional current. The red arrow is the voltage across the resistor, and it flips when that voltage turns negative. Time is slowed about 100 times.</p></section>
 </div></div>
 </main>
 </div>
@@ -189,6 +184,11 @@ function board(st){
   b.source=(x,y)=>{b.disc(x,y);b.path([[x,y+.3],[x,y-.3]],'#1252d6',.09);b.path([[x-.16,y-.12],[x,y-.32],[x+.16,y-.12]],'#1252d6',.09)};
   b.plates=(x,y,v)=>{b.path([[x-.6,y-.16],[x+.6,y-.16]],tint(v),.11);b.path([[x-.6,y+.16],[x+.6,y+.16]],'#23262b',.11)};
   b.glow=(x,y,a,rx=1.1,ry=1.1,c='#ff7a00')=>{for(const k of[1,.72,.46])b.o+=`<ellipse cx="${x}" cy="${y}" rx="${rx*k}" ry="${ry*k}" fill="${c}" opacity="${(.22*Math.min(1,a)).toFixed(3)}"/>`};
+  /* value arrow: at(f) gives the path, f from -.5 to .5 at full size; the length follows |m| and the direction its sign */
+  b.arrow=(at,m,c)=>{const P=Array.from({length:25},(_,k)=>at((k/24-.5)*m)),e=P[24],to=p=>Math.hypot(p[0]-e[0],p[1]-e[1]);let len=0;for(let k=1;k<25;k++)len+=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]);
+    if(len<.08)return;const w=.09+.05*Math.min(1,Math.abs(m)),hl=Math.min(len*.7,w*3.2);let n=24;while(n>0&&to(P[n])<hl)n--;
+    const l=to(P[n])||1,x=(e[0]-P[n][0])/l,y=(e[1]-P[n][1])/l,X=e[0]-x*hl,Y=e[1]-y*hl,h=hl*.56;
+    b.path([...P.slice(0,n+1),[X+x*.02,Y+y*.02]],c,Math.min(w,hl*.6),'stroke-linecap="butt"');b.o+=`<path d="M${e[0]} ${e[1]}L${X-y*h} ${Y+x*h}L${X+y*h} ${Y-x*h}Z" fill="${c}"/>`};
   /* charge along a path: evenly spaced dots, moved by off */
   b.dots=(P,off,minus)=>{const gap=.5,L=[0];for(let k=1;k<P.length;k++)L.push(L[k-1]+Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]));let k=1;
     for(let x=((off%gap)+gap)%gap;x<=L[L.length-1];x+=gap){while(k<P.length-1&&L[k]<x)k++;const f=(x-L[k-1])/(L[k]-L[k-1]||1),X=P[k-1][0]+(P[k][0]-P[k-1][0])*f,Y=P[k-1][1]+(P[k][1]-P[k-1][1])*f;
@@ -231,7 +231,7 @@ function advance(dt){s.t+=dt*10;qa+=s.D*dt*1.5;if(s.t>=T)s.t-=T}
 const base=()=>{s.D=1;s.P=1;s.F=50};
 wireUp({done:'Your turn: move the sliders and compare the two resistors.',
   demo:()=>[
-    {say:'A battery on the left, a sine source on the right. The left charge circulates. The right charge only swings.',d:6.5,set:base},
+    {say:'A battery above, a sine source below. The battery\'s charge circulates. The AC charge only swings.',d:6.5,set:base},
     {say:'At 50 Hz, the sine repeats every 20 ms. Lower the frequency to 20 Hz, and each swing is longer and slower.',d:6.5,to:{F:20}},
     {say:'Look at the heat. The AC resistor pulses, and it cools each time the wave crosses zero.',d:6.5,to:{F:50}},
     {say:'Raise the peak to 1.41 V. Now the average heat matches 1 V of DC. That is 1 V rms.',d:7,to:{P:1.41}}],
@@ -246,17 +246,19 @@ for(const id of['D','P','F'])$(id).addEventListener('input',()=>{script=null;s[i
 /* ---------- drawing ---------- */
 const BA=board($('stA')),BB=board($('stB'));
 function circuit(B,v,off,p,dc){
-  const X0=-3.4,XC=3,ZT=-1.8,ZB=2,z=zig([XC,-1],[XC,1.2]);
+  const X0=-3.4,XC=2.7,ZT=-1.8,ZB=2,z=zig([XC,-1],[XC,1.2]);
   B.glow(XC,.1,p,1.1,1.7);
   B.wire([[X0,0],[X0,ZT],[XC,ZT],z[0]],Math.abs(v)/2);B.part(z,Math.abs(v)/2,0);B.wire([z[12],[XC,ZB],[X0,ZB],[X0,0]],0);
   B.dots([[X0,0],[X0,ZT],[XC,ZT],...z,[XC,ZB],[X0,ZB],[X0,0]],off);
   if(dc){B.o+=`<rect x="${X0-.2}" y="-.12" width=".4" height=".24" fill="#fdfdfb"/>`;B.battery(X0,0)}else B.sine(X0,0);
+  /* the voltage across the resistor: the arrow points to the higher end */
+  B.arrow(f=>[XC+.75+.4*(1-f*f),.1-1.6*f],v,'#c8102e');B.tag('vr','V<sub>R</sub>',XC+1.65,.1,'v');
   B.tag('v',f2(v)+' V',X0,ZT-.15,'v',.4,1.2);B.tag('r','1 kΩ',XC-.5,.1,'',1);B.tag('g','0 V',-2,ZB+.1,'v',.5,-.3);B.tag('i',Math.abs(v)<.005?'0 mA':f2(Math.abs(v))+' mA '+(v>0?'←':'→'),.9,ZB+.1,'i',.5,-.3);B.show();
 }
 function plot(el,f,avg,note){
   const W=el.clientWidth,H=el.clientHeight,o=[],h=(H-28-52-24)/2;if(!W)return;
   const a=chart(o,{x0:36,x1:W-12,y0:28,y1:28+h,xm:[0,T],ym:[-2,2],xt:[0,25,50,75,100],yt:[-2,-1,0,1,2],xl:' ms',title:'Voltage (V)',note});
-  const b=chart(o,{x0:36,x1:W-12,y0:28+h+54,y1:H-24,xm:[0,T],ym:[0,4],xt:[0,25,50,75,100],yt:[0,1,2,3,4],xl:' ms',title:'Heat (mW)',c:'var(--ink)',note:'dashed: average'});
+  const b=chart(o,{x0:36,x1:W-12,y0:28+h+54,y1:H-24,xm:[0,T],ym:[0,4],xt:[0,25,50,75,100],yt:[0,2,4],xl:' ms',title:'Heat (mW)',c:'var(--ink)',note:'dashed: average'});
   a.line(f,0,T,V2,200);a.line(f,0,s.t,V4,200);a.dot(s.t,f(s.t),'var(--v)');
   const p=t=>f(t)**2;o.push(`<path d="M${b.X(0)} ${b.Y(0)}`+Array.from({length:201},(_,k)=>`L${b.X(k*T/200).toFixed(1)} ${b.Y(p(k*T/200)).toFixed(1)}`).join('')+`L${b.X(T)} ${b.Y(0)}Z" fill="var(--field)" opacity=".7"/>`);
   b.line(p,0,T,'stroke="var(--ink)" stroke-width="2.5"',200);b.line(()=>avg,0,T,'stroke="var(--ink)" stroke-width="2" '+DASH);b.dot(s.t,p(s.t),'var(--ink)');

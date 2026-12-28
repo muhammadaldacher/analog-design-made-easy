@@ -22,6 +22,7 @@ const TOPICS=[
       ['rlc-step-response','RLC step response','Overshoot, ringing and damping']]],
     ['AC and frequency response',[
       ['dc-and-ac','DC vs. AC','One way, or back and forth'],
+      ['ac-plus-dc','AC + DC','A sine wave riding on a steady level'],
       ['impedance','Impedance',"Ohm's law for sine waves"],
       ['frequency-response','Frequency response and filters','Low-pass, high-pass and band-pass']]]]},
   {dir:'analog',name:'Analog Circuits Basics',text:'From one transistor to an op-amp with feedback.',modules:[

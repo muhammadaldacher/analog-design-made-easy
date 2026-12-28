@@ -31,8 +31,9 @@ For EE undergraduates and new grads. Each lesson covers one basic concept with o
 **AC and frequency response**
 
 13. **DC vs. AC**: One way, or back and forth ([ready](../lessons/basic-ee/dc-and-ac/))
-14. **Impedance**: Ohm's law for sine waves ([ready](../lessons/basic-ee/impedance/))
-15. **Frequency response and filters**: Low-pass, high-pass and band-pass ([ready](../lessons/basic-ee/frequency-response/))
+14. **AC + DC**: A sine wave riding on a steady level ([ready](../lessons/basic-ee/ac-plus-dc/))
+15. **Impedance**: Ohm's law for sine waves ([ready](../lessons/basic-ee/impedance/))
+16. **Frequency response and filters**: Low-pass, high-pass and band-pass ([ready](../lessons/basic-ee/frequency-response/))
 
 ## Analog Circuits Basics
 
