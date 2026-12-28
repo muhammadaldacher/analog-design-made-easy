@@ -1,0 +1,92 @@
+/* The one list of topics, modules and lessons. It feeds the main page and the lesson list on every lesson.
+   To add a lesson: add a line here and use an existing lesson page as the template.
+   A topic appears on the main page as soon as it is listed, so list it when its first module is ready.
+   Lesson: [folder, title, one-line idea]. A lesson's page is lessons/<topic folder>/<folder>/. */
+const TOPICS=[
+  {dir:'basic-ee',name:'Basic EE',text:'Sources, resistors, capacitors and inductors: the ideas every circuit is built from.',modules:[
+    ['Sources and resistors',[
+      ['voltage-current-resistance','Voltage, current, resistance','V = IR'],
+      ['series-and-parallel','Series and parallel','Share the voltage, or share the current'],
+      ['kcl-and-kvl','KCL and KVL','Count at a node, walk around a loop'],
+      ['thevenin-and-loading','Thevenin and loading','Any linear source is a voltage source plus a resistor'],
+      ['norton-equivalent','Norton equivalent','The same source as a current with a resistor beside it']]],
+    ['Capacitors, inductors and time',[
+      ['capacitors-and-inductors','Capacitors and inductors',"One's voltage can't jump, the other's current can't"],
+      ['rc-step-response','RC step response','63% of the way after one τ'],
+      ['rl-and-rlc-steps','RL and RLC steps','L/R, then ringing and damping'],
+      ['frequency-response','Frequency response','The same RC, seen as a filter']]]]},
+  {dir:'analog',name:'Analog Circuits Basics',text:'From one transistor to an op-amp with feedback.',modules:[
+    ['The transistor',[
+      ['mosfet','The MOSFET','Gate voltage controls a channel'],
+      ['modes-and-iv-curves','Modes and I-V curves','Cutoff, triode, saturation and the square law'],
+      ['small-signal','Small signal','gm and ro are local slopes']]],
+    ['One-transistor amplifiers',[
+      ['common-source','Common source','Voltage gain, inverted'],
+      ['common-drain','Common drain','Follows the input, drives loads'],
+      ['common-gate','Common gate','Low input resistance, passes current'],
+      ['choosing-a-stage','Choosing between the three','Gain, Rin and Rout side by side']]],
+    ['Building an op-amp',[
+      ['current-mirrors','Current sources and mirrors','Copy a current'],
+      ['differential-pair','Differential pair','Amplify the difference, reject the common'],
+      ['amplifier-bandwidth','Amplifier bandwidth','Gain trades against speed'],
+      ['op-amp-and-feedback','Op-amp and feedback','High gain plus feedback makes precise gain']]]]},
+  {dir:'serdes',name:'Wireline (SerDes) Systems',text:'Send fast bits down a lossy wire and get them back.',modules:[
+    ['The link and its problems',[
+      ['the-whole-link','The whole link','From serializer to deserializer'],
+      ['eye-diagram','Bits and the eye diagram','Overlay every bit; look for the opening'],
+      ['lossy-channel','The lossy channel','High frequencies fade most'],
+      ['isi-and-pulse-response','ISI and pulse response','One bit smears into its neighbors'],
+      ['termination','Termination','A mismatch reflects']]],
+    ['Equalizers and clock recovery',[
+      ['tx-ffe','Tx FFE','Pre-shape the bits before sending'],
+      ['rx-ctle','Rx CTLE','Boost high frequencies, noise included'],
+      ['rx-dfe','Rx DFE','Subtract the tails of bits already decided'],
+      ['clock-recovery','Clock recovery','Sample at the center of the eye'],
+      ['open-the-eye','Open the eye','Tune FFE, CTLE and DFE together']]]]}
+];
+{
+const root=new URL('../',document.currentScript.src).href, $=id=>document.getElementById(id), html=document.documentElement;
+/* Progress lives only in this browser: done[lesson]=1, last[topic]=lesson, shut=1 while the list is hidden. */
+const KEY='analog-design-made-easy';
+const read=()=>{let p={};try{p=JSON.parse(localStorage.getItem(KEY))||{}}catch{}return{shut:p.shut,done:p.done||{},last:p.last||{}}};
+const change=f=>{const p=read();f(p);try{localStorage.setItem(KEY,JSON.stringify(p))}catch{}return p};
+const lessons=t=>t.modules.flatMap(([,l])=>l.map(([d,title,idea])=>({id:t.dir+'/'+d,title,idea})));
+const url=id=>root+'lessons/'+id+'/';
+
+function home(){
+  const p=read();
+  $('topics').innerHTML=TOPICS.map(t=>{
+    const all=lessons(t),n=all.filter(l=>p.done[l.id]).length,at=all.find(l=>l.id===p.last[t.dir])||all[0];
+    return `<a href="${url(at.id)}"><img class="lt" src="${root}assets/topics/${t.dir}-light.jpg" alt=""><img class="dk" src="${root}assets/topics/${t.dir}-dark.jpg" alt=""><div><h2>${t.name}</h2><p>${t.text}</p><span>${n?`${n} of ${all.length} lessons done`:`${all.length} lessons`}</span></div></a>`}).join('');
+}
+
+function lesson(topic,id){
+  const all=lessons(topic),k=all.findIndex(l=>l.id===id),next=all[k+1],prev=all[k-1],narrow=matchMedia('(max-width:820px)');
+  let p=change(p=>p.last[topic.dir]=id);
+  html.classList.toggle('c-shut',!!p.shut);
+  $('c-bar').innerHTML=`<a id="c-home" href="${root}">All topics</a><button class="c-b" id="c-menu" aria-controls="c-side">Lessons</button><span id="c-pos">${k+1} of ${all.length}</span>`+
+    (prev?`<a class="c-b" href="${url(prev.id)}">Previous</a>`:'<span class="c-b c-off" aria-hidden="true">Previous</span>')+`<a class="c-b" id="c-next" href="${next?url(next.id):root}">${next?'Next':'Finish'}</a>`;
+  $('c-side').innerHTML=`<a id="c-up" href="${root}">All topics</a><div class="c-hd"><h2>${topic.name}</h2><button class="c-x" aria-label="Hide the lesson list">×</button></div>`+
+    topic.modules.map(([name,l],m)=>`<details${l.some(x=>topic.dir+'/'+x[0]===id)?' open':''}><summary><span>Module ${m+1}</span><b>${name}</b></summary><ol>${l.map(([d,title,idea])=>{const i=topic.dir+'/'+d;
+      return `<li${i===id?' class="c-on"':''}><button class="c-tick" data-id="${i}" aria-label="Finished: ${title}"></button><a href="${url(i)}"${i===id?' aria-current="page"':''}>${title}<small>${idea}</small></a></li>`}).join('')}</ol></details>`).join('');
+  const ticks=()=>{p=read();document.querySelectorAll('.c-tick').forEach(b=>b.setAttribute('aria-pressed',!!p.done[b.dataset.id]))};
+  const shown=()=>narrow.matches?html.classList.contains('c-open'):!html.classList.contains('c-shut');
+  const label=()=>$('c-menu').setAttribute('aria-expanded',shown());
+  /* on a wide screen the choice is remembered; on a phone the list opens over the lesson */
+  const show=v=>{if(narrow.matches)html.classList.toggle('c-open',v);else{html.classList.toggle('c-shut',!v);change(p=>p.shut=v?0:1)}label();if(!v)$('c-menu').focus({preventScroll:true})};
+  $('c-menu').onclick=()=>show(!shown());
+  $('c-side').onclick=e=>{const b=e.target.closest('.c-tick');
+    if(b){change(p=>{if(p.done[b.dataset.id])delete p.done[b.dataset.id];else p.done[b.dataset.id]=1});ticks()}
+    else if(e.target.closest('.c-x')||narrow.matches&&e.target.closest('[aria-current]')){e.preventDefault();show(false)}};
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&html.classList.contains('c-open'))show(false)});
+  narrow.addEventListener('change',()=>{html.classList.remove('c-open');label()});
+  /* moving on to the next lesson, from the bar or from the end of the page, ticks this one */
+  document.addEventListener('click',e=>{if(e.target.closest('#c-next,[data-next]'))change(p=>p.done[id]=1)});
+  addEventListener('pageshow',ticks);addEventListener('storage',ticks);
+  ticks();label();
+  const on=$('c-side').querySelector('.c-on');if(on&&on.offsetTop+on.offsetHeight>$('c-side').clientHeight)$('c-side').scrollTop=on.offsetTop-120;
+}
+
+if($('topics')){home();addEventListener('pageshow',home)}
+else{const id=decodeURI(location.pathname).split('/lessons/').pop().split('/').slice(0,2).join('/'),t=TOPICS.find(t=>lessons(t).some(l=>l.id===id));if(t)lesson(t,id)}
+}

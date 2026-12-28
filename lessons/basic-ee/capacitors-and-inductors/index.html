@@ -6,14 +6,15 @@
 <title>Capacitors and inductors | Analog Design Made Easy</title>
 <meta name="description" content="Interactive lesson: a capacitor and an inductor side by side. Push, stop and reverse, and see why one's voltage and the other's current can't jump.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="../../../assets/course.css">
 <style>
 /* Course-wide code: red = voltage (height), blue = current (flow) */
 :root{color-scheme:light dark;--field:light-dark(#ffcf24,#14323b);--bg:light-dark(#fff,#0c1d23);--ink:light-dark(#23262b,#eef3f2);--soft:light-dark(#565b63,#a9bcc0);--line:light-dark(#d5d7da,#2c4a53);--v:light-dark(#c8102e,#ff7f8a);--i:light-dark(#1252d6,#84b2ff);--btn:light-dark(#23262b,#ffcf24);--btnink:light-dark(#fff,#23262b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
-h1,h2,p{margin:0}h1{font-size:clamp(34px,5vw,50px);line-height:1.05;font-weight:700}h2{font-size:25px;line-height:1.15;font-weight:700}
-.band{padding:clamp(20px,3vw,44px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+h1,h2,p{margin:0}h1{font-size:clamp(34px,5cqi,50px);line-height:1.05;font-weight:700}h2{font-size:25px;line-height:1.15;font-weight:700}
+.band{padding:clamp(20px,3cqi,44px) max(4cqi,16px)}.in{max-width:1240px;margin:auto}
 .m{font-family:"STIX Two Text",Georgia,serif;font-style:italic}.m sub,.m b{font-style:normal;font-weight:400}sub,sup{font-size:.68em;line-height:0}
 .v{color:var(--v)}.i{color:var(--i)}
 button{font:600 16px/1.2 Barlow,'Segoe UI',sans-serif;min-height:44px;padding:10px 18px;border-radius:6px;border:2px solid var(--btn);background:var(--btn);color:var(--btnink);cursor:pointer}
@@ -24,17 +25,20 @@ button:disabled{opacity:.5;cursor:default}
 </style>
 </head>
 <body>
+<div id="c-bar"><a href="../../../">All topics</a></div>
+<div id="c-shell">
+<nav id="c-side" aria-label="Lessons"></nav>
+<script src="../../../assets/course.js"></script>
+<div class="page" id="page">
 
 <style>
 .top{background:var(--field);padding-bottom:0}
-.crumb{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;font-weight:500;margin-bottom:14px}.crumb b{font-weight:700}.crumb a{color:inherit;text-underline-offset:3px}
 .head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px 40px;align-items:end}
 .head p{font-size:19px;max-width:56ch;margin-top:8px}
-.eq{font-size:clamp(23px,2.7vw,31px);line-height:1.35}
-@media(max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
+.eq{font-size:clamp(23px,2.7cqi,31px);line-height:1.35}
+@container (max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
 </style>
 <header class="band top"><div class="in">
-  <div class="crumb"><a href="../../../"><b>Analog Design Made Easy</b></a><span>Basic Electrical Engineering, lesson 6</span></div>
   <div class="head">
     <div><h1>Capacitors and inductors</h1><p>Two parts with memory, and mirror images of each other. A capacitor's voltage can't jump. An inductor's current can't jump.</p></div>
     <div class="eq m"><span class="i">I</span> = C · d<span class="v">V</span>/dt<br><span class="v">V</span> = L · d<span class="i">I</span>/dt</div>
@@ -50,33 +54,33 @@ button:disabled{opacity:.5;cursor:default}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
 .ctl label{display:block;font-weight:600}.ctl output{float:right;font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);display:block;cursor:pointer}
-@media(max-width:900px){.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.acts{grid-column:1/-1}}
+@container (max-width:900px){.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.acts{grid-column:1/-1}}
 </style>
 <style>
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px}
-.stage{position:relative;height:clamp(260px,27vw,350px);touch-action:pan-y;cursor:grab;overflow:hidden;border-radius:8px}
+.stage{position:relative;height:clamp(260px,27cqi,350px);touch-action:pan-y;cursor:grab;overflow:hidden;border-radius:8px}
 .stage canvas{display:block;width:100%;height:100%}
 .tag b{color:#1252d6;font-weight:600}
 .pair+.ctl{grid-template-columns:auto repeat(2,minmax(0,1fr));gap:10px 28px;margin:8px 0 18px}
 .acts [aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}.acts #play{margin-left:10px}
 .card{background:var(--bg);border-radius:8px;padding:14px 18px 12px;font-variant-numeric:tabular-nums}
-.live{font-size:clamp(17px,1.5vw,20px);font-weight:600;margin-bottom:4px}
+.live{font-size:clamp(17px,1.5cqi,20px);font-weight:600;margin-bottom:4px}
 .plot{display:block;width:100%;height:270px}
 .plot text{font:500 14px Barlow,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
 .duo{border-collapse:collapse;width:100%;margin-top:12px}.duo th,.duo td{text-align:left;padding:9px 12px 9px 0;border-top:1px solid var(--line);vertical-align:top}.duo thead th{border:0}.duo tbody th{font-weight:500;color:var(--soft)}
-@media(max-width:1000px){.pair+.ctl{grid-template-columns:repeat(2,minmax(0,1fr))}.pair+.ctl .acts{grid-column:1/-1}}
-@media(max-width:760px){.pair h2{font-size:21px}.pair{grid-template-columns:minmax(0,1fr)}.pair+.ctl{gap:4px 20px}.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.acts button{padding:8px 4px;font-size:15px}.acts #play{display:none}}
+@container (max-width:1000px){.pair+.ctl{grid-template-columns:repeat(2,minmax(0,1fr))}.pair+.ctl .acts{grid-column:1/-1}}
+@container (max-width:760px){.pair h2{font-size:21px}.pair{grid-template-columns:minmax(0,1fr)}.pair+.ctl{gap:4px 20px}.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.acts button{padding:8px 4px;font-size:15px}.acts #play{display:none}}
 /* stacked circuits: keep the caption and the controls in view */
-@media(max-width:760px) and (min-height:640px){#cap{position:sticky;top:0;z-index:2;background:var(--field);padding:8px 0;font-size:17px}.pair+.ctl{position:sticky;bottom:0;z-index:2;background:var(--field);padding:8px 0}.pair>section{scroll-margin-top:96px}}
+@media(min-height:640px){@container (max-width:760px){#cap{position:sticky;top:var(--bar);z-index:2;background:var(--field);padding:8px 0;font-size:17px}.pair+.ctl{position:sticky;bottom:0;z-index:2;background:var(--field);padding:8px 0}.pair>section{scroll-margin-top:96px}}}
 </style>
 <main>
 <section class="band lab" aria-label="A capacitor and an inductor, driven together"><div class="in">
   <p id="cap" aria-live="polite"></p>
   <div class="pair">
     <section><h2>Capacitor: voltage can't jump</h2>
-      <div class="stage" id="stC" tabindex="0" role="img" aria-label="3D schematic: a current source feeding a capacitor. The top wire rises as the capacitor fills with charge. Use the arrow keys to turn the view."></div></section>
+      <div class="stage" id="stC" tabindex="0" role="img" aria-label="Schematic: a current source feeding a capacitor. The top wire rises as the capacitor fills with charge. In the 3D view, the arrow keys turn it."></div></section>
     <section><h2>Inductor: current can't jump</h2>
-      <div class="stage" id="stL" tabindex="0" role="img" aria-label="3D schematic: a battery across an inductor. The current speeds up as the magnetic field grows. Use the arrow keys to turn the view."></div></section>
+      <div class="stage" id="stL" tabindex="0" role="img" aria-label="Schematic: a battery across an inductor. The current speeds up as the magnetic field grows. In the 3D view, the arrow keys turn it."></div></section>
   </div>
   <div class="ctl">
     <div class="acts"><button class="q" data-d="1">Push</button><button class="q" data-d="0">Off</button><button class="q" data-d="-1">Reverse</button><button id="play" class="q"></button><button id="view" class="q"></button></div>
@@ -95,7 +99,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
 .opts{display:grid;gap:8px;width:100%}.opts button{text-align:left;font-weight:500}
 .opts button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
 .say{min-height:3em;font-weight:500}
-@media(max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
+@container (max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
 </style>
 <div class="band"><div class="in three">
   <section><h2>Predict</h2><p>An ideal inductor is carrying 1 mA. You drop the voltage across it to zero. What does the current do?</p>
@@ -115,7 +119,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 .bars{display:grid;gap:12px;margin-top:18px}.bars div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center;font-size:20px;font-weight:600}
 .bars i{display:block;font-style:normal;background:var(--v);color:var(--bg);padding:7px 12px;border-radius:4px;text-align:right}
 .last{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 56px}.last ul{margin:14px 0 0;padding-left:20px}.last li{margin-bottom:8px}
-@media(max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div class="band why"><div class="in"><details id="why"><summary>Why can't they jump?</summary><div class="wg">
   <div><p><b>Capacitor:</b> its voltage is the charge it holds, and charge has to be carried in by a current. A sudden jump would need an infinite current.</p><p style="margin-top:12px"><b>Inductor:</b> its current comes with a magnetic field, and the field has to be built up by a voltage. A sudden jump would need an infinite voltage. That is why breaking the current in an inductor can make a spark.</p><p style="margin-top:12px">Both are stored energy, and energy can't appear or vanish in an instant.</p></div>
@@ -129,10 +133,12 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
     <tr><th>At first, when empty</th><td>Acts like a wire</td><td>Acts like an open</td></tr>
     <tr><th>Once settled</th><td>Acts like an open</td><td>Acts like a wire</td></tr></tbody></table></section>
   <section><h2>Where you'll meet it again</h2><ul><li>RC step response, next: a resistor feeds the capacitor, so the straight ramp bends into a curve.</li><li>Amplifiers: every node has some capacitance, and charging it takes time.</li><li>SerDes: pad capacitance slows the edges, and small on-chip inductors help win speed back.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a href="../rc-step-response/" style="color:inherit">Next lesson: RC step response</a></p>
+  <p style="margin-top:14px;font-weight:600"><a data-next href="../rc-step-response/" style="color:inherit">Next lesson: RC step response</a></p>
   <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal parts and sources. Real inductors have some resistance, so their current does fade. Each source switches off when its part reaches 0 or full scale. Time is slowed about 1.5 million times.</p></section>
 </div></div>
 </main>
+</div>
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -140,7 +146,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const T=6, SEC=1.5, FULL=2;               // plot window (us), seconds of playback per us, full scale (V and mA)
 /* ---------- model: C in nF, L in mH, t in us, so 1 mA into 1 nF gives 1 V/us and 1 V across 1 mH gives 1 mA/us ---------- */
-const s={C:1,L:1,v:0,i:0,dc:0,dl:0,t:0,run:!still,chal:false,flat:false};   // dc: current into C (mA), dl: voltage across L (V)
+const s={C:1,L:1,v:0,i:0,dc:0,dl:0,t:0,run:!still,chal:false,flat:true};   // dc: current into C (mA), dl: voltage across L (V)
 let log=[], quiet=0, dirty=true, script=null, caption='';
 const mark=()=>{log.push({t:s.t,dc:s.dc,v:s.v,dl:s.dl,i:s.i});while(log.length>2&&log[1].t<s.t-T)log.shift()};
 function drive(d){mark();s.dc=d>0&&s.v>=FULL||d<0&&s.v<=0?0:d;s.dl=d>0&&s.i>=FULL||d<0&&s.i<=0?0:d;quiet=0;mark();dirty=true}
@@ -165,7 +171,7 @@ function sync(){
   const d=s.dc||s.dl;
   for(const b of document.querySelectorAll('[data-d]'))b.setAttribute('aria-pressed',+b.dataset.d===d);
   $('play').textContent=s.run?'Pause':'Run';
-  $('view').textContent=s.flat?'3D view':'Flat view';
+  document.documentElement.classList.toggle('flat',s.flat);$('view').textContent=s.flat?'3D view':'Flat view';
   $('watch').textContent=script&&script.demo?'Stop the demonstration':'Watch the demonstration';
   nums();
 }
@@ -185,7 +191,7 @@ function stepScript(dt){
   if(p===1){script.p=0;if(++script.n<script.steps.length)enter();else{const f=script.end;script=null;if(f)f();sync()}}
 }
 const fresh=()=>{s.C=1;s.L=1;reset()};
-const show=id=>{if(innerWidth<=760)$(id).parentNode.scrollIntoView({behavior:still?'auto':'smooth'})};   // stacked layout: bring what is described into view
+const show=id=>{if($('page').clientWidth<=760)$(id).parentNode.scrollIntoView({behavior:still?'auto':'smooth'})};   // stacked layout: bring what is described into view
 function demo(){
   endChal();
   play([
@@ -197,7 +203,7 @@ function demo(){
   ],{demo:true,end:()=>say('Your turn: push, stop and reverse, and try other values of C and L.')});
 }
 /* ---------- controls ---------- */
-const toBench=always=>{if(innerWidth<900||always&&$('cap').getBoundingClientRect().top<0)$('cap').scrollIntoView({behavior:still?'auto':'smooth'})};
+const toBench=always=>{if($('page').clientWidth<900||always&&$('cap').getBoundingClientRect().top<60)$('cap').scrollIntoView({behavior:still?'auto':'smooth'})};
 for(const b of document.querySelectorAll('[data-d]'))b.onclick=()=>{script=null;drive(+b.dataset.d);say(live());
   if(still)advance(1);else s.run=true;   // with reduced motion, each press covers 1 us at once
   sync()};
@@ -254,7 +260,7 @@ try{
   const V=(x,y,z)=>new THREE.Vector3(x,y,z),H=2.5,Y0=.07,INK=new THREE.Color('#23262b'),RED=new THREE.Color('#d3122f'),NZ=12;   // H: height of 2 V
   const X0=-3.5,XC=3,ZT=-1.8,ZB=2,Z1=-.9,Z2=1.2;
   const cyl=new THREE.CylinderGeometry(1,1,1,10),ball=new THREE.SphereGeometry(1,14,10),up=V(0,1,0),d=V(0,0,0);
-  const eye={yaw:-.24,pit:.62,lift:1},want={yaw:-.24,pit:.62};
+  const eye={yaw:0,pit:1.565,lift:.001},want={yaw:-.24,pit:.62};
   const lerp=(a,b,f)=>a+(b-a)*f;
   function bench(st,printed,area){
     const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(2,devicePixelRatio));st.append(ren.domElement);
@@ -276,14 +282,17 @@ try{
       const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(18),3));
       const w=new THREE.Mesh(bg,new THREE.MeshBasicMaterial({color:'#d3122f',transparent:true,opacity:.24,side:THREE.DoubleSide,depthWrite:false}));w.frustumCulled=false;sce.add(m,j,w);
       return(a,b)=>{d.subVectors(b,a);const l=d.length()||1e-4;m.position.addVectors(a,b).multiplyScalar(.5);m.scale.set(r,l,r);m.quaternion.setFromUnitVectors(up,d.normalize());j.position.copy(b);
-        m.material.color.copy(INK).lerp(RED,Math.max(0,Math.min(1,((a.y+b.y)/2-Y0)/H)));
+        m.material.color.copy(INK).lerp(RED,Math.max(0,Math.min(1,((a.y+b.y)/2-Y0)/H/eye.lift)));
         const f=Y0;bg.attributes.position.array.set([a.x,f,a.z,b.x,f,b.z,b.x,b.y,b.z,a.x,f,a.z,b.x,b.y,b.z,a.x,a.y,a.z]);bg.attributes.position.needsUpdate=true};
     }
     /* a run of wire through a list of points; wires are made on first use */
     const run=()=>{const w=[];return(P,r)=>{for(let k=1;k<P.length;k++)(w[k]||(w[k]=wire(r)))(P[k-1],P[k])}};
     /* battery: scaled to its voltage */
-    const bat=new THREE.Group(),cell=(y,h,r,c)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,36),new THREE.MeshBasicMaterial({color:c}));m.position.y=y;bat.add(m)};
+    const bat=new THREE.Group(),cell=(y,h,r,c)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,36),new THREE.MeshBasicMaterial({color:c}));m.position.y=y;m.userData.flat=false;bat.add(m)};
     cell(.35,.7,.42,'#343941');cell(.8,.2,.42,'#ffcf24');cell(.905,.02,.38,'#e8e8e4');cell(.95,.1,.14,'#aeb4b8');bat.position.set(X0,Y0,.1);sce.add(bat);
+    /* flat view: the battery as its schematic symbol, long plate positive */
+    const bar=(x,z,w,h,c)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:c,depthTest:false}));m.rotation.x=-Math.PI/2;m.position.set(x,0,z);m.renderOrder=5;m.userData.flat=true;bat.add(m)};
+    bar(0,0,.27,.26,area[2]?'#fef1c5':'#fdfdfb');bar(0,-.13,1,.08,'#23262b');bar(0,.13,.5,.14,'#23262b');bar(-.62,-.36,.24,.06,'#c8102e');bar(-.62,-.36,.06,.24,'#c8102e');
     /* charge: even spacing everywhere, so speed alone shows the current */
     const bm=new THREE.MeshBasicMaterial({color:'#1252d6'});
     const flow=()=>{let x0=0;const dots=Array.from({length:46},()=>{const m=new THREE.Mesh(ball,bm);m.scale.setScalar(.115);sce.add(m);return m});
@@ -293,15 +302,15 @@ try{
     const tag=(c,h='')=>{const e=document.createElement('span');e.className='tag '+c;e.innerHTML=h;st.append(e);return e};
     const b={W:1,Hh:1,on:true,run,flow,tag,bat};
     b.put=(e,p,ax=.5,ay=1.2)=>{p.project(cam);const w=e.offsetWidth,h=e.offsetHeight,x=Math.max(2,Math.min(b.W-w-2,(p.x+1)/2*b.W-w*ax)),y=Math.max(2,Math.min(b.Hh-h-2,(1-p.y)/2*b.Hh-h*ay));e.style.transform=`translate(${x}px,${y}px)`};
-    b.shoot=()=>{const A=b.W/b.Hh,D=16*(A<1.45?Math.pow(1.45/A,.9):1),yy=s.flat?0:.75*eye.lift;
-      cam.position.set(Math.sin(eye.yaw)*Math.cos(eye.pit)*D,yy+Math.sin(eye.pit)*D,Math.cos(eye.yaw)*Math.cos(eye.pit)*D);cam.lookAt(0,yy,s.flat?0:.35);cam.updateMatrixWorld();cam.updateProjectionMatrix();ren.render(sce,cam)};
+    b.shoot=()=>{const A=b.W/b.Hh,D=16*(A<1.45?Math.pow(1.45/A,.9):1)*(.76+.24*eye.lift),yy=s.flat?0:.75*eye.lift;
+      cam.position.set(Math.sin(eye.yaw)*Math.cos(eye.pit)*D,yy+Math.sin(eye.pit)*D,Math.cos(eye.yaw)*Math.cos(eye.pit)*D);cam.lookAt(0,yy,s.flat?0:.35);cam.updateMatrixWorld();cam.updateProjectionMatrix();sce.traverse(o=>{if(typeof o.userData.flat==='boolean')o.visible=o.userData.flat===s.flat});ren.render(sce,cam)};
     const size=()=>{b.W=st.clientWidth;b.Hh=st.clientHeight;ren.setSize(b.W,b.Hh,false);cam.aspect=b.W/b.Hh;dirty=true};b.ro=new ResizeObserver(size);b.ro.observe(st);size();
     b.io=new IntersectionObserver(e=>{b.on=e[e.length-1].isIntersecting;dirty=true});b.io.observe(st);
     let drag=null;
     st.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw:want.yaw,pit:want.pit};st.setPointerCapture(e.pointerId)});
     st.addEventListener('pointermove',e=>{if(!drag||s.flat)return;want.yaw=Math.max(-1.1,Math.min(1.1,drag.yaw-(e.clientX-drag.x)*.006));if(e.pointerType==='mouse')want.pit=Math.max(.2,Math.min(1.3,drag.pit+(e.clientY-drag.y)*.005));dirty=true});
     for(const x of['pointerup','pointercancel'])st.addEventListener(x,()=>drag=null);
-    st.addEventListener('keydown',e=>{const k={ArrowLeft:['yaw',-.12],ArrowRight:['yaw',.12],ArrowUp:['pit',.1],ArrowDown:['pit',-.1]}[e.key];if(!k)return;e.preventDefault();want[k[0]]=Math.max(k[0]==='yaw'?-1.1:.2,Math.min(k[0]==='yaw'?1.1:1.3,want[k[0]]+k[1]));dirty=true});
+    st.addEventListener('keydown',e=>{const k={ArrowLeft:['yaw',-.12],ArrowRight:['yaw',.12],ArrowUp:['pit',.1],ArrowDown:['pit',-.1]}[e.key];if(!k||s.flat)return;e.preventDefault();want[k[0]]=Math.max(k[0]==='yaw'?-1.1:.2,Math.min(k[0]==='yaw'?1.1:1.3,want[k[0]]+k[1]));dirty=true});
     return b;
   }
   const frame=[[[XC,Z2],[XC,ZB],[X0,ZB],[X0,ZT],[XC,ZT],[XC,Z1]]],none=[0,0,0,0];
@@ -326,7 +335,7 @@ try{
   const bat={v:0};
   draw3=dt=>{
     const r=still?1:1-Math.exp(-dt*7),h=v=>Y0+v/2*H*eye.lift,go=s.run||script?dt*.75:0;
-    ease(eye,'yaw',s.flat?0:want.yaw,r);ease(eye,'pit',s.flat?1.5:want.pit,r);ease(eye,'lift',s.flat?.001:1,r);
+    ease(eye,'yaw',s.flat?0:want.yaw,r);ease(eye,'pit',s.flat?1.565:want.pit,r);ease(eye,'lift',s.flat?.001:1,r);
     if(A.on){
       const ht=h(s.v),p=[V(XC,Y0,.46),V(XC,Y0,ZB),V(X0,Y0,ZB),V(X0,Y0,.1)],q=[V(X0,ht,.1),V(X0,ht,ZT),V(XC,ht,ZT),V(XC,ht,-.16)];
       wa([...p,q[0]]);wb(q);fa([...p,...q],go*s.dc);
@@ -342,9 +351,9 @@ try{
       /* the battery glides so the eye can follow it; 0 V is always its lower end */
       ease(bat,'v',s.dl,still?1:1-Math.exp(-dt*16));
       const ht=h(Math.max(0,bat.v)),hb=h(Math.max(0,-bat.v)),p=[V(XC,hb,Z2),V(XC,hb,ZB),V(X0,hb,ZB),V(X0,hb,.1)],q=[V(X0,ht,.1),V(X0,ht,ZT),V(XC,ht,ZT),V(XC,ht,Z1)];
-      B.bat.visible=Math.abs(bat.v)>.02;B.bat.scale.y=Math.max(.03,Math.abs(ht-hb));
+      B.bat.visible=Math.abs(bat.v)>.02;B.bat.rotation.y=s.flat&&bat.v<0?Math.PI:0;B.bat.scale.y=Math.max(.03,Math.abs(ht-hb));
       wg(p);wt([p[3],...q]);
-      const k=(hb-ht)/(Z2-Z1),mid=(ht+hb)/2,zc=(Z1+Z2)/2;coil.matrix.set(1,0,0,XC, 0,1,k,mid, 0,0,1,zc, 0,0,0,1);coil.material.color.copy(INK).lerp(RED,(mid-Y0)/H);
+      const k=(hb-ht)/(Z2-Z1),mid=(ht+hb)/2,zc=(Z1+Z2)/2;coil.matrix.set(1,0,0,XC, 0,1,k,mid, 0,0,1,zc, 0,0,0,1);coil.material.color.copy(INK).lerp(RED,(mid-Y0)/H/eye.lift);
       const inside=Array.from({length:61},(_,n)=>{const c=helix(n/60);return V(XC+c.x,mid+c.y+k*c.z,zc+c.z)});
       fb([...p,...q,...inside,p[0]],go*s.i);
       glow.forEach(m=>{const u=m.userData,g=Math.sqrt(s.i/2);m.position.set(XC,mid+RAD,zc);m.scale.set(.95*u,.8*u,1.75*u);m.material.opacity=.2*g*Math.min(1.3,s.L**.5);m.visible=s.i>.01});
