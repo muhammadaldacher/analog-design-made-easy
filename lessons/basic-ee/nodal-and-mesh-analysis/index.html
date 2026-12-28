@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nodal and mesh analysis | Analog Design Made Easy</title>
-<meta name="description" content="Interactive lesson: solve a circuit with two unknown nodes. Guess the node voltages until the currents balance, then see how the equations find them directly.">
+<meta name="description" content="Interactive lesson: pick a node to see its currents and its KCL equation, or pick a mesh to see its voltages and its KVL equation, on one live circuit.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="../../../assets/course.css">
 <style>
@@ -40,8 +40,8 @@ button:disabled{opacity:.5;cursor:default}
 </style>
 <header class="band top"><div class="in">
   <div class="head">
-    <div><h1>Nodal and mesh analysis</h1><p>Two recipes that solve any resistor circuit. Nodal analysis writes KCL at each unknown node. Mesh analysis writes KVL around each loop.</p></div>
-    <div class="eq m">Node: Σ (<span class="v">V</span> − <span class="v">V<sub>next</sub></span>) / R = <span class="i">I<sub>in</sub></span><br>Mesh: Σ <span class="i">I</span> R = Σ <span class="v">V<sub>source</sub></span></div>
+    <div><h1>Nodal and mesh analysis</h1><p>Two recipes that solve any resistor circuit. Nodal analysis writes KCL at each unknown node. Mesh analysis writes KVL around each window of the circuit.</p></div>
+    <div class="eq m">Node: Σ <span class="i">I<sub>in</sub></span> = <b>0</b><br>Mesh: Σ <span class="v">V</span> = <b>0</b></div>
   </div>
 </div></header>
 
@@ -68,25 +68,30 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
 @container (max-width:900px){.plot{min-height:300px}}
 </style>
 <style>
-.ctl{grid-template-columns:repeat(4,minmax(0,1fr))!important}.ctl .acts{grid-column:1/-1}
-@container (max-width:900px){.ctl{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-#cards{gap:22px;justify-content:center;padding:18px 20px}.bal h2{font-size:21px;margin-bottom:8px}.bal p{font-weight:600;margin-top:8px;color:var(--v)}.bal.good p{color:var(--ink)}.mesh .bal p{color:var(--v)}.mesh .bal.good p{color:var(--ink)}
-.bl{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;margin-top:6px}.tr{height:20px;background:var(--line);border-radius:4px;overflow:hidden}.tr i{display:block;height:100%;background:var(--i)}.mesh .tr i{background:var(--v)}.tr i.neg{opacity:.45}
-.tag b{color:#1252d6;font-weight:600}.tag.bad{outline:2px solid #c8102e}
+.ctl{grid-template-columns:repeat(4,minmax(0,1fr))!important}.ctl .acts{grid-column:1/-1;align-items:center}.acts span{font-weight:600}.acts span+button~span{margin-left:10px}.acts #play{margin-left:auto}
+.scope{padding:18px 20px;justify-content:center;font-variant-numeric:tabular-nums}
+.top2{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 14px}.top2 h2{font-size:22px}.top2 .m{font-size:22px}.scope p{color:var(--soft);font-size:16px}
+.big{font-size:20px;line-height:1.5;margin:4px 0 8px}.top2 .m b{font-weight:600}
+.nw{white-space:nowrap}.term{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;border-top:1px solid var(--line);padding:7px 0}.term b{font-weight:600}.term span{order:1;grid-column:1/-1;color:var(--soft);font-size:16px;white-space:nowrap}.tot span{display:none}
+.mid{order:2;grid-column:1/-1;position:relative;height:9px;margin-top:4px;background:linear-gradient(var(--ink),var(--ink)) center/2px 100% no-repeat,var(--line);border-radius:3px}.mid i{position:absolute;top:0;bottom:0;background:var(--i);border-radius:3px}.kvl .mid i{background:var(--v)}
+.keys{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin-bottom:4px}.tot{border-top:2px solid var(--ink)}
+.tag b{color:#1252d6;font-weight:600}.tag em{color:#c8102e;font-style:normal}.tag.dim{opacity:.55}[data-hit]{cursor:pointer}
+@container (max-width:900px){.ctl{grid-template-columns:repeat(2,minmax(0,1fr))!important}.acts #play{margin-left:0}}
+@container (max-width:560px){.ctl .acts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.acts span{grid-column:1/-1;margin:0!important}.acts button{grid-column:span 2;padding:8px 4px}.acts [data-s=A],.acts [data-s=B]{grid-column:span 3}.acts #play{grid-column:1/-1}}
 </style>
 <main>
 <section class="band lab" aria-label="Circuit bench"><div class="in">
   <p id="cap" aria-live="polite"></p>
   <div class="bench">
-    <div class="stage" id="stage" role="img" aria-label="Schematic: a battery feeds node A through R1. R2 connects A to 0 V, R3 connects A to B, and R4 connects B to 0 V. A current source feeds B."></div>
-    <div class="scope" id="cards"></div>
+    <div class="stage" id="stage" role="img" aria-label="Schematic: a battery feeds node A through R1. R2 connects A to 0 V, R3 connects A to B, and R4 connects B to 0 V. A current source feeds B. The parts that belong to the chosen node or mesh stand out."></div>
+    <div class="scope" id="eqs" aria-live="off"></div>
   </div>
   <div class="ctl">
-    <div class="acts"><button id="solve">Solve it</button><button id="mN" class="q">Nodal</button><button id="mM" class="q">Mesh</button><button id="play" class="q">Pause</button></div>
-    <label for="A"><span id="lA"></span> <output id="oA"></output><input id="A" type="range" min="0" max="2" step="0.05" value="1.5"></label>
-    <label for="B"><span id="lB"></span> <output id="oB"></output><input id="B" type="range" min="0" max="2" step="0.05" value="0.2"></label>
-    <label for="VS">Battery <output id="oVS"></output><input id="VS" type="range" min="0" max="2" step="0.1" value="2"></label>
-    <label for="IS">Current source <output id="oIS"></output><input id="IS" type="range" min="0" max="1" step="0.1" value="0.5"></label>
+    <div class="acts"><span>Nodes</span><button class="q" data-s="A">Node A</button><button class="q" data-s="B">Node B</button><span>Meshes</span><button class="q" data-s="1">Mesh 1</button><button class="q" data-s="2">Mesh 2</button><button class="q" data-s="3">Mesh 3</button><button id="play" class="q">Pause</button></div>
+    <label for="VS">Battery V<sub>S</sub> <output id="oVS"></output><input id="VS" type="range" min="0" max="3" step="0.1" value="2"></label>
+    <label for="IS">Source I<sub>S</sub> <output id="oIS"></output><input id="IS" type="range" min="0" max="2" step="0.1" value="0.5"></label>
+    <label for="R2">Resistor R2 <output id="oR2"></output><input id="R2" type="range" min="500" max="4000" step="100" value="1000"></label>
+    <label for="R3">Resistor R3 <output id="oR3"></output><input id="R3" type="range" min="500" max="4000" step="100" value="1000"></label>
   </div>
 </div></section>
 
@@ -102,9 +107,9 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
   <section><h2>Predict</h2><p>The battery holds the left corner at 2 V, and the bottom wire is 0 V. How many node voltages are left to find?</p>
     <div class="opts" id="opts"><button class="q" aria-pressed="false">One</button><button class="q" aria-pressed="false">Two</button><button class="q" aria-pressed="false">Four</button></div>
     <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
-  <section><h2>Watch</h2><p>A short captioned run: guess the voltages, watch the leftover current, then solve. Then the same circuit by mesh.</p>
+  <section><h2>Watch</h2><p>A short captioned run: visit each node and count its currents, then walk around each mesh and add up its voltages.</p>
     <button id="watch">Watch the demonstration</button></section>
-  <section><h2>Challenge</h2><p>The battery is now 1 V and the current source 1 mA. Find the A and B that balance both nodes. Try it on paper first.</p>
+  <section><h2>Challenge</h2><p>Set the battery and the current source so that both nodes sit at exactly 1 V. Then no current flows through R3.</p>
     <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
 </div></div>
 
@@ -118,16 +123,16 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 .last{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 56px}.last ul{margin:14px 0 0;padding-left:20px}.last li{margin-bottom:8px}
 @container (max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
 </style>
-<div class="band why"><div class="in"><details id="why"><summary>How do the equations find the answer directly?</summary><div class="wg">
-  <div><p>At node A, add up the currents leaving through each resistor. Each one is a voltage difference over a resistance. Set the sum equal to the current pushed in by sources. Do the same at B, and you have two equations for two unknowns.</p><p style="margin-top:12px">The pattern is always the same. A node's own voltage is multiplied by the sum of the 1/R values touching it. Each neighbor is multiplied by minus the 1/R in between. A simulator like SPICE builds this same kind of table for every node and solves it with linear algebra.</p><p style="margin-top:12px">Mesh analysis gives each window of the circuit a loop current. A resistor shared by two windows carries the difference. Use whichever gives fewer equations. In chip design that is nearly always nodal, because MOSFETs act like current sources.</p></div>
+<div class="band why"><div class="in"><details id="why"><summary>How do the equations give the voltages?</summary><div class="wg">
+  <div><p>Each unknown node gives one equation, and so does each unknown mesh. Here that is two equations with two unknowns either way, so you can solve them by hand.</p><p style="margin-top:12px">The nodal pattern is always the same. A node's own voltage is multiplied by the sum of the 1/R values touching it. Each neighbor is multiplied by minus the 1/R in between. A simulator like SPICE builds this same kind of table for every node and solves it with linear algebra.</p><p style="margin-top:12px">A resistor shared by two meshes carries the difference of their currents. Use whichever method gives fewer equations. In chip design that is nearly always nodal, because MOSFETs act like current sources.</p></div>
   <div class="m">With all R = <b>1</b> kΩ, in V and mA:<br>Node A: <b>3</b><span class="v">V<sub>A</sub></span> − <span class="v">V<sub>B</sub></span> = <span class="v">V<sub>S</sub></span><br>Node B: −<span class="v">V<sub>A</sub></span> + <b>2</b><span class="v">V<sub>B</sub></span> = <span class="i">I<sub>S</sub></span><br>So <span class="v">V<sub>B</sub></span> = (<span class="v">V<sub>S</sub></span> + <b>3</b><span class="i">I<sub>S</sub></span>) / <b>5</b><br>and <span class="v">V<sub>A</sub></span> = <b>2</b><span class="v">V<sub>B</sub></span> − <span class="i">I<sub>S</sub></span><br>Mesh <b>1</b>: <b>2</b><span class="i">I<sub>1</sub></span> − <span class="i">I<sub>2</sub></span> = <span class="v">V<sub>S</sub></span><br>Mesh <b>2</b>: −<span class="i">I<sub>1</sub></span> + <b>3</b><span class="i">I<sub>2</sub></span> = −<span class="i">I<sub>S</sub></span></div>
 </div></details></div></div>
 
 <div class="band"><div class="in last">
-  <section><h2>Remember the nodal recipe</h2><ol style="margin:14px 0 0;padding-left:22px"><li>Pick one node as 0 V.</li><li>Mark the nodes a voltage source already fixes.</li><li>Write KCL at every other node.</li><li>Solve for the node voltages.</li><li>Use Ohm's law to get any current you want.</li></ol><p style="margin-top:12px">For mesh: name a current in each window, write KVL around each, and solve.</p></section>
+  <section><h2>Remember the two recipes</h2><table class="duo"><thead><tr><th></th><th>Nodal</th><th>Mesh</th></tr></thead><tbody><tr><th>Unknowns</th><td>Node voltages</td><td>Mesh currents</td></tr><tr><th>Law</th><td>KCL: currents into a node add to zero</td><td>KVL: voltages around a loop add to zero</td></tr><tr><th>Already known</th><td>A node held by a voltage source</td><td>A mesh held by a current source</td></tr><tr><th>Then</th><td>Ohm's law gives any current</td><td>Ohm's law gives any voltage</td></tr></tbody></table><p style="margin-top:12px">For nodal, first pick one node as 0 V. For mesh, draw every current clockwise.</p></section>
   <section><h2>Where you'll meet it again</h2><ul><li>Small-signal analysis: every amplifier gain in this course comes from KCL at the output node.</li><li>Circuit simulators: SPICE solves the nodal equations for thousands of nodes at once.</li><li>Thevenin equivalent, next: hide a solved circuit behind one source and one resistor.</li></ul>
   <p style="margin-top:14px;font-weight:600"><a data-next href="../thevenin-and-loading/" style="color:inherit">Next lesson: Thevenin and loading</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal sources and four 1 kΩ resistors. Dots show the current each guess would cause, so they only make sense together once both sides balance.</p></section>
+  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal sources and resistors, with R1 and R4 fixed at 1 kΩ. Every value shown is the solved answer. Dots show conventional current.</p></section>
 </div></div>
 </main>
 </div>
@@ -135,8 +140,8 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 
 <script>
 {
-/* ---------- model: all four resistors 1 kohm, so volts and mA share numbers. a and b are the learner's guesses: node voltages, or mesh currents ---------- */
-const s={A:1.5,B:.2,VS:2,IS:.5,mesh:false,run:true,chal:false,mark:false};
+/* ---------- model: R in kohm, I in mA, V in volts. The two node equations are solved exactly for every setting ---------- */
+const s={VS:2,IS:.5,R2:1,R3:1,sel:'A',run:true,chal:false};
 /* ---------- captions and scripted runs: each step says a line and glides values to new ones ---------- */
 const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches, PI=Math.PI;
 let dirty=true, script=null, caption='';
@@ -211,74 +216,113 @@ const V4='stroke="var(--v)" stroke-width="4"',V2='stroke="var(--v)" stroke-width
 const f1=x=>x.toFixed(1),f2=x=>(Math.abs(x)<.005?0:x).toFixed(2).replace('-','−');
 
 s.run=!still;
-const sol=()=>{const B=(s.VS+3*s.IS)/5,A=2*B-s.IS;return s.mesh?{A:s.VS-A,B:A-B}:{A,B}};
-/* branch currents for the current guess: i1 into A, i2 down R2, i3 from A to B, i4 down R4 */
-const cur=()=>s.mesh?{i1:s.A,i2:s.A-s.B,i3:s.B,i4:s.B+s.IS}:{i1:s.VS-s.A,i2:s.A,i3:s.A-s.B,i4:s.B};
-const errs=()=>{const c=cur();return s.mesh?[s.VS-c.i1-c.i2,c.i2-c.i3-c.i4]:[c.i1-c.i2-c.i3,s.IS+c.i3-c.i4]};
-const ok=x=>Math.abs(x)<.0051, solved=()=>errs().every(ok);
+function solve(){
+  const a=1+1/s.R2+1/s.R3,b=1+1/s.R3,m=1/s.R3,D=a*b-m*m,A=(s.VS*b+s.IS*m)/D,B=(a*s.IS+m*s.VS)/D;
+  /* branch currents: through R1 toward A, down R2, from A to B, down R4. Mesh currents run clockwise */
+  return{A,B,a,b,m,i1:s.VS-A,i2:A/s.R2,i3:(A-B)/s.R3,i4:B};
+}
+const isNode=()=>s.sel==='A'||s.sel==='B', fR=r=>r>=.9995?+r.toFixed(1)+' kΩ':Math.round(r*1000)+' Ω';
 function sync(){
-  const u=s.mesh?' mA':' V';
-  $('A').min=$('B').min=s.mesh?-1:0;$('lA').innerHTML=s.mesh?'Loop I<sub>1</sub>':'Guess V<sub>A</sub>';$('lB').innerHTML=s.mesh?'Loop I<sub>2</sub>':'Guess V<sub>B</sub>';
-  $('oA').textContent=f2(s.A)+u;$('oB').textContent=f2(s.B)+u;$('oVS').textContent=f1(s.VS)+' V';$('oIS').textContent=f1(s.IS)+' mA';
-  for(const k of['A','B','VS','IS'])$(k).value=s[k];$('VS').disabled=$('IS').disabled=$('solve').disabled=s.chal;
-  $('mN').setAttribute('aria-pressed',!s.mesh);$('mM').setAttribute('aria-pressed',s.mesh);common();cards();
+  $('oVS').textContent=f1(s.VS)+' V';$('oIS').textContent=f1(s.IS)+' mA';$('oR2').textContent=fR(s.R2);$('oR3').textContent=fR(s.R3);
+  $('VS').value=s.VS;$('IS').value=s.IS;$('R2').value=Math.round(s.R2*1000);$('R3').value=Math.round(s.R3*1000);$('R2').disabled=$('R3').disabled=s.chal;
+  document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s.sel));common();equations();
 }
 function live(){
-  const e=errs();
-  if(solved())return s.mesh?'Balanced: around both loops, the source voltage equals the drops.':'Balanced: every node has as much current going in as coming out. This is the answer.';
-  if(s.mesh){const k=ok(e[0])?1:0;return `Loop ${k+1} does not add up to zero yet: it is off by ${f2(Math.abs(e[k]))} V.`}
-  const k=ok(e[0])?1:0;return `Node ${'AB'[k]} has ${f2(Math.abs(e[k]))} mA ${e[k]>0?'too much coming in, so its voltage must be higher':'too much going out, so its voltage must be lower'}.`;
+  return{A:'Node A: three branches meet here. Whatever comes in must go out.',B:'Node B: the current source pushes in, and the resistors carry it away.',
+    1:'Mesh 1: walk clockwise. The battery lifts the voltage, then R1 and R2 use it all up.',2:'Mesh 2: it shares R2 with mesh 1 and R4 with mesh 3, so those carry a difference of two mesh currents.',
+    3:'Mesh 3: the current source sets this mesh current, so there is nothing to solve.'}[s.sel];
 }
-/* ---------- the two equations, with live numbers ---------- */
-function cards(){
-  const c=cur(),e=errs(),row=(name,l,lt,r,rt,x,u)=>{const m=Math.max(2.5,Math.abs(l),Math.abs(r)),bar=(v,t)=>`<div class="bl"><span>${t}</span><b>${f2(v)}</b></div><div class="tr"><i class="${v<0?'neg':''}" style="width:${Math.abs(v)/m*100}%"></i></div>`;
-    return `<section class="bal ${ok(x)?'good':''}"><h2>${name}</h2>${bar(l,lt)}${bar(r,rt)}<p>${ok(x)?'Balanced':'Off by '+f2(Math.abs(x))+u}</p></section>`};
-  $('cards').className='scope'+(s.mesh?' mesh':'');
-  $('cards').innerHTML=s.mesh?row('KVL around loop 1',s.VS,'Battery',c.i1+c.i2,'Drops: R1 + R2',e[0],' V')+row('KVL around loop 2',c.i2,'Rise: R2',c.i3+c.i4,'Drops: R3 + R4',e[1],' V')
-    :row('KCL at node A',c.i1,'In: from R1',c.i2+c.i3,'Out: R2 + R3',e[0],' mA')+row('KCL at node B',s.IS+c.i3,'In: source + R3',c.i4,'Out: R4',e[1],' mA');
+/* ---------- the equation of the chosen node or mesh: in symbols, term by term with numbers, and tidied up ---------- */
+const v=x=>`<span class="v">V<sub>${x}</sub></span>`,i=x=>`<span class="i">I<sub>${x}</sub></span>`,r=x=>`R<sub>${x}</sub>`;
+const sg=x=>{const t=f2(x);return t[0]==='−'||t==='0.00'?t:'+'+t}, par=x=>x<-.004?`(${f2(x)})`:f2(x);
+const co=x=>Math.abs(x-1)<.004?'':`<b>${+x.toFixed(2)}</b>`;
+function equations(){
+  const c=solve(),I1=c.i1,I2=c.i3,I3=-s.IS;
+  const E={
+    A:{t:'KCL at node A',now:`${v('A')} = <b>${f2(c.A)} V</b>`,sub:'Currents into A add up to zero',
+      eq:`(${v('S')} − ${v('A')})/${r(1)} + (<b>0</b> − ${v('A')})/${r(2)} + (${v('B')} − ${v('A')})/${r(3)} = <b>0</b>`,
+      rows:[['Through R1',`(${f2(s.VS)} − ${par(c.A)}) / ${fR(1)}`,c.i1],['Through R2',`(0 − ${par(c.A)}) / ${fR(s.R2)}`,-c.i2],['Through R3',`(${f2(c.B)} − ${par(c.A)}) / ${fR(s.R3)}`,-c.i3]],
+      tidy:`${co(c.a)}${v('A')} − ${co(c.m)}${v('B')} = <b>${f2(s.VS)}</b>`},
+    B:{t:'KCL at node B',now:`${v('B')} = <b>${f2(c.B)} V</b>`,sub:'Currents into B add up to zero',
+      eq:`${i('S')} + (${v('A')} − ${v('B')})/${r(3)} + (<b>0</b> − ${v('B')})/${r(4)} = <b>0</b>`,
+      rows:[['From the source','I<sub>S</sub>',s.IS],['Through R3',`(${f2(c.A)} − ${par(c.B)}) / ${fR(s.R3)}`,c.i3],['Through R4',`(0 − ${par(c.B)}) / ${fR(1)}`,-c.i4]],
+      tidy:`−${co(c.m)}${v('A')} + ${co(c.b)}${v('B')} = <b>${f2(s.IS)}</b>`},
+    1:{t:'KVL around mesh 1',now:`${i(1)} = <b>${f2(I1)} mA</b>`,sub:'Voltages, clockwise, add up to zero',
+      eq:`${v('S')} − ${i(1)}${r(1)} − (${i(1)} − ${i(2)})${r(2)} = <b>0</b>`,
+      rows:[['Battery','V<sub>S</sub>',s.VS],['Across R1',`−${par(I1)} × ${fR(1)}`,-I1],['Across R2',`−(${f2(I1)} − ${par(I2)}) × ${fR(s.R2)}`,-c.i2*s.R2]],
+      tidy:`${co(1+s.R2)}${i(1)} − ${co(s.R2)}${i(2)} = <b>${f2(s.VS)}</b>`},
+    2:{t:'KVL around mesh 2',now:`${i(2)} = <b>${f2(I2)} mA</b>`,sub:'Voltages, clockwise, add up to zero',
+      eq:`(${i(1)} − ${i(2)})${r(2)} − ${i(2)}${r(3)} − (${i(2)} − ${i(3)})${r(4)} = <b>0</b>`,
+      rows:[['Across R2',`(${f2(I1)} − ${par(I2)}) × ${fR(s.R2)}`,c.i2*s.R2],['Across R3',`−${par(I2)} × ${fR(s.R3)}`,-I2*s.R3],['Across R4',`−(${f2(I2)} − ${par(I3)}) × ${fR(1)}`,-c.i4]],
+      tidy:`−${co(s.R2)}${i(1)} + ${co(1+s.R2+s.R3)}${i(2)} = <b>${f2(-s.IS)}</b>`,note:`using ${i(3)} = −${i('S')}`},
+    3:{t:'KVL around mesh 3',now:`${i(3)} = <b>${f2(I3)} mA</b>`,sub:'The source sets this current, so no equation is needed',
+      eq:`${i(3)} = −${i('S')}`,
+      rows:[['Across R4',`(${f2(I2)} − ${par(I3)}) × ${fR(1)}`,c.i4],['Current source','takes up the rest',-c.i4]],
+      tidy:'',note:'Minus, because the source pushes up while the mesh arrow points down through it.'}}[s.sel];
+  const u=isNode()?' mA':' V',M=Math.max(.01,...E.rows.map(x=>Math.abs(x[2])));
+  $('eqs').className='scope '+(isNode()?'kcl':'kvl');
+  $('eqs').innerHTML=`<div class="top2"><h2>${E.t}</h2><span class="m">${E.now}</span></div><p>${E.sub}</p><div class="m big">${E.eq.replace(/\([^()]*\)\/?R<sub>\d<\/sub>/g,x=>`<span class="nw">${x}</span>`)}</div>
+    ${E.rows.map(([n,x,y])=>`<div class="term"><b>${n}</b><span>${x}</span><b class="${Math.abs(y)<.005?'':isNode()?'i':'v'}">${sg(y)}${u}</b><div class="mid"><i style="width:${Math.abs(y)/M*50}%;${y<0?'right':'left'}:50%"></i></div></div>`).join('')}
+    <div class="keys"><span>${isNode()?'out of the node':'drop'}</span><span>${isNode()?'into the node':'rise'}</span></div>
+    <div class="term tot"><b>Sum</b><span></span><b>0.00${u}</b></div>${E.tidy?`<p>Tidied up, in V, mA and kΩ${E.note?', '+E.note:''}:</p><div class="m big">${E.tidy}</div>`:`<p>${E.note}</p>`}`;
 }
 let off=[0,0,0,0,0];
-function advance(dt){const c=cur();[c.i1,c.i2,c.i3,c.i4,s.IS].forEach((x,k)=>off[k]+=x*dt*1.2)}
-const base=(m=false)=>{s.mesh=m;s.VS=2;s.IS=.5;s.mark=false};
-wireUp({done:'Your turn: change the sources, guess again, or press Solve it.',
+function advance(dt){const c=solve();[c.i1,c.i2,c.i3,c.i4,s.IS].forEach((x,k)=>off[k]+=x*dt*1.2)}
+const base=()=>{s.VS=2;s.IS=.5;s.R2=1;s.R3=1};
+const at=x=>()=>{base();s.sel=x};
+wireUp({done:'Your turn: pick a node or a mesh, then change the sources and resistors.',
   demo:()=>[
-    {say:'Two nodes have unknown voltages, A and B. Start with a guess.',d:4.5,set:()=>{base();s.A=1.5;s.B=.2;s.mark=true}},
-    {say:'At A, more current leaves than arrives. A real node can\'t do that, so the guess for A is too high.',d:6,set:()=>s.mark=false},
-    {say:'Lower A until it balances. But B has too much coming in.',d:6,to:{A:.7333}},
-    {say:'Raise B, and A shifts too, because R3 connects them. Both must balance at once: 0.90 V and 0.70 V.',d:7,to:{A:.9,B:.7}},
-    {say:'Mesh analysis: the unknowns are now two loop currents. R2 is shared, so it carries their difference.',d:6.5,set:()=>{base(true);s.A=1.5;s.B=.6}},
-    {say:'Both loops balance at 1.10 mA and 0.20 mA. It is the same circuit and the same answer.',d:6.5,to:{A:1.1,B:.2}}],
+    {say:'Node A sits at 0.90 V. 1.10 mA comes in through R1, and 0.90 mA and 0.20 mA leave through R2 and R3.',d:7,set:at('A')},
+    {say:'Node B sits at 0.70 V. The source brings 0.50 mA and R3 brings 0.20 mA. All 0.70 mA leaves through R4.',d:7,set:at('B')},
+    {say:'Those two equations are all nodal analysis needs. Now the same circuit by mesh.',d:4.5},
+    {say:'Mesh 1, clockwise: the battery gives 2 V, R1 takes 1.10 V and R2 takes 0.90 V.',d:6.5,set:at('1')},
+    {say:'Mesh 2 passes R2 the other way, so R2 is now a rise of 0.90 V. R3 and R4 use it up.',d:6.5,set:at('2')},
+    {say:'Mesh 3 contains the current source, so its current is already known. Two equations again.',d:6,set:at('3')}],
   predict:n=>({steps:[
-    {say:'The battery fixes the left corner. The bottom wire is 0 V by choice. That leaves A and B.',d:5.5,set:()=>{base();s.A=1.5;s.B=.2;s.mark=true}},
-    {say:'Two unknowns need two KCL equations, one at A and one at B.',d:5.5,to:{A:.9,B:.7}}],
+    {say:'One unknown is node A.',d:3.5,set:at('A')},
+    {say:'The other is node B. The left corner is fixed by the battery, and the bottom wire is 0 V.',d:5,set:at('B')}],
     end:'Two unknown nodes, two equations.',
     verdict:(n===1?'Right. ':'Not quite: there are two. ')+'Only A and B are unknown. It does not matter how many resistors there are: nodal analysis needs one equation per unknown node.'}),
-  challenge(){base();s.VS=1;s.IS=1;s.A=1;s.B=1;return 'Both nodes must balance at the same time.'},
-  judge(){const e=errs();return solved()?(s.mesh?`Solved by mesh: ${f2(s.A)} mA and ${f2(s.B)} mA.`:'Solved: V_A = 0.60 V and V_B = 0.80 V. On paper: 3A − B = 1 and 2B − A = 1.').replace(/V_(.)/g,'V$1'):s.mesh?`Loop 1 is off by ${f2(Math.abs(e[0]))} V, loop 2 by ${f2(Math.abs(e[1]))} V.`:`Node A is off by ${f2(Math.abs(e[0]))} mA, node B by ${f2(Math.abs(e[1]))} mA.`}});
+  challenge(){base();s.sel='A';return 'Aim for 1.00 V at A and at B. R2 and R3 stay at 1 kΩ.'},
+  judge(){const c=solve(),a=Math.abs(c.A-1)<.005,b=Math.abs(c.B-1)<.005;
+    return a&&b?'Solved: 2 V and 1 mA. With 1 V on both ends of R3, nothing flows through it, so each source feeds only its own node.':`A is ${f2(c.A)} V${a?', done':', need 1.00 V'}. B is ${f2(c.B)} V${b?', done':', need 1.00 V'}.`}});
 const changed=()=>{if(s.chal)$('csay').textContent=wireUp.judge();else say(live());sync()};
-for(const id of['A','B','VS','IS'])$(id).addEventListener('input',()=>{script=null;s.mark=false;s[id]=+$(id).value;changed()});
-$('solve').onclick=()=>{endChal();s.mark=false;play([{say:'Solving the two equations gives the only pair that balances.',d:3,to:sol()}],{end:()=>say(live())})};
-const mode=m=>{script=null;if(s.mesh===m)return;const c=cur();s.mesh=m;[s.A,s.B]=m?[c.i1,c.i3]:[Math.max(0,s.VS-c.i1),Math.max(0,s.VS-c.i1-c.i3)];s.A=Math.round(s.A*20)/20;s.B=Math.round(s.B*20)/20;changed()};
-$('mN').onclick=()=>mode(false);$('mM').onclick=()=>mode(true);
-/* ---------- drawing ---------- */
+for(const[id,d]of[['VS',1],['IS',1],['R2',1000],['R3',1000]])$(id).addEventListener('input',()=>{script=null;s[id]=$(id).value/d;changed()});
+const pick=x=>{script=null;s.sel=x;say(live());sync()};
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>pick(b.dataset.s));
+$('stage').addEventListener('pointerdown',e=>{const t=e.target.closest('[data-hit]');if(t)pick(t.dataset.hit)});
+/* ---------- drawing: the chosen node or mesh in full colour, everything else faded ---------- */
 const B=board($('stage'));
 function draw(){
-  const X0=-3.7,XA=-1,XB=1.7,XS=3.9,ZT=-1.7,ZB=1.9,c=cur(),va=s.mesh?s.VS-c.i1:s.A,vb=s.mesh?va-c.i3:s.B,h=v=>v/2;
-  const r1=zig([X0+.6,ZT],[XA-.5,ZT]),r3=zig([XA+.5,ZT],[XB-.5,ZT]),r2=zig([XA,-.8],[XA,1]),r4=zig([XB,-.8],[XB,1]);
-  if(s.mark)for(const x of[XA,XB])B.o+=`<circle cx="${x}" cy="${ZT}" r=".5" fill="#ffcf24"/>`;
-  B.wire([[X0,-.13],[X0,ZT],r1[0]],h(s.VS));B.part(r1,h(s.VS),h(va));B.wire([r1[12],[XA,ZT],r3[0]],h(va));B.part(r3,h(va),h(vb));B.wire([r3[12],[XB,ZT],[XS,ZT],[XS,-.4]],h(vb));
-  B.wire([[XA,ZT],r2[0]],h(va));B.part(r2,h(va),0);B.wire([r2[12],[XA,ZB]],0);B.wire([[XB,ZT],r4[0]],h(vb));B.part(r4,h(vb),0);B.wire([r4[12],[XB,ZB]],0);
-  B.wire([[X0,.2],[X0,ZB],[XS,ZB],[XS,.6]],0);
-  B.dots([[X0,0],[X0,ZT],...r1,[XA,ZT]],off[0]);B.dots([[XA,ZT],...r2,[XA,ZB]],off[1]);B.dots([[XA,ZT],...r3,[XB,ZT]],off[2]);B.dots([[XB,ZT],...r4,[XB,ZB]],off[3]);B.dots([[XS,.6],[XS,ZT],[XB,ZT]],off[4]);
-  B.dots([[XA,ZB],[X0,ZB],[X0,.2]],off[0]);B.dots([[XB,ZB],[XS,ZB],[XS,.6]],off[4]);if(Math.abs(c.i1-c.i2)>.01)B.dots([[XB,ZB],[XA,ZB]],off[0]-off[1]);
-  B.battery(X0,0);B.source(XS,.1);B.node(XA,ZT,h(va),.16);B.node(XB,ZT,h(vb),.16);
-  B.ground((XA+XB)/2,ZB);
-  const e=errs(),sm=B.st.clientWidth<480,mA=x=>sm?'':` <b>${f2(Math.abs(x))} mA</b>`,ar=(x,p,m)=>Math.abs(x)<.005?'':x>0?p:m;
-  B.tag('s',f1(s.VS)+' V',X0,ZT-.2,'v',.5,1);B.tag('a','A '+f2(va)+' V',XA,ZT-.3,'v'+(!s.mesh&&!ok(e[0])?' bad':''),.5,1);B.tag('b','B '+f2(vb)+' V',XB,ZT-.3,'v'+(!s.mesh&&!ok(e[1])?' bad':''),.5,1);
-  B.tag('1','R1'+mA(c.i1)+ar(c.i1,'→','←'),(X0+XA)/2+.05,ZT+.45,'',.5,0);B.tag('3','R3'+mA(c.i3)+ar(c.i3,'→','←'),(XA+XB)/2,ZT+.45,'',.5,0);
-  B.tag('2','R2'+mA(c.i2)+ar(c.i2,'↓','↑'),XA-.35,sm?.3:.75,'',1);B.tag('4','R4'+mA(c.i4)+ar(c.i4,'↓','↑'),XB-.35,sm?.3:.75,'',1);
-  B.tag('i',f1(s.IS)+' mA ↑',XS,.75,'i',.75,0);B.tag('g','0 V',(XA+XB)/2-.6,ZB+.15,'v',1,0);
-  if(s.mesh)[[-2.3,-.15,'1'],[.35,-.15,'2']].forEach(([x,y,n])=>{const a=Array.from({length:25},(_,k)=>{const t=-2.4+k/24*4.6;return[x+.44*Math.cos(t),y+.44*Math.sin(t)]}),z=a[24];B.path(a,'#1252d6',.07);B.path([[z[0]+.02,z[1]-.24],z,[z[0]+.24,z[1]+.04]],'#1252d6',.07);B.tag('m'+n,'I<sub>'+n+'</sub>',x,y,'i')});
+  const X0=-3.8,XA=-1.35,XB=1.55,XS=3.9,ZT=-1.75,ZB=1.95,c=solve(),n=isNode(),sm=B.st.clientWidth<480,h=x=>Math.abs(x)/2.5;
+  const r1=zig([-3.3,ZT],[-2.05,ZT]),r3=zig([-.6,ZT],[.8,ZT]),r2=zig([XA,-.7],[XA,1]),r4=zig([XB,-.7],[XB,1]);
+  const use={A:'123',B:'34S',1:'12',2:'234',3:'4S'}[s.sel],win={1:[X0,XA],2:[XA,XB],3:[XB,XS]}[s.sel];
+  if(win)B.o+=`<rect x="${win[0]}" y="${ZT}" width="${win[1]-win[0]}" height="${ZB-ZT}" fill="#ffcf24" opacity=".3"/>`;
+  B.wire([[X0,.2],[X0,ZB],[XS,ZB],[XS,.6]],0);B.ground((XA+XB)/2,ZB);
+  const parts={
+    1:()=>{B.wire([[X0,-.13],[X0,ZT],r1[0]],h(s.VS));B.part(r1,h(s.VS),h(c.A));B.wire([r1[12],[XA,ZT]],h(c.A));B.dots([[X0,0],[X0,ZT],...r1,[XA,ZT]],off[0]);B.battery(X0,0)},
+    2:()=>{B.wire([[XA,ZT],r2[0]],h(c.A));B.part(r2,h(c.A),0);B.wire([r2[12],[XA,ZB]],0);B.dots([[XA,ZT],...r2,[XA,ZB]],off[1])},
+    3:()=>{B.wire([[XA,ZT],r3[0]],h(c.A));B.part(r3,h(c.A),h(c.B));B.wire([r3[12],[XB,ZT]],h(c.B));B.dots([[XA,ZT],...r3,[XB,ZT]],off[2])},
+    4:()=>{B.wire([[XB,ZT],r4[0]],h(c.B));B.part(r4,h(c.B),0);B.wire([r4[12],[XB,ZB]],0);B.dots([[XB,ZT],...r4,[XB,ZB]],off[3])},
+    S:()=>{B.wire([[XB,ZT],[XS,ZT],[XS,-.4]],h(c.B));B.dots([[XS,-.4],[XS,ZT],[XB,ZT]],off[4]);B.source(XS,.1)}};
+  for(const k of'1234S')if(!use.includes(k)){B.o+='<g opacity=".28">';parts[k]();B.o+='</g>'}
+  for(const k of use)parts[k]();
+  /* arrows on the branches of the chosen node, pointing the way the current really flows */
+  const arrow=(x,y,a,on)=>{if(on)B.o+=`<path d="M.27 0L-.2 .25L-.2 -.25Z" transform="translate(${x} ${y}) rotate(${a})" fill="#1252d6" stroke="#fff" stroke-width=".07"/>`},f=x=>Math.abs(x)>.004;
+  if(s.sel==='A'){arrow(-1.75,ZT,c.i1>0?0:180,f(c.i1));arrow(XA,-1.15,c.i2>0?90:270,f(c.i2));arrow(-.9,ZT,c.i3>0?0:180,f(c.i3))}
+  if(s.sel==='B'){arrow(1.1,ZT,c.i3>0?0:180,f(c.i3));arrow(XB,-1.15,c.i4>0?90:270,f(c.i4));arrow(2.3,ZT,180,f(s.IS))}
+  for(const[k,x]of[['A',XA],['B',XB]]){if(s.sel===k)B.o+=`<circle cx="${x}" cy="${ZT}" r=".36" fill="#ffcf24" stroke="#23262b" stroke-width=".07"/>`;B.node(x,ZT,h(c[k]),.17)}
+  B.tag('s',f1(s.VS)+' V',X0,ZT-.3,'v',.4,1);B.tag('a','A '+f2(c.A)+' V',XA,ZT-.45,'v',.5,1);B.tag('b','B '+f2(c.B)+' V',XB,ZT-.45,'v',.5,1);B.tag('g','0 V',(XA+XB)/2-.6,ZB+.15,'v',1,0);
+  /* node: branch currents. mesh: the voltage across each part of the loop */
+  const val=(k,I,V,a,b)=>!use.includes(k)?'':n?` <b>${f2(Math.abs(I))}${sm?'':' mA'}</b>${f(I)?I>0?a:b:''}`:` <em>${f2(Math.abs(V))}${sm?'':' V'}</em>`;
+  B.tag('1','R1'+val('1',c.i1,c.i1,'→','←'),-2.65,ZT+.45,'',.5,0);B.tag('3','R3'+val('3',c.i3,c.i3*s.R3,'→','←'),.1,ZT+.45,'',.5,0);
+  B.tag('2','R2'+val('2',c.i2,c.A,'↓','↑'),XA-.35,1.15,'',1);B.tag('4','R4'+val('4',c.i4,c.B,'↓','↑'),XB-.35,1.15,'',1);
+  B.tag('i','I<sub>S</sub> '+f1(s.IS)+(sm?'':' mA')+' ↑',XS,.8,'i',.75,0);
+  if(!n)[[-2.6,'1',c.i1],[.1,'2',c.i3],[2.62,'3',-s.IS]].forEach(([x,k,I])=>{const on=s.sel===k,R=.55,y=.12,p=Array.from({length:25},(_,q)=>{const t=-2.4+q/24*4.6;return[x+R*Math.cos(t),y+R*Math.sin(t)]}),z=p[24];
+    B.o+=`<g opacity="${on?1:.3}">`;B.path(p,'#1252d6',.09);B.path([[z[0]+.02,z[1]-.28],z,[z[0]+.28,z[1]+.04]],'#1252d6',.09);B.o+='</g>';B.tag('m'+k,`I<sub>${k}</sub>`,x,y,on?'i':'dim')});
+  /* click targets */
+  for(const[k,x]of[['1',(X0+XA)/2],['2',(XA+XB)/2],['3',(XB+XS)/2]])B.o+=`<rect data-hit="${k}" x="${x-1}" y="-1" width="2" height="2.6" fill="transparent"/>`;
+  for(const[k,x]of[['A',XA],['B',XB]])B.o+=`<circle data-hit="${k}" cx="${x}" cy="${ZT}" r=".6" fill="transparent"/>`;
   B.show();
 }
 
