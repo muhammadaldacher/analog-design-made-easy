@@ -28,12 +28,18 @@ For EE undergraduates and new grads. Each lesson covers one basic concept with o
 11. **RL step response**: The same climb, now for current ([ready](../lessons/basic-ee/rl-step-response/))
 12. **RLC step response**: Overshoot, ringing and damping ([ready](../lessons/basic-ee/rlc-step-response/))
 
-**AC and frequency response**
+**AC circuits**
 
 13. **DC vs. AC**: One way, or back and forth ([ready](../lessons/basic-ee/dc-and-ac/))
 14. **AC + DC**: A sine wave riding on a steady level ([ready](../lessons/basic-ee/ac-plus-dc/))
 15. **Impedance**: Ohm's law for sine waves ([ready](../lessons/basic-ee/impedance/))
-16. **Frequency response and filters**: Low-pass, high-pass and band-pass ([ready](../lessons/basic-ee/frequency-response/))
+
+**Frequency response**
+
+16. **Bode plots**: Gain and phase at every frequency ([ready](../lessons/basic-ee/bode-plots/))
+17. **Low-pass filter**: Slow waves pass, fast ones fade ([ready](../lessons/basic-ee/low-pass-filter/))
+18. **High-pass filter**: Fast waves pass, DC is blocked ([ready](../lessons/basic-ee/high-pass-filter/))
+19. **Band-pass filter**: Only a band in the middle passes ([ready](../lessons/basic-ee/band-pass-filter/))
 
 ## Analog Circuits Basics
 

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>High-pass filter | Analog Design Made Easy</title>
+<meta name="description" content="Interactive lesson: a capacitor and a resistor, or a resistor and an inductor, pass high frequencies and block low ones, DC included.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="../../../assets/course.css">
+<style>
+/* Course-wide code: red = voltage (height), blue = current (flow) */
+:root{color-scheme:light dark;--field:light-dark(#ffcf24,#14323b);--bg:light-dark(#fff,#0c1d23);--ink:light-dark(#23262b,#eef3f2);--soft:light-dark(#565b63,#a9bcc0);--line:light-dark(#d5d7da,#2c4a53);--v:light-dark(#c8102e,#ff7f8a);--i:light-dark(#1252d6,#84b2ff);--btn:light-dark(#23262b,#ffcf24);--btnink:light-dark(#fff,#23262b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:clamp(34px,5cqi,50px);line-height:1.05;font-weight:700}h2{font-size:25px;line-height:1.15;font-weight:700}
+.band{padding:clamp(20px,3cqi,44px) max(4cqi,16px)}.in{max-width:1240px;margin:auto}
+.m{font-family:"STIX Two Text",Georgia,serif;font-style:italic}.m sub,.m b{font-style:normal;font-weight:400}sub,sup{font-size:.68em;line-height:0}
+.v{color:var(--v)}.i{color:var(--i)}
+button{font:600 16px/1.2 Barlow,'Segoe UI',sans-serif;min-height:44px;padding:10px 18px;border-radius:6px;border:2px solid var(--btn);background:var(--btn);color:var(--btnink);cursor:pointer}
+button.q{background:transparent;color:var(--ink);border-color:currentColor}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--i);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="c-bar"><a href="../../../">All topics</a></div>
+<div id="c-shell">
+<nav id="c-side" aria-label="Lessons"></nav>
+<script src="../../../assets/course.js"></script>
+<div class="page" id="page">
+
+<style>
+.top{background:var(--field);padding-bottom:0}
+.head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px 40px;align-items:end}
+.head p{font-size:19px;max-width:56ch;margin-top:8px}
+.eq{font-size:clamp(23px,2.7cqi,31px);line-height:1.35}
+@container (max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band top"><div class="in">
+  <div class="head">
+    <div><h1>High-pass filter</h1><p>Swap the two parts of a low-pass and it turns around. Now slow waves are blocked and fast ones get through. DC is blocked completely.</p></div>
+    <div class="eq m">C and R: f<sub>c</sub> = <b>1</b> / (<b>2</b>π R C)<br>R and L: f<sub>c</sub> = R / (<b>2</b>π L)</div>
+  </div>
+</div></header>
+
+<style>
+.lab{background:var(--field);padding-top:10px}
+.bench{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.stage{position:relative;height:clamp(330px,46cqi,540px);overflow:hidden;border-radius:8px}
+.paper{display:block;width:100%;height:100%}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:15px;line-height:1.25;padding:2px 7px;border-radius:4px;background:#fff;color:#23262b;pointer-events:none;box-shadow:0 1px 3px #0004}
+.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tag.v{color:#c8102e}.tag.i{color:#1252d6}
+#cap{min-height:52px;font-size:19px;line-height:1.35;font-weight:500;margin:0 0 6px;max-width:70ch}
+.scope{background:var(--bg);border-radius:8px;padding:14px 14px 8px;display:flex;flex-direction:column}
+.plot{width:100%;flex:1;min-height:340px;display:block}
+.plot text{font:500 14px Barlow,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:14px 28px;align-items:center;margin-top:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.ctl label{display:block;font-weight:600}.ctl output{float:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);display:block;cursor:pointer}
+.tau{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+@container (max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.acts{grid-column:1/-1}.plot{min-height:300px}}
+.ctl output{white-space:nowrap}.acts [aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.live{font-size:clamp(17px,1.5cqi,20px);font-weight:600;margin-bottom:6px;font-variant-numeric:tabular-nums}.live small{font-size:16px;font-weight:500;color:var(--soft)}
+.duo{border-collapse:collapse;width:100%;margin-top:14px}.duo th,.duo td{text-align:left;padding:9px 12px 9px 0;border-top:1px solid var(--line);vertical-align:top}.duo thead th{border:0}.duo tbody th{font-weight:500}
+@container (max-width:900px){.plot{min-height:300px}}
+</style>
+<style>
+:root{--p:light-dark(#7a3fb0,#c9a2ee);--hl:light-dark(#ffcf2466,#ffcf2424);--hb:light-dark(#ffcf24c0,#ffcf2470)}
+.fb{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}.lft{display:grid;gap:14px;grid-template-rows:auto minmax(0,1fr)}.stage{height:clamp(250px,31cqi,350px)}
+#waves{min-height:150px}#bode{min-height:440px;touch-action:pan-y;cursor:ew-resize}
+.ctl{grid-template-columns:repeat(4,minmax(0,1fr))!important}.ctl .acts{grid-column:1/-1}.acts #play{margin-left:auto}
+@container (max-width:900px){.fb{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px 18px!important}#bode{min-height:400px}#waves{min-height:170px}.acts #play{margin-left:0}}
+</style>
+<main>
+<section class="band lab" aria-label="Circuit bench"><div class="in">
+  <p id="cap" aria-live="polite"></p>
+  <div class="bench fb">
+    <div class="lft"><div class="stage" id="stage" role="img" aria-label="Schematic: a sine source, one part in series, and one part from the output to 0 V. A red arrow shows the output voltage, which grows with frequency."></div>
+      <div class="scope"><div class="live" id="nW"></div><svg class="plot" id="waves" role="img" aria-label="Input and output waves over two cycles"></svg></div></div>
+    <div class="scope"><div class="live" id="nB"></div><svg class="plot" id="bode" role="img" aria-label="Bode plot: gain in decibels and phase in degrees against frequency. Drag to set the frequency."></svg></div>
+  </div>
+  <div class="ctl">
+    <div class="acts"><button class="q" data-m="RC">C and R</button><button class="q" data-m="RL">R and L</button><button id="go" class="q">Go to f<sub>c</sub></button><button id="play" class="q">Pause</button></div>
+    <label for="F">Frequency <output id="oF"></output><input id="F" type="range" min="3" max="7" step="0.01" value="4"></label>
+    <label for="R">Resistor R <output id="oR"></output><input id="R" type="range" min="200" max="4000" step="100" value="1000"></label>
+    <label for="C">Capacitor C <output id="oC"></output><input id="C" type="range" min="0.5" max="2" step="0.1" value="1"></label>
+    <label for="L">Inductor L <output id="oL"></output><input id="L" type="range" min="0.5" max="2" step="0.1" value="1"></label>
+  </div>
+</div></section>
+
+<style>
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 44px}
+.three section{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.opts{display:grid;gap:8px;width:100%}.opts button{text-align:left;font-weight:500}
+.opts button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.say{min-height:3em;font-weight:500}
+@container (max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
+</style>
+<div class="band"><div class="in three">
+  <section><h2>Predict</h2><p>You double C and leave R alone. What happens to the cutoff frequency?</p>
+    <div class="opts" id="opts"><button class="q" aria-pressed="false">It doubles</button><button class="q" aria-pressed="false">It stays the same</button><button class="q" aria-pressed="false">It halves</button></div>
+    <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
+  <section><h2>Watch</h2><p>A short captioned run: sweep from 1 kHz to 10 MHz, then build it with an inductor.</p>
+    <button id="watch">Watch the demonstration</button></section>
+  <section><h2>Challenge</h2><p>A 1 MHz signal arrives with 20 kHz hum. With C = 1 nF, choose R so the filter keeps at least 0.95 of the signal and at most 0.1 of the hum.</p>
+    <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
+</div></div>
+
+<style>
+.why{background:var(--field)}
+details{background:var(--bg);border-radius:8px;padding:6px 22px}summary{font-size:25px;font-weight:700;min-height:52px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:3px}details[open] summary::after{content:"Close"}
+.wg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 44px;padding:4px 0 18px}.wg .m{font-size:21px;line-height:1.7}
+.bars{display:grid;gap:12px;margin-top:18px}.bars div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center;font-size:20px;font-weight:600}
+.bars i{display:block;font-style:normal;background:var(--v);color:var(--bg);padding:7px 12px;border-radius:4px;text-align:right}
+.last{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 56px}.last ul{margin:14px 0 0;padding-left:20px}.last li{margin-bottom:8px}
+@container (max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="band why"><div class="in"><details id="why"><summary>Why are low frequencies blocked?</summary><div class="wg">
+  <div><p>A slow wave gives the capacitor time to charge fully, so the capacitor holds nearly all of the input and little is left for R. At DC the capacitor charges once, and then no current flows at all.</p><p style="margin-top:12px">A fast wave reverses before the capacitor charges much. Its voltage barely moves, so whatever the input does, the output does too.</p><p style="margin-top:12px">The output is early because the current is. The capacitor's current peaks before the input voltage does, and the output is that current times R.</p></div>
+  <div class="m">Divider: H = R / (R + Z<sub>C</sub>)<br>H = j <b>2</b>π f R C / (<b>1</b> + j <b>2</b>π f R C)<br>Gain: (f / f<sub>c</sub>) / √(<b>1</b> + (f / f<sub>c</sub>)<sup><b>2</b></sup>)<br>Phase: <b>90</b>° − arctan(f / f<sub>c</sub>)<br>Low-pass and high-pass outputs always add up to the input</div>
+</div></details></div></div>
+
+<div class="band"><div class="in last">
+  <section><h2>Remember the high-pass</h2><table class="duo"><thead><tr><th>Frequency</th><th>Gain</th><th>Phase</th></tr></thead><tbody><tr><th>DC</th><td>0</td><td>Blocked</td></tr><tr><th>f<sub>c</sub> / 10</th><td>0.10, −20 dB</td><td>84°</td></tr><tr><th>f<sub>c</sub></th><td>0.71, −3 dB</td><td>45°</td></tr><tr><th>10 f<sub>c</sub></th><td>1.00, 0 dB</td><td>6°</td></tr></tbody></table><p style="margin-top:12px">Below the cutoff the gain climbs 20 dB per decade. The cutoff formula is the same as for the low-pass.</p></section>
+  <section><h2>Where you'll meet it again</h2><ul><li>Band-pass filter, next: block both ends and keep the middle.</li><li>AC coupling: a series capacitor removes the DC level and keeps the signal.</li><li>SerDes: a CTLE holds low frequencies back so that high ones stand out.</li><li>Audio: a small series capacitor keeps low notes out of a tweeter.</li></ul>
+  <p style="margin-top:14px;font-weight:600"><a data-next href="../band-pass-filter/" style="color:inherit">Next lesson: Band-pass filter</a></p>
+  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal 1 V peak sine source and ideal parts, long after switch-on. The red arrow is the output voltage at each moment. Motion is slowed far more at high frequency than at low, so every wave can be followed, and the swing of the dots is exaggerated.</p></section>
+</div></div>
+</main>
+</div>
+</div>
+
+<script>
+{
+const s={m:'RC',lf:6,R:1,C:1,L:1,ph:Math.PI/2,run:true,chal:false,ghost:null};
+const MODES={RC:{ser:['C'],sh:'R'},RL:{ser:['R'],sh:'L'}},LOCK=['C'],PM=[0,90],PT=[0,45,90],SIDE=-1,PASS=c=>[c,1e6],BLOCKS=[[20,6,-20,'hum',1],[1000,-.4455,-60,'signal',-1]];
+/* ---------- captions and scripted runs: each step says a line and glides values to new ones ---------- */
+const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches, PI=Math.PI;
+let dirty=true, script=null, caption='';
+function say(x){if(x!==caption){caption=x;$('cap').textContent=x}}
+function play(steps,opt={}){script={steps,n:0,p:0,...opt};s.run=!still;enter();sync()}
+function enter(){const k=script.steps[script.n];if(k.set)k.set();script.from={...s};say(k.say);sync()}
+function stop(){script=null;say(live());sync()}
+function stepScript(dt){
+  const k=script.steps[script.n];script.p=Math.min(1,script.p+dt/k.d);
+  const g=still?1:Math.min(1,script.p*k.d/Math.min(2.5,k.d)),e=g*g*(3-2*g);
+  if(k.to){for(const x in k.to)s[x]=script.from[x]+(k.to[x]-script.from[x])*e;sync()}
+  if(script.p===1){script.p=0;if(++script.n<script.steps.length)enter();else{const f=script.end;script=null;if(f)f();sync()}}
+}
+const toBench=always=>{if($('page').clientWidth<900||always&&$('cap').getBoundingClientRect().top<60)$('cap').scrollIntoView({behavior:still?'auto':'smooth'})};
+function endChal(){if(s.chal){s.chal=false;$('csay').textContent='';$('chal').textContent='Start the challenge'}}
+/* demo(): steps; predict(n): steps and verdict; challenge(): sets the start values and returns the caption; judge(): text */
+function wireUp({demo,done,predict,challenge,judge}){
+  wireUp.judge=judge;
+  $('play').onclick=()=>{if(script)stop();else{s.run=!s.run;if(s.run&&s.restart)s.restart()}sync()};
+  $('watch').onclick=()=>{if(script&&script.demo){stop();return}endChal();play(demo(),{demo:true,end:()=>say(done)});toBench(true)};
+  $('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=[...$('opts').children].indexOf(b);
+    [...$('opts').children].forEach(x=>x.setAttribute('aria-pressed',x===b));endChal();$('psay').textContent='Testing your answer on the bench.';toBench(true);
+    const {steps,end,verdict}=predict(n);play(steps,{end:()=>{say(end);$('psay').textContent=verdict}})};
+  $('chal').onclick=()=>{script=null;if(s.chal){endChal();say(live());sync();return}
+    s.chal=true;$('chal').textContent='End the challenge';say(challenge());$('csay').textContent=judge();sync();toBench(false)};
+}
+const common=()=>{$('play').textContent=script?'Stop':s.run?'Pause':'Play';$('watch').textContent=script&&script.demo?'Stop the demonstration':'Watch the demonstration';dirty=true};
+
+/* ---------- flat schematic on grid paper, 9.6 by 6.3 units; dark wire is 0 V, red wire is high ---------- */
+const tint=v=>{const k=Math.max(0,Math.min(1,v)),c=(a,b)=>Math.round(a+(b-a)*k);return `rgb(${c(35,211)},${c(38,18)},${c(43,47)})`};
+function board(st){
+  const id='g'+st.id;let W=1,H=1;
+  st.insertAdjacentHTML('beforeend',`<svg class="paper" viewBox="-4.95 -3.3 9.9 6.75" aria-hidden="true"><defs><pattern id="${id}" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M.2 0V1M.4 0V1M.6 0V1M.8 0V1M0 .2H1M0 .4H1M0 .6H1M0 .8H1" stroke="#dfe9ee" stroke-width=".008"/><path d="M0 0V1M0 0H1" stroke="#bdd2dc" stroke-width=".024"/></pattern></defs><rect x="-4.7" y="-3" width="9.6" height="6.3" fill="#0002"/><rect x="-4.8" y="-3.14" width="9.6" height="6.28" fill="#fdfdfb"/><rect x="-4.8" y="-3.14" width="9.6" height="6.28" fill="url(#${id})"/><g stroke-linecap="round" stroke-linejoin="round"></g></svg>`);
+  const g=st.querySelector('g'),tags={},b={o:'',st};
+  const size=()=>{W=st.clientWidth;H=st.clientHeight;dirty=true};b.ro=new ResizeObserver(size);b.ro.observe(st);size();
+  const pts=P=>P.map(p=>p[0].toFixed(3)+' '+p[1].toFixed(3)).join('L');
+  b.path=(P,c,w=.11,x='')=>b.o+=`<path d="M${pts(P)}" stroke="${c}" stroke-width="${w}" fill="none" ${x}/>`;
+  b.wire=(P,v)=>b.path(P,tint(v));
+  b.part=(P,va,vb)=>{if(va===vb)return b.path(P,tint(va),.125);const n=P.length-1;for(let k=0;k<n;k++)b.path([P[k],P[k+1]],tint(va+(vb-va)*(k+.5)/n),.125)};
+  b.node=(x,y,v,r=.13)=>b.o+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${tint(v)}"/>`;
+  b.ground=(x,y)=>{for(const[w,d]of[[.42,.28],[.27,.42],[.12,.56]])b.path([[x-w,y+d],[x+w,y+d]],'#23262b',.09);b.path([[x,y],[x,y+.28]],'#23262b')};
+  b.battery=(x,y)=>{b.path([[x-.48,y-.13],[x+.48,y-.13]],'#23262b',.08);b.o+=`<rect x="${x-.25}" y="${y+.06}" width=".5" height=".15" fill="#23262b"/>`;b.path([[x-.74,y-.4],[x-.5,y-.4]],'#c8102e',.06);b.path([[x-.62,y-.52],[x-.62,y-.28]],'#c8102e',.06)};
+  b.disc=(x,y)=>b.o+=`<circle cx="${x}" cy="${y}" r=".52" fill="#ffcf24" stroke="#343941" stroke-width=".09"/>`;
+  b.sine=(x,y)=>{b.disc(x,y);b.path(Array.from({length:21},(_,k)=>[x-.3+k*.03,y-.2*Math.sin(k/20*2*PI)]),'#23262b',.07)};
+  b.source=(x,y)=>{b.disc(x,y);b.path([[x,y+.3],[x,y-.3]],'#1252d6',.09);b.path([[x-.16,y-.12],[x,y-.32],[x+.16,y-.12]],'#1252d6',.09)};
+  b.plates=(x,y,v)=>{b.path([[x-.6,y-.16],[x+.6,y-.16]],tint(v),.11);b.path([[x-.6,y+.16],[x+.6,y+.16]],'#23262b',.11)};
+  b.glow=(x,y,a,rx=1.1,ry=1.1,c='#ff7a00')=>{for(const k of[1,.72,.46])b.o+=`<ellipse cx="${x}" cy="${y}" rx="${rx*k}" ry="${ry*k}" fill="${c}" opacity="${(.22*Math.min(1,a)).toFixed(3)}"/>`};
+  /* value arrow: at(f) gives the path, f from -.5 to .5 at full size; the length follows |m| and the direction its sign */
+  b.arrow=(at,m,c)=>{const P=Array.from({length:25},(_,k)=>at((k/24-.5)*m)),e=P[24],to=p=>Math.hypot(p[0]-e[0],p[1]-e[1]);let len=0;for(let k=1;k<25;k++)len+=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]);
+    if(len<.08)return;const w=.09+.05*Math.min(1,Math.abs(m)),hl=Math.min(len*.7,w*3.2);let n=24;while(n>0&&to(P[n])<hl)n--;
+    const l=to(P[n])||1,x=(e[0]-P[n][0])/l,y=(e[1]-P[n][1])/l,X=e[0]-x*hl,Y=e[1]-y*hl,h=hl*.56;
+    b.path([...P.slice(0,n+1),[X+x*.02,Y+y*.02]],c,Math.min(w,hl*.6),'stroke-linecap="butt"');b.o+=`<path d="M${e[0]} ${e[1]}L${X-y*h} ${Y+x*h}L${X+y*h} ${Y-x*h}Z" fill="${c}"/>`};
+  /* charge along a path: evenly spaced dots, moved by off */
+  b.dots=(P,off,minus)=>{const gap=.5,L=[0];for(let k=1;k<P.length;k++)L.push(L[k-1]+Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]));let k=1;
+    for(let x=((off%gap)+gap)%gap;x<=L[L.length-1];x+=gap){while(k<P.length-1&&L[k]<x)k++;const f=(x-L[k-1])/(L[k]-L[k-1]||1),X=P[k-1][0]+(P[k][0]-P[k-1][0])*f,Y=P[k-1][1]+(P[k][1]-P[k-1][1])*f;
+      b.o+=minus?`<circle cx="${X}" cy="${Y}" r=".15" fill="#fff" stroke="#1252d6" stroke-width=".05"/><path d="M${X-.075} ${Y}h.15" stroke="#1252d6" stroke-width=".05"/>`:`<circle cx="${X}" cy="${Y}" r=".115" fill="#1252d6"/>`}};
+  b.tag=(key,html,x,y,c='',ax=.5,ay=.5)=>{let t=tags[key];if(!t){t=tags[key]={e:document.createElement('span')};st.append(t.e)}if(t.h!==html)t.e.innerHTML=t.h=html;t.e.className='tag '+c;Object.assign(t,{x,y,ax,ay,on:true})};
+  b.show=()=>{g.innerHTML=b.o;b.o='';const u=Math.min(W/9.9,H/6.75);
+    for(const t of Object.values(tags)){t.e.style.display=t.on?'':'none';if(!t.on)continue;t.on=false;const w=t.e.offsetWidth,h=t.e.offsetHeight,x=W/2+t.x*u-w*t.ax,y=H/2+(t.y-.075)*u-h*t.ay;t.e.style.transform=`translate(${Math.max(2,Math.min(W-w-2,x))}px,${Math.max(2,Math.min(H-h-2,y))}px)`}};
+  return b;
+}
+/* resistor and coil shapes between two points, along x or y */
+const zig=(p,q,amp=.24)=>{const n=12,o=[p],up=p[0]===q[0];for(let k=1;k<n;k++){const f=k/n,t=k%2?(k%4===1?-amp:amp):0;o.push([p[0]+(q[0]-p[0])*f+(up?t:0),p[1]+(q[1]-p[1])*f+(up?0:t)])}o.push(q);return o};
+const coil=(p,q,loops=4)=>{const o=[p],up=p[0]===q[0],l=(up?q[1]-p[1]:q[0]-p[0])/loops;for(let k=1;k<=loops*10;k++){const f=k/10,n=Math.min(loops-1,Math.floor(f-1e-9)),a=PI*(f-n),d=n*l+l/2-Math.cos(a)*l/2,h=Math.sin(a)*Math.abs(l)*.62;o.push(up?[p[0]+h,p[1]+d]:[p[0]+d,p[1]-h])}return o};
+
+/* ---------- charts: draw into a pixel box; X and Y turn values into pixels ---------- */
+function chart(o,{x0,x1,y0,y1,xm,ym,xt,yt,xl='',title,c='var(--v)',note=''}){
+  const X=v=>x0+(v-xm[0])/(xm[1]-xm[0])*(x1-x0),Y=v=>y1-(v-ym[0])/(ym[1]-ym[0])*(y1-y0),n=v=>String(v).replace('-','−');
+  for(const v of yt)o.push(`<path d="M${x0} ${Y(v)}H${x1}" stroke="var(--line)"/><text x="${x0-7}" y="${Y(v)+5}" text-anchor="end">${n(v)}</text>`);
+  xt.forEach((v,k)=>o.push(`<text x="${X(v)}" y="${y1+19}" text-anchor="${k===xt.length-1?'end':'middle'}">${n(v)}${k===xt.length-1?xl:''}</text>`));
+  o.push(`<text x="${x0}" y="${y0-11}" style="fill:${c};font-weight:700">${title}</text>`+(note?`<text x="${x1}" y="${y0-11}" text-anchor="end">${note}</text>`:''));
+  const line=(f,a,b,st,n=120)=>{let d='';for(let k=0;k<=n;k++){const t=a+(b-a)*k/n;d+=(k?'L':'M')+X(t).toFixed(1)+' '+Y(f(t)).toFixed(1)}o.push(`<path d="${d}" fill="none" ${st}/>`)};
+  const dot=(x,y,c,r=7)=>o.push(`<circle cx="${X(x)}" cy="${Y(y)}" r="${r}" fill="${c}"/>`);
+  return{X,Y,line,dot};
+}
+const V4='stroke="var(--v)" stroke-width="4"',V2='stroke="var(--v)" stroke-width="2" opacity=".35"',I4='stroke="var(--i)" stroke-width="4"',I2='stroke="var(--i)" stroke-width="2" opacity=".35"',DASH='stroke-dasharray="6 5"';
+const f1=x=>x.toFixed(1),f2=x=>(Math.abs(x)<.005?0:x).toFixed(2).replace('-','−');
+
+s.run=!still;
+/* ---------- frequency tools: f in kHz, lf is log10 of f in Hz. A response is {g: output / input, a: phase in radians} ---------- */
+const kHz=lf=>10**(lf-3), lgf=k=>Math.log10(k*1000), D=180/PI;
+const p3=x=>x>=100?Math.round(x):+x.toPrecision(3), fF=k=>k>=999.5?p3(k/1000)+' MHz':k>=1?p3(k)+' kHz':p3(k*1000)+' Hz', fR=r=>r>=.9995?f1(r)+' kΩ':Math.round(r*1000)+' Ω';
+const fV=g=>g>=.0995?g.toFixed(2)+' V':g>=.00995?(g*1000).toFixed(0)+' mV':(g*1000).toFixed(1)+' mV';
+const db=g=>20*Math.log10(g), fD=g=>{const d=db(g).toFixed(1);return(+d?d.replace('-','−'):'0')+' dB'};
+const shift=a=>{const d=Math.round(a*D);return d?Math.abs(d)+'° '+(d>0?'early':'late'):'in step'};
+/* input and output against time */
+function waves(el,q,top=1){
+  const W=el.clientWidth,H=el.clientHeight,o=[];if(!W)return;
+  const c=chart(o,{x0:46,x1:W-14,y0:26,y1:H-24,xm:[0,2],ym:[-top,top],xt:[0,1,2],yt:[-top,0,top],xl:' cycles',title:'Output (V)',note:'dashed: input'}),u=(s.ph/(2*PI))%2;
+  c.line(t=>Math.sin(2*PI*t),0,2,'stroke="var(--soft)" stroke-width="2" '+DASH);c.line(t=>q.g*Math.sin(2*PI*t+q.a),0,2,V4);c.dot(u,q.g*Math.sin(2*PI*u+q.a),'var(--v)');el.innerHTML=o.join('');
+}
+/* Bode plot: gain in dB above, phase in degrees below, on one log frequency axis. under() and over() add each lesson's marks */
+let geo=null;
+function bode(el,{H,ghost,gm,gt,pm,pt,under,over}){
+  const W=el.clientWidth,Hh=el.clientHeight,o=[];if(!W)return;
+  const h=Hh-28-52-24,y1=28+h*.58,ax={x0:52,x1:W-16,xm:[3,7],xt:[]};geo=ax;
+  const box=[[28,y1],[y1+52,Hh-24]];for(const[a,b]of box)for(let k=3;k<7;k++)for(let n=1;n<10;n++){const x=52+(k+Math.log10(n)-3)/4*(W-68);o.push(`<path d="M${x.toFixed(1)} ${a}V${b}" stroke="var(--line)" opacity="${n===1?1:.45}"/>`)}
+  const g=chart(o,{...ax,y0:28,y1,ym:gm,yt:gt,title:'Gain (dB)'}),p=chart(o,{...ax,y0:y1+52,y1:Hh-24,ym:pm,yt:pt,title:'Phase (degrees)',c:'var(--p)'});
+  ['1 kHz','10','100','1 MHz','10'].forEach((x,k)=>{for(const[,b]of box)o.push(`<text x="${g.X(3+k)}" y="${b+18}" text-anchor="${k===4?'end':'middle'}">${x}</text>`)});
+  /* lines stop where they leave the chart */
+  const line=(c,f,lo,st)=>{let d='',pen=0;for(let k=0;k<=240;k++){const l=3+k/60,y=f(kHz(l));if(y<lo){pen=0;continue}d+=(pen?'L':'M')+c.X(l).toFixed(1)+' '+c.Y(y).toFixed(1);pen=1}o.push(`<path d="${d}" fill="none" ${st}/>`)};
+  const m={o,g,p,W,H:Hh,line,x:k=>g.X(lgf(k)),text:(x,y,t,a='middle',c='var(--ink)')=>o.push(`<text x="${x}" y="${y}" text-anchor="${a}" style="fill:${c};font-weight:600">${t}</text>`),
+    vline:(k,st='stroke-dasharray="4 4"')=>{for(const[a,b]of box)o.push(`<path d="M${g.X(lgf(k))} ${a}V${b}" stroke="var(--ink)" stroke-width="1.5" ${st}/>`)},
+    shade:(a,b)=>{const x=g.X(Math.max(3,lgf(a))),w=g.X(Math.min(7,lgf(b)))-x;for(const[t,u]of box)o.push(`<rect x="${x}" y="${t}" width="${w}" height="${u-t}" fill="var(--hl)"/>`)}};
+  under(m);
+  if(ghost){line(g,f=>db(ghost(f).g),gm[0],'stroke="var(--v)" stroke-width="2" opacity=".6" '+DASH);line(p,f=>ghost(f).a*D,pm[0]-1,'stroke="var(--p)" stroke-width="2" opacity=".6" '+DASH)}
+  line(g,f=>db(H(f).g),gm[0],V4);line(p,f=>H(f).a*D,pm[0]-1,'stroke="var(--p)" stroke-width="4"');
+  over(m);const q=H(kHz(s.lf));if(db(q.g)>=gm[0])g.dot(s.lf,db(q.g),'var(--v)',8);p.dot(s.lf,q.a*D,'var(--p)',8);el.innerHTML=o.join('');
+}
+/* drag along the Bode plot to set the frequency */
+function dragF(set){
+  const el=$('bode');let on=false;const go=e=>{const r=el.getBoundingClientRect();set(Math.max(3,Math.min(7,3+(e.clientX-r.left-geo.x0)/(geo.x1-geo.x0)*4)))};
+  el.addEventListener('pointerdown',e=>{on=true;el.setPointerCapture(e.pointerId);go(e)});el.addEventListener('pointermove',e=>{if(on)go(e)});for(const x of['pointerup','pointercancel'])el.addEventListener(x,()=>on=false);
+}
+function advance(dt){s.ph+=dt*PI*.8}
+/* ---------- model: a divider of ideal parts. R in kohm, C in nF, L in mH, f in kHz, a 1 V peak sine, currents in mA ---------- */
+const zp=(k,f,p)=>k==='R'?[p.R,0]:k==='C'?[0,-1000/(2*PI*f*p.C)]:[0,2*PI*f*p.L/1000];
+const now=()=>MODES[s.m];                 // {ser: parts in series, sh: part to 0 V}
+function solve(f,p=s){
+  const{ser,sh}=now(),z=[...ser,sh].map(k=>zp(k,f,p)),t=z.reduce((a,b)=>[a[0]+b[0],a[1]+b[1]]),m2=t[0]**2+t[1]**2,I=[t[0]/m2,-t[1]/m2];
+  const mul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],pol=c=>({g:Math.hypot(...c),a:Math.atan2(c[1],c[0])});
+  /* voltage left after each series part; the last one is the output */
+  let left=t;const n=ser.map((_,k)=>{left=[left[0]-z[k][0],left[1]-z[k][1]];return pol(mul(left,I))});
+  return{I:pol(I),n,out:n[n.length-1]};
+}
+const H=(f,p=s)=>solve(f,p).out;
+const corner=(p=s)=>s.m==='RL'?1000*p.R/(2*PI*p.L):1000/(2*PI*p.R*p.C);
+function vals(){
+  $('oF').textContent=fF(kHz(s.lf));$('oR').textContent=fR(s.R);$('oC').textContent=f1(s.C)+' nF';$('oL').textContent=f1(s.L)+' mH';
+  $('F').value=s.lf;$('R').value=Math.round(s.R*1000);$('C').value=s.C;$('L').value=s.L;
+  const u=[...now().ser,now().sh];for(const k of['R','C','L'])$(k).disabled=!u.includes(k)||!!(s.chal&&LOCK.includes(k));
+  document.querySelectorAll('[data-m]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===s.m);b.disabled=s.chal});
+  const q=H(kHz(s.lf));$('nW').innerHTML=`Out: ${fV(q.g)} <small>${fD(q.g)}, ${shift(q.a)}</small>`;common();
+}
+/* ---------- drawing: source on the left, series parts along the top, output part on the right ---------- */
+const B=board($('stage'));
+function draw(){
+  const X0=-3.5,XC=2.6,ZT=-1.85,ZB=2,{ser,sh}=now(),q=solve(kHz(s.lf)),at=x=>x.g*Math.sin(s.ph+x.a),v=[Math.sin(s.ph),...q.n.map(at)],Q=Math.abs,segs=[];
+  let cur=[[X0,0],[X0,ZT]];B.wire(cur,Q(v[0]));
+  const put=(k,p,e,a,b)=>{
+    if(k!=='C'){const w=k==='R'?zig(p,e):coil(p,e);B.part(w,Q(a),Q(b));cur.push(...w);return}
+    const up=p[0]===e[0],c=up?(p[1]+e[1])/2:(p[0]+e[0])/2,pt=(d,w)=>up?[p[0]+w,c+d]:[c+d,p[1]+w];
+    B.wire([p,pt(-.16,0)],Q(a));B.wire([pt(.16,0),e],Q(b));B.path([pt(-.16,-.6),pt(-.16,.6)],tint(Q(a)),.11);B.path([pt(.16,-.6),pt(.16,.6)],tint(Q(b)),.11);
+    cur.push(p,pt(-.24,0));segs.push(cur);cur=[pt(.24,0),e]};
+  const span=ser.length===2?[[-2.3,-.9],[-.1,1.3]]:[[-1.5,.4]];let x=X0;
+  ser.forEach((k,n)=>{const[a,b]=span[n];B.wire([[x,ZT],[a,ZT]],Q(v[n]));put(k,[a,ZT],[b,ZT],v[n],v[n+1]);x=b;B.tag('s'+n,`${k} ${{R:fR(s.R),C:f1(s.C)+' nF',L:f1(s.L)+' mH'}[k]}`,(a+b)/2,ZT+1.02)});
+  const o=v[v.length-1];B.wire([[x,ZT],[XC,ZT],[XC,-.9]],Q(o));cur.push([XC,ZT]);put(sh,[XC,-.9],[XC,1.1],o,0);
+  B.wire([[XC,1.1],[XC,ZB],[X0,ZB],[X0,0]],0);cur.push([XC,ZB],[X0,ZB],[X0,0]);segs.push(cur);
+  const off=-Math.min(1.5,.55*q.I.g)*Math.cos(s.ph+q.I.a);for(const w of segs)B.dots(w,off);
+  B.sine(X0,0);B.arrow(f=>[XC+.85+.3*(1-4*f*f),.1-2.4*f],o,'#c8102e');
+  B.tag('vo','V<sub>out</sub>',XC+1.68,.1,'v');B.tag('p',`${sh} ${{R:fR(s.R),C:f1(s.C)+' nF',L:f1(s.L)+' mH'}[sh]}`,XC-(sh==='C'?.8:.5),.1,'',1);
+  B.tag('in','in 1 V peak',X0,ZT-.15,'v',.4,1.2);B.tag('out','out '+fV(q.out.g)+' peak',XC,ZT-.15,'v',.6,1.2);B.tag('g','0 V',-2.4,ZB+.05,'v',.5,-.25);
+  B.tag('i',q.I.g>=.0995?q.I.g.toFixed(2)+' mA peak':p3(q.I.g*1000)+' µA peak',1,ZB+.05,'i',.5,-.25);B.show();
+  waves($('waves'),q.out);marks();
+}
+const setF=x=>{script=null;s.lf=x;if(!s.chal)say(live());sync()};
+dragF(setF);$('F').addEventListener('input',()=>setF(+$('F').value));
+$('go').onclick=()=>setF(lgf(center()));
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{script=null;s.m=b.dataset.m;s.ghost=null;say(live());sync()});
+for(const id of['R','C','L']){let was=null;
+  $(id).addEventListener('input',()=>{script=null;if(!was)was={R:s.R,C:s.C,L:s.L};s.ghost=was;s[id]=+$(id).value/(id==='R'?1000:1);if(s.chal)$('csay').textContent=wireUp.judge();else say(moved(id));sync()});
+  $(id).addEventListener('change',()=>was=null)}
+const center=corner;
+function sync(){vals();$('nB').innerHTML=`Cutoff ${fF(corner())} <small>passes above it</small>`}
+function live(){
+  const x=kHz(s.lf)/corner(),c=s.m==='RC';
+  return x<.12?(c?'Slow wave: the capacitor holds nearly all of the input, so little reaches R.':'Slow wave: the inductor acts like a wire to 0 V, so the output stays small.')
+    :x<.8?'Getting faster: more of the input reaches the output, and the output arrives early.'
+    :x<=1.25?`At the cutoff, ${fF(corner())}: the output is 0.71 of the input and 45° early.`
+    :x<9?'Past the cutoff: most of the input gets through.':(c?'Fast wave: the capacitor barely charges, so the output follows the input.':'Fast wave: the inductor lets little current through, so R drops almost nothing.');
+}
+const moved=()=>`The cutoff is now ${fF(corner())}. The dashed curves show the previous values.`;
+const FC=Math.log10(1e6/(2*PI)),base=()=>{s.m='RC';s.R=s.C=s.L=1;s.ghost=null;s.lf=4};
+wireUp({done:'Your turn: move the sliders, or drag along the Bode plot.',
+  demo:()=>[
+    {say:'A slow 1 kHz wave. The capacitor takes nearly all of it, so the output is only 6.3 mV, or −44 dB.',d:5.5,set:()=>{base();s.lf=3}},
+    {say:'Raise the frequency. The gain climbs 20 dB per decade, up to the cutoff at 159 kHz.',d:7.5,to:{lf:FC}},
+    {say:'Beyond the cutoff the gain levels off at 0 dB, and the output is in step with the input.',d:7,to:{lf:7}},
+    {say:'Make R four times smaller. The cutoff moves four times higher, to 637 kHz.',d:6.5,set:()=>{s.lf=FC;s.ghost={R:1,C:1,L:1}},to:{R:.25}},
+    {say:'A resistor and an inductor do the same job. At low frequency the inductor shorts the output to 0 V.',d:7,set:()=>{base();s.m='RL';s.lf=3.5},to:{lf:6.5}}],
+  predict:n=>({steps:[{say:'With 1 nF, the cutoff is at 159 kHz.',d:4,set:()=>{base();s.lf=FC}},{say:'Now glide C up to 2 nF and watch the curve move.',d:6,set:()=>s.ghost={R:1,C:1,L:1},to:{C:2}}],
+    end:'The cutoff is now 79.6 kHz, half of what it was.',
+    verdict:(n===2?'Right. ':'Not quite: it halves. ')+'A larger capacitor opposes the current less, so waves get through from a lower frequency.'}),
+  challenge(){base();return 'Move R until the gain curve clears both shaded blocks.'},
+  judge(){const a=H(1000).g,b=H(20).g,A=a>=.95,B=b<=.1;return A&&B?`Solved with ${fR(s.R)}: it keeps ${a.toFixed(2)} of the signal and ${b.toFixed(3)} of the hum. The cutoff, ${fF(corner())}, sits between them.`:`${fR(s.R)}: ${a.toFixed(3)} of the signal${A?', enough':', too little'}. ${b.toFixed(3)} of the hum${B?', low enough':', too much'}.`}});
+function marks(){
+  const c=corner(),e=c>400;
+  bode($('bode'),{H,ghost:s.ghost&&!s.chal?f=>H(f,s.ghost):null,gm:[-60,6],gt:[-60,-40,-20,0],pm:PM,pt:PT,
+    under(m){if(s.chal){for(const[f,t,u,l,ty]of BLOCKS){const x=m.x(f);m.o.push(`<rect x="${x-15}" y="${m.g.Y(t)}" width="30" height="${m.g.Y(u)-m.g.Y(t)}" fill="var(--hb)"/>`);m.text(x,ty<0?m.g.Y(-60)-8:m.g.Y(6)+17,l)}}else m.shade(...PASS(c))},
+    over({g,p,x,text,vline}){vline(c);g.dot(lgf(c),-3.01,'var(--ink)',5);p.dot(lgf(c),PM[0]<0?-45:45,'var(--ink)',5);if(s.chal)return;
+      text(x(c)+(e?-7:7),g.Y(-56),'f<tspan dy="3" font-size="11">c</tspan><tspan dy="-3"> '+fF(c)+'</tspan>',e?'end':'start');text(x(c)+SIDE*10,g.Y(-3)+(SIDE>0?2:2),'−3 dB',SIDE>0?'start':'end');text(x(c)+10,p.Y(PM[0]<0?-45:45)-4,PM[0]<0?'−45°':'45°','start');text((x(Math.max(1,PASS(c)[0]))+x(Math.min(10000,PASS(c)[1])))/2,g.Y(-20)-6,'passes')}});
+}
+
+/* ---------- loop: draws only when something changed ---------- */
+let last=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  if(script)stepScript(dt);
+  if(s.run){advance(dt);dirty=true}
+  if(dirty){dirty=false;draw()}
+  requestAnimationFrame(frame);
+}
+const rop=new ResizeObserver(()=>dirty=true);document.querySelectorAll('.plot').forEach(e=>rop.observe(e));
+if(document.fonts)document.fonts.ready.then(()=>dirty=true);
+say(live());sync();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

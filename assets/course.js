@@ -20,11 +20,15 @@ const TOPICS=[
       ['rc-step-response','RC step response','63% of the way after one τ'],
       ['rl-step-response','RL step response','The same climb, now for current'],
       ['rlc-step-response','RLC step response','Overshoot, ringing and damping']]],
-    ['AC and frequency response',[
+    ['AC circuits',[
       ['dc-and-ac','DC vs. AC','One way, or back and forth'],
       ['ac-plus-dc','AC + DC','A sine wave riding on a steady level'],
-      ['impedance','Impedance',"Ohm's law for sine waves"],
-      ['frequency-response','Frequency response and filters','Low-pass, high-pass and band-pass']]]]},
+      ['impedance','Impedance',"Ohm's law for sine waves"]]],
+    ['Frequency response',[
+      ['bode-plots','Bode plots','Gain and phase at every frequency'],
+      ['low-pass-filter','Low-pass filter','Slow waves pass, fast ones fade'],
+      ['high-pass-filter','High-pass filter','Fast waves pass, DC is blocked'],
+      ['band-pass-filter','Band-pass filter','Only a band in the middle passes']]]]},
   {dir:'analog',name:'Analog Circuits Basics',text:'From one transistor to an op-amp with feedback.',modules:[
     ['The transistor',[
       ['mosfet','The MOSFET','Gate voltage controls a channel'],
