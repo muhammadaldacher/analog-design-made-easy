@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Current sources and mirrors | Analog Design Made Easy</title>
-<meta name="description" content="Interactive lesson: a current mirror in 3D. One transistor turns a current into a gate voltage and a second one copies it.">
+<meta name="description" content="Interactive lesson: a current mirror. One transistor turns a current into a gate voltage and a second one copies it.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="../../../assets/course.css">
 <style>
 /* Course-wide code: red = voltage (height), blue = current (flow) */
 :root{color-scheme:light dark;--field:light-dark(#ffcf24,#14323b);--bg:light-dark(#fff,#0c1d23);--ink:light-dark(#23262b,#eef3f2);--soft:light-dark(#565b63,#a9bcc0);--line:light-dark(#d5d7da,#2c4a53);--v:light-dark(#c8102e,#ff7f8a);--i:light-dark(#1252d6,#84b2ff);--btn:light-dark(#23262b,#ffcf24);--btnink:light-dark(#fff,#23262b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
-h1,h2,p{margin:0}h1{font-size:clamp(34px,5vw,50px);line-height:1.05;font-weight:700}h2{font-size:25px;line-height:1.15;font-weight:700}
-.band{padding:clamp(20px,3vw,44px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+h1,h2,p{margin:0}h1{font-size:clamp(34px,5cqi,50px);line-height:1.05;font-weight:700}h2{font-size:25px;line-height:1.15;font-weight:700}
+.band{padding:clamp(20px,3cqi,44px) max(4cqi,16px)}.in{max-width:1240px;margin:auto}
 .m{font-family:"STIX Two Text",Georgia,serif;font-style:italic}.m sub,.m b{font-style:normal;font-weight:400}sub,sup{font-size:.68em;line-height:0}
 .v{color:var(--v)}.i{color:var(--i)}
 button{font:600 16px/1.2 Barlow,'Segoe UI',sans-serif;min-height:44px;padding:10px 18px;border-radius:6px;border:2px solid var(--btn);background:var(--btn);color:var(--btnink);cursor:pointer}
@@ -24,16 +25,19 @@ button:disabled{opacity:.5;cursor:default}
 </style>
 </head>
 <body>
+<div id="c-bar"><a href="../../../">All topics</a></div>
+<div id="c-shell">
+<nav id="c-side" aria-label="Lessons"></nav>
+<script src="../../../assets/course.js"></script>
+<div class="page" id="page">
 <style>
 .top{background:var(--field);padding-bottom:0}
-.crumb{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;font-weight:500;margin-bottom:14px}.crumb b{font-weight:700}.crumb a{color:inherit;text-underline-offset:3px}
 .head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px 40px;align-items:end}
 .head p{font-size:19px;max-width:56ch;margin-top:8px}
-.eq{font-size:clamp(23px,2.7vw,31px);line-height:1.35}
-@media(max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
+.eq{font-size:clamp(23px,2.7cqi,31px);line-height:1.35}
+@container (max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
 </style>
 <header class="band top"><div class="in">
-  <div class="crumb"><a href="../../../"><b>Analog Design Made Easy</b></a><span>Basic Analog Design, lesson 8</span></div>
   <div class="head">
     <div><h1>Current sources and mirrors</h1><p>Push a known current into one transistor and it settles at the gate voltage that current needs. Share that gate voltage with a second transistor and it copies the current.</p></div>
     <div class="eq m">I<sub>OUT</sub> = I<sub>REF</sub> × W<sub>2</sub> / W<sub>1</sub><br>as long as V<sub>OUT</sub> ≥ V<sub>OV</sub></div>
@@ -49,30 +53,30 @@ button:disabled{opacity:.5;cursor:default}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
 .ctl label{display:block;font-weight:600}.ctl output{float:right;font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);display:block;cursor:pointer}
-@media(max-width:900px){.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.acts{grid-column:1/-1}}
+@container (max-width:900px){.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.acts{grid-column:1/-1}}
 </style>
 <style>
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px}
-.stage{position:relative;height:clamp(260px,27vw,350px);touch-action:pan-y;cursor:grab;overflow:hidden;border-radius:8px}
+.stage{position:relative;height:clamp(260px,27cqi,350px);touch-action:pan-y;cursor:grab;overflow:hidden;border-radius:8px}
 .stage canvas{display:block;width:100%;height:100%}
 .tag b{color:#1252d6;font-weight:600}
 .pair+.ctl{grid-template-columns:auto repeat(2,minmax(0,1fr));gap:10px 28px;margin:8px 0 18px}
 .acts [aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}.acts #play{margin-left:10px}
 .card{background:var(--bg);border-radius:8px;padding:14px 18px 12px;font-variant-numeric:tabular-nums}
-.live{font-size:clamp(17px,1.5vw,20px);font-weight:600;margin-bottom:4px}
+.live{font-size:clamp(17px,1.5cqi,20px);font-weight:600;margin-bottom:4px}
 .plot{display:block;width:100%;height:270px}
 .plot text{font:500 14px Barlow,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
 .duo{border-collapse:collapse;width:100%;margin-top:12px}.duo th,.duo td{text-align:left;padding:9px 12px 9px 0;border-top:1px solid var(--line);vertical-align:top}.duo thead th{border:0}.duo tbody th{font-weight:500;color:var(--soft)}
-@media(max-width:1000px){.pair+.ctl{grid-template-columns:repeat(2,minmax(0,1fr))}.pair+.ctl .acts{grid-column:1/-1}}
-@media(max-width:760px){.pair h2{font-size:21px}.pair{grid-template-columns:minmax(0,1fr)}.pair+.ctl{gap:4px 20px}.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.acts button{padding:8px 4px;font-size:15px}.acts #play{display:none}}
+@container (max-width:1000px){.pair+.ctl{grid-template-columns:repeat(2,minmax(0,1fr))}.pair+.ctl .acts{grid-column:1/-1}}
+@container (max-width:760px){.pair h2{font-size:21px}.pair{grid-template-columns:minmax(0,1fr)}.pair+.ctl{gap:4px 20px}.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.acts button{padding:8px 4px;font-size:15px}.acts #play{display:none}}
 /* stacked circuits: keep the caption and the controls in view */
-@media(max-width:760px) and (min-height:640px){#cap{position:sticky;top:0;z-index:2;background:var(--field);padding:8px 0;font-size:17px}.pair+.ctl{position:sticky;bottom:0;z-index:2;background:var(--field);padding:8px 0}.pair>section{scroll-margin-top:96px}}
+@media(min-height:640px){@container (max-width:760px){#cap{position:sticky;top:var(--bar);z-index:2;background:var(--field);padding:8px 0;font-size:17px}.pair+.ctl{position:sticky;bottom:0;z-index:2;background:var(--field);padding:8px 0}.pair>section{scroll-margin-top:96px}}}
 </style>
 <style>
 .pair+.ctl{grid-template-columns:auto repeat(3,minmax(0,1fr));margin-bottom:0}.acts #play{margin-left:0}
-.stage{height:clamp(330px,36vw,470px)}.plot{height:clamp(330px,33vw,430px)}.live small{font-size:16px;font-weight:500;color:var(--soft)}
-@media(max-width:1000px){.pair+.ctl{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:760px){.pair+.ctl{gap:4px 14px}.ctl output{float:none;display:block}.acts{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}.acts #play{display:block}.stage{height:300px}.plot{height:350px}}
+.stage{height:clamp(330px,36cqi,470px)}.plot{height:clamp(330px,33cqi,430px)}.live small{font-size:16px;font-weight:500;color:var(--soft)}
+@container (max-width:1000px){.pair+.ctl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container (max-width:760px){.pair+.ctl{gap:4px 14px}.ctl output{float:none;display:block}.acts{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}.acts #play{display:block}.stage{height:300px}.plot{height:350px}}
 .opts[hidden]{display:none}
 
 </style>
@@ -80,7 +84,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
 <section class="band lab" aria-label="Current sources and mirrors bench"><div class="in">
   <p id="cap" aria-live="polite"></p>
   <div class="pair">
-    <section><h2>Two transistors, one gate voltage</h2><div class="stage" id="st" tabindex="0" role="img" aria-label="3D schematic: a reference current flows into the first transistor, whose drain is tied to its gate. The same gate wire feeds a second transistor, which draws the output current. Use the arrow keys to turn the view."></div></section>
+    <section><h2>Two transistors, one gate voltage</h2><div class="stage" id="st" tabindex="0" role="img" aria-label="Schematic: a reference current flows into the first transistor, whose drain is tied to its gate. The same gate wire feeds a second transistor, which draws the output current. In the 3D view, the arrow keys turn it."></div></section>
     <section class="card"><div class="live" id="nA"></div><svg class="plot" id="pl" role="img" aria-label="Output current against output voltage"></svg></section>
   </div>
   <div class="ctl">
@@ -97,7 +101,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
 .opts{display:grid;gap:8px;width:100%}.opts button{text-align:left;font-weight:500}
 .opts button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
 .say{min-height:3em;font-weight:500}
-@media(max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
+@container (max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
 </style>
 <div class="band"><div class="in three">
   <section><h2>Predict</h2><p>The mirror copies 100 µA with its output at 1 V. You pull the output down to 0.1 V. What happens to the output current?</p>
@@ -117,7 +121,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 .bars{display:grid;gap:12px;margin-top:18px}.bars div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center;font-size:20px;font-weight:600}
 .bars i{display:block;font-style:normal;background:var(--v);color:var(--bg);padding:7px 12px;border-radius:4px;text-align:right}
 .last{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 56px}.last ul{margin:14px 0 0;padding-left:20px}.last li{margin-bottom:8px}
-@media(max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
 .left div{grid-template-columns:112px minmax(0,1fr)}
 </style>
 <div class="band why"><div class="in"><details id="why"><summary>Why does the first transistor find the right voltage?</summary><div class="wg">
@@ -128,10 +132,12 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 <div class="band"><div class="in last">
   <section><h2>Remember the two limits</h2><table class="duo"><thead><tr><th>Ideal current source</th><th>Mirror output</th></tr></thead><tbody><tr><td>Same current at any voltage</td><td>Rises slightly with voltage, by V / r<sub>o</sub></td></tr><tr><td>Works down to 0 V</td><td>Works down to <b>V<sub>OV</sub></b></td></tr></tbody></table><p style="margin-top:12px">A small overdrive leaves more room for the output. A long transistor gives a larger r<sub>o</sub>.</p></section>
   <section><h2>Where you'll meet it again</h2><ul><li>One reference current on a chip is mirrored to every amplifier that needs bias.</li><li>A mirror makes the tail current of the differential pair in the next lesson.</li><li>Turned upside down with PMOS transistors, a mirror replaces the load resistor.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a href="../differential-pair/" style="color:inherit">Next lesson: Differential pair</a></p>
+  <p style="margin-top:14px;font-weight:600"><a data-next href="../differential-pair/" style="color:inherit">Next lesson: Differential pair</a></p>
   <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: matched long-channel NMOS transistors, W<sub>1</sub>/L = 10, V<sub>TH</sub> = 0.4 V, µC<sub>ox</sub> = 200 µA/V², λ = 0.1 per volt. The reference current is ideal, and the output voltage is held by whatever the mirror is connected to. Real pairs also have small random mismatch.</p></section>
 </div></div>
 </main>
+</div>
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -144,19 +150,19 @@ const fR=r=>r>=.9995?+r.toFixed(r<10?2:1)+' kΩ':Math.round(r*1000)+' Ω', fI=i=
 function sync(){
   for(const q of K.sliders){const e=$(q.id);e.value=q.to?q.to(s[q.k]):s[q.k];$('o'+q.id).innerHTML=q.f(s[q.k]);e.disabled=!!s.chal&&(K.chal?.lock||[]).includes(q.id)}
   if($('play'))$('play').textContent=s.run?'Pause':'Play';
-  if($('view'))$('view').textContent=s.flat?'3D view':'Flat view';
+  document.documentElement.classList.toggle('flat',s.flat);if($('view'))$('view').textContent=s.flat?'3D view':'Flat view';
   $('watch').textContent=script&&script.demo?'Stop the demonstration':'Watch the demonstration';
   K.nums();dirty=true;
 }
 /* scripted runs: each step sets values, then glides others to a target */
 function play(steps,opt={}){script={steps,n:0,p:0,...opt};s.run=!still;enter();sync()}
-function enter(){const k=script.steps[script.n];if(k.set)Object.assign(s,k.set);script.from={...s};say(k.say);if(k.show&&innerWidth<=760)$(k.show).parentNode.scrollIntoView({behavior:still?'auto':'smooth'});sync()}
+function enter(){const k=script.steps[script.n];if(k.set)Object.assign(s,k.set);script.from={...s};say(k.say);if(k.show&&$('page').clientWidth<=760)$(k.show).parentNode.scrollIntoView({behavior:still?'auto':'smooth'});sync()}
 function stepScript(dt){
   const k=script.steps[script.n];script.p=Math.min(1,script.p+dt/k.d);const e=Math.min(1,script.p/.7),f=still?1:e*e*(3-2*e);
   if(k.to){for(const q in k.to)s[q]=mix(script.from[q],k.to[q],f);sync()}
   if(script.p===1){script.p=0;if(++script.n<script.steps.length)enter();else{const g=script.end;script=null;if(g)g();sync()}}
 }
-const toBench=always=>{if(innerWidth<900||always&&$('cap').getBoundingClientRect().top<0)$('cap').scrollIntoView({behavior:still?'auto':'smooth'})};
+const toBench=always=>{if($('page').clientWidth<900||always&&$('cap').getBoundingClientRect().top<60)$('cap').scrollIntoView({behavior:still?'auto':'smooth'})};
 const endChal=()=>{if(s.chal){s.chal=false;$('csay').innerHTML='';$('chal').textContent='Start the challenge'}};
 const moved=()=>{script=null;if(s.chal)$('csay').innerHTML=K.chal.judge();say(K.live());sync()};
 function wire(){
@@ -203,7 +209,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 function start(){wire();const ro=new ResizeObserver(()=>dirty=true);document.querySelectorAll('.plot').forEach(e=>ro.observe(e));say(K.live());sync();requestAnimationFrame(frame)}
-const s={i:.1,n:1,o:1,ph:0,run:!still,chal:false,flat:false};
+const s={i:.1,n:1,o:1,ph:0,run:!still,chal:false,flat:true};
 const vg=(i=s.i)=>root(v=>ids(10,v,v)-i,VT,1.8),I=(o=s.o)=>ids(10*s.n,vg(),o),ov=()=>vg()-VT,ok=()=>s.o>=ov()-1e-9;
 const K={rate:.3,sliders:[{id:'I',k:'i',f:fI},{id:'N',k:'n',f:x=>+x.toFixed(1)+'×'},{id:'O',k:'o',f:fV}],
   live(){const e=(I()/s.i/s.n-1)*100;return!ok()?'The output is below the overdrive: M2 is in triode, and the copy fails.':Math.abs(e)<.6?'A clean copy: both transistors have the same gate and nearly the same drain voltage.':`A good copy, ${Math.abs(e).toFixed(0)}% ${e>0?'high':'low'}, because the two drain voltages differ.`},
@@ -235,7 +241,7 @@ const K={rate:.3,sliders:[{id:'I',k:'i',f:fI},{id:'N',k:'n',f:x=>+x.toFixed(1)+'
 try{
   const V=(x,y,z)=>new THREE.Vector3(x,y,z),VS=1.25,H=1.8*VS,Y0=.07,X0=0,INK=new THREE.Color('#23262b'),RED=new THREE.Color('#d3122f'),NZ=12;   // VS: height of 1 V
   const cyl=new THREE.CylinderGeometry(1,1,1,10),ball=new THREE.SphereGeometry(1,14,10),up=V(0,1,0),d=V(0,0,0);
-  const eye={yaw:-.24,pit:.62,lift:1},want={yaw:-.24,pit:.62};
+  const eye={yaw:0,pit:1.565,lift:.001},want={yaw:-.24,pit:.62};
   const lerp=(a,b,f)=>a+(b-a)*f;
   function bench(st,printed,area){
     const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(2,devicePixelRatio));st.append(ren.domElement);
@@ -257,14 +263,17 @@ try{
       const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(18),3));
       const w=new THREE.Mesh(bg,new THREE.MeshBasicMaterial({color:'#d3122f',transparent:true,opacity:.24,side:THREE.DoubleSide,depthWrite:false}));w.frustumCulled=false;sce.add(m,j,w);
       return(a,b)=>{d.subVectors(b,a);const l=d.length()||1e-4;m.position.addVectors(a,b).multiplyScalar(.5);m.scale.set(r,l,r);m.quaternion.setFromUnitVectors(up,d.normalize());j.position.copy(b);
-        m.material.color.copy(INK).lerp(RED,Math.max(0,Math.min(1,((a.y+b.y)/2-Y0)/H)));
+        m.material.color.copy(INK).lerp(RED,Math.max(0,Math.min(1,((a.y+b.y)/2-Y0)/H/eye.lift)));
         const f=Y0;bg.attributes.position.array.set([a.x,f,a.z,b.x,f,b.z,b.x,b.y,b.z,a.x,f,a.z,b.x,b.y,b.z,a.x,a.y,a.z]);bg.attributes.position.needsUpdate=true};
     }
     /* a run of wire through a list of points; wires are made on first use */
     const run=()=>{const w=[];return(P,r)=>{for(let k=1;k<P.length;k++)(w[k]||(w[k]=wire(r)))(P[k-1],P[k])}};
     /* battery: scaled to its voltage */
-    const bat=new THREE.Group(),cell=(y,h,r,c)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,36),new THREE.MeshBasicMaterial({color:c}));m.position.y=y;bat.add(m)};
+    const bat=new THREE.Group(),cell=(y,h,r,c)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,36),new THREE.MeshBasicMaterial({color:c}));m.position.y=y;m.userData.flat=false;bat.add(m)};
     cell(.35,.7,.42,'#343941');cell(.8,.2,.42,'#ffcf24');cell(.905,.02,.38,'#e8e8e4');cell(.95,.1,.14,'#aeb4b8');bat.position.set(X0,Y0,.1);sce.add(bat);
+    /* flat view: the battery as its schematic symbol, long plate positive */
+    const bar=(x,z,w,h,c)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:c,depthTest:false}));m.rotation.x=-Math.PI/2;m.position.set(x,0,z);m.renderOrder=5;m.userData.flat=true;bat.add(m)};
+    bar(0,0,.27,.26,area[2]?'#fef1c5':'#fdfdfb');bar(0,-.13,1,.08,'#23262b');bar(0,.13,.5,.14,'#23262b');bar(-.62,-.36,.24,.06,'#c8102e');bar(-.62,-.36,.06,.24,'#c8102e');
     /* charge: even spacing everywhere, so speed alone shows the current */
     const bm=new THREE.MeshBasicMaterial({color:'#1252d6'});
     const flow=()=>{let x0=0;const dots=Array.from({length:46},()=>{const m=new THREE.Mesh(ball,bm);m.scale.setScalar(.115);sce.add(m);return m});
@@ -274,15 +283,15 @@ try{
     const tag=(c,h='')=>{const e=document.createElement('span');e.className='tag '+c;e.innerHTML=h;st.append(e);return e};
     const b={W:1,Hh:1,on:true,run,flow,tag,bat};
     b.put=(e,p,ax=.5,ay=1.2)=>{p.project(cam);const w=e.offsetWidth,h=e.offsetHeight,x=Math.max(2,Math.min(b.W-w-2,(p.x+1)/2*b.W-w*ax)),y=Math.max(2,Math.min(b.Hh-h-2,(1-p.y)/2*b.Hh-h*ay));e.style.transform=`translate(${x}px,${y}px)`};
-    b.shoot=()=>{const A=b.W/b.Hh,D=16*(A<1.45?Math.pow(1.45/A,.9):1),yy=s.flat?0:.75*eye.lift;
-      cam.position.set(Math.sin(eye.yaw)*Math.cos(eye.pit)*D,yy+Math.sin(eye.pit)*D,Math.cos(eye.yaw)*Math.cos(eye.pit)*D);cam.lookAt(0,yy,s.flat?0:.35);cam.updateMatrixWorld();cam.updateProjectionMatrix();ren.render(sce,cam)};
+    b.shoot=()=>{const A=b.W/b.Hh,D=16*(A<1.45?Math.pow(1.45/A,.9):1)*(.76+.24*eye.lift),yy=s.flat?0:.75*eye.lift;
+      cam.position.set(Math.sin(eye.yaw)*Math.cos(eye.pit)*D,yy+Math.sin(eye.pit)*D,Math.cos(eye.yaw)*Math.cos(eye.pit)*D);cam.lookAt(0,yy,s.flat?0:.35);cam.updateMatrixWorld();cam.updateProjectionMatrix();sce.traverse(o=>{if(o.userData.flat!==undefined)o.visible=o.userData.flat===s.flat});ren.render(sce,cam)};
     const size=()=>{b.W=st.clientWidth;b.Hh=st.clientHeight;ren.setSize(b.W,b.Hh,false);cam.aspect=b.W/b.Hh;dirty=true};b.ro=new ResizeObserver(size);b.ro.observe(st);size();
     b.io=new IntersectionObserver(e=>{b.on=e[e.length-1].isIntersecting;dirty=true});b.io.observe(st);
     let drag=null;
     st.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw:want.yaw,pit:want.pit};st.setPointerCapture(e.pointerId)});
     st.addEventListener('pointermove',e=>{if(!drag||s.flat)return;want.yaw=Math.max(-1.1,Math.min(1.1,drag.yaw-(e.clientX-drag.x)*.006));if(e.pointerType==='mouse')want.pit=Math.max(.2,Math.min(1.3,drag.pit+(e.clientY-drag.y)*.005));dirty=true});
     for(const x of['pointerup','pointercancel'])st.addEventListener(x,()=>drag=null);
-    st.addEventListener('keydown',e=>{const k={ArrowLeft:['yaw',-.12],ArrowRight:['yaw',.12],ArrowUp:['pit',.1],ArrowDown:['pit',-.1]}[e.key];if(!k)return;e.preventDefault();want[k[0]]=Math.max(k[0]==='yaw'?-1.1:.2,Math.min(k[0]==='yaw'?1.1:1.3,want[k[0]]+k[1]));dirty=true});
+    st.addEventListener('keydown',e=>{const k={ArrowLeft:['yaw',-.12],ArrowRight:['yaw',.12],ArrowUp:['pit',.1],ArrowDown:['pit',-.1]}[e.key];if(!k||s.flat)return;e.preventDefault();want[k[0]]=Math.max(k[0]==='yaw'?-1.1:.2,Math.min(k[0]==='yaw'?1.1:1.3,want[k[0]]+k[1]));dirty=true});
     return b;
   }
   /* zigzag from p to q; its teeth grow with R */
@@ -294,7 +303,7 @@ try{
   const edge=new THREE.MeshBasicMaterial({color:'#343941'}),disc=new THREE.CylinderGeometry(.42,.42,.16,40),plate=new THREE.BoxGeometry(1.1,.6,.07);
   const late=[];                            // labels are placed after the camera has moved
   B3={get on(){return b.on},
-    begin(dt){const r=still?1:1-Math.exp(-dt*7);ease(eye,'yaw',s.flat?0:want.yaw,r);ease(eye,'pit',s.flat?1.5:want.pit,r);ease(eye,'lift',s.flat?.001:1,r)},
+    begin(dt){const r=still?1:1-Math.exp(-dt*7);ease(eye,'yaw',s.flat?0:want.yaw,r);ease(eye,'pit',s.flat?1.565:want.pit,r);ease(eye,'lift',s.flat?.001:1,r)},
     end(){b.shoot();for(const a of late)b.put(...a);late.length=0},
     /* a wire through [x,z,volts] points */
     path(k,a,r){const p=a.map(P);get(k,b.run)(p,r);return p},
