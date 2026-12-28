@@ -315,7 +315,7 @@ try{
     /* camera and labels */
     const D=(W/Hh<1.25?16*Math.pow(1.25/(W/Hh),.9):16)*(.86+.14*eye.lift),yy=s.flat?0:.75*eye.lift;
     cam.position.set(Math.sin(eye.yaw)*Math.cos(eye.pit)*D,yy+Math.sin(eye.pit)*D,Math.cos(eye.yaw)*Math.cos(eye.pit)*D);cam.lookAt(0,yy,s.flat?0:.35);cam.updateMatrixWorld();cam.updateProjectionMatrix();
-    sce.traverse(o=>{if(o.userData.flat!==undefined)o.visible=o.userData.flat===s.flat});ren.render(sce,cam);
+    sce.traverse(o=>{if(typeof o.userData.flat==='boolean')o.visible=o.userData.flat===s.flat});ren.render(sce,cam);
     rl.visible=!s.flat;tg.vc.innerHTML='V<sub>C</sub> = '+vc.toFixed(2)+' V';tg.r.textContent='R '+fR(s.R);tg.c.textContent='C '+s.C.toFixed(1)+' nF';tg.i.textContent=Math.abs(i)<.005?'no current':'I = '+Math.abs(i).toFixed(2)+' mA '+(i>0?'←':'→');
     put(tg.vs,V(X0,hs,ZT),.5,1.5);put(tg.vc,V(XC-.35,hc,ZT),.8,1.6);put(tg.r,V(0,Y0,ZT+.95),.5,.5);put(tg.i,V(1.5,Y0,ZB),.5,-.45);put(tg.c,V(XC-.8,Y0,.95),1,.5);put(tg.g,V(-2.7,Y0,ZB),.5,-.45);
     tg.k.style.display=s.flat?'none':'';put(tg.k,V(XR+.2,Y0+.632*H,ZT),0,.5);

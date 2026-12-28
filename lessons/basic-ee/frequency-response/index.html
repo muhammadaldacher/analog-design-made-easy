@@ -266,7 +266,7 @@ try{
   let Y0=1.25;                              // height of the 0 V wire
   const X0=-3.5,XC=3,ZT=-1.8,ZB=2,Z1=-.9,Z2=1.2,M0=-1.6,M1=.6,MC=-.5;
   const cyl=new THREE.CylinderGeometry(1,1,1,10),ball=new THREE.SphereGeometry(1,14,10),up=V(0,1,0),d=V(0,0,0);
-  const eye={yaw:0,pit:1.5,lift:.001},want={yaw:-.24,pit:.62};
+  const eye={yaw:0,pit:1.565,lift:.001},want={yaw:-.24,pit:.62};
   const lerp=(a,b,f)=>a+(b-a)*f;
   function bench(st,printed,area){
     const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(2,devicePixelRatio));st.append(ren.domElement);
@@ -309,7 +309,7 @@ try{
     const b={W:1,Hh:1,on:true,run,flow,tag,bat};
     b.put=(e,p,ax=.5,ay=1.2)=>{p.project(cam);const w=e.offsetWidth,h=e.offsetHeight,x=Math.max(2,Math.min(b.W-w-2,(p.x+1)/2*b.W-w*ax)),y=Math.max(2,Math.min(b.Hh-h-2,(1-p.y)/2*b.Hh-h*ay));e.style.transform=`translate(${x}px,${y}px)`};
     b.shoot=()=>{const A=b.W/b.Hh,D=16*(A<1.45?Math.pow(1.45/A,.9):1)*(.76+.24*eye.lift),yy=s.flat?0:.75*eye.lift;
-      cam.position.set(Math.sin(eye.yaw)*Math.cos(eye.pit)*D,yy+Math.sin(eye.pit)*D,Math.cos(eye.yaw)*Math.cos(eye.pit)*D);cam.lookAt(0,yy,s.flat?0:.35);cam.updateMatrixWorld();cam.updateProjectionMatrix();sce.traverse(o=>{if(o.userData.flat!==undefined)o.visible=o.userData.flat===s.flat});ren.render(sce,cam)};
+      cam.position.set(Math.sin(eye.yaw)*Math.cos(eye.pit)*D,yy+Math.sin(eye.pit)*D,Math.cos(eye.yaw)*Math.cos(eye.pit)*D);cam.lookAt(0,yy,s.flat?0:.35);cam.updateMatrixWorld();cam.updateProjectionMatrix();sce.traverse(o=>{if(typeof o.userData.flat==='boolean')o.visible=o.userData.flat===s.flat});ren.render(sce,cam)};
     const size=()=>{b.W=st.clientWidth;b.Hh=st.clientHeight;ren.setSize(b.W,b.Hh,false);cam.aspect=b.W/b.Hh;dirty=true};b.ro=new ResizeObserver(size);b.ro.observe(st);size();
     b.io=new IntersectionObserver(e=>{b.on=e[e.length-1].isIntersecting;dirty=true});b.io.observe(st);
     let drag=null;
@@ -345,7 +345,7 @@ try{
   const ease=(o,k,to,r)=>{const x=to-o[k];if(Math.abs(x)<.002){o[k]=to;return}o[k]+=x*r;dirty=true};
   let ph0=s.ph;
   draw3=dt=>{
-    const r=still?1:1-Math.exp(-dt*7);ease(eye,'yaw',s.flat?0:want.yaw,r);ease(eye,'pit',s.flat?1.5:want.pit,r);ease(eye,'lift',s.flat?.001:1,r);
+    const r=still?1:1-Math.exp(-dt*7);ease(eye,'yaw',s.flat?0:want.yaw,r);ease(eye,'pit',s.flat?1.565:want.pit,r);ease(eye,'lift',s.flat?.001:1,r);
     Y0=.07+1.18*eye.lift;const h=v=>Y0+v*H*eye.lift,f=kHz(s.lf),l=lp(f),k=hp(f),vi=Math.sin(s.ph),vc=l.g*Math.sin(s.ph+l.a),vr=vi-vc;
     /* the dots move by the charge that has flowed: its swing follows the capacitor's voltage */
     const go=1.6*l.g*(Math.sin(s.ph+l.a)-Math.sin(ph0+l.a));ph0=s.ph;
