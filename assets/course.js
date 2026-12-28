@@ -47,13 +47,25 @@ const TOPICS=[
       ['differential-pair','Differential pair','Amplify the difference, reject the common'],
       ['amplifier-bandwidth','Amplifier bandwidth','Gain trades against speed'],
       ['op-amp-and-feedback','Op-amp and feedback','High gain plus feedback makes precise gain']]]]},
+  {dir:'transmission-lines',name:'Transmission Lines',text:'What happens when a wire is so long, or an edge so fast, that signals travel as waves.',modules:[
+    ['Waves on a wire',[
+      ['when-is-a-wire-a-line','When is a wire a transmission line?','When its delay is comparable to the edge'],
+      ['characteristic-impedance','Characteristic impedance','What the source sees first']]],
+    ['Reflections',[
+      ['reflection-coefficient','Reflection coefficient','How much comes back, and with what sign'],
+      ['bounce-diagram','The bounce diagram','Follow every trip and add them up'],
+      ['termination','Termination','Match an end to stop the bouncing']]],
+    ['Real lines',[
+      ['line-loss','Loss','High frequencies fade most'],
+      ['s-parameters','S-parameters','What comes back, and what gets through']]],
+    ['Summary',[
+      ['summary','Summary slides','Key equations and plots, with a PDF']]]]},
   {dir:'serdes',name:'Wireline (SerDes) Systems',text:'Send fast bits down a lossy wire and get them back.',modules:[
     ['The link and its problems',[
       ['the-whole-link','The whole link','From serializer to deserializer'],
       ['eye-diagram','Bits and the eye diagram','Overlay every bit; look for the opening'],
       ['lossy-channel','The lossy channel','High frequencies fade most'],
-      ['isi-and-pulse-response','ISI and pulse response','One bit smears into its neighbors'],
-      ['termination','Termination','A mismatch reflects']]],
+      ['isi-and-pulse-response','ISI and pulse response','One bit smears into its neighbors']]],
     ['Equalizers and clock recovery',[
       ['tx-ffe','Tx FFE','Pre-shape the bits before sending'],
       ['rx-ctle','Rx CTLE','Boost high frequencies, noise included'],
@@ -65,7 +77,9 @@ const TOPICS=[
 const root=new URL('../',document.currentScript.src).href, $=id=>document.getElementById(id), html=document.documentElement;
 /* Progress lives only in this browser: done[lesson]=1, last[topic]=lesson, shut=1 while the list is hidden. */
 const KEY='analog-design-made-easy';
-const read=()=>{let p={};try{p=JSON.parse(localStorage.getItem(KEY))||{}}catch{}return{shut:p.shut,done:p.done||{},last:p.last||{}}};
+const read=()=>{let p={};try{p=JSON.parse(localStorage.getItem(KEY))||{}}catch{}p={shut:p.shut,done:p.done||{},last:p.last||{}};
+  if(p.done['serdes/termination']){p.done['transmission-lines/termination']=1;delete p.done['serdes/termination']}   // this lesson changed topic
+  return p};
 const change=f=>{const p=read();f(p);try{localStorage.setItem(KEY,JSON.stringify(p))}catch{}return p};
 const lessons=t=>t.modules.flatMap(([,l])=>l.map(([d,title,idea])=>({id:t.dir+'/'+d,title,idea})));
 const extra=id=>id.endsWith('/summary');
