@@ -1,6 +1,6 @@
 # Analog Design Made Easy
 
-**Website: [https://muhammadaldacher.github.io/analog-design-made-easy/](https://muhammadaldacher.github.io/analog-design-made-easy/)**
+**Website: [https://muhammadaldacher.github.io/web-analog-design-made-easy/](https://muhammadaldacher.github.io/web-analog-design-made-easy/)**
 
 Short interactive lessons for EE undergraduates and new grads. Each lesson covers one idea on a circuit you can play with.
 
