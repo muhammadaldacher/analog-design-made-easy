@@ -13,7 +13,8 @@ const TOPICS=[
     ['Capacitors, inductors and time',[
       ['capacitors-and-inductors','Capacitors and inductors',"One's voltage can't jump, the other's current can't"],
       ['rc-step-response','RC step response','63% of the way after one τ'],
-      ['rl-and-rlc-steps','RL and RLC steps','L/R, then ringing and damping'],
+      ['rl-step-response','RL step response','The same climb, now for current'],
+      ['rlc-step-response','RLC step response','Overshoot, ringing and damping'],
       ['frequency-response','Frequency response','The same RC, seen as a filter']]]]},
   {dir:'analog',name:'Analog Circuits Basics',text:'From one transistor to an op-amp with feedback.',modules:[
     ['The transistor',[
