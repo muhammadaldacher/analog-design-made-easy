@@ -80,19 +80,23 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
 @container (max-width:900px){.tb{grid-template-columns:minmax(0,1fr)}.ctl,.ctl.c3{gap:8px 18px!important}.acts #play{margin-left:0}}
 @container (max-width:820px){.wg>div+div{margin-top:10px;padding-top:18px;border-top:1px solid var(--line)}}
 @container (max-width:520px){.ctl.c3{grid-template-columns:minmax(0,1fr)!important}.acts button{padding:8px 12px;font-size:15px}.stage{height:270px}}
-[data-b][hidden]{display:none}</style>
+.ad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 26px}.ad h2{margin:0 0 2px;font-size:22px}.ad small{font-size:16px;font-weight:500;margin-left:6px}
+.ad .stage{height:auto;aspect-ratio:9.9/9.67;min-height:0}
+@container (max-width:760px){.ad{grid-template-columns:minmax(0,1fr)}}@container (max-width:520px){.ctl.c2{grid-template-columns:minmax(0,1fr)!important}.ad small{display:block;margin:0}}
+</style>
 <main>
 <section class="band lab" aria-label="Circuit bench"><div class="in">
   <p id="cap" aria-live="polite"></p>
-  <div class="bench tb">
-    <div class="stage" id="stage" role="img" aria-label="Left: a MOSFET with its gate voltage and drain current. Right: what it acts like, a current source or a switch."></div>
-    <div class="scope"><div class="live" id="nW"></div><svg class="plot" id="plot" role="img" aria-label="Drain current against drain voltage, with the points where the transistor works"></svg></div>
+  <div class="ad">
+    <section><h2>Analog <small id="rA"></small></h2><div class="stage" id="sA" role="img" aria-label="An NMOS above a PMOS, each with arrows for its gate-to-source voltage, drain-to-source voltage and current. Beside each one is what it acts like: a current source."></div></section>
+    <section><h2>Digital <small id="rD"></small></h2><div class="stage" id="sD" role="img" aria-label="An NMOS above a PMOS with the same input bit, each with arrows for its voltages and current. Beside each one is what it acts like: a closed or an open switch."></div></section>
   </div>
-  <div class="ctl c3">
-    <div class="acts"><span class="gp">Used in</span><button class="q" data-k="an">Analog</button><button class="q" data-k="n">Digital: NMOS</button><button class="q" data-k="p">Digital: PMOS</button><button class="q" data-b="G" data-n="Gate">Gate = 1</button><button id="play" class="q">Pause</button></div>
-    <label for="V">Gate voltage V<sub>GS</sub> <output id="oV"></output><input id="V" type="range" min="0.4" max="0.9" step="0.01" value="0.7"></label>
-    <label for="W">Width W <output id="oW"></output><input id="W" type="range" min="0.5" max="10" step="0.1" value="5"></label>
-    <label for="L">Length L <output id="oL"></output><input id="L" type="range" min="0.1" max="1" step="0.05" value="0.5"></label>
+  <div class="ctl c2">
+    <div class="acts"><button class="q" data-b="G" data-n="Digital gate">Digital gate = 1</button><button id="play" class="q">Pause</button></div>
+    <label for="V">Analog gate, V<sub>GS</sub> or V<sub>SG</sub> <output id="oV"></output><input id="V" type="range" min="0.45" max="0.9" step="0.01" value="0.7"></label>
+    <label for="W">Digital W <output id="oW"></output><input id="W" type="range" min="0.5" max="10" step="0.1" value="1"></label>
+    <label for="LA">Analog L <output id="oLA"></output><input id="LA" type="range" min="0.1" max="1" step="0.05" value="0.5"></label>
+    <label for="L">Digital L <output id="oL"></output><input id="L" type="range" min="0.1" max="1" step="0.05" value="0.1"></label>
   </div>
 </div></section>
 
@@ -108,7 +112,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
   <section><h2>Predict</h2><p>You want a digital switch with half the on-resistance. What do you change?</p>
     <div class="opts" id="opts"><button class="q" aria-pressed="false">Make L longer</button><button class="q" aria-pressed="false">Double W</button><button class="q" aria-pressed="false">Lower the gate voltage</button></div>
     <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
-  <section><h2>Watch</h2><p>A short captioned run: a current source in analog, then an NMOS and a PMOS switch in digital.</p>
+  <section><h2>Watch</h2><p>A short captioned run: the current source on the left, then the switches on the right.</p>
     <button id="watch">Watch the demonstration</button></section>
   <section><h2>Challenge</h2><p>Make an NMOS switch of 200 Ω or less, using the smallest transistor that does it.</p>
     <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
@@ -125,15 +129,15 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 @container (max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div class="band why"><div class="in"><details id="why"><summary>Why do they pick different regions and lengths?</summary><div class="wg">
-  <div><h3>Analog: stay in saturation</h3><p>Here the current depends on the gate and hardly on the drain. A small wiggle on the gate gives a matching wiggle in current:</p><p class="m"><span class="i">i<sub>d</sub></span> = g<sub>m</sub> <span class="v">v<sub>gs</sub></span></p><p class="m">g<sub>m</sub> = k <span class="v">V<sub>OV</sub></span></p><h3>Why a long L</h3><p>A higher drain voltage shortens the channel slightly, so the curve still tilts up. In a long transistor that matters less: the curve is flatter, r<sub>o</sub> is higher, and an amplifier gets more gain.</p></div>
+  <div><h3>Analog: stay in saturation</h3><p>Here the current depends on the gate and hardly on the drain. A small wiggle on the gate gives a matching wiggle in current:</p><p class="m"><span class="i">i<sub>d</sub></span> = g<sub>m</sub> <span class="v">v<sub>gs</sub></span></p><p class="m">g<sub>m</sub> = k <span class="v">V<sub>OV</sub></span></p><h3>Why a long L</h3><p>A higher drain voltage shortens the channel slightly, so the current still creeps up. In a long transistor that matters less: r<sub>o</sub> is higher, and an amplifier gets more gain.</p></div>
   <div><h3>Digital: off or triode</h3><p>The gate swings all the way, from 0 V to the supply. The transistor is either off or fully on. Fully on with a small voltage across it, it is in triode and acts like a small resistor:</p><p class="m">R<sub>on</sub> = <b>1</b> / (k <span class="v">V<sub>OV</sub></span>)</p><p class="m">k = μC<sub>ox</sub> W / L</p><h3>Why the shortest L</h3><p>A short L gives a low R<sub>on</sub> and a small gate to charge, so it switches fast. When you need more current, make W wider. Between the two states it does pass through saturation, but only for a moment.</p></div>
 </div></details></div></div>
 
 <div class="band"><div class="in last">
-  <section><h2>Remember the two uses</h2><table class="duo"><thead><tr><th></th><th>Analog</th><th>Digital</th></tr></thead><tbody><tr><th>Acts like</th><td>A voltage-controlled current source</td><td>A switch: short or open</td></tr><tr><th>Signal</th><td>Small, around a bias point</td><td>Large, 0 V to the supply</td></tr><tr><th>Region</th><td>Saturation</td><td>Off or triode</td></tr><tr><th>L</th><td>Long, for a flat curve</td><td>Minimum, for speed</td></tr><tr><th>W</th><td>Sets g<sub>m</sub> and current</td><td>Wider: lower R<sub>on</sub>, more current</td></tr></tbody></table><p style="margin-top:12px">NMOS: on with a 1. PMOS: on with a 0.</p></section>
+  <section><h2>Remember the two uses</h2><table class="duo"><thead><tr><th></th><th>Analog</th><th>Digital</th></tr></thead><tbody><tr><th>Acts like</th><td>A voltage-controlled current source</td><td>A switch: short or open</td></tr><tr><th>Signal</th><td>Small, around a bias point</td><td>Large, 0 V to the supply</td></tr><tr><th>Region</th><td>Saturation</td><td>Off or triode</td></tr><tr><th>L</th><td>Long, for a steady current</td><td>Minimum, for speed</td></tr><tr><th>W</th><td>Sets g<sub>m</sub> and current</td><td>Wider: lower R<sub>on</sub>, more current</td></tr></tbody></table><p style="margin-top:12px">NMOS: on with a 1. PMOS: on with a 0. A PMOS works upside down, so its voltages are measured from the source: V<sub>SG</sub> = −V<sub>GS</sub> and V<sub>SD</sub> = −V<sub>DS</sub>.</p></section>
   <section><h2>Where you'll meet it again</h2><ul><li>The CMOS inverter, next: one NMOS and one PMOS switch.</li><li>NAND and NOR, transmission gates, and then latches and flip-flops: all of them use transistors as switches.</li><li><a href="../../analog/mosfet/" style="color:inherit">The MOSFET</a>: how the gate makes the channel.</li><li><a href="../../analog/small-signal/" style="color:inherit">Small signal</a>: g<sub>m</sub> and r<sub>o</sub> for amplifiers.</li></ul>
   <p style="margin-top:14px;font-weight:600"><a data-next href="../cmos-inverter/" style="color:inherit">Next lesson: The CMOS inverter</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: a long-channel MOSFET with a 0.4 V threshold, μC<sub>ox</sub> of 200 μA/V² (100 for the PMOS) and a 1 V supply. The tilt of the curve is λ = 0.04 μm / L. The analog drain is held at 0.8 V. The digital switch drives a 10 kΩ load. For a PMOS, read the voltages as source to gate and source to drain.</p></section>
+  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: a long-channel MOSFET with a 0.4 V threshold, μC<sub>ox</sub> of 200 μA/V² (100 for the PMOS) and a 1 V supply. Each PMOS is twice as wide as the NMOS above it, so both carry the same current; W is the NMOS width. The analog pair keeps W / L = 10 and has 0.8 V from drain to source. Each digital switch drives a 10 kΩ load. λ = 0.04 μm / L.</p></section>
 </div></div>
 </main>
 </div>
@@ -141,8 +145,8 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 
 <script>
 {
-/* ---------- model: W and L in um; G is the logic level on the gate ---------- */
-const s={k:'an',V:.7,W:5,L:.5,G:1,ph:0,run:true,chal:false};
+/* ---------- model: V and LA belong to the analog pair, G, W and L to the digital pair. Lengths in um ---------- */
+const s={V:.7,LA:.5,W:1,L:.1,G:1,ph:0,run:true,chal:false};
 /* ---------- captions and scripted runs: each step says a line and glides values to new ones ---------- */
 const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches, PI=Math.PI;
 let dirty=true, script=null, caption='';
@@ -173,9 +177,9 @@ const common=()=>{$('play').textContent=script?'Stop':s.run?'Pause':'Play';$('wa
 
 /* ---------- flat schematic on grid paper, 9.6 by 6.3 units; dark wire is 0 V, red wire is high ---------- */
 const tint=v=>{const k=Math.max(0,Math.min(1,v)),c=(a,b)=>Math.round(a+(b-a)*k);return `rgb(${c(35,211)},${c(38,18)},${c(43,47)})`};
-function board(st){
+function board(st,hh=3.14){   // hh: half the height of the paper
   const id='g'+st.id;let W=1,H=1;
-  st.insertAdjacentHTML('beforeend',`<svg class="paper" viewBox="-4.95 -3.3 9.9 6.75" aria-hidden="true"><defs><pattern id="${id}" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M.2 0V1M.4 0V1M.6 0V1M.8 0V1M0 .2H1M0 .4H1M0 .6H1M0 .8H1" stroke="#dfe9ee" stroke-width=".008"/><path d="M0 0V1M0 0H1" stroke="#bdd2dc" stroke-width=".024"/></pattern></defs><rect x="-4.7" y="-3" width="9.6" height="6.3" fill="#0002"/><rect x="-4.8" y="-3.14" width="9.6" height="6.28" fill="#fdfdfb"/><rect x="-4.8" y="-3.14" width="9.6" height="6.28" fill="url(#${id})"/><g stroke-linecap="round" stroke-linejoin="round"></g></svg>`);
+  st.insertAdjacentHTML('beforeend',`<svg class="paper" viewBox="-4.95 ${-hh-.16} 9.9 ${2*hh+.47}" aria-hidden="true"><defs><pattern id="${id}" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M.2 0V1M.4 0V1M.6 0V1M.8 0V1M0 .2H1M0 .4H1M0 .6H1M0 .8H1" stroke="#dfe9ee" stroke-width=".008"/><path d="M0 0V1M0 0H1" stroke="#bdd2dc" stroke-width=".024"/></pattern></defs><rect x="-4.7" y="${.14-hh}" width="9.6" height="${2*hh+.02}" fill="#0002"/><rect x="-4.8" y="${-hh}" width="9.6" height="${2*hh}" fill="#fdfdfb"/><rect x="-4.8" y="${-hh}" width="9.6" height="${2*hh}" fill="url(#${id})"/><g stroke-linecap="round" stroke-linejoin="round"></g></svg>`);
   const g=st.querySelector('g'),tags={},b={o:'',st};
   const size=()=>{W=st.clientWidth;H=st.clientHeight;dirty=true};b.ro=new ResizeObserver(size);b.ro.observe(st);size();
   const pts=P=>P.map(p=>p[0].toFixed(3)+' '+p[1].toFixed(3)).join('L');
@@ -200,7 +204,7 @@ function board(st){
     for(let x=((off%gap)+gap)%gap;x<=L[L.length-1];x+=gap){while(k<P.length-1&&L[k]<x)k++;const f=(x-L[k-1])/(L[k]-L[k-1]||1),X=P[k-1][0]+(P[k][0]-P[k-1][0])*f,Y=P[k-1][1]+(P[k][1]-P[k-1][1])*f;
       b.o+=minus?`<circle cx="${X}" cy="${Y}" r=".15" fill="#fff" stroke="#1252d6" stroke-width=".05"/><path d="M${X-.075} ${Y}h.15" stroke="#1252d6" stroke-width=".05"/>`:`<circle cx="${X}" cy="${Y}" r=".115" fill="#1252d6"/>`}};
   b.tag=(key,html,x,y,c='',ax=.5,ay=.5)=>{let t=tags[key];if(!t){t=tags[key]={e:document.createElement('span')};st.append(t.e)}if(t.h!==html)t.e.innerHTML=t.h=html;t.e.className='tag '+c;Object.assign(t,{x,y,ax,ay,on:true})};
-  b.show=()=>{g.innerHTML=b.o;b.o='';const u=Math.min(W/9.9,H/6.75);
+  b.show=()=>{g.innerHTML=b.o;b.o='';const u=Math.min(W/9.9,H/(2*hh+.47));
     for(const t of Object.values(tags)){t.e.style.display=t.on?'':'none';if(!t.on)continue;t.on=false;const w=t.e.offsetWidth,h=t.e.offsetHeight,x=W/2+t.x*u-w*t.ax,y=H/2+(t.y-.075)*u-h*t.ay;t.e.style.transform=`translate(${Math.max(2,Math.min(W-w-2,x))}px,${Math.max(2,Math.min(H-h-2,y))}px)`}};
   return b;
 }
@@ -279,56 +283,54 @@ function waves(el,rows,{a,b,t=b,xt=[],xl='',more,gut=74}={}){
     o.push(`<path d="M${x0} ${y0}H${x1}" stroke="var(--line)"/><text x="${x0-10}" y="${(y0+y1)/2+5}" text-anchor="end" style="fill:${r.c||'var(--ink)'};font-weight:700">${r.n}</text><path d="${d}" fill="none" stroke="${r.c||'var(--ink)'}" stroke-width="3.5" stroke-linejoin="round" opacity="${r.a||1}"/>`)});
   for(const v of xt)o.push(`<text x="${X(v)}" y="${h-7}" text-anchor="${v===xt[xt.length-1]?'end':'middle'}">${v}${v===xt[xt.length-1]?xl:''}</text>`);
   if(t<b)o.push(`<path d="M${X(t)} 8V${h-bot}" stroke="var(--soft)" stroke-dasharray="3 4"/>`);el.innerHTML=o.join('')}
-const an=()=>s.k==='an', pm=()=>s.k==='p', kk=()=>(pm()?UP:UN)*s.W/s.L, lam=()=>.04/s.L, I=(g,d)=>idm(kk(),g,d,lam()), WIG=.03, VD=.8;
-const on=()=>pm()?!s.G:!!s.G, Ron=()=>1000/(kk()*.6), vOn=()=>solve(v=>I(1,v)-(1-v)*100,0,1);          // 10 kohm load: (1 - v) / 10k in uA
-const fI=i=>i<.5?'0 μA':i<9.95?i.toFixed(1)+' μA':i<999.5?Math.round(i)+' μA':(i/1000).toFixed(2)+' mA', gm=()=>kk()*(s.V-VT)*(1+lam()*VD)/1000;
-const mode=k=>{Object.assign(s,k==='an'?{k,V:.7,W:5,L:.5}:{k,W:1,L:.1,G:k==='p'?0:1})};
-function sync(){show();const g=document.querySelector('[data-b=G]');g.hidden=an();$('V').disabled=!an();document.querySelectorAll('[data-k]').forEach(b=>b.disabled=s.chal);
-  for(const k of['V','W','L'])$(k).value=s[k];$('oV').textContent=an()?f2(s.V)+' V':(pm()?!s.G:s.G)?'1 V, on':'0 V, off';$('oW').textContent=f1(s.W)+' μm';$('oL').textContent=f2(s.L)+' μm'+(s.L<.101?' (min)':'');
-  $('nW').innerHTML=an()?`Current source: ${fI(I(s.V,VD))} <small>±30 mV on the gate gives ±${fI(gm()*30)}. g<sub>m</sub> = ${f2(gm())} mS, r<sub>o</sub> = ${fR(1000/(lam()*kk()*Math.max(1e-4,s.V-VT)**2/2))}</small>`
-    :on()?`Switch closed: R<sub>on</sub> = ${fR(Ron())} <small>in triode, ${Math.round(vOn()*1000)} mV across it</small>`:`Switch open <small>off: no channel, no current</small>`;common()}
-function live(){if(an())return s.V<=.4?'At the threshold there is no overdrive, so no current.':`Analog: raise the gate and the current rises. ${s.L<.25?'With a short L, the curve tilts and the source is less ideal.':'With a long L, the curve is nearly flat, like an ideal current source.'}`;
-  return pm()?`PMOS: gate = ${s.G}, so the switch is ${on()?'closed. A PMOS turns on with a 0.':'open. A 1 turns a PMOS off.'}`:`NMOS: gate = ${s.G}, so the switch is ${on()?'closed, a short circuit with a little resistance.':'an open circuit.'}`}
-function advance(dt){s.ph+=dt*2.6;if(!an())every(dt,2,()=>s.G^=1);else if(script)was=true;else if(was){was=false}}
-wireUp({done:'Your turn: switch between analog and digital, then change W and L.',
-  demo:()=>[{say:'Analog. The gate sits at 0.7 V with a small signal on top, and the current follows it.',d:6,set:()=>mode('an')},
+const WIG=.03, VD=.8, KA=UN*10, lamA=()=>.04/s.LA, IA=g=>idm(KA,g,VD,lamA()), gm=()=>KA*(s.V-VT)*(1+lamA()*VD)/1000, ro=()=>1000/(lamA()*KA*(s.V-VT)**2/2);
+const kD=()=>UN*s.W/s.L, Ron=()=>1000/(kD()*.6), ID=v=>idm(kD(),1,v,.04/s.L), vOn=()=>solve(v=>ID(v)-(1-v)*100,0,1);          // 10 kohm load: (1 - v) / 10k in uA
+const fI=i=>i<.5?'0 μA':i<9.95?i.toFixed(1)+' μA':i<999.5?Math.round(i)+' μA':(i/1000).toFixed(2)+' mA', um=x=>x.toFixed(2)+' μm'+(x<.101?' (min)':'');
+function sync(){show();for(const k of['V','LA','W','L'])$(k).value=s[k];for(const k of['V','LA'])$(k).disabled=s.chal;$('oV').textContent=f2(s.V)+' V';$('oLA').textContent=um(s.LA);$('oW').textContent=f1(s.W)+' μm';$('oL').textContent=um(s.L);
+  $('rA').innerHTML=`current source: g<sub>m</sub> = ${f2(gm())} mS, r<sub>o</sub> = ${fR(ro())}`;$('rD').innerHTML=`switch: R<sub>on</sub> = ${fR(Ron())}, or open`;common()}
+function live(){return `Analog: the gate voltage sets the current, now ${fI(IA(s.V))}. Digital: a ${s.G} turns the ${s.G?'NMOS on and the PMOS':'PMOS on and the NMOS'} off.`}
+function advance(dt){s.ph+=dt*2.6;every(dt,2.4,()=>s.G^=1)}
+const base=()=>Object.assign(s,{V:.7,LA:.5,W:1,L:.1,G:1});
+wireUp({done:'Your turn: move the analog gate voltage, or flip the digital gate.',
+  demo:()=>[{say:'Analog, on the left. A small signal rides on the gate voltage, and the current follows it.',d:6,set:base},
     {say:'Raise the gate voltage and the current rises. It is a voltage-controlled current source.',d:5.5,to:{V:.85}},
-    {say:'Make L short, with the same W/L. The curve tilts up, so it is a worse current source.',d:6,to:{L:.1,W:1}},
-    {say:'Digital. A 1 on the gate of an NMOS closes the switch. It works in triode, at the far left of the plot.',d:5.5,set:()=>{mode('n');s.G=1}},
-    {say:'A 0 opens it. No current flows, whatever the drain voltage is.',d:4.5,set:()=>s.G=0},
-    {say:'A wider transistor has a lower on-resistance and can carry more current.',d:5.5,set:()=>s.G=1,to:{W:5}},
-    {say:'A PMOS does the opposite: a 0 on its gate closes the switch.',d:5,set:()=>{mode('p');s.G=0}}],
-  predict:n=>({steps:[{say:'W = 1 μm at minimum L: the switch has 833 Ω.',d:3.5,set:()=>{mode('n');s.G=1}},{say:'Now double the width.',d:4,to:{W:2}}],end:'Twice the width gives 417 Ω, half the resistance.',
+    {say:'A longer L raises r_o, so the current depends even less on the drain voltage.'.replace('r_o','the output resistance'),d:5.5,to:{LA:1}},
+    {say:'Digital, on the right. A 1 closes the NMOS switch, so almost no voltage is left across it. The PMOS is open.',d:6,set:()=>{base();s.G=1}},
+    {say:'A 0 does the opposite: the NMOS opens and the PMOS closes.',d:5,set:()=>s.G=0},
+    {say:'A wider transistor has a lower on-resistance and can carry more current.',d:5.5,to:{W:5}}],
+  predict:n=>({steps:[{say:'W = 1 μm at minimum L: the switch has 833 Ω.',d:3.5,set:base},{say:'Now double the width.',d:4,to:{W:2}}],end:'Twice the width gives 417 Ω, half the resistance.',
     verdict:(n===1?'Right. ':'Not quite: double W. ')+'A wider channel is like two switches side by side. A longer L or a lower gate voltage would raise the resistance.'}),
-  challenge(){mode('n');s.G=1;s.L=.5;s.W=2;s.run=false;return 'Get R_on to 200 Ω or less with as little W × L as you can.'.replace('R_on','the on-resistance')},
-  judge(){const r=Ron()*1000;return !s.G?'Close the switch first: set the gate to 1.':s.L>.101?`${fR(Ron())}. Is that the shortest L you can use?`:r>200?`${fR(Ron())} at minimum L. ${r>400?'Still far off':'Closer'}: change W.`:s.W>4.3?`${fR(Ron())} works, but a narrower one would do.`:`Solved: W = ${f1(s.W)} μm at minimum L gives ${fR(Ron())}.`}});
-bind({sl:{V:'V',W:'W',L:'L'},k:mode});
-/* ---------- drawing: the transistor on the left, what it acts like on the right ---------- */
-const BD=board($('stage'));
+  challenge(){base();s.L=.5;s.W=2;s.run=false;return 'Get the digital on-resistance to 200 Ω or less with as little W × L as you can.'},
+  judge(){const r=Ron()*1000;return s.L>.101?`${fR(Ron())}. Is that the shortest L you can use?`:r>200?`${fR(Ron())} at minimum L. ${r>400?'Still far off':'Closer'}: change W.`:s.W>4.3?`${fR(Ron())} works, but a narrower one would do.`:`Solved: W = ${f1(s.W)} μm at minimum L gives ${fR(Ron())}.`}});
+bind({sl:{V:'V',LA:'LA',W:'W',L:'L'}});
+/* ---------- drawing: two sheets, NMOS above PMOS. On each row the transistor is on the left and what it acts like on the right ---------- */
+const HH=4.6, SA=board($('sA'),HH), SD=board($('sD'),HH), x=-1.75, X=3, YN=-2.25, YP=2, FH=.85;
+/* voltage and current arrows of one transistor. A PMOS has its source on top, so its arrows point up to the source */
+function marks(B,p,y,vg,vd,i,im,key){const S=p?-1:1,sub=(a,b)=>`V<sub>${p?b+a:a+b}</sub>`,v=q=>Math.max(-1,Math.min(1,q));
+  const arc=(P,Q,b,m)=>{if(m>.03){const L=Math.hypot(Q[0]-P[0],Q[1]-P[1]),n=[-(Q[1]-P[1])/L,(Q[0]-P[0])/L],w=.45+.55*m;B.arrow(f=>{const t=f+.5,h=4*b*t*(1-t);return[P[0]+(Q[0]-P[0])*t+n[0]*h,P[1]+(Q[1]-P[1])*t+n[1]*h]},w,RED)}};
+  const g=[-3.1,y+S*.2],s0=[x-.12,y+S*(FH+.22)];p?arc(g,s0,-.42,vg):arc(s0,g,-.42,vg);
+  const a=[x+.85,y+.8],b=[x+.85,y-.8];arc(a,b,.32,vd);
+  if(i>.5)B.arrow(f=>[x+.42,y+1.2*f],Math.min(1,.4+.6*i/im),BLU);
+  B.tag('g'+key,sub('G','S')+' '+f2(vg)+' V',-3.55,y+S*1.6,'v');B.tag('d'+key,sub('D','S')+' '+f2(vd)+' V',x+1.3,y,'v',0,.5);B.tag('i'+key,fI(i),x+.35,y-S*1.18,'i',0,.5)}
+const pinD=(B,q,y,v)=>B.o+=`<circle cx="${q}" cy="${y}" r=".12" fill="#fff" stroke="${tint(v)}" stroke-width=".08"/>`;
+function frameS(B,la,ld){B.path([[-4.6,-.12],[4.6,-.12]],'#bdd2dc',.05,'stroke-dasharray=".16 .16"');B.tag('N','NMOS',-4.05,-4.15);B.tag('P','PMOS',-4.05,3.9);B.tag('w1',la,2.9,-4.15);B.tag('w2',ld,2.9,3.9)}
 function draw(){
-  const B=BD,A=an(),P=pm(),w=A?WIG*Math.sin(s.ph):0,vg=A?s.V+w:s.G,O=on(),vo=vOn(),i=A?I(vg,VD):O?I(1,vo):0,nw=B.st.clientWidth<420,x=-2,X=A?2.2:1.8;
-  B.path([[.35,-2.6],[.35,2.6]],'#bdd2dc',.05,'stroke-dasharray=".16 .16"');B.tag('t1',P?'PMOS':'NMOS',x,-2.75);B.tag('t2','acts like',X,-2.75);
-  if(A){const m=Math.min(1.5,.25+i/Math.max(1,I(s.V,VD))*.75);
-    fet(B,x,0,{g:vg,on:1,vt:VD,vb:0,k:1.6,h:1.7,lead:1.9});rail(B,x,-1.7,VD);B.ground(x,1.7);B.arrow(f=>[x+.6,m*1.5*f/1],1,BLU);B.arrow(f=>[x-1.75,1.05-1.1*f],.55+w*9,RED);
-    B.wire([[X,-1.7],[X,-.5]],VD);B.wire([[X,.5],[X,1.7]],0);B.disc(X,0);B.arrow(f=>[X,.66*f],1,BLU);rail(B,X,-1.7,VD);B.ground(X,1.7);
-    B.tag('g','V<sub>GS</sub> '+f2(vg)+' V',x-1.65,-.55,'v');B.tag('i',fI(i),x+.85,0,'i',0,.5);B.tag('i2',fI(i),X+.7,0,'i',0,.5);B.tag('w',nw?'current source':'a current source, set by V<sub>GS</sub>',X+.1,2.62)}
-  else{/* NMOS pulls down from a load on VDD; PMOS pulls up into a load to ground */
-    const vt=P?1:O?vo:1,vb=P?(O?1-vo:0):0,Y0=P?-1:1.05,h=1;const load=(q,a,b,va,vb)=>B.part(zig([q,a],[q,b],.2),va,vb);
-    for(const q of[x,X]){rail(B,q,-2.05,1);B.ground(q,2.05);if(P){load(q,.35,1.9,vb,0);B.wire([[q,1.9],[q,2.05]],0);B.wire([[q,0],[q,.35]],vb);B.wire([[q,-2.05],[q,Y0-h]],1)}else{B.wire([[q,-2.05],[q,-1.9]],1);load(q,-1.9,-.35,1,vt);B.wire([[q,-.35],[q,Y0-h]],vt)}}
-    fet(B,x,Y0,{p:P,g:s.G,on:O,vt,vb,k:1.3,h,lead:1.7});sw(B,X,Y0,{on:O,vt,vb,h,r:1});if(O)B.arrow(f=>[x+.55,Y0+1.1*f],.5+.5*Math.min(1,i/100),BLU);
-    B.tag('g','gate '+s.G,x-1.7,Y0-.5,s.G?'v':'');if(O)B.tag('i',fI(i),x+.8,Y0,'i',0,.5);B.tag('w',O?nw?'short':'short circuit':nw?'open':'open circuit',X+(O?.35:.7),Y0-.45,'',0,.5);if(O)B.tag('r',(nw?'':'R<sub>on</sub> ')+fR(Ron()),X+.35,Y0+.45,'',0,.5)}
-  B.show();
-  /* I-V map */
-  const el=$('plot'),Wd=el.clientWidth,Ht=el.clientHeight,o=[];if(!Wd)return;
-  const top=I(A?Math.max(.6,s.V+WIG):1,1)*(A?1.45:1.12)||1,p=10**Math.floor(Math.log10(top/2)),st=[1,2,5,10].map(q=>q*p).find(q=>top/q<=4),yt=[];for(let q=0;q<=top;q+=st)yt.push(+q.toPrecision(3));
-  const c=chart(o,{x0:52,x1:Wd-16,y0:28,y1:Ht-42,xm:[0,1],ym:[0,top],xt:[0,.2,.4,.6,.8,1],yt,title:'Drain current (μA)',c:'var(--i)'});o.push(`<text x="${(36+Wd)/2}" y="${Ht-4}" text-anchor="middle" style="fill:var(--v);font-weight:700">Drain voltage (V)</text>`);
-  const k=kk(),bd=v=>k*v*v/2*(1+lam()*v),vm=Math.min(1,solve(v=>bd(v)-top,0,1));c.line(bd,0,vm,'stroke="var(--soft)" stroke-width="2" '+DASH);
-  const lab=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" style="fill:var(--ink);font-weight:700">${t}</text>`;
-  if(A){for(const d of[-.1,.1])if(s.V+d>.41)c.line(v=>Math.min(top,I(s.V+d,v)),0,1,I2);c.line(v=>I(vg,v),0,1,I4);o.push(`<path d="M${c.X(VD)} ${c.Y(I(s.V-WIG,VD))}V${c.Y(I(s.V+WIG,VD))}" stroke="var(--v)" stroke-width="16" opacity=".3" stroke-linecap="round"/>`);c.dot(VD,I(vg,VD),'var(--v)');o.push(lab(c.X(.62),c.Y(top)+16,'saturation'))}
-  else{c.line(v=>I(1,v),0,1,O?I4:I2);c.line(v=>(1-v)*100,Math.max(0,1-top/100),1,'stroke="var(--soft)" stroke-width="1.5"');
-    const m=(v,q,a)=>o.push(`<circle cx="${c.X(v)}" cy="${c.Y(q)}" r="8" fill="${a?'var(--v)':'var(--bg)'}" stroke="var(--v)" stroke-width="2.5"/>`);m(vo,I(1,vo),O);m(1,0,!O);
-    o.push(lab(c.X(vo)+16,c.Y(I(1,vo))+5,'on: triode','start'),lab(c.X(1)-14,c.Y(0)-12,'off','end'))}
-  el.innerHTML=o.join('');
+  let B=SA;const w=WIG*Math.sin(s.ph),vg=s.V+w,i=IA(vg),im=IA(.93),nw=B.st.clientWidth<420;
+  for(const p of[0,1]){const y=p?YP:YN,t=p?1:VD,b=p?1-VD:0,yt=y-FH-(p?0:.45),yb=y+FH+(p?.45:0);
+    fet(B,x,y,{p,g:p?1-vg:vg,on:1,vt:t,vb:b,k:1.25,h:FH,lead:1.55});
+    if(p){rail(B,x,yt,1);B.wire([[x,y+FH],[x,yb]],b);pinD(B,x,yb+.1,b);rail(B,X,y-1,1);pinD(B,X,y+1.1,b)}else{B.ground(x,yb);B.wire([[x,yt],[x,y-FH]],t);pinD(B,x,yt-.1,t);B.ground(X,y+.8);pinD(B,X,y-1.1,t)}
+    B.wire([[X,y-1],[X,y-.5]],t);B.wire([[X,y+.5],[X,y+(p?1:.8)]],b);B.disc(X,y);B.arrow(f=>[X,y+.66*f],1,BLU);
+    B.path(Array.from({length:25},(_,k)=>[-4.45+k*.04,y-.12-.16*Math.sin(k/12*PI*2+s.ph)]),RED,.06);
+    marks(B,p,y,vg,VD,i,im,p)}
+  frameS(B,nw?'current source':'like a current source',nw?'current source':'like a current source');B.show();
+  B=SD;const vo=vOn(),io=ID(vo);
+  for(const p of[0,1]){const y=p?YP:YN,on=p?!s.G:!!s.G,vd=on?vo:1,t=p?1:vd,b=p?1-vd:0,q=on?io:0;
+    fet(B,x,y,{p,g:s.G,on,vt:t,vb:b,k:1.25,h:FH,lead:1.55});
+    if(p){rail(B,x,y-FH,1);B.part(zig([x,y+FH],[x,y+FH+.85],.17),b,0);B.ground(x,y+FH+.85);rail(B,X,y-1,1);pinD(B,X,y+1.1,b)}else{rail(B,x,y-FH-.95,1);B.part(zig([x,y-FH-.95],[x,y-FH],.17),1,t);B.ground(x,y+FH);B.ground(X,y+.8);pinD(B,X,y-1.1,t)}
+    sw(B,X,y-(p?0:.1),{on,vt:t,vb:b,h:p?1:.9,r:1});
+    B.o+=`<circle cx="-3.65" cy="${y}" r=".36" fill="${s.G?RED:'#fff'}" stroke="${s.G?RED:INK}" stroke-width=".08"/>`;txt(B,-3.65,y,s.G,.46,s.G?'#fff':INK,700);
+    marks(B,p,y,p?1-s.G:s.G,vd,q,100,p)}
+  const on=(nw?'':'like a ')+`short, ${fR(Ron())}`,off=nw?'open circuit':'like an open circuit';frameS(B,s.G?on:off,s.G?off:on);B.show();
 }
 
 /* ---------- loop: draws only when something changed ---------- */
