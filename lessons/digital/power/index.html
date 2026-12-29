@@ -306,7 +306,7 @@ function draw(){
   if(L){B.path([[x+.2,.45],[x+.2,2.05]],BLU,.06,'stroke-dasharray=".12 .14"');B.arrow(f=>[x+.6,1.25+.5*f],1,BLU)}
   else if(i>.03){if(v)B.arrow(f=>[x+.65,1.25+1.1*f],.3+.7*i,BLU);else{B.arrow(f=>[x+.65,-1.25+1.1*f],.3+.7*i,BLU);B.arrow(f=>[.4+1.4*f,-.35],.3+.7*i,BLU)}}
   B.tag('v',(nw?'':'V<sub>DD</sub> ')+f2(s.V)+' V',x,-2.72,'v');B.tag('i','in '+v,-4,-.45,v?'v':'');B.tag('c','C',X+.6,.45,'',0,.5);
-  B.tag('t',L?'leaks: 10 mA in total':v?nw?'stored half: heat':'the stored half becomes heat':nw?'from the supply':'C V² from the supply, half is heat',x+1.05,L||v?1.25:-1.25,'',0,.5);B.show();
+  if(L||v)B.tag('t2',L?'leaks: 10 mA':'stored half: heat',.5,2.35);else B.tag('t',nw?'from the supply':'C V² from the supply, half is heat',x+1.05,-1.25,'',0,.5);B.show();
   const el=$('plot'),W=el.clientWidth,H=el.clientHeight,q=[];if(!W)return;
   const mx=Math.max(pd(1.2)+pl(1.2),tot()),p=10**Math.floor(Math.log10(mx)),top=[1,2,5,10].map(k=>k*p).find(k=>k>=mx),a=chart(q,{x0:56,x1:W-14,y0:28,y1:H-46,xm:[.5,1.2],ym:[0,top],xt:[.6,.8,1,1.2],yt:[0,top/2,top],title:'Power (mW)',c:'var(--ink)'});
   q.push(`<text x="${(42+W)/2}" y="${H-4}" text-anchor="middle" style="fill:var(--v);font-weight:700">Supply voltage (V)</text>`);
