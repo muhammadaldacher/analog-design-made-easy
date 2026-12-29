@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When is a wire a transmission line? | Analog Design Made Easy</title>
+<meta name="description" content="Interactive lesson: send a rising edge down a wire. If the wire is long compared with the edge, its two ends sit at different voltages and it acts as a transmission line.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="../../../assets/course.css">
+<style>
+/* Course-wide code: red = voltage (height), blue = current (flow) */
+:root{color-scheme:light dark;--field:light-dark(#ffcf24,#14323b);--bg:light-dark(#fff,#0c1d23);--ink:light-dark(#23262b,#eef3f2);--soft:light-dark(#565b63,#a9bcc0);--line:light-dark(#d5d7da,#2c4a53);--v:light-dark(#c8102e,#ff7f8a);--i:light-dark(#1252d6,#84b2ff);--btn:light-dark(#23262b,#ffcf24);--btnink:light-dark(#fff,#23262b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:clamp(34px,5cqi,50px);line-height:1.05;font-weight:700}h2{font-size:25px;line-height:1.15;font-weight:700}
+.band{padding:clamp(20px,3cqi,44px) max(4cqi,16px)}.in{max-width:1240px;margin:auto}
+.m{font-family:"STIX Two Text",Georgia,serif;font-style:italic}.m sub,.m b{font-style:normal;font-weight:400}sub,sup{font-size:.68em;line-height:0}
+.v{color:var(--v)}.i{color:var(--i)}
+button{font:600 16px/1.2 Barlow,'Segoe UI',sans-serif;min-height:44px;padding:10px 18px;border-radius:6px;border:2px solid var(--btn);background:var(--btn);color:var(--btnink);cursor:pointer}
+button.q{background:transparent;color:var(--ink);border-color:currentColor}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--i);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="c-bar"><a href="../../../">All topics</a></div>
+<div id="c-shell">
+<nav id="c-side" aria-label="Lessons"></nav>
+<script src="../../../assets/course.js"></script>
+<div class="page" id="page">
+
+<style>
+.top{background:var(--field);padding-bottom:0}
+.head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px 40px;align-items:end}
+.head p{font-size:19px;max-width:56ch;margin-top:8px}
+.eq{font-size:clamp(23px,2.7cqi,31px);line-height:1.35}
+@container (max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band top"><div class="in">
+  <div class="head">
+    <div><h1>When is a wire a transmission line?</h1><p>A signal needs time to travel, about 1 ns for every 15 cm of board trace. Whether that delay matters depends on how fast the signal changes.</p></div>
+    <div class="eq m">Delay: t<sub>d</sub> = ℓ / v<br>Transmission line if t<sub>d</sub> &gt; t<sub>r</sub> / <b>6</b></div>
+  </div>
+</div></header>
+
+<style>
+.lab{background:var(--field);padding-top:10px}
+.bench{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.stage{position:relative;height:clamp(330px,46cqi,540px);overflow:hidden;border-radius:8px}
+.paper{display:block;width:100%;height:100%}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:15px;line-height:1.25;padding:2px 7px;border-radius:4px;background:#fff;color:#23262b;pointer-events:none;box-shadow:0 1px 3px #0004}
+.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tag.v{color:#c8102e}.tag.i{color:#1252d6}
+#cap{min-height:52px;font-size:19px;line-height:1.35;font-weight:500;margin:0 0 6px;max-width:70ch}
+.scope{background:var(--bg);border-radius:8px;padding:14px 14px 8px;display:flex;flex-direction:column}
+.plot{width:100%;flex:1;min-height:340px;display:block}
+.plot text{font:500 14px Barlow,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:14px 28px;align-items:center;margin-top:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.ctl label{display:block;font-weight:600}.ctl output{float:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);display:block;cursor:pointer}
+.tau{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+@container (max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.acts{grid-column:1/-1}.plot{min-height:300px}}
+.ctl output{white-space:nowrap}.acts [aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.live{font-size:clamp(17px,1.5cqi,20px);font-weight:600;margin-bottom:6px;font-variant-numeric:tabular-nums}.live small{font-size:16px;font-weight:500;color:var(--soft)}
+.duo{border-collapse:collapse;width:100%;margin-top:14px}.duo th,.duo td{text-align:left;padding:9px 12px 9px 0;border-top:1px solid var(--line);vertical-align:top}.duo thead th{border:0}.duo tbody th{font-weight:500}
+@container (max-width:900px){.plot{min-height:300px}}
+</style>
+<style>
+:root{--p:light-dark(#7a3fb0,#c9a2ee);--hb:light-dark(#ffcf24c0,#ffcf2470)}
+.tb{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.stage{height:clamp(300px,40cqi,470px)}.plot{min-height:360px}
+.ctl{grid-template-columns:repeat(2,minmax(0,1fr))!important}.ctl.c3{grid-template-columns:repeat(3,minmax(0,1fr))!important}.ctl .acts{grid-column:1/-1}.acts #play{margin-left:auto}
+.live small{display:block}.duo tbody th{white-space:nowrap;padding-right:18px}
+@container (max-width:900px){.tb{grid-template-columns:minmax(0,1fr)}.ctl,.ctl.c3{gap:8px 18px!important}.plot{min-height:340px}.acts #play{margin-left:0}}
+@container (max-width:520px){.ctl.c3{grid-template-columns:minmax(0,1fr)!important}.acts button{padding:8px 12px;font-size:15px}.stage{height:270px}}
+</style>
+<main>
+<section class="band lab" aria-label="Circuit bench"><div class="in">
+  <p id="cap" aria-live="polite"></p>
+  <div class="bench tb">
+    <div class="stage" id="stage" role="img" aria-label="A driver, a wire and a receiver. The red curve above the wire shows the voltage at every point along it while an edge passes."></div>
+    <div class="scope"><div class="live" id="nW"></div><svg class="plot" id="plot" role="img" aria-label="Voltage at both ends of the wire, and the difference between them, against time"></svg></div>
+  </div>
+  <div class="ctl c2">
+    <div class="acts"><button class="q" data-k="slow">Slow edge</button><button class="q" data-k="fast">Fast edge</button><button class="q" data-k="cable">Long cable</button><button id="play" class="q">Pause</button></div>
+    <label for="L">Wire length ℓ <output id="oL"></output><input id="L" type="range" min="0" max="2" step="0.01" value="1"></label>
+    <label for="T">Rise time t<sub>r</sub> <output id="oT"></output><input id="T" type="range" min="-1" max="1" step="0.01" value="0.7"></label>
+  </div>
+</div></section>
+
+<style>
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 44px}
+.three section{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.opts{display:grid;gap:8px;width:100%}.opts button{text-align:left;font-weight:500}
+.opts button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.say{min-height:3em;font-weight:500}
+@container (max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
+</style>
+<div class="band"><div class="in three">
+  <section><h2>Predict</h2><p>A 10 cm trace carries an edge that rises in 0.3 ns. Is it a transmission line?</p>
+    <div class="opts" id="opts"><button class="q" aria-pressed="false">No, 10 cm is too short</button><button class="q" aria-pressed="false">Yes</button><button class="q" aria-pressed="false">Only if it carries a lot of current</button></div>
+    <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
+  <section><h2>Watch</h2><p>A short captioned run: a slow edge, a fast edge on the same wire, then a long cable.</p>
+    <button id="watch">Watch the demonstration</button></section>
+  <section><h2>Challenge</h2><p>The trace is 20 cm long. Find the fastest edge that still lets you treat it as a plain wire.</p>
+    <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
+</div></div>
+
+<style>
+.why{background:var(--field)}
+details{background:var(--bg);border-radius:8px;padding:6px 22px}summary{font-size:25px;font-weight:700;min-height:52px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:3px}details[open] summary::after{content:"Close"}
+.wg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 44px;padding:4px 0 18px}.wg .m{font-size:21px;line-height:1.7}
+.bars{display:grid;gap:12px;margin-top:18px}.bars div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center;font-size:20px;font-weight:600}
+.bars i{display:block;font-style:normal;background:var(--v);color:var(--bg);padding:7px 12px;border-radius:4px;text-align:right}
+.last{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 56px}.last ul{margin:14px 0 0;padding-left:20px}.last li{margin-bottom:8px}
+@container (max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="band why"><div class="in"><details id="why"><summary>Where does the 6 come from?</summary><div class="wg">
+  <div><p>While the edge passes, the far end runs late by the delay. The ends differ most by the voltage the edge climbs in that time.</p><p style="margin-top:12px">If the delay is one sixth of the rise time, the ends differ by at most one sixth of the swing, about 17%. That is small enough to call the wire one node. It is a rule of thumb, not a cliff: some designers use a tenth to be safe.</p><p style="margin-top:12px">For a sine wave the same idea uses the wavelength: the distance the wave travels in one cycle. Beyond about a tenth of a wavelength, treat the wire as a line.</p></div>
+  <div class="m">Speed: v = c / √ε<sub>r</sub><br>Circuit board, ε<sub>r</sub> ≈ <b>4</b>: v ≈ <b>15</b> cm/ns<br>Largest difference: <span class="v">ΔV</span> = <span class="v">V</span> t<sub>d</sub> / t<sub>r</sub><br>Length of an edge: v t<sub>r</sub><br>Line if ℓ &gt; v t<sub>r</sub> / <b>6</b><br>Wavelength: λ = v / f<br>Sine wave: line if ℓ &gt; λ / <b>10</b></div>
+</div></details></div></div>
+
+<div class="band"><div class="in last">
+  <section><h2>Remember these lengths</h2><table class="duo"><thead><tr><th>Rise time</th><th>The edge is</th><th>Line if longer than</th></tr></thead><tbody><tr><th>10 ns</th><td>150 cm</td><td>25 cm</td></tr><tr><th>1 ns</th><td>15 cm</td><td>2.5 cm</td></tr><tr><th>100 ps</th><td>1.5 cm</td><td>2.5 mm</td></tr></tbody></table><p style="margin-top:12px">It is the rise time that counts, not the clock frequency. A slow clock with fast edges still needs transmission lines.</p></section>
+  <section><h2>Where you'll meet it again</h2><ul><li>Characteristic impedance, next: what the source sees while the edge is still traveling.</li><li>Reflections: what happens when the edge reaches the end.</li><li>Circuit boards: clock and memory traces are drawn as 50 Ω lines.</li><li>SerDes: a bit can be so short that several travel along the wire at once.</li></ul>
+  <p style="margin-top:14px;font-weight:600"><a data-next href="../characteristic-impedance/" style="color:inherit">Next lesson: Characteristic impedance</a></p>
+  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: a loss-free wire at 15 cm/ns, with straight edges. Both ends are matched, so nothing bounces back; the Reflections module covers what happens when they are not. Time is slowed about a billion times.</p></section>
+</div></div>
+</main>
+</div>
+</div>
+
+<script>
+{
+/* ---------- model: L is log10 of the length in cm, T is log10 of the rise time in ns, u is progress through the plotted time ---------- */
+const s={L:1,T:Math.log10(5),u:0,run:true,chal:false};
+/* ---------- captions and scripted runs: each step says a line and glides values to new ones ---------- */
+const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches, PI=Math.PI;
+let dirty=true, script=null, caption='';
+function say(x){if(x!==caption){caption=x;$('cap').textContent=x}}
+function play(steps,opt={}){script={steps,n:0,p:0,...opt};s.run=!still;enter();sync()}
+function enter(){const k=script.steps[script.n];if(k.set)k.set();script.from={...s};say(k.say);sync()}
+function stop(){script=null;say(live());sync()}
+function stepScript(dt){
+  const k=script.steps[script.n];script.p=Math.min(1,script.p+dt/k.d);
+  const g=still?1:Math.min(1,script.p*k.d/Math.min(2.5,k.d)),e=g*g*(3-2*g);
+  if(k.to){for(const x in k.to)s[x]=script.from[x]+(k.to[x]-script.from[x])*e;sync()}
+  if(script.p===1){script.p=0;if(++script.n<script.steps.length)enter();else{const f=script.end;script=null;if(f)f();sync()}}
+}
+const toBench=always=>{if($('page').clientWidth<900||always&&$('cap').getBoundingClientRect().top<60)$('cap').scrollIntoView({behavior:still?'auto':'smooth'})};
+function endChal(){if(s.chal){s.chal=false;$('csay').textContent='';$('chal').textContent='Start the challenge'}}
+/* demo(): steps; predict(n): steps and verdict; challenge(): sets the start values and returns the caption; judge(): text */
+function wireUp({demo,done,predict,challenge,judge}){
+  wireUp.judge=judge;
+  $('play').onclick=()=>{if(script)stop();else{s.run=!s.run;if(s.run&&s.restart)s.restart()}sync()};
+  $('watch').onclick=()=>{if(script&&script.demo){stop();return}endChal();play(demo(),{demo:true,end:()=>say(done)});toBench(true)};
+  $('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=[...$('opts').children].indexOf(b);
+    [...$('opts').children].forEach(x=>x.setAttribute('aria-pressed',x===b));endChal();$('psay').textContent='Testing your answer on the bench.';toBench(true);
+    const {steps,end,verdict}=predict(n);play(steps,{end:()=>{say(end);$('psay').textContent=verdict}})};
+  $('chal').onclick=()=>{script=null;if(s.chal){endChal();say(live());sync();return}
+    s.chal=true;$('chal').textContent='End the challenge';say(challenge());$('csay').textContent=judge();sync();toBench(false)};
+}
+const common=()=>{$('play').textContent=script?'Stop':s.run?'Pause':'Play';$('watch').textContent=script&&script.demo?'Stop the demonstration':'Watch the demonstration';dirty=true};
+
+/* ---------- flat schematic on grid paper, 9.6 by 6.3 units; dark wire is 0 V, red wire is high ---------- */
+const tint=v=>{const k=Math.max(0,Math.min(1,v)),c=(a,b)=>Math.round(a+(b-a)*k);return `rgb(${c(35,211)},${c(38,18)},${c(43,47)})`};
+function board(st){
+  const id='g'+st.id;let W=1,H=1;
+  st.insertAdjacentHTML('beforeend',`<svg class="paper" viewBox="-4.95 -3.3 9.9 6.75" aria-hidden="true"><defs><pattern id="${id}" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M.2 0V1M.4 0V1M.6 0V1M.8 0V1M0 .2H1M0 .4H1M0 .6H1M0 .8H1" stroke="#dfe9ee" stroke-width=".008"/><path d="M0 0V1M0 0H1" stroke="#bdd2dc" stroke-width=".024"/></pattern></defs><rect x="-4.7" y="-3" width="9.6" height="6.3" fill="#0002"/><rect x="-4.8" y="-3.14" width="9.6" height="6.28" fill="#fdfdfb"/><rect x="-4.8" y="-3.14" width="9.6" height="6.28" fill="url(#${id})"/><g stroke-linecap="round" stroke-linejoin="round"></g></svg>`);
+  const g=st.querySelector('g'),tags={},b={o:'',st};
+  const size=()=>{W=st.clientWidth;H=st.clientHeight;dirty=true};b.ro=new ResizeObserver(size);b.ro.observe(st);size();
+  const pts=P=>P.map(p=>p[0].toFixed(3)+' '+p[1].toFixed(3)).join('L');
+  b.path=(P,c,w=.11,x='')=>b.o+=`<path d="M${pts(P)}" stroke="${c}" stroke-width="${w}" fill="none" ${x}/>`;
+  b.wire=(P,v)=>b.path(P,tint(v));
+  b.part=(P,va,vb)=>{if(va===vb)return b.path(P,tint(va),.125);const n=P.length-1;for(let k=0;k<n;k++)b.path([P[k],P[k+1]],tint(va+(vb-va)*(k+.5)/n),.125)};
+  b.node=(x,y,v,r=.13)=>b.o+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${tint(v)}"/>`;
+  b.ground=(x,y)=>{for(const[w,d]of[[.42,.28],[.27,.42],[.12,.56]])b.path([[x-w,y+d],[x+w,y+d]],'#23262b',.09);b.path([[x,y],[x,y+.28]],'#23262b')};
+  b.battery=(x,y)=>{b.path([[x-.48,y-.13],[x+.48,y-.13]],'#23262b',.08);b.o+=`<rect x="${x-.25}" y="${y+.06}" width=".5" height=".15" fill="#23262b"/>`;b.path([[x-.74,y-.4],[x-.5,y-.4]],'#c8102e',.06);b.path([[x-.62,y-.52],[x-.62,y-.28]],'#c8102e',.06)};
+  b.disc=(x,y)=>b.o+=`<circle cx="${x}" cy="${y}" r=".52" fill="#ffcf24" stroke="#343941" stroke-width=".09"/>`;
+  b.sine=(x,y)=>{b.disc(x,y);b.path(Array.from({length:21},(_,k)=>[x-.3+k*.03,y-.2*Math.sin(k/20*2*PI)]),'#23262b',.07)};
+  b.source=(x,y)=>{b.disc(x,y);b.path([[x,y+.3],[x,y-.3]],'#1252d6',.09);b.path([[x-.16,y-.12],[x,y-.32],[x+.16,y-.12]],'#1252d6',.09)};
+  b.plates=(x,y,v)=>{b.path([[x-.6,y-.16],[x+.6,y-.16]],tint(v),.11);b.path([[x-.6,y+.16],[x+.6,y+.16]],'#23262b',.11)};
+  b.glow=(x,y,a,rx=1.1,ry=1.1,c='#ff7a00')=>{for(const k of[1,.72,.46])b.o+=`<ellipse cx="${x}" cy="${y}" rx="${rx*k}" ry="${ry*k}" fill="${c}" opacity="${(.22*Math.min(1,a)).toFixed(3)}"/>`};
+  /* value arrow: at(f) gives the path, f from -.5 to .5 at full size; the length follows |m| and the direction its sign */
+  b.arrow=(at,m,c)=>{const P=Array.from({length:25},(_,k)=>at((k/24-.5)*m)),e=P[24],to=p=>Math.hypot(p[0]-e[0],p[1]-e[1]);let len=0;for(let k=1;k<25;k++)len+=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]);
+    if(len<.08)return;const w=.09+.05*Math.min(1,Math.abs(m)),hl=Math.min(len*.7,w*3.2);let n=24;while(n>0&&to(P[n])<hl)n--;
+    const l=to(P[n])||1,x=(e[0]-P[n][0])/l,y=(e[1]-P[n][1])/l,X=e[0]-x*hl,Y=e[1]-y*hl,h=hl*.56;
+    b.path([...P.slice(0,n+1),[X+x*.02,Y+y*.02]],c,Math.min(w,hl*.6),'stroke-linecap="butt"');b.o+=`<path d="M${e[0]} ${e[1]}L${X-y*h} ${Y+x*h}L${X+y*h} ${Y-x*h}Z" fill="${c}"/>`};
+  /* charge along a path: evenly spaced dots, moved by off */
+  b.dots=(P,off,minus)=>{const gap=.5,L=[0];for(let k=1;k<P.length;k++)L.push(L[k-1]+Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]));let k=1;
+    for(let x=((off%gap)+gap)%gap;x<=L[L.length-1];x+=gap){while(k<P.length-1&&L[k]<x)k++;const f=(x-L[k-1])/(L[k]-L[k-1]||1),X=P[k-1][0]+(P[k][0]-P[k-1][0])*f,Y=P[k-1][1]+(P[k][1]-P[k-1][1])*f;
+      b.o+=minus?`<circle cx="${X}" cy="${Y}" r=".15" fill="#fff" stroke="#1252d6" stroke-width=".05"/><path d="M${X-.075} ${Y}h.15" stroke="#1252d6" stroke-width=".05"/>`:`<circle cx="${X}" cy="${Y}" r=".115" fill="#1252d6"/>`}};
+  b.tag=(key,html,x,y,c='',ax=.5,ay=.5)=>{let t=tags[key];if(!t){t=tags[key]={e:document.createElement('span')};st.append(t.e)}if(t.h!==html)t.e.innerHTML=t.h=html;t.e.className='tag '+c;Object.assign(t,{x,y,ax,ay,on:true})};
+  b.show=()=>{g.innerHTML=b.o;b.o='';const u=Math.min(W/9.9,H/6.75);
+    for(const t of Object.values(tags)){t.e.style.display=t.on?'':'none';if(!t.on)continue;t.on=false;const w=t.e.offsetWidth,h=t.e.offsetHeight,x=W/2+t.x*u-w*t.ax,y=H/2+(t.y-.075)*u-h*t.ay;t.e.style.transform=`translate(${Math.max(2,Math.min(W-w-2,x))}px,${Math.max(2,Math.min(H-h-2,y))}px)`}};
+  return b;
+}
+/* resistor and coil shapes between two points, along x or y */
+const zig=(p,q,amp=.24)=>{const n=12,o=[p],up=p[0]===q[0];for(let k=1;k<n;k++){const f=k/n,t=k%2?(k%4===1?-amp:amp):0;o.push([p[0]+(q[0]-p[0])*f+(up?t:0),p[1]+(q[1]-p[1])*f+(up?0:t)])}o.push(q);return o};
+const coil=(p,q,loops=4)=>{const o=[p],up=p[0]===q[0],l=(up?q[1]-p[1]:q[0]-p[0])/loops;for(let k=1;k<=loops*10;k++){const f=k/10,n=Math.min(loops-1,Math.floor(f-1e-9)),a=PI*(f-n),d=n*l+l/2-Math.cos(a)*l/2,h=Math.sin(a)*Math.abs(l)*.62;o.push(up?[p[0]+h,p[1]+d]:[p[0]+d,p[1]-h])}return o};
+
+/* ---------- charts: draw into a pixel box; X and Y turn values into pixels ---------- */
+function chart(o,{x0,x1,y0,y1,xm,ym,xt,yt,xl='',title,c='var(--v)',note=''}){
+  const X=v=>x0+(v-xm[0])/(xm[1]-xm[0])*(x1-x0),Y=v=>y1-(v-ym[0])/(ym[1]-ym[0])*(y1-y0),n=v=>String(v).replace('-','−');
+  for(const v of yt)o.push(`<path d="M${x0} ${Y(v)}H${x1}" stroke="var(--line)"/><text x="${x0-7}" y="${Y(v)+5}" text-anchor="end">${n(v)}</text>`);
+  xt.forEach((v,k)=>o.push(`<text x="${X(v)}" y="${y1+19}" text-anchor="${k===xt.length-1?'end':'middle'}">${n(v)}${k===xt.length-1?xl:''}</text>`));
+  o.push(`<text x="${x0}" y="${y0-11}" style="fill:${c};font-weight:700">${title}</text>`+(note?`<text x="${x1}" y="${y0-11}" text-anchor="end">${note}</text>`:''));
+  const line=(f,a,b,st,n=120)=>{let d='';for(let k=0;k<=n;k++){const t=a+(b-a)*k/n;d+=(k?'L':'M')+X(t).toFixed(1)+' '+Y(f(t)).toFixed(1)}o.push(`<path d="${d}" fill="none" ${st}/>`)};
+  const dot=(x,y,c,r=7)=>o.push(`<circle cx="${X(x)}" cy="${Y(y)}" r="${r}" fill="${c}"/>`);
+  return{X,Y,line,dot};
+}
+const V4='stroke="var(--v)" stroke-width="4"',V2='stroke="var(--v)" stroke-width="2" opacity=".35"',I4='stroke="var(--i)" stroke-width="4"',I2='stroke="var(--i)" stroke-width="2" opacity=".35"',DASH='stroke-dasharray="6 5"';
+const f1=x=>x.toFixed(1),f2=x=>(Math.abs(x)<.005?0:x).toFixed(2).replace('-','−');
+
+s.run=!still;if(still)s.u=.5;
+/* ---------- waves on a loss-free line. o: {vs, rs, rl, z, td, tr}. A step launches v1 and each end returns its own share ---------- */
+const refl=(r,z)=>r===Infinity?1:(r-z)/(r+z), par=(r,q)=>r===Infinity?1:r/(r+q);
+/* every trip in order: amplitude a, direction d (1 away from the source), start time t0 */
+function trips(o,n=24){const l=[],gs=refl(o.rs,o.z),gl=refl(o.rl,o.z);let a=(o.vs??1)*o.z/(o.z+o.rs);for(let k=0;k<n;k++){l.push({a,d:k%2?-1:1,t0:k*o.td});a*=k%2?gs:gl}return l}
+const ramp=u=>Math.max(0,Math.min(1,u));
+/* voltage and current at x (0 to 1) and time t: the sum of the trips that have reached x */
+function lineAt(o,x,t,l=trips(o)){let v=0,i=0;for(const w of l){const f=ramp((t-w.t0-(w.d>0?x:1-x)*o.td)/o.tr);if(!f)break;v+=w.a*f;i+=w.d*w.a*f/o.z*1000}return{v,i}}
+const fT=n=>{const p=(x,u)=>(x>=100?Math.round(x):x>=10?x.toFixed(1):x.toFixed(2))+' '+u;return n<.0995?Math.round(n*1000)+' ps':p(n,'ns')};
+const fO=r=>r===Infinity?'open':r===0?'short':r<9.95?r.toFixed(1)+' Ω':Math.round(r)+' Ω';
+const sg=(x,d=2)=>{const t=Math.abs(x).toFixed(d);return +t?(x<0?'−':'+')+t:(0).toFixed(d)}, neg=x=>String(x).replace('-','−');
+/* load slider: log scale, with a short at the left end and an open at the right */
+const rl=()=>s.l<=0?0:s.l>=3?Infinity:10**s.l;
+const ticks=(T,n=5)=>{const p=10**Math.floor(Math.log10(T/n)),q=[1,2,5,10].map(k=>k*p).find(k=>T/k<=n),o=[];for(let k=0;k*q<=T*1.0001;k++)o.push(+(k*q).toPrecision(3));return o};
+/* the clock: u runs 0 to 1 across the plotted time, waits, then starts again. A scripted run holds at the end */
+let hold=0;
+function clock(dt,secs=8){if(s.u<1){s.u=Math.min(1,s.u+dt/secs);hold=0}else if(!script&&(hold+=dt)>1.6)s.u=0}
+const from=(u=.62)=>{s.u=still?u:0;hold=0};
+/* ---------- the line on grid paper: source and R_S, two conductors, load. Above it, the voltage along the line ---------- */
+const XA=-2.45, XB=3, YT=.75, YB=2.6, YP=-.35;
+function drawLine(B,o,t,{k=1.15,profile=true,ends=true,name=''}={}){
+  const l=trips(o),n=64,at=x=>lineAt(o,x,t,l),X=x=>XA+(XB-XA)*x,on=t>0?(o.vs??1):0,c=v=>v/(1.4*(o.vs??1)),P=Array.from({length:n+1},(_,j)=>at(j/n).v),a=P[0],b=P[n];
+  B.o+=`<rect x="${XA}" y="${YT}" width="${XB-XA}" height="${YB-YT}" fill="#ffcf24" opacity=".28"/>`;
+  for(let j=0;j<n;j++)B.path([[X(j/n),YT],[X((j+1)/n),YT]],tint(c((P[j]+P[j+1])/2)),.16);
+  B.path([[XA,YB],[XB,YB]],'#23262b',.16);
+  B.wire([[-4.1,2],[-4.1,YT],[-3.75,YT]],c(on));B.part(zig([-3.75,YT],[-2.75,YT],.2),c(on),c(a));B.wire([[-2.75,YT],[XA,YT]],c(a));B.wire([[-4.1,2],[-4.1,YB],[XA,YB]],0);stepSrc(B,-4.1,1.97);
+  const xl=3.95;B.wire([[XB,YT],[xl,YT],[xl,YT+.2]],c(b));B.wire([[XB,YB],[xl,YB],[xl,YB-.2]],0);
+  if(o.rl===Infinity){B.node(xl,YT+.2,c(b),.1);B.node(xl,YB-.2,0,.1)}else if(o.rl===0)B.wire([[xl,YT+.2],[xl,YB-.2]],0);else B.part(zig([xl,YT+.2],[xl,YB-.2],.2),c(b),0);
+  if(profile){B.path([[XA,YP],[XB,YP]],'#6a7078',.03);B.path(P.map((v,j)=>[X(j/n),YP-v*k]),'#c8102e',.085);
+    if(b*k>.55&&B.st.clientWidth>420)B.tag('p0','0 V',XB+.15,YP,'v',0,.5);B.tag('pa',f2(a)+' V',XA+.1,YP-a*k-.12,'v',.5,1.1);B.tag('pb',f2(b)+' V',XB-.1,YP-b*k-.12,'v',.5,1.1)}
+  if(ends)for(const x of[.07,.93]){const v=at(x).v;B.arrow(f=>[X(x),(YT+YB)/2-1.25*f],v/(1.2*(o.vs??1)),'#c8102e')}
+  const im=(o.vs??1)/Math.min(o.z,50)*1000;for(const x of[.2,.5,.8]){const i=at(x).i;B.arrow(f=>[X(x)+1.25*f,YT+.38],i/im*1.25,'#1252d6')}
+  B.tag('rs',(B.st.clientWidth<420?'':'R<sub>S</sub> ')+Math.round(o.rs)+' Ω',-3.25,YT+.27,'',.5,0);B.tag('rl','R<sub>L</sub> '+fO(o.rl),xl+.1,YB+.12,'',.6,0);B.tag('vs',f1(on)+' V',-4.2,YT-.2,'v',.4,1.1);B.tag('z',name,X(.5),YB+.12,'',.5,0);
+}
+
+/* step source: a yellow disc with a step on it */
+function stepSrc(B,x,y){B.disc(x,y);B.path([[x-.28,y+.18],[x-.02,y+.18],[x-.02,y-.2],[x+.28,y-.2]],'#23262b',.08)}
+const cm=()=>10**s.L, tr=()=>10**s.T, td=()=>cm()/15, span=()=>1.2*(tr()+td()), diff=()=>Math.min(1,td()/tr()), isLine=()=>td()>tr()/6*1.003;
+const fL=c=>c>=99.5?(c/100).toFixed(1)+' m':(c<9.95?c.toFixed(1):Math.round(c))+' cm', SET={slow:[1,Math.log10(5)],fast:[1,Math.log10(.3)],cable:[2,.3]};
+const near=t=>ramp(t/tr()), far=t=>ramp((t-td())/tr());
+function sync(){
+  $('oL').textContent=fL(cm());$('oT').textContent=fT(tr());$('L').value=s.L;$('T').value=s.T;$('L').disabled=s.chal;
+  document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',SET[b.dataset.k].every((v,k)=>Math.abs(v-[s.L,s.T][k])<.006)));
+  const p=td()/tr();$('nW').innerHTML=`${isLine()?'Transmission line':'Plain wire'} <small>delay ${fT(td())} = ${p<1.995?Math.round(p*100)+'% of':f1(p)+' ×'} the rise time</small>`;common();
+}
+function live(){return isLine()?diff()>=1?'The whole edge fits on the wire. The far end hasn\'t moved yet when the near end is done.':`The far end lags. The two ends differ by up to ${f2(diff())} V, so this is a transmission line.`:`Both ends rise almost together, within ${f2(diff())} V. Treat it as a plain wire.`}
+function advance(dt){clock(dt,6)}
+const base=k=>{[s.L,s.T]=SET[k];from(.5)};
+wireUp({done:'Your turn: change the length and the rise time.',
+  demo:()=>[
+    {say:'A 10 cm trace and a slow 5 ns edge. The red curve is the voltage along the wire, and it rises nearly level.',d:7.5,set:()=>base('slow')},
+    {say:'The same wire with a 0.3 ns edge. Now you can see the edge travel: one end is high while the other is still at 0 V.',d:7.5,set:()=>base('fast')},
+    {say:'A 1 m cable with a 2 ns edge. The delay is 6.7 ns, so the whole edge fits on the cable.',d:7.5,set:()=>base('cable')}],
+  predict:n=>({steps:[{say:'10 cm, 0.3 ns. Watch the two ends.',d:7,set:()=>base('fast')}],end:'The near end finishes before the far end has even started.',
+    verdict:(n===1?'Right. ':'Not quite: it is one. ')+'The delay is 0.67 ns, about twice the rise time. Anything over one sixth of it counts as a transmission line.'}),
+  challenge(){s.L=Math.log10(20);s.T=0;from(.5);return 'Slow the edge until the ends differ by one sixth of the swing, 0.17 V.'},
+  judge(){const p=tr()/td();return p>=5.95&&p<=6.5?`Solved: ${fT(tr())}, six times the ${fT(td())} delay. Any faster and it is a transmission line.`:`At ${fT(tr())}, the ends differ by ${f2(diff())} V. ${p<6?'Still a line, so slow the edge down.':'A plain wire, but the edge could be faster.'}`}});
+const changed=()=>{script=null;if(s.chal)$('csay').textContent=wireUp.judge();else say(live());sync()};
+for(const k of['L','T'])$(k).addEventListener('input',()=>{s[k]=+$(k).value;changed()});
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{endChal();base(b.dataset.k);changed()});
+/* ---------- drawing: the wire on paper grows with its length ---------- */
+const B=board($('stage'));
+function draw(){
+  const t=s.u*span(),w=2+2*s.L,x0=-w/2,X=x=>x0+w*x,V=x=>ramp((t-x*td())/tr()),n=60,y=1.05,k=1.9,YP=-.55,a=V(0),b=V(1);
+  B.path([[X(0),YP],[X(1),YP]],'#6a7078',.03);B.path(Array.from({length:n+1},(_,j)=>[X(j/n),YP-V(j/n)*k]),'#c8102e',.09);
+  for(let j=0;j<n;j++)B.path([[X(j/n),y],[X((j+1)/n),y]],tint(V((j+.5)/n)),.16);
+  for(const[x,v]of[[x0-.55,a],[x0+w+.55,b]]){B.wire([[x-.55,y],[x+.55,y]],v);B.o+=`<path d="M${x-.38} ${y-.48}L${x+.38} ${y}L${x-.38} ${y+.48}Z" fill="#ffcf24" stroke="#343941" stroke-width=".09"/>`}
+  B.arrow(f=>[x0-.2,YP-k*(f+a/2)],a,'#c8102e');B.arrow(f=>[x0+w+.2,YP-k*(f+b/2)],b,'#c8102e');
+  B.path([[x0,y+.95],[x0+w,y+.95]],'#23262b',.035);for(const x of[x0,x0+w])B.path([[x,y+.8],[x,y+1.1]],'#23262b',.035);
+  B.tag('a','near '+f2(a)+' V',x0-.35,YP-a*k/2-.1,'v',1,.5);B.tag('b','far '+f2(b)+' V',x0+w+.35,YP-b*k/2-.1,'v',0,.5);B.tag('l',fL(cm())+', '+fT(td()),0,y+1.05,'',.5,0);
+  B.tag('d','driver',x0-.6,y+.5,'',.6,0);B.tag('r','receiver',x0+w+.6,y+.5,'',.4,0);B.show();
+  const el=$('plot'),W=el.clientWidth,H=el.clientHeight,o=[],h=(H-28-54-46)/2,T=span(),xt=ticks(T);if(!W)return;
+  const q=chart(o,{x0:46,x1:W-14,y0:28,y1:28+h,xm:[0,T],ym:[0,1],xt:[],yt:[0,.5,1],title:'Voltage (V)',note:'dashed: near end'}),e=chart(o,{x0:46,x1:W-14,y0:28+h+50,y1:H-26,xm:[0,T],ym:[0,1],xt,yt:[0,.5,1],xl:' ns',title:'Near minus far (V)',c:'var(--ink)',note:'shaded: under 1/6'});
+  o.push(`<rect x="46" y="${e.Y(1/6)}" width="${W-60}" height="${e.Y(0)-e.Y(1/6)}" fill="var(--hb)" opacity=".7"/>`);
+  q.line(near,0,T,'stroke="var(--v)" stroke-width="2.5" '+DASH,240);q.line(far,0,T,V2,240);q.line(far,0,t,V4,240);const D=t=>near(t)-far(t);e.line(D,0,T,'stroke="var(--ink)" stroke-width="2" opacity=".4"',240);e.line(D,0,t,'stroke="var(--ink)" stroke-width="4"',240);
+  q.dot(t,near(t),'var(--v)',5);q.dot(t,far(t),'var(--v)');e.dot(t,D(t),'var(--ink)');el.innerHTML=o.join('');
+}
+
+/* ---------- loop: draws only when something changed ---------- */
+let last=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  if(script)stepScript(dt);
+  if(s.run){advance(dt);dirty=true}
+  if(dirty){dirty=false;draw()}
+  requestAnimationFrame(frame);
+}
+const rop=new ResizeObserver(()=>dirty=true);document.querySelectorAll('.plot').forEach(e=>rop.observe(e));
+if(document.fonts)document.fonts.ready.then(()=>dirty=true);
+say(live());sync();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

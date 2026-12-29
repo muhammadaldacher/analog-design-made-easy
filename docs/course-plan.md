@@ -57,18 +57,39 @@ After all modules: **Summary slides**, the key equations and plots as a PDF ([re
 10. **Amplifier bandwidth**: Gain trades against speed ([ready](../lessons/analog/amplifier-bandwidth/))
 11. **Op-amp and feedback**: High gain plus feedback makes precise gain ([ready](../lessons/analog/op-amp-and-feedback/))
 
+## Transmission Lines
+
+**Waves on a wire**
+
+1. **When is a wire a transmission line?**: When its delay is comparable to the edge ([ready](../lessons/transmission-lines/when-is-a-wire-a-line/))
+2. **Characteristic impedance**: What the source sees first ([ready](../lessons/transmission-lines/characteristic-impedance/))
+
+**Reflections**
+
+3. **Reflection coefficient**: How much comes back, and with what sign ([ready](../lessons/transmission-lines/reflection-coefficient/))
+4. **The bounce diagram**: Follow every trip and add them up ([ready](../lessons/transmission-lines/bounce-diagram/))
+5. **Termination**: Match an end to stop the bouncing ([ready](../lessons/transmission-lines/termination/))
+
+**Real lines**
+
+6. **Loss**: High frequencies fade most ([ready](../lessons/transmission-lines/line-loss/))
+7. **S-parameters**: What comes back, and what gets through ([ready](../lessons/transmission-lines/s-parameters/))
+
+After all modules: **Summary slides**, the key equations and plots as a PDF ([ready](../lessons/transmission-lines/summary/))
+
+Standing waves and the Smith chart are left for RF Systems.
+
 ## Wireline (SerDes) Systems
 
 1. **The whole link**: From serializer to deserializer ([ready](../lessons/serdes/the-whole-link/))
 2. **Bits and the eye diagram**: Overlay every bit; look for the opening ([ready](../lessons/serdes/eye-diagram/))
 3. **The lossy channel**: High frequencies fade most ([ready](../lessons/serdes/lossy-channel/))
 4. **ISI and pulse response**: One bit smears into its neighbors ([ready](../lessons/serdes/isi-and-pulse-response/))
-5. **Termination**: A mismatch reflects ([ready](../lessons/serdes/termination/))
-6. **Tx FFE**: Pre-shape the bits before sending ([ready](../lessons/serdes/tx-ffe/))
-7. **Rx CTLE**: Boost high frequencies, noise included ([ready](../lessons/serdes/rx-ctle/))
-8. **Rx DFE**: Subtract the tails of bits already decided ([ready](../lessons/serdes/rx-dfe/))
-9. **Clock recovery**: Sample at the center of the eye ([ready](../lessons/serdes/clock-recovery/))
-10. **Open the eye**: Tune FFE, CTLE and DFE together ([ready](../lessons/serdes/open-the-eye/))
+5. **Tx FFE**: Pre-shape the bits before sending ([ready](../lessons/serdes/tx-ffe/))
+6. **Rx CTLE**: Boost high frequencies, noise included ([ready](../lessons/serdes/rx-ctle/))
+7. **Rx DFE**: Subtract the tails of bits already decided ([ready](../lessons/serdes/rx-dfe/))
+8. **Clock recovery**: Sample at the center of the eye ([ready](../lessons/serdes/clock-recovery/))
+9. **Open the eye**: Tune FFE, CTLE and DFE together ([ready](../lessons/serdes/open-the-eye/))
 
 ## Lesson format
 
