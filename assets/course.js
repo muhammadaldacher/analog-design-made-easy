@@ -47,6 +47,24 @@ const TOPICS=[
       ['differential-pair','Differential pair','Amplify the difference, reject the common'],
       ['amplifier-bandwidth','Amplifier bandwidth','Gain trades against speed'],
       ['op-amp-and-feedback','Op-amp and feedback','High gain plus feedback makes precise gain']]]]},
+  {dir:'digital',name:'Digital Circuits Basics',text:'Transistors as switches: from logic gates to clocked circuits that remember and count.',modules:[
+    ['Logic',[
+      ['logic-gates','Bits and logic gates','Every input has one answer: the truth table'],
+      ['combinational-logic','Combinational logic','Gates that choose and add'],
+      ['transistor-analog-vs-digital','The transistor: analog vs. digital','Current source, or switch']]],
+    ['CMOS gates',[
+      ['cmos-inverter','The CMOS inverter','One transistor pulls up, the other pulls down'],
+      ['nand-and-nor','NAND and NOR','Series and parallel switches make the logic'],
+      ['transmission-gates','Transmission gates','Two transistors make one good switch'],
+      ['gate-delay','Delay','On-resistance times load capacitance'],
+      ['power','Power','Every charge of a capacitor costs energy']]],
+    ['Clocked circuits',[
+      ['latches-and-flip-flops','Latches and flip-flops','Follow while the clock is high, or sample at the edge'],
+      ['setup-and-hold','Setup and hold','Data must be still around the clock edge'],
+      ['counters','Counters','Synchronous and asynchronous: one shared clock, or a ripple'],
+      ['state-machines','State machines','Stored state plus logic: Moore and Mealy']]],
+    ['Summary',[
+      ['summary','Summary slides','Key equations and circuits, with a PDF']]]]},
   {dir:'transmission-lines',name:'Transmission Lines',text:'What happens when a wire is so long, or an edge so fast, that signals travel as waves.',modules:[
     ['Waves on a wire',[
       ['when-is-a-wire-a-line','When is a wire a transmission line?','When its delay is comparable to the edge'],
