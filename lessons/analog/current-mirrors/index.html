@@ -47,7 +47,7 @@ button:disabled{opacity:.5;cursor:default}
 <style>
 .lab{background:var(--field);padding-top:10px}
 .tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:15px;line-height:1.25;padding:2px 7px;border-radius:4px;background:#fff;color:#23262b;pointer-events:none;box-shadow:0 1px 3px #0004}
-.tag.v{color:#c8102e}.tag.i{color:#1252d6}
+.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.tag.v{color:#c8102e}.tag.i{color:#1252d6}
 #cap{min-height:52px;font-size:19px;line-height:1.35;font-weight:500;margin:0 0 6px;max-width:70ch}
 .ctl{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:14px 28px;align-items:center;margin-top:16px}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
@@ -89,7 +89,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
   </div>
   <div class="ctl">
     <div class="acts"><button id="play" class="q"></button><button id="view" class="q"></button></div>
-    <label for="I">I<sub>REF</sub> <output id="oI"></output><input id="I" type="range" min="0.02" max="0.2" step="0.002"></label>
+    <label for="I">I<sub>REF</sub> <output id="oI"></output><input id="I" type="range" min="0.02" max="0.1" step="0.002"></label>
     <label for="N">W<sub>2</sub> / W<sub>1</sub> <output id="oN"></output><input id="N" type="range" min="1" max="4" step="0.5"></label>
     <label for="O">V<sub>OUT</sub> <output id="oO"></output><input id="O" type="range" min="0" max="1.8" step="0.01"></label>
   </div>
@@ -131,8 +131,8 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 
 <div class="band"><div class="in last">
   <section><h2>Remember the two limits</h2><table class="duo"><thead><tr><th>Ideal current source</th><th>Mirror output</th></tr></thead><tbody><tr><td>Same current at any voltage</td><td>Rises slightly with voltage, by V / r<sub>o</sub></td></tr><tr><td>Works down to 0 V</td><td>Works down to <b>V<sub>OV</sub></b></td></tr></tbody></table><p style="margin-top:12px">A small overdrive leaves more room for the output. A long transistor gives a larger r<sub>o</sub>.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>One reference current on a chip is mirrored to every amplifier that needs bias.</li><li>A mirror makes the tail current of the differential pair in the next lesson.</li><li>Turned upside down with PMOS transistors, a mirror replaces the load resistor.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../differential-pair/" style="color:inherit">Next lesson: Differential pair</a></p>
+  <section><h2>Where you'll meet it again</h2><ul><li>One reference current on a chip is mirrored to every amplifier that needs bias.</li><li>A mirror makes the tail current of the differential pair.</li><li>Turned upside down with PMOS transistors, a mirror replaces the load resistor. That is the next lesson.</li></ul>
+  <p style="margin-top:14px;font-weight:600"><a data-next href="../pmos-and-active-loads/" style="color:inherit">Next lesson: PMOS and active loads</a></p>
   <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: matched long-channel NMOS transistors, W<sub>1</sub>/L = 10, V<sub>TH</sub> = 0.4 V, µC<sub>ox</sub> = 200 µA/V², λ = 0.1 per volt. The reference current is ideal, and the output voltage is held by whatever the mirror is connected to. Real pairs also have small random mismatch.</p></section>
 </div></div>
 </main>
@@ -215,8 +215,8 @@ const K={rate:.3,sliders:[{id:'I',k:'i',f:fI},{id:'N',k:'n',f:x=>+x.toFixed(1)+'
   live(){const e=(I()/s.i/s.n-1)*100;return!ok()?'The output is below the overdrive: M2 is in triode, and the copy fails.':Math.abs(e)<.6?'A clean copy: both transistors have the same gate and nearly the same drain voltage.':`A good copy, ${Math.abs(e).toFixed(0)}% ${e>0?'high':'low'}, because the two drain voltages differ.`},
   nums(){$('nA').innerHTML=`I<sub>OUT</sub> = ${fI(I())} <small>V<sub>GS</sub> = ${fV(vg())}, needs V<sub>OUT</sub> ≥ ${fV(ov())}</small>`},
   plots(){
-    const c=chart('pl');if(!c.ok)return;const t=s.i*s.n,M=[.05,.1,.2,.4,.8,1.2].find(x=>x>=t*1.25)||1.2,v=vg(),w=ov();
-    const p=c.panel(28,c.H-80,{x:[0,1.8],y:[0,M],xt:[0,.6,1.2,1.8].map(x=>[x,x]),yt:[0,.5,1].map(f=>[f*M,Math.round(f*M*1000)]),title:'Output current (µA)',c:'i',note:'dashed: ideal'});
+    const c=chart('pl');if(!c.ok)return;const t=s.i*s.n,M=.45,v=vg(),w=ov();
+    const p=c.panel(28,c.H-80,{x:[0,1.8],y:[0,M],xt:[0,.6,1.2,1.8].map(x=>[x,x]),yt:[0,.1,.2,.3,.4].map(f=>[f,Math.round(f*1000)]),title:'Output current (µA)',c:'i',note:'dashed: ideal'});
     p.box(0,0,w,M,'fill="var(--v)" opacity=".14"');p.seg(0,t,1.8,t,DASH);p.curve(x=>ids(10*s.n,v,x),'stroke="var(--i)" stroke-width="4"',0,1.8,160);p.seg(s.o,0,s.o,I(),'stroke="var(--v)" stroke-width="2" stroke-dasharray="2 4"');p.dot(s.o,I(),'v',8);
     p.text(w+.03,M*.06,'copies from '+fV(w)+' up',INKT);c.add(`<text x="${p.X(.9)}" y="${c.H-6}" text-anchor="middle" style="fill:var(--v);font-weight:700">Output voltage (V)</text>`);c.done();
   },
@@ -227,16 +227,17 @@ const K={rate:.3,sliders:[{id:'I',k:'i',f:fI},{id:'N',k:'n',f:x=>+x.toFixed(1)+'
     B.path('gate',[[B.gx(a,1),z,g],[B.gx(b),z,g]]);B.path('tie',[[m,z,g],[m,-.7,g],[a,-.7,g]]);
     const o=B.path('o',[[3.7,-1.6,s.o],[b,-1.6,s.o],[b,z-.7,s.o]]),m2=B.fet('m2',b,z,s.o,g,0),e2=B.path('e2',[[b,z+.7,0],[b,2.1,0]]);B.gnd('g2',b,2.1);
     B.flow('f1',[p0,p1,p2,m1,e1],dt*s.i*16);B.flow('f2',[o,m2,e2],dt*io*16);
-    B.tag('ts','v','1.8 V',[a-1,-2.7,VDD],.5,1.3);B.tag('tr','i','I<sub>REF</sub> '+fI(s.i),[a-.5,-1.8,(VDD+g)/2],1,.5);B.tag('tg','v','gate '+fV(g),[m,z,0],.5,-.1);B.tag('to','v','out '+fV(s.o),[3.7,-1.6,s.o],.6,1.4);B.tag('ti','i','I<sub>OUT</sub> '+fI(io),[b+.3,1.8,0],0,.4);B.tag('t1','','M1',[a-.5,z,.1],1,.5);B.tag('t2','','M2',[b+.4,z,.1],0,.5);
+    const vm=x=>.5+.5*Math.min(1,Math.abs(x));B.arc('ag1',[a+.14,z+.95,0],[a+1.3,z+.24,g],.3,vm(g),'#c8102e');B.arc('ag2',[b-.14,z+.95,0],[b-1.3,z+.24,g],-.3,vm(g),'#c8102e');B.arc('ao',[b+1,z+.75,0],[b+1,z-.75,s.o],.28,s.o>.02?vm(s.o/1.8):0,'#c8102e');B.arc('ai1',[a-.4,z-.6,g],[a-.4,z+.6,0],0,Math.min(1,.35+.65*s.i/.4),'#1252d6');B.arc('ai2',[b+.4,z-.6,s.o],[b+.4,z+.6,0],0,io>.002?Math.min(1,.35+.65*io/.4):0,'#1252d6');B.tag('tvo','v','V<sub>OUT</sub>',[b+1.4,z,s.o/2],0,.5);
+    B.tag('ts','v','1.8 V',[a-1,-2.7,VDD],.5,1.3);B.tag('tr','i','I<sub>REF</sub> '+fI(s.i),[a-.5,-1.8,(VDD+g)/2],1,.5);B.tag('tg','v','V<sub>GS</sub> '+fV(g),[m,z+.95,g/2],.5,.5);B.tag('to','v','out '+fV(s.o),[3.7,-1.6,s.o],.6,1.4);B.tag('ti','i','I<sub>OUT</sub> '+fI(io),[b+.3,1.8,0],0,.4);B.tag('t1','','M1',[a-.7,z,.1],1,.5);B.tag('t2','','M2',[b+.2,-.75,s.o],0,.5);
   },
   demo:[{say:'100 µA is pushed into M1. Its gate, tied to its drain, settles at the voltage that current needs.',d:6.5,set:{i:.1,n:1,o:1}},
     {say:'M2 shares that gate voltage, so it draws the same current.',d:5.5},
     {say:'Make M2 three times wider. Same gate voltage, three times the current.',d:7,to:{n:3}},
-    {say:'Double the reference. The gate rises a little, and the output doubles with it.',d:7,to:{i:.2}},
+    {say:'Halve the reference. The gate drops a little, and the output halves with it.',d:7,to:{i:.05}},
     {say:'Now lower the output voltage. The current holds until the overdrive, then collapses.',d:8.5,set:{i:.1,n:1},to:{o:.06},show:'pl'}],
   demoEnd:'Your turn: set a current, then see how low the output can go.',
   predict:{right:1,steps:[{say:'At 1 V, the output copies the 100 µA reference.',d:4,set:{i:.1,n:1,o:1}},{say:'Pulling the output down to 0.1 V.',d:7,to:{o:.1},show:'pl'}],after:'Below the overdrive, M2 is only a resistor.',why:'It drops well below 100 µA. This mirror needs about 0.3 V at its output to stay in saturation, and 0.1 V is in triode.'},
-  chal:{set:{i:.12,n:2,o:.25},lock:['O'],say:'Use I<sub>REF</sub> and the width ratio. The output is held at 0.25 V.',judge(){const i=I(),a=Math.abs(i/.24-1)<=.05,b=ok();return a&&b?`Solved: ${fI(i)} with an overdrive of only ${fV(ov())}. A small reference and a wide copy keep the overdrive low.`:`${fI(i)}${a?', close enough':i<.24?', too little':', too much'}. The mirror needs ${fV(ov())}${b?', which fits.':', more than the 0.25 V it has.'}`}}};
+  chal:{set:{i:.08,n:2,o:.25},lock:['O'],say:'Use I<sub>REF</sub> and the width ratio. The output is held at 0.25 V.',judge(){const i=I(),a=Math.abs(i/.24-1)<=.05,b=ok();return a&&b?`Solved: ${fI(i)} with an overdrive of only ${fV(ov())}. A small reference and a wide copy keep the overdrive low.`:`${fI(i)}${a?', close enough':i<.24?', too little':', too much'}. The mirror needs ${fV(ov())}${b?', which fits.':', more than the 0.25 V it has.'}`}}};
 /* ---------- 3D bench: height above the board is voltage ---------- */
 try{
   const V=(x,y,z)=>new THREE.Vector3(x,y,z),VS=1.25,H=1.8*VS,Y0=.07,X0=0,INK=new THREE.Color('#23262b'),RED=new THREE.Color('#d3122f'),NZ=12;   // VS: height of 1 V
@@ -280,8 +281,17 @@ try{
       return(P,step)=>{x0+=step;const L=[0];for(let k=1;k<P.length;k++)L.push(L[k-1]+P[k].distanceTo(P[k-1]));
         const len=L[L.length-1],n=Math.min(46,Math.round(len/.5)),gap=len/(n||1)||1;x0=(x0%gap+gap)%gap;let k=1;
         dots.forEach((m,q)=>{m.visible=q<n;if(q>=n)return;const x=q*gap+x0;while(k<P.length-1&&L[k]<x)k++;m.position.lerpVectors(P[k-1],P[k],Math.min(1,(x-L[k-1])/(L[k]-L[k-1]||1)))})}};
+    /* arrows: length follows the value and direction its sign. at(f) gives the path in space, f from -.5 to .5 at full size */
+    const NS='http://www.w3.org/2000/svg',ov=document.createElementNS(NS,'svg');ov.setAttribute('class','arrows');st.append(ov);
+    const arrow=c=>{const g=[0,1].map(()=>{const e=document.createElementNS(NS,'path');e.setAttribute('stroke-linejoin','round');ov.append(e);return e});
+      return(at,m)=>{const P=Array.from({length:25},(_,k)=>{const q=at((k/24-.5)*m).project(cam);return[(q.x+1)/2*b.W,(1-q.y)/2*b.Hh]}),e=P[24],to=q=>Math.hypot(q[0]-e[0],q[1]-e[1]);
+        let len=0;for(let k=1;k<25;k++)len+=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]);for(const x of g)x.style.display=len<4?'none':'';if(len<4)return;
+        const w=(3.5+2.5*Math.min(1,Math.abs(m)))*Math.max(.7,Math.min(1,b.W/480)),hl=Math.min(len*.7,w*3.2);let n=24;while(n>0&&to(P[n])<hl)n--;
+        const l=to(P[n])||1,x=(e[0]-P[n][0])/l,y=(e[1]-P[n][1])/l,bx=e[0]-x*hl,by=e[1]-y*hl,h=hl*.56;
+        g[0].setAttribute('d','M'+P.slice(0,n+1).concat([[bx+x,by+y]]).map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L'));g[0].setAttribute('fill','none');g[0].setAttribute('stroke',c);g[0].setAttribute('stroke-width',Math.min(w,hl*.6));
+        g[1].setAttribute('d',`M${e[0]} ${e[1]}L${bx-y*h} ${by+x*h}L${bx+y*h} ${by-x*h}Z`);g[1].setAttribute('fill',c)}};
     const tag=(c,h='')=>{const e=document.createElement('span');e.className='tag '+c;e.innerHTML=h;st.append(e);return e};
-    const b={W:1,Hh:1,on:true,run,flow,tag,bat};
+    const b={W:1,Hh:1,on:true,run,flow,tag,arrow,bat};
     b.put=(e,p,ax=.5,ay=1.2)=>{p.project(cam);const w=e.offsetWidth,h=e.offsetHeight,x=Math.max(2,Math.min(b.W-w-2,(p.x+1)/2*b.W-w*ax)),y=Math.max(2,Math.min(b.Hh-h-2,(1-p.y)/2*b.Hh-h*ay));e.style.transform=`translate(${x}px,${y}px)`};
     b.shoot=()=>{const A=b.W/b.Hh,D=16*(A<1.45?Math.pow(1.45/A,.9):1)*(.76+.24*eye.lift),yy=s.flat?0:.75*eye.lift;
       cam.position.set(Math.sin(eye.yaw)*Math.cos(eye.pit)*D,yy+Math.sin(eye.pit)*D,Math.cos(eye.yaw)*Math.cos(eye.pit)*D);cam.lookAt(0,yy,s.flat?0:.35);cam.updateMatrixWorld();cam.updateProjectionMatrix();sce.traverse(o=>{if(typeof o.userData.flat==='boolean')o.visible=o.userData.flat===s.flat});ren.render(sce,cam)};
@@ -301,16 +311,18 @@ try{
   const face=(bg,draw)=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,128,128);g.strokeStyle='#23262b';g.lineWidth=10;g.lineCap=g.lineJoin='round';g.beginPath();draw(g);g.stroke();return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)})};
   const FACE={sine:g=>{for(let k=0;k<=40;k++)g[k?'lineTo':'moveTo'](26+k*1.9,64-26*Math.sin(k/40*2*PI))},down:g=>{g.moveTo(64,26);g.lineTo(64,100);g.moveTo(40,76);g.lineTo(64,102);g.lineTo(88,76)},up:g=>{g.moveTo(64,102);g.lineTo(64,28);g.moveTo(40,52);g.lineTo(64,26);g.lineTo(88,52)}};
   const edge=new THREE.MeshBasicMaterial({color:'#343941'}),disc=new THREE.CylinderGeometry(.42,.42,.16,40),plate=new THREE.BoxGeometry(1.1,.6,.07);
-  const late=[];                            // labels are placed after the camera has moved
+  const late=[],arcs=[];                            // labels are placed after the camera has moved
   B3={get on(){return b.on},
     begin(dt){const r=still?1:1-Math.exp(-dt*7);ease(eye,'yaw',s.flat?0:want.yaw,r);ease(eye,'pit',s.flat?1.565:want.pit,r);ease(eye,'lift',s.flat?.001:1,r)},
-    end(){b.shoot();for(const a of late)b.put(...a);late.length=0},
+    end(){b.shoot();for(const[d,at,m]of arcs)d(at,m);arcs.length=0;for(const a of late)b.put(...a);late.length=0},
     /* a wire through [x,z,volts] points */
     path(k,a,r){const p=a.map(P);get(k,b.run)(p,r);return p},
     res(k,a,c,R){const p=zig(P(a),P(c),R);get(k,b.run)(p,.065);return p},
     /* transistor centred at x,z: drain at the back, source in front, gate on side g (-1 left, 1 right) */
     fet(k,x,z,vd,vg,vs,g=-1){const c=x+g*.42,p=[[x,z-.7,vd],[x,z-.42,vd],[c,z-.42,vd],[c,z+.42,vs],[x,z+.42,vs],[x,z+.7,vs]].map(P);get(k,b.run)(p,.075);get(k+'g',b.run)([[x+g*.68,z-.4,vg],[x+g*.68,z+.4,vg]].map(P),.1);return p},
     gx:(x,g=-1)=>x+g*.68,
+    /* arrow from p to q ([x,z,volts] points), bowed sideways by w. m is its share of full size */
+    arc(k,p,q,w,m,c){const L=Math.hypot(q[0]-p[0],q[1]-p[1]),n=[-(q[1]-p[1])/L,(q[0]-p[0])/L];arcs.push([get(k,()=>b.arrow(c)),f=>{const t=f+.5,h=4*w*t*(1-t);return P([p[0]+(q[0]-p[0])*t+n[0]*h,p[1]+(q[1]-p[1])*t+n[1]*h,p[2]+(q[2]-p[2])*t])},m])},
     disc(k,x,z,v,t){const m=get(k,()=>{const m=new THREE.Mesh(disc,[edge,face('#ffcf24',FACE[t]),edge]);m.rotation.y=PI/2;sc.add(m);return m});m.position.set(x,h(v),z)},
     cap(k,x,z,v){const q=get(k,()=>[0,1].map(()=>{const m=new THREE.Mesh(plate,new THREE.MeshBasicMaterial({color:'#c9ced2'}));m.add(new THREE.LineSegments(new THREE.EdgesGeometry(plate),new THREE.LineBasicMaterial({color:'#23262b'})));sc.add(m);return m}));q[0].position.set(x,h(v)+.2,z-.14);q[1].position.set(x,h(0)+.3,z+.14)},
     gnd(k,x,z){for(const[n,w]of[[0,.42],[1,.26],[2,.1]])get(k+n,b.run)([V(x-w,Y0,z+n*.15),V(x+w,Y0,z+n*.15)],.045)},

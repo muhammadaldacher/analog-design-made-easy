@@ -87,9 +87,9 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
 <section class="band lab" aria-label="Choosing between the three bench"><div class="in">
   <p id="cap" aria-live="polite"></p>
   <div class="pair">
-    <section class="card"><h2>Common source</h2><svg class="sch" id="c0" viewBox="0 0 240 190" aria-hidden="true"></svg><div class="live" id="n0"></div><p class="keep" id="k0"></p><svg class="plot" id="p0" role="img" aria-label="Common source output wave"></svg></section>
-    <section class="card"><h2>Common drain</h2><svg class="sch" id="c1" viewBox="0 0 240 190" aria-hidden="true"></svg><div class="live" id="n1"></div><p class="keep" id="k1"></p><svg class="plot" id="p1" role="img" aria-label="Common drain output wave"></svg></section>
-    <section class="card"><h2>Common gate</h2><svg class="sch" id="c2" viewBox="0 0 240 190" aria-hidden="true"></svg><div class="live" id="n2"></div><p class="keep" id="k2"></p><svg class="plot" id="p2" role="img" aria-label="Common gate output wave"></svg></section>
+    <section class="card"><h2>Common source</h2><svg class="sch" id="c0" viewBox="-14 0 268 190" aria-hidden="true"></svg><div class="live" id="n0"></div><p class="keep" id="k0"></p><svg class="plot" id="p0" role="img" aria-label="Common source output wave"></svg></section>
+    <section class="card"><h2>Common drain</h2><svg class="sch" id="c1" viewBox="-14 0 268 190" aria-hidden="true"></svg><div class="live" id="n1"></div><p class="keep" id="k1"></p><svg class="plot" id="p1" role="img" aria-label="Common drain output wave"></svg></section>
+    <section class="card"><h2>Common gate</h2><svg class="sch" id="c2" viewBox="-14 0 268 190" aria-hidden="true"></svg><div class="live" id="n2"></div><p class="keep" id="k2"></p><svg class="plot" id="p2" role="img" aria-label="Common gate output wave"></svg></section>
   </div>
   <div class="ctl">
     <div class="acts"><button id="play" class="q"></button></div>
@@ -182,10 +182,11 @@ function wire(){
 function chart(id){
   const el=$(id),W=el.clientWidth,H=el.clientHeight;let o='';
   return{W,H,ok:W>0,add:x=>o+=x,done:()=>el.innerHTML=o,
-    panel(t,h,{x,y,xt=[],yt=[],title='',c='v',note='',L=50,R=14,log=false}){
+    panel(t,h,{x,y,xt=[],yt=[],title='',c='v',note='',xl='',L=50,R=14,log=false}){
       const w=W-L-R,X=v=>L+(v-x[0])/(x[1]-x[0])*w,Y=v=>t+h-(v-y[0])/(y[1]-y[0])*h,cy=v=>clamp(v,Math.min(...y),Math.max(...y));
       for(const[v,l]of yt)o+=`<path d="M${L} ${Y(v)}H${W-R}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+5}" text-anchor="end">${l}</text>`;
       for(const[v,l]of xt)o+=`<text x="${X(v)}" y="${t+h+20}" text-anchor="${X(v)>W-R-16?'end':'middle'}">${l}</text>`;
+      if(xl)o+=`<text x="${(L+W-R)/2}" y="${t+h+(xt.length?40:21)}" text-anchor="middle" style="fill:var(--ink);font-weight:700">${xl}</text>`;
       if(title)o+=`<text x="${L}" y="${t-12}" style="fill:var(--${c});font-weight:700">${title}</text>`;
       if(note)o+=`<text x="${W-R}" y="${t-12}" text-anchor="end">${note}</text>`;
       return{X,Y,
@@ -217,16 +218,18 @@ const kin=()=>[1,1,1/GM/(1/GM+s.g)],kout=()=>[RD,1/GM,RD].map(o=>s.r/(s.r+o)),pc
 const fg=x=>(x<0?'−':'')+(Math.abs(x)<.995?Math.abs(x).toFixed(2):Math.abs(x).toFixed(1)),mv=x=>x<9.95?x.toFixed(1)+' mV':Math.round(x)+' mV';
 /* one drawing per stage: the same transistor, with a different terminal used for input and output */
 const sch=k=>{const l=d=>`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`,r=(x,y)=>`V${y}l7 4l-14 7l14 7l-14 7l14 7l-14 7l7 4`,g=(x,y)=>l(`M${x-11} ${y}H${x+11}M${x-7} ${y+5}H${x+7}M${x-3} ${y+10}H${x+3}`),t=(x,y,v,c='',a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${c&&`style="fill:var(--${c})"`}>${v}</text>`;
+  /* source resistance on the input wire at height y, and the load from the output wire to ground */
+  const RS=(x,y)=>l(`M${x} ${y}H78l-4 -7l-8 14l-8 -14l-8 14l-8 -14l-8 14l-4 -7H12`)+`<circle cx="7" cy="${y}" r="4.5" fill="none" stroke="var(--ink)" stroke-width="2.4"/>`+t(56,y-13,'R<tspan font-size="11" dy="3">sig</tspan>')+t(6,y+24,'in','v'),RL=l(`M130 66H214M190 66V78${r(190,78)}V128`)+g(190,128)+t(202,108,'R<tspan font-size="11" dy="3">L</tspan>','','start')+t(218,71,'out','v','start');
   const fet=l('M130 72V84H112V116H130V128M102 84V116');
-  if(k===0)return fet+l(`M130 10${r(130,16)}V72M108 10H152M130 128V160M130 66H190M102 100H56`)+g(130,160)+t(52,105,'in','v','end')+t(195,71,'out','v','start')+t(144,42,'R<tspan font-size="11" dy="3">D</tspan>','','start');
-  if(k===1)return fet+l(`M130 10V72M108 10H152M130 128${r(130,130)}V174M130 128H190M102 100H56`)+g(130,174)+t(52,105,'in','v','end')+t(195,133,'out','v','start')+t(144,160,'R<tspan font-size="11" dy="3">L</tspan>','','start');
-  return fet+l(`M130 10${r(130,16)}V72M108 10H152M130 128V140H56M130 66H190M102 100H84V108`)+g(84,108)+t(52,145,'in','v','end')+t(195,71,'out','v','start')+t(144,42,'R<tspan font-size="11" dy="3">D</tspan>','','start')};
+  if(k===0)return fet+l(`M130 10${r(130,16)}V72M108 10H152M130 128V160`)+l('M102 100H78')+RS(102,100)+RL+g(130,160)+t(144,42,'R<tspan font-size="11" dy="3">D</tspan>','','start');
+  if(k===1)return fet+l(`M130 10V72M108 10H152M130 128${r(130,130)}V174M130 128H190`)+RS(102,100)+g(130,174)+t(195,133,'out','v','start')+t(144,160,'R<tspan font-size="11" dy="3">L</tspan>','','start');
+  return fet+l(`M130 10${r(130,16)}V72M108 10H152M130 128V152M102 100H86V108`)+g(86,108)+RS(130,152)+RL+t(144,42,'R<tspan font-size="11" dy="3">D</tspan>','','start')};
 for(const k of[0,1,2])$('c'+k).innerHTML=sch(k);
 const K={rate:.45,sliders:[{id:'S',k:'g',f:fR,to:x=>Math.log10(x),from:x=>10**x},{id:'R',k:'r',f:fR,to:x=>Math.log10(x),from:x=>10**x}],
   live(){const w=s.g>3,h=s.r<6;
     return w&&h?'Weak source, heavy load: the common gate loses at both ends, and the common drain loses the least.':w?'Weak source: the common gate loads it down. The two gate inputs lose nothing.':h?'Heavy load: the drain outputs lose most of their signal. The common drain loses the least.':'Strong source, light load: almost nothing is lost, so the two stages with gain look best.'},
   nums(){const g=gains(),a=kin(),o=kout();for(const k of[0,1,2]){$('n'+k).innerHTML=`Out: ${mv(Math.abs(g[k])*A)} <small>gain ${fg(g[k])}</small>`;$('k'+k).innerHTML=`Input keeps <b>${pct(a[k])}</b>, load keeps <b>${pct(o[k])}</b>`}},
-  plots(){const g=gains(),u=(s.ph/2/PI)%2;for(const k of[0,1,2]){const c=chart('p'+k);if(!c.ok)return;const p=c.panel(28,c.H-40,{x:[0,2],y:[-105,105],yt:[[-100,'−100'],[0,0],[100,100]],title:'Output (mV)',note:'dashed: signal'});p.curve(t=>A*Math.sin(2*PI*t),DASH);p.curve(t=>g[k]*A*Math.sin(2*PI*t));p.dot(u,g[k]*A*Math.sin(2*PI*u));c.done()}},
+  plots(){const g=gains(),u=(s.ph/2/PI)%2;for(const k of[0,1,2]){const c=chart('p'+k);if(!c.ok)return;const p=c.panel(28,c.H-56,{x:[0,2],y:[-105,105],yt:[[-100,'−100'],[0,0],[100,100]],title:'Output (mV)',xl:'Time',note:'dashed: signal'});p.curve(t=>A*Math.sin(2*PI*t),DASH);p.curve(t=>g[k]*A*Math.sin(2*PI*t));p.dot(u,g[k]*A*Math.sin(2*PI*u));c.done()}},
   demo:[{say:'A strong source and a light load. Common source and common gate both amplify, and only one inverts.',d:7.5,set:{g:.05,r:100},show:'p0'},
     {say:'Weaken the source to 100 kΩ. The common gate loads it down, so its signal vanishes.',d:7.5,to:{g:100},show:'p2'},
     {say:'The two stages with their input at the gate don\'t notice. The gate draws no steady current.',d:6.5,show:'p0'},

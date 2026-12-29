@@ -47,7 +47,7 @@ button:disabled{opacity:.5;cursor:default}
 <style>
 .lab{background:var(--field);padding-top:10px}
 .tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:15px;line-height:1.25;padding:2px 7px;border-radius:4px;background:#fff;color:#23262b;pointer-events:none;box-shadow:0 1px 3px #0004}
-.tag.v{color:#c8102e}.tag.i{color:#1252d6}
+.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.tag.v{color:#c8102e}.tag.i{color:#1252d6}
 #cap{min-height:52px;font-size:19px;line-height:1.35;font-weight:500;margin:0 0 6px;max-width:70ch}
 .ctl{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:14px 28px;align-items:center;margin-top:16px}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
@@ -131,7 +131,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 
 <div class="band"><div class="in last">
   <section><h2>Remember the error</h2><div class="bars left"><div><span class="m">A β = <b>10</b></span><i style="width:100%">9% low</i></div><div><span class="m">A β = <b>100</b></span><i style="width:30%;min-width:92px">1% low</i></div><div><span class="m">A β = <b>1000</b></span><i style="width:18%;min-width:104px">0.1% low</i></div></div><p style="margin-top:12px">A β is the <b>loop gain</b>: how much gain is left over to correct errors. Asking for less gain leaves more of it.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Inside: a differential pair, a common source stage and often a common drain output.</li><li>Voltage regulators hold their output with the same loop.</li><li>Bandwidth: a closed-loop gain of 10 is about 10 times slower than a gain of 1.</li></ul><p style="margin-top:14px;font-weight:600"><a data-next href="../../digital/logic-gates/" style="color:inherit">Next course: Digital Circuits Basics</a></p>
+  <section><h2>Where you'll meet it again</h2><ul><li>Inside: a differential pair with a PMOS mirror, as in <a href="../five-transistor-op-amp/" style="color:inherit">A simple op-amp</a>, and often a second stage.</li><li>Voltage regulators hold their output with the same loop.</li><li>Bandwidth: a closed-loop gain of 10 is about 10 times slower than a gain of 1.</li></ul><p style="margin-top:14px;font-weight:600"><a data-next href="../summary/" style="color:inherit">Next: Summary slides</a></p>
   
   <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: an ideal op-amp except for its finite gain A, with its output limited to 0 to 1.8 V. Its inputs draw no current. Speed and stability are left out: a real loop with too much delay can ring, like the RLC lesson.</p></section>
 </div></div>
@@ -180,10 +180,11 @@ function wire(){
 function chart(id){
   const el=$(id),W=el.clientWidth,H=el.clientHeight;let o='';
   return{W,H,ok:W>0,add:x=>o+=x,done:()=>el.innerHTML=o,
-    panel(t,h,{x,y,xt=[],yt=[],title='',c='v',note='',L=50,R=14,log=false}){
+    panel(t,h,{x,y,xt=[],yt=[],title='',c='v',note='',xl='',L=50,R=14,log=false}){
       const w=W-L-R,X=v=>L+(v-x[0])/(x[1]-x[0])*w,Y=v=>t+h-(v-y[0])/(y[1]-y[0])*h,cy=v=>clamp(v,Math.min(...y),Math.max(...y));
       for(const[v,l]of yt)o+=`<path d="M${L} ${Y(v)}H${W-R}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+5}" text-anchor="end">${l}</text>`;
       for(const[v,l]of xt)o+=`<text x="${X(v)}" y="${t+h+20}" text-anchor="${X(v)>W-R-16?'end':'middle'}">${l}</text>`;
+      if(xl)o+=`<text x="${(L+W-R)/2}" y="${t+h+(xt.length?40:21)}" text-anchor="middle" style="fill:var(--ink);font-weight:700">${xl}</text>`;
       if(title)o+=`<text x="${L}" y="${t-12}" style="fill:var(--${c});font-weight:700">${title}</text>`;
       if(note)o+=`<text x="${W-R}" y="${t-12}" text-anchor="end">${note}</text>`;
       return{X,Y,
@@ -215,10 +216,10 @@ const K={rate:.35,sliders:[{id:'A',k:'a',f:x=>nA(10**x)},{id:'G',k:'g',f:x=>x.to
   live(){return cl()*s.v>VDD+1e-6?'The output has hit the 1.8 V supply. Feedback can\'t push it any higher.':err()>.05?'The op-amp\'s gain is too low: a visible gap is left between its two inputs.':s.g<=1?'A low gain setting: most of the output is fed back, so the error is tiny.':'The op-amp holds the pivot at the input voltage, and the lever sets the output.'},
   nums(){$('nA').innerHTML=`Gain = ${cl().toFixed(3)} <small>ideal ${ideal().toFixed(1)}, error ${pc(err())}</small>`},
   plots(){
-    const c=chart('pl');if(!c.ok)return;const h=(c.H-28-46-46)/2,u=(s.ph/2/PI)%2,p=c.panel(28,h,{x:[0,2],y:[0,1.8],yt:[[0,0],[.9,.9],[1.8,1.8]],title:'Output (V)',note:'dashed: input'});
+    const c=chart('pl');if(!c.ok)return;const h=(c.H-28-64-48)/2,u=(s.ph/2/PI)%2,p=c.panel(28,h,{x:[0,2],y:[0,1.8],yt:[[0,0],[.9,.9],[1.8,1.8]],title:'Output (V)',xl:'Time',note:'dashed: input'});
     p.curve(t=>vin(2*PI*t),DASH);p.curve(t=>vo(vin(2*PI*t)));p.dot(u,vo(vin(s.ph)));
-    const M=ideal()<=5?6:ideal()<=10?12:18,q=c.panel(28+h+46,h,{x:[1,5],y:[0,M],yt:[[0,0],[M/2,M/2],[M,M]],xt:[[1,10],[2,100],[3,'1k'],[4,'10k'],[5,'100k']],title:'Gain with feedback, against A'});
-    q.seg(1,ideal(),5,ideal(),DASH);q.curve(l=>cl(10**l));q.dot(s.a,cl());q.text(4.95,ideal()-M*.14,'1 + R<tspan font-size="11" dy="3">2</tspan><tspan dy="-3">/R</tspan><tspan font-size="11" dy="3">1</tspan>',`text-anchor="end" ${INKT}`);c.done();
+    const M=16,q=c.panel(28+h+64,h,{x:[1,5],y:[0,M],yt:[0,5,10,15].map(v=>[v,v]),xt:[[1,10],[2,100],[3,'1k'],[4,'10k'],[5,'100k']],title:'Gain with feedback',xl:'Op-amp gain A'});
+    q.seg(1,ideal(),5,ideal(),DASH);q.curve(l=>cl(10**l));q.dot(s.a,cl());q.text(4.95,ideal()>13?ideal()-M*.17:ideal()+M*.07,'1 + R<tspan font-size="11" dy="3">2</tspan><tspan dy="-3">/R</tspan><tspan font-size="11" dy="3">1</tspan>',`text-anchor="end" ${INKT}`);c.done();
   },
   draw(B,dt){
     const v=vin(s.ph),o=vo(v),m=o/ideal(),x0=-3.3,x1=3.3,xn=x0+(x1-x0)/ideal(),z=1.5,l=-.9,t=1.1,zt=-1.5;
@@ -226,6 +227,7 @@ const K={rate:.35,sliders:[{id:'A',k:'a',f:x=>nA(10**x)},{id:'G',k:'g',f:x=>x.to
     const w=B.path('w',[[t,zt,o],[x1,zt,o],[x1,z,o]]),r2=B.res('r2',[x1,z,o],[xn,z,m],1.6),r1=B.res('r1',[xn,z,m],[x0,z,0],1.6),e=B.path('e',[[x0,z,0],[x0,2.1,0]]);B.gnd('gn',x0,2.1);
     B.path('fb',[[xn,z,m],[xn,.25,m],[-1.8,.25,m],[-1.8,-1,m],[l,-1,m]]);B.path('in',[[-3.7,-2,0],[-3.7,-2,v],[l,-2,v]]);B.disc('src',-3.7,-2,.1,'sine');
     B.flow('f',[w,r2,r1,e],dt*o/ideal()*7);
+    B.arc('ai',[x1+.42,-.9,o],[x1+.42,.9,o],0,o>.004?Math.min(1,.3+.7*o/1.8):0,'#1252d6');B.tag('tai','i','I',[x1+.7,0,o],0,.5);
     B.tag('ti','v','in '+fV(v),[-2.9,-2,v],.5,1.5);B.tag('to','v','out '+fV(o),[x1,zt,o],.6,1.4);B.tag('tp','','+',[l+.3,-2,v],0,.5);B.tag('tm','','−',[l+.3,-1,m],0,.5);B.tag('tn','v','pivot '+fV(m),[xn,z,m],.5,-.6);
     B.tag('t1','','R<sub>1</sub>',[(x0+xn)/2,z,m/2],.5,1.8);B.tag('t2','','R<sub>2</sub>',[(x1+xn)/2,z,(m+o)/2],.5,1.8);
   },
@@ -280,8 +282,17 @@ try{
       return(P,step)=>{x0+=step;const L=[0];for(let k=1;k<P.length;k++)L.push(L[k-1]+P[k].distanceTo(P[k-1]));
         const len=L[L.length-1],n=Math.min(46,Math.round(len/.5)),gap=len/(n||1)||1;x0=(x0%gap+gap)%gap;let k=1;
         dots.forEach((m,q)=>{m.visible=q<n;if(q>=n)return;const x=q*gap+x0;while(k<P.length-1&&L[k]<x)k++;m.position.lerpVectors(P[k-1],P[k],Math.min(1,(x-L[k-1])/(L[k]-L[k-1]||1)))})}};
+    /* arrows: length follows the value and direction its sign. at(f) gives the path in space, f from -.5 to .5 at full size */
+    const NS='http://www.w3.org/2000/svg',ov=document.createElementNS(NS,'svg');ov.setAttribute('class','arrows');st.append(ov);
+    const arrow=c=>{const g=[0,1].map(()=>{const e=document.createElementNS(NS,'path');e.setAttribute('stroke-linejoin','round');ov.append(e);return e});
+      return(at,m)=>{const P=Array.from({length:25},(_,k)=>{const q=at((k/24-.5)*m).project(cam);return[(q.x+1)/2*b.W,(1-q.y)/2*b.Hh]}),e=P[24],to=q=>Math.hypot(q[0]-e[0],q[1]-e[1]);
+        let len=0;for(let k=1;k<25;k++)len+=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]);for(const x of g)x.style.display=len<4?'none':'';if(len<4)return;
+        const w=(3.5+2.5*Math.min(1,Math.abs(m)))*Math.max(.7,Math.min(1,b.W/480)),hl=Math.min(len*.7,w*3.2);let n=24;while(n>0&&to(P[n])<hl)n--;
+        const l=to(P[n])||1,x=(e[0]-P[n][0])/l,y=(e[1]-P[n][1])/l,bx=e[0]-x*hl,by=e[1]-y*hl,h=hl*.56;
+        g[0].setAttribute('d','M'+P.slice(0,n+1).concat([[bx+x,by+y]]).map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L'));g[0].setAttribute('fill','none');g[0].setAttribute('stroke',c);g[0].setAttribute('stroke-width',Math.min(w,hl*.6));
+        g[1].setAttribute('d',`M${e[0]} ${e[1]}L${bx-y*h} ${by+x*h}L${bx+y*h} ${by-x*h}Z`);g[1].setAttribute('fill',c)}};
     const tag=(c,h='')=>{const e=document.createElement('span');e.className='tag '+c;e.innerHTML=h;st.append(e);return e};
-    const b={W:1,Hh:1,on:true,run,flow,tag,bat};
+    const b={W:1,Hh:1,on:true,run,flow,tag,arrow,bat};
     b.put=(e,p,ax=.5,ay=1.2)=>{p.project(cam);const w=e.offsetWidth,h=e.offsetHeight,x=Math.max(2,Math.min(b.W-w-2,(p.x+1)/2*b.W-w*ax)),y=Math.max(2,Math.min(b.Hh-h-2,(1-p.y)/2*b.Hh-h*ay));e.style.transform=`translate(${x}px,${y}px)`};
     b.shoot=()=>{const A=b.W/b.Hh,D=16*(A<1.45?Math.pow(1.45/A,.9):1)*(.76+.24*eye.lift),yy=s.flat?0:.75*eye.lift;
       cam.position.set(Math.sin(eye.yaw)*Math.cos(eye.pit)*D,yy+Math.sin(eye.pit)*D,Math.cos(eye.yaw)*Math.cos(eye.pit)*D);cam.lookAt(0,yy,s.flat?0:.35);cam.updateMatrixWorld();cam.updateProjectionMatrix();sce.traverse(o=>{if(typeof o.userData.flat==='boolean')o.visible=o.userData.flat===s.flat});ren.render(sce,cam)};
@@ -301,16 +312,18 @@ try{
   const face=(bg,draw)=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,128,128);g.strokeStyle='#23262b';g.lineWidth=10;g.lineCap=g.lineJoin='round';g.beginPath();draw(g);g.stroke();return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)})};
   const FACE={sine:g=>{for(let k=0;k<=40;k++)g[k?'lineTo':'moveTo'](26+k*1.9,64-26*Math.sin(k/40*2*PI))},down:g=>{g.moveTo(64,26);g.lineTo(64,100);g.moveTo(40,76);g.lineTo(64,102);g.lineTo(88,76)},up:g=>{g.moveTo(64,102);g.lineTo(64,28);g.moveTo(40,52);g.lineTo(64,26);g.lineTo(88,52)}};
   const edge=new THREE.MeshBasicMaterial({color:'#343941'}),disc=new THREE.CylinderGeometry(.42,.42,.16,40),plate=new THREE.BoxGeometry(1.1,.6,.07);
-  const late=[];                            // labels are placed after the camera has moved
+  const late=[],arcs=[];                            // labels are placed after the camera has moved
   B3={get on(){return b.on},
     begin(dt){const r=still?1:1-Math.exp(-dt*7);ease(eye,'yaw',s.flat?0:want.yaw,r);ease(eye,'pit',s.flat?1.565:want.pit,r);ease(eye,'lift',s.flat?.001:1,r)},
-    end(){b.shoot();for(const a of late)b.put(...a);late.length=0},
+    end(){b.shoot();for(const[d,at,m]of arcs)d(at,m);arcs.length=0;for(const a of late)b.put(...a);late.length=0},
     /* a wire through [x,z,volts] points */
     path(k,a,r){const p=a.map(P);get(k,b.run)(p,r);return p},
     res(k,a,c,R){const p=zig(P(a),P(c),R);get(k,b.run)(p,.065);return p},
     /* transistor centred at x,z: drain at the back, source in front, gate on side g (-1 left, 1 right) */
     fet(k,x,z,vd,vg,vs,g=-1){const c=x+g*.42,p=[[x,z-.7,vd],[x,z-.42,vd],[c,z-.42,vd],[c,z+.42,vs],[x,z+.42,vs],[x,z+.7,vs]].map(P);get(k,b.run)(p,.075);get(k+'g',b.run)([[x+g*.68,z-.4,vg],[x+g*.68,z+.4,vg]].map(P),.1);return p},
     gx:(x,g=-1)=>x+g*.68,
+    /* arrow from p to q ([x,z,volts] points), bowed sideways by w. m is its share of full size */
+    arc(k,p,q,w,m,c){const L=Math.hypot(q[0]-p[0],q[1]-p[1]),n=[-(q[1]-p[1])/L,(q[0]-p[0])/L];arcs.push([get(k,()=>b.arrow(c)),f=>{const t=f+.5,h=4*w*t*(1-t);return P([p[0]+(q[0]-p[0])*t+n[0]*h,p[1]+(q[1]-p[1])*t+n[1]*h,p[2]+(q[2]-p[2])*t])},m])},
     disc(k,x,z,v,t){const m=get(k,()=>{const m=new THREE.Mesh(disc,[edge,face('#ffcf24',FACE[t]),edge]);m.rotation.y=PI/2;sc.add(m);return m});m.position.set(x,h(v),z)},
     cap(k,x,z,v){const q=get(k,()=>[0,1].map(()=>{const m=new THREE.Mesh(plate,new THREE.MeshBasicMaterial({color:'#c9ced2'}));m.add(new THREE.LineSegments(new THREE.EdgesGeometry(plate),new THREE.LineBasicMaterial({color:'#23262b'})));sc.add(m);return m}));q[0].position.set(x,h(v)+.2,z-.14);q[1].position.set(x,h(0)+.3,z+.14)},
     gnd(k,x,z){for(const[n,w]of[[0,.42],[1,.26],[2,.1]])get(k+n,b.run)([V(x-w,Y0,z+n*.15),V(x+w,Y0,z+n*.15)],.045)},

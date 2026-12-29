@@ -47,7 +47,7 @@ button:disabled{opacity:.5;cursor:default}
 <style>
 .lab{background:var(--field);padding-top:10px}
 .tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:15px;line-height:1.25;padding:2px 7px;border-radius:4px;background:#fff;color:#23262b;pointer-events:none;box-shadow:0 1px 3px #0004}
-.tag.v{color:#c8102e}.tag.i{color:#1252d6}
+.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.tag.v{color:#c8102e}.tag.i{color:#1252d6}
 #cap{min-height:52px;font-size:19px;line-height:1.35;font-weight:500;margin:0 0 6px;max-width:70ch}
 .ctl{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:14px 28px;align-items:center;margin-top:16px}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
@@ -133,8 +133,8 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 
 <div class="band"><div class="in last">
   <section><h2>Remember two inputs, two answers</h2><table class="duo"><thead><tr><th></th><th>Difference</th><th>Common change</th></tr></thead><tbody><tr><th>Currents</th><td>Shift from side to side</td><td>Stay put</td></tr><tr><th>Shared source</th><td>Almost still</td><td>Follows the inputs</td></tr><tr><th>Outputs</th><td>Move apart, gain <b>g<sub>m</sub>R<sub>D</sub></b></td><td>Do not move</td></tr></tbody></table><p style="margin-top:12px">A small overdrive gives more gain, but a narrower input range.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>The first stage of almost every op-amp.</li><li>High-speed links send each bit as a difference between two wires.</li><li>Current-mode logic steers the whole tail current from side to side.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../amplifier-bandwidth/" style="color:inherit">Next lesson: Amplifier bandwidth</a></p>
+  <section><h2>Where you'll meet it again</h2><ul><li>The first stage of almost every op-amp, starting with the next lesson.</li><li>High-speed links send each bit as a difference between two wires.</li><li>Current-mode logic steers the whole tail current from side to side.</li></ul>
+  <p style="margin-top:14px;font-weight:600"><a data-next href="../five-transistor-op-amp/" style="color:inherit">Next lesson: A simple op-amp</a></p>
   <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: two matched long-channel NMOS transistors, V<sub>TH</sub> = 0.4 V, µC<sub>ox</sub> = 200 µA/V², R<sub>D</sub> = 5 kΩ on each side, 1.8 V supply, an ideal tail source and r<sub>o</sub> ignored. V<sub>OV</sub> is the overdrive with the inputs equal.</p></section>
 </div></div>
 </main>
@@ -182,10 +182,11 @@ function wire(){
 function chart(id){
   const el=$(id),W=el.clientWidth,H=el.clientHeight;let o='';
   return{W,H,ok:W>0,add:x=>o+=x,done:()=>el.innerHTML=o,
-    panel(t,h,{x,y,xt=[],yt=[],title='',c='v',note='',L=50,R=14,log=false}){
+    panel(t,h,{x,y,xt=[],yt=[],title='',c='v',note='',xl='',L=50,R=14,log=false}){
       const w=W-L-R,X=v=>L+(v-x[0])/(x[1]-x[0])*w,Y=v=>t+h-(v-y[0])/(y[1]-y[0])*h,cy=v=>clamp(v,Math.min(...y),Math.max(...y));
       for(const[v,l]of yt)o+=`<path d="M${L} ${Y(v)}H${W-R}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+5}" text-anchor="end">${l}</text>`;
       for(const[v,l]of xt)o+=`<text x="${X(v)}" y="${t+h+20}" text-anchor="${X(v)>W-R-16?'end':'middle'}">${l}</text>`;
+      if(xl)o+=`<text x="${(L+W-R)/2}" y="${t+h+(xt.length?40:21)}" text-anchor="middle" style="fill:var(--ink);font-weight:700">${xl}</text>`;
       if(title)o+=`<text x="${L}" y="${t-12}" style="fill:var(--${c});font-weight:700">${title}</text>`;
       if(note)o+=`<text x="${W-R}" y="${t-12}" text-anchor="end">${note}</text>`;
       return{X,Y,
@@ -220,10 +221,10 @@ const K={rate:.4,sliders:[{id:'D',k:'d',f:x=>(x>.0005?'+':x<-.0005?'−':'')+Mat
   live(){const b=bad();return b===1?'An output has dropped too far below its gate: that transistor is in triode.':b===2?'The shared source is almost at 0 V, so a real tail source would run out of room.':Math.abs(s.d)>=rng()?'Fully tipped: one side carries all of the tail current, and there is no gain left.':s.mode===2?'Both gates move together. The shared source follows, and the outputs stay still.':Math.abs(s.d)>.02?'Tipped to one side: that side carries more current, so its output is lower.':'Balanced: a small difference makes the outputs swing in opposite directions.'},
   nums(){$('nA').innerHTML=`Gain = −${gain().toFixed(1)} <small>input range ±${fV(rng())}</small>`;$('wd').setAttribute('aria-pressed',s.mode===1);$('wc').setAttribute('aria-pressed',s.mode===2)},
   plots(){
-    const c=chart('pl');if(!c.ok)return;const h=(c.H-28-46-24-20)/2,M=s.t*1000,q=at(s.ph),r=rng();
-    const p=c.panel(28,h,{x:[-.5,.5],y:[0,1],xt:[[-.4,'−400 mV'],[0,'equal'],[.4,'+400 mV']],yt:[[0,0],[.5,Math.round(M/2)],[1,Math.round(M)]],title:'Current, left and right (µA)',c:'i'});
-    p.box(-r,0,r,1,'fill="var(--i)" opacity=".1"');p.curve(x=>split(x)[0]/s.t,'stroke="var(--i)" stroke-width="4"');p.curve(x=>split(x)[1]/s.t,'stroke="var(--i)" stroke-width="2.5" stroke-dasharray="7 5"');p.dot(q.d,q.a/s.t,'i');p.dot(q.d,q.b/s.t,'i',5);
-    const o=c.panel(28+h+66,h,{x:[0,2],y:[0,1.8],yt:[[0,0],[.9,.9],[1.8,1.8]],title:'Outputs (V)',note:'solid left, dashed right'}),u=(s.ph/2/PI)%2;
+    const c=chart('pl');if(!c.ok)return;const h=(c.H-28-84-28)/2,q=at(s.ph),r=rng();
+    const p=c.panel(28,h,{x:[-.5,.5],y:[0,.3],xt:[[-.4,'−400'],[0,'0'],[.4,'+400']],yt:[[0,0],[.1,100],[.2,200],[.3,300]],xl:'Input difference (mV)',title:'Current, left and right (µA)',c:'i'});
+    p.box(-r,0,r,.3,'fill="var(--i)" opacity=".1"');p.curve(x=>split(x)[0],'stroke="var(--i)" stroke-width="4"');p.curve(x=>split(x)[1],'stroke="var(--i)" stroke-width="2.5" stroke-dasharray="7 5"');p.dot(q.d,q.a,'i');p.dot(q.d,q.b,'i',5);
+    const o=c.panel(28+h+84,h,{x:[0,2],y:[0,1.8],yt:[[0,0],[.9,.9],[1.8,1.8]],title:'Outputs (V)',xl:'Time',note:'solid left, dashed right'}),u=(s.ph/2/PI)%2;
     o.curve(t=>at(2*PI*t).v2,'stroke="var(--v)" stroke-width="2.5" stroke-dasharray="7 5"');o.curve(t=>at(2*PI*t).v1);o.dot(u,q.v1);o.dot(u,q.v2,'v',5);c.done();
   },
   draw(B,dt){
@@ -231,10 +232,10 @@ const K={rate:.4,sliders:[{id:'D',k:'d',f:x=>(x>.0005?'+':x<-.0005?'−':'')+Mat
     for(const[k,x,g,v,i,vg]of[['l',a,-1,q.v1,q.a,q.g1],['r',b,1,q.v2,q.b,q.g2]]){
       const p=B.path(k+'p',[[0,-2.7,VDD],[x,-2.7,VDD],[x,-2.5,VDD]]),r=B.res(k+'R',[x,-2.5,VDD],[x,-1.3,v],1),d=B.path(k+'d',[[x,-1.3,v],[x,z-.7,v]]),m=B.fet(k+'m',x,z,v,vg,q.vs,g),e=B.path(k+'e',[[x,z+.7,q.vs],[x,1.2,q.vs],[0,1.2,q.vs]]);
       B.path(k+'o',[[x,-1,v],[x+g*2.2,-1,v]]);B.path(k+'i',[[x+g*2.2,z,vg],[B.gx(x,g),z,vg]]);B.flow(k+'f',[p,r,d,m,e],dt*i*14);
-      B.tag(k+'to','v','out '+fV(v),[x+g*2.2,-1,v],g<0?.4:.6,1.4);B.tag(k+'ti','v','in '+fV(vg),[x+g*2.2,z,vg],g<0?.3:.7,-.5);B.tag(k+'tc','i',fI(i),[x+g*.25,1.3,0],g<0?1:0,.3);
+      B.tag(k+'to','v','out '+fV(v),[x+g*2.2,-1,v],g<0?.4:.6,1.4);B.tag(k+'ti','v','in '+fV(vg),[x+g*2.2,z,vg],g<0?.3:.7,1.35);B.tag(k+'tc','i',(g<0?'I<sub>1</sub> ':'I<sub>2</sub> ')+fI(i),[x+g*.35,1.75,0],g<0?1:0,.4);const vm=x=>.5+.5*Math.min(1,Math.abs(x));B.arc(k+'ag',[x+g*.14,z+.95,q.vs],[x+g*1.3,z+.24,vg],-.3*-g,vm(vg-q.vs),'#c8102e');B.arc(k+'ai',[x-g*.4,z-.6,v],[x-g*.4,z+.6,q.vs],0,i>.001?Math.min(1,.3+.7*i/.3):0,'#1252d6');B.tag(k+'tg','v','V<sub>GS'+(g<0?1:2)+'</sub>',[x+g*1.2,z+.85,(vg+q.vs)/2],g<0?1:0,.5);
     }
     const t1=B.path('t1',[[0,1.2,q.vs],[0,1.5,q.vs]]),t2=B.path('t2',[[0,1.5,q.vs],[0,2,0]]),t3=B.path('t3',[[0,2,0],[0,2.4,0]]);B.gnd('gn',0,2.4);B.disc('tail',0,1.75,q.vs/2+.04,'down');B.flow('tf',[t1,t2,t3],dt*s.t*14);
-    B.tag('ts','v','1.8 V',[0,-2.7,VDD],.5,1.3);B.tag('tt','i',fI(s.t)+' tail',[.5,2.2,0],0,.4);
+    B.tag('ts','v','1.8 V',[0,-2.7,VDD],.5,1.3);B.tag('trd','','R<sub>D</sub> 5 kΩ<br>each',[0,-1.75,1.4],.5,.5);B.tag('tt','i',fI(s.t)+' tail',[.5,2.2,0],0,.4);
   },
   demo:[{say:'Equal inputs. The tail current splits in half, and the outputs sit level.',d:5,set:{d:0,m:1,t:.2,w:20,mode:0}},
     {say:'Add a small difference. The current shifts from side to side, and the outputs swing in opposite directions.',d:8,set:{mode:1}},
@@ -288,8 +289,17 @@ try{
       return(P,step)=>{x0+=step;const L=[0];for(let k=1;k<P.length;k++)L.push(L[k-1]+P[k].distanceTo(P[k-1]));
         const len=L[L.length-1],n=Math.min(46,Math.round(len/.5)),gap=len/(n||1)||1;x0=(x0%gap+gap)%gap;let k=1;
         dots.forEach((m,q)=>{m.visible=q<n;if(q>=n)return;const x=q*gap+x0;while(k<P.length-1&&L[k]<x)k++;m.position.lerpVectors(P[k-1],P[k],Math.min(1,(x-L[k-1])/(L[k]-L[k-1]||1)))})}};
+    /* arrows: length follows the value and direction its sign. at(f) gives the path in space, f from -.5 to .5 at full size */
+    const NS='http://www.w3.org/2000/svg',ov=document.createElementNS(NS,'svg');ov.setAttribute('class','arrows');st.append(ov);
+    const arrow=c=>{const g=[0,1].map(()=>{const e=document.createElementNS(NS,'path');e.setAttribute('stroke-linejoin','round');ov.append(e);return e});
+      return(at,m)=>{const P=Array.from({length:25},(_,k)=>{const q=at((k/24-.5)*m).project(cam);return[(q.x+1)/2*b.W,(1-q.y)/2*b.Hh]}),e=P[24],to=q=>Math.hypot(q[0]-e[0],q[1]-e[1]);
+        let len=0;for(let k=1;k<25;k++)len+=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]);for(const x of g)x.style.display=len<4?'none':'';if(len<4)return;
+        const w=(3.5+2.5*Math.min(1,Math.abs(m)))*Math.max(.7,Math.min(1,b.W/480)),hl=Math.min(len*.7,w*3.2);let n=24;while(n>0&&to(P[n])<hl)n--;
+        const l=to(P[n])||1,x=(e[0]-P[n][0])/l,y=(e[1]-P[n][1])/l,bx=e[0]-x*hl,by=e[1]-y*hl,h=hl*.56;
+        g[0].setAttribute('d','M'+P.slice(0,n+1).concat([[bx+x,by+y]]).map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L'));g[0].setAttribute('fill','none');g[0].setAttribute('stroke',c);g[0].setAttribute('stroke-width',Math.min(w,hl*.6));
+        g[1].setAttribute('d',`M${e[0]} ${e[1]}L${bx-y*h} ${by+x*h}L${bx+y*h} ${by-x*h}Z`);g[1].setAttribute('fill',c)}};
     const tag=(c,h='')=>{const e=document.createElement('span');e.className='tag '+c;e.innerHTML=h;st.append(e);return e};
-    const b={W:1,Hh:1,on:true,run,flow,tag,bat};
+    const b={W:1,Hh:1,on:true,run,flow,tag,arrow,bat};
     b.put=(e,p,ax=.5,ay=1.2)=>{p.project(cam);const w=e.offsetWidth,h=e.offsetHeight,x=Math.max(2,Math.min(b.W-w-2,(p.x+1)/2*b.W-w*ax)),y=Math.max(2,Math.min(b.Hh-h-2,(1-p.y)/2*b.Hh-h*ay));e.style.transform=`translate(${x}px,${y}px)`};
     b.shoot=()=>{const A=b.W/b.Hh,D=16*(A<1.45?Math.pow(1.45/A,.9):1)*(.76+.24*eye.lift),yy=s.flat?0:.75*eye.lift;
       cam.position.set(Math.sin(eye.yaw)*Math.cos(eye.pit)*D,yy+Math.sin(eye.pit)*D,Math.cos(eye.yaw)*Math.cos(eye.pit)*D);cam.lookAt(0,yy,s.flat?0:.35);cam.updateMatrixWorld();cam.updateProjectionMatrix();sce.traverse(o=>{if(typeof o.userData.flat==='boolean')o.visible=o.userData.flat===s.flat});ren.render(sce,cam)};
@@ -309,16 +319,18 @@ try{
   const face=(bg,draw)=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,128,128);g.strokeStyle='#23262b';g.lineWidth=10;g.lineCap=g.lineJoin='round';g.beginPath();draw(g);g.stroke();return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)})};
   const FACE={sine:g=>{for(let k=0;k<=40;k++)g[k?'lineTo':'moveTo'](26+k*1.9,64-26*Math.sin(k/40*2*PI))},down:g=>{g.moveTo(64,26);g.lineTo(64,100);g.moveTo(40,76);g.lineTo(64,102);g.lineTo(88,76)},up:g=>{g.moveTo(64,102);g.lineTo(64,28);g.moveTo(40,52);g.lineTo(64,26);g.lineTo(88,52)}};
   const edge=new THREE.MeshBasicMaterial({color:'#343941'}),disc=new THREE.CylinderGeometry(.42,.42,.16,40),plate=new THREE.BoxGeometry(1.1,.6,.07);
-  const late=[];                            // labels are placed after the camera has moved
+  const late=[],arcs=[];                            // labels are placed after the camera has moved
   B3={get on(){return b.on},
     begin(dt){const r=still?1:1-Math.exp(-dt*7);ease(eye,'yaw',s.flat?0:want.yaw,r);ease(eye,'pit',s.flat?1.565:want.pit,r);ease(eye,'lift',s.flat?.001:1,r)},
-    end(){b.shoot();for(const a of late)b.put(...a);late.length=0},
+    end(){b.shoot();for(const[d,at,m]of arcs)d(at,m);arcs.length=0;for(const a of late)b.put(...a);late.length=0},
     /* a wire through [x,z,volts] points */
     path(k,a,r){const p=a.map(P);get(k,b.run)(p,r);return p},
     res(k,a,c,R){const p=zig(P(a),P(c),R);get(k,b.run)(p,.065);return p},
     /* transistor centred at x,z: drain at the back, source in front, gate on side g (-1 left, 1 right) */
     fet(k,x,z,vd,vg,vs,g=-1){const c=x+g*.42,p=[[x,z-.7,vd],[x,z-.42,vd],[c,z-.42,vd],[c,z+.42,vs],[x,z+.42,vs],[x,z+.7,vs]].map(P);get(k,b.run)(p,.075);get(k+'g',b.run)([[x+g*.68,z-.4,vg],[x+g*.68,z+.4,vg]].map(P),.1);return p},
     gx:(x,g=-1)=>x+g*.68,
+    /* arrow from p to q ([x,z,volts] points), bowed sideways by w. m is its share of full size */
+    arc(k,p,q,w,m,c){const L=Math.hypot(q[0]-p[0],q[1]-p[1]),n=[-(q[1]-p[1])/L,(q[0]-p[0])/L];arcs.push([get(k,()=>b.arrow(c)),f=>{const t=f+.5,h=4*w*t*(1-t);return P([p[0]+(q[0]-p[0])*t+n[0]*h,p[1]+(q[1]-p[1])*t+n[1]*h,p[2]+(q[2]-p[2])*t])},m])},
     disc(k,x,z,v,t){const m=get(k,()=>{const m=new THREE.Mesh(disc,[edge,face('#ffcf24',FACE[t]),edge]);m.rotation.y=PI/2;sc.add(m);return m});m.position.set(x,h(v),z)},
     cap(k,x,z,v){const q=get(k,()=>[0,1].map(()=>{const m=new THREE.Mesh(plate,new THREE.MeshBasicMaterial({color:'#c9ced2'}));m.add(new THREE.LineSegments(new THREE.EdgesGeometry(plate),new THREE.LineBasicMaterial({color:'#23262b'})));sc.add(m);return m}));q[0].position.set(x,h(v)+.2,z-.14);q[1].position.set(x,h(0)+.3,z+.14)},
     gnd(k,x,z){for(const[n,w]of[[0,.42],[1,.26],[2,.1]])get(k+n,b.run)([V(x-w,Y0,z+n*.15),V(x+w,Y0,z+n*.15)],.045)},
