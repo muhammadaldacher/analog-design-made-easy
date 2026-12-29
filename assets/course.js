@@ -61,7 +61,7 @@ const TOPICS=[
     ['Clocked circuits',[
       ['latches-and-flip-flops','Latches and flip-flops','Follow while the clock is high, or sample at the edge'],
       ['setup-and-hold','Setup and hold','Data must be still around the clock edge'],
-      ['counters','Counters','Flip-flops and two gates count clock edges'],
+      ['counters','Counters','Synchronous and asynchronous: one shared clock, or a ripple'],
       ['state-machines','State machines','Stored state plus logic: Moore and Mealy']]],
     ['Summary',[
       ['summary','Summary slides','Key equations and circuits, with a PDF']]]]},
