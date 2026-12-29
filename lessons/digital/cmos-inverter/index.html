@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The CMOS inverter | Analog Design Made Easy</title>
+<meta name="description" content="Interactive lesson: sweep the input of a CMOS inverter, see which transistor is on, and read the transfer curve, switching point and noise margins.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="../../../assets/course.css">
+<style>
+/* Course-wide code: red = voltage (height), blue = current (flow) */
+:root{color-scheme:light dark;--field:light-dark(#ffcf24,#14323b);--bg:light-dark(#fff,#0c1d23);--ink:light-dark(#23262b,#eef3f2);--soft:light-dark(#565b63,#a9bcc0);--line:light-dark(#d5d7da,#2c4a53);--v:light-dark(#c8102e,#ff7f8a);--i:light-dark(#1252d6,#84b2ff);--btn:light-dark(#23262b,#ffcf24);--btnink:light-dark(#fff,#23262b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:clamp(34px,5cqi,50px);line-height:1.05;font-weight:700}h2{font-size:25px;line-height:1.15;font-weight:700}
+.band{padding:clamp(20px,3cqi,44px) max(4cqi,16px)}.in{max-width:1240px;margin:auto}
+.m{font-family:"STIX Two Text",Georgia,serif;font-style:italic}.m sub,.m b{font-style:normal;font-weight:400}sub,sup{font-size:.68em;line-height:0}
+.v{color:var(--v)}.i{color:var(--i)}
+button{font:600 16px/1.2 Barlow,'Segoe UI',sans-serif;min-height:44px;padding:10px 18px;border-radius:6px;border:2px solid var(--btn);background:var(--btn);color:var(--btnink);cursor:pointer}
+button.q{background:transparent;color:var(--ink);border-color:currentColor}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--i);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="c-bar"><a href="../../../">All topics</a></div>
+<div id="c-shell">
+<nav id="c-side" aria-label="Lessons"></nav>
+<script src="../../../assets/course.js"></script>
+<div class="page" id="page">
+
+<style>
+.top{background:var(--field);padding-bottom:0}
+.head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px 40px;align-items:end}
+.head p{font-size:19px;max-width:56ch;margin-top:8px}
+.eq{font-size:clamp(23px,2.7cqi,31px);line-height:1.35}
+@container (max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band top"><div class="in">
+  <div class="head">
+    <div><h1>The CMOS inverter</h1><p>Put a PMOS switch above an NMOS switch and join their gates. One is on when the other is off, so the output is always the opposite of the input, at a full 0 V or a full supply.</p></div>
+    <div class="eq m"><span class="v">V<sub>in</sub></span> = <b>0</b>: PMOS on, <span class="v">V<sub>out</sub></span> = <span class="v">V<sub>DD</sub></span><br><span class="v">V<sub>in</sub></span> = <span class="v">V<sub>DD</sub></span>: NMOS on, <span class="v">V<sub>out</sub></span> = <b>0</b></div>
+  </div>
+</div></header>
+
+<style>
+.lab{background:var(--field);padding-top:10px}
+.bench{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.stage{position:relative;height:clamp(330px,46cqi,540px);overflow:hidden;border-radius:8px}
+.paper{display:block;width:100%;height:100%}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:15px;line-height:1.25;padding:2px 7px;border-radius:4px;background:#fff;color:#23262b;pointer-events:none;box-shadow:0 1px 3px #0004}
+.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tag.v{color:#c8102e}.tag.i{color:#1252d6}
+#cap{min-height:52px;font-size:19px;line-height:1.35;font-weight:500;margin:0 0 6px;max-width:70ch}
+.scope{background:var(--bg);border-radius:8px;padding:14px 14px 8px;display:flex;flex-direction:column}
+.plot{width:100%;flex:1;min-height:340px;display:block}
+.plot text{font:500 14px Barlow,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:14px 28px;align-items:center;margin-top:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.ctl label{display:block;font-weight:600}.ctl output{float:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);display:block;cursor:pointer}
+.tau{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+@container (max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.acts{grid-column:1/-1}.plot{min-height:300px}}
+.ctl output{white-space:nowrap}.acts [aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.live{font-size:clamp(17px,1.5cqi,20px);font-weight:600;margin-bottom:6px;font-variant-numeric:tabular-nums}.live small{font-size:16px;font-weight:500;color:var(--soft)}
+.duo{border-collapse:collapse;width:100%;margin-top:14px}.duo th,.duo td{text-align:left;padding:9px 12px 9px 0;border-top:1px solid var(--line);vertical-align:top}.duo thead th{border:0}.duo tbody th{font-weight:500}
+@container (max-width:900px){.plot{min-height:300px}}
+</style>
+<style>
+:root{--p:light-dark(#7a3fb0,#c9a2ee);--hb:light-dark(#ffcf24c0,#ffcf2470)}
+.tb{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.stage{height:clamp(300px,40cqi,470px)}.plot{min-height:340px}
+.ctl{grid-template-columns:repeat(2,minmax(0,1fr))!important}.ctl.c3{grid-template-columns:repeat(3,minmax(0,1fr))!important}.ctl .acts{grid-column:1/-1}.acts #play{margin-left:auto}
+.pick{margin:14px 0 12px}.acts .gp{align-self:center;font-weight:600}.acts .gp:not(:first-child){margin-left:10px}.live small{display:block}
+.ov{border-top:.07em solid currentColor;padding-top:.02em}
+.tt{border-collapse:collapse;width:100%;margin-top:8px;font-size:18px;font-variant-numeric:tabular-nums}.tt th,.tt td{padding:7px 6px;text-align:center;border-top:1px solid var(--line)}.tt thead th{border:0;font-weight:600}.tt .y{font-weight:700}.tt .one{color:var(--v)}.tt .now{background:var(--hb)}
+.tt.long{font-size:16px}.tt.long th,.tt.long td{padding:4px 6px}
+.duo tbody th{padding-right:16px}.wg h3{margin:0 0 6px;font-size:19px;line-height:1.25}.wg h3:not(:first-child){margin-top:20px}.wg p+p{margin-top:10px}
+@container (max-width:900px){.tb{grid-template-columns:minmax(0,1fr)}.ctl,.ctl.c3{gap:8px 18px!important}.acts #play{margin-left:0}}
+@container (max-width:820px){.wg>div+div{margin-top:10px;padding-top:18px;border-top:1px solid var(--line)}}
+@container (max-width:520px){.ctl.c3{grid-template-columns:minmax(0,1fr)!important}.acts button{padding:8px 12px;font-size:15px}.stage{height:270px}}
+.wr small{display:block;font-size:15px;margin-top:2px}.wr{grid-column:1/-1;font-size:18px;text-align:right}@container (max-width:520px){.wr{text-align:left}}.ctl.c4{grid-template-columns:repeat(4,minmax(0,1fr))!important}@container (max-width:900px){.ctl.c4{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@container (max-width:520px){.ctl.c4{grid-template-columns:minmax(0,1fr)!important}}:root{--roff:light-dark(#e3e6e8,#3a474d);--rsat:light-dark(#ffdf70,#7a6420);--ron:light-dark(#bfe6d3,#1f5a45)}</style>
+<main>
+<section class="band lab" aria-label="Circuit bench"><div class="in">
+  <p id="cap" aria-live="polite"></p>
+  <div class="bench tb">
+    <div class="stage" id="stage" role="img" aria-label="A PMOS from the supply to the output, and an NMOS from the output to ground, with their gates joined at the input."></div>
+    <div class="scope"><div class="live" id="nW"></div><svg class="plot" id="plot" role="img" aria-label="Output voltage against input voltage, and the supply current"></svg></div>
+  </div>
+  <div class="ctl c4">
+    <div class="acts"><span class="gp">Show</span><button class="q" data-k="cur">Curve and current</button><button class="q" data-k="nm">Noise margins</button><button class="q" data-k="rg">Regions</button><button class="q" data-k="gn">Gain</button><button id="play" class="q">Pause</button></div>
+    <label for="V">Input V<sub>in</sub> <output id="oV"></output><input id="V" type="range" min="0" max="1" step="0.005" value="0"></label>
+    <label for="P">PMOS width W<sub>P</sub> <output id="oP"></output><input id="P" type="range" min="1" max="8" step="1" value="4"></label>
+    <label for="N">NMOS width W<sub>N</sub> <output id="oN"></output><input id="N" type="range" min="1" max="8" step="1" value="4"></label>
+    <label for="L">Length L <output id="oL"></output><input id="L" type="range" min="1" max="4" step="1" value="1"></label>
+    <div class="wr"><span id="wr"></span><small>Assumes the PMOS and NMOS are equally strong for the same width</small></div>
+  </div>
+</div></section>
+
+<style>
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 44px}
+.three section{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.opts{display:grid;gap:8px;width:100%}.opts button{text-align:left;font-weight:500}
+.opts button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.say{min-height:3em;font-weight:500}
+@container (max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
+</style>
+<div class="band"><div class="in three">
+  <section><h2>Predict</h2><p>The input sits at 0 V. Where does the supply current go?</p>
+    <div class="opts" id="opts"><button class="q" aria-pressed="false">Through both transistors to ground</button><button class="q" aria-pressed="false">Almost none flows</button><button class="q" aria-pressed="false">Through the NMOS only</button></div>
+    <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
+  <section><h2>Watch</h2><p>A short captioned run: sweep the input from 0 to 1 V, then change the widths and the length.</p>
+    <button id="watch">Watch the demonstration</button></section>
+  <section><h2>Challenge</h2><p>The PMOS is too narrow, so it loses the fight. Set the widths that put the switching point at 0.50 V.</p>
+    <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
+</div></div>
+
+<style>
+.why{background:var(--field)}
+details{background:var(--bg);border-radius:8px;padding:6px 22px}summary{font-size:25px;font-weight:700;min-height:52px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:3px}details[open] summary::after{content:"Close"}
+.wg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 44px;padding:4px 0 18px}.wg .m{font-size:21px;line-height:1.7}
+.bars{display:grid;gap:12px;margin-top:18px}.bars div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center;font-size:20px;font-weight:600}
+.bars i{display:block;font-style:normal;background:var(--v);color:var(--bg);padding:7px 12px;border-radius:4px;text-align:right}
+.last{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 56px}.last ul{margin:14px 0 0;padding-left:20px}.last li{margin-bottom:8px}
+@container (max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="band why"><div class="in"><details id="why"><summary>Why is the curve so steep, and why does that help?</summary><div class="wg">
+  <div><h3>Around the switching point</h3><p>Both transistors are on and in saturation. Each acts like a current source, and the two fight over the output. A tiny change at the input decides who wins, so the output swings far. The slope is the gain, and here the inverter is really an amplifier.</p><h3>The regions as the input rises</h3><table class="duo"><thead><tr><th>Input</th><th>NMOS</th><th>PMOS</th></tr></thead><tbody><tr><th>Below V<sub>TH</sub></th><td>Off</td><td>Triode</td></tr><tr><th>Just above V<sub>TH</sub></th><td>Saturation</td><td>Triode</td></tr><tr><th>Middle</th><td>Saturation</td><td>Saturation</td></tr><tr><th>Just below V<sub>DD</sub> − V<sub>TH</sub></th><td>Triode</td><td>Saturation</td></tr><tr><th>Above V<sub>DD</sub> − V<sub>TH</sub></th><td>Triode</td><td>Off</td></tr></tbody></table><h3>Setting the switching point</h3><p>Here the PMOS and NMOS are equally strong for the same width. So equal widths balance, and the inverter switches at half the supply:</p><p class="m">W<sub>P</sub> / W<sub>N</sub> = <b>1</b></p><p>A wider PMOS wins the fight for longer, so the switching point moves up. A wider NMOS moves it down. Doubling both widths keeps the same curve and doubles the current.</p></div>
+  <div><h3>The slope as a formula</h3><p class="m">slope = −(<i>g<sub>m,n</sub></i> + <i>g<sub>m,p</sub></i>) × (<i>r<sub>o,n</sub></i> ∥ <i>r<sub>o,p</sub></i>)</p><p><b>g<sub>m,n</sub> + g<sub>m,p</sub></b>: raise the input a little. The NMOS pulls down harder and the PMOS pulls up less. Both push the output the same way, so their g<sub>m</sub> add.</p><p><b>r<sub>o,n</sub> ∥ r<sub>o,p</sub></b>: that change in current flows into the output resistances. Both connect the output to a fixed voltage, so they are in parallel. Current times resistance is the change in output, and the minus sign says it falls.</p><table class="duo"><thead><tr><th></th><th>g<sub>m</sub></th><th>r<sub>o</sub></th><th>Slope</th></tr></thead><tbody><tr><th>Both W × 2</th><td>× 2</td><td>÷ 2</td><td>Same</td></tr><tr><th>Longer L</th><td>Lower</td><td>Higher, by more</td><td>Steeper</td></tr></tbody></table><p>A longer L also means less current and more gate capacitance, so the gate gets slower. Digital circuits use the shortest L.</p><h3>Noise margins</h3><p>Where the slope is steeper than −1, noise grows. The two points with a slope of −1 are V<sub>IL</sub>, the highest input still read as 0, and V<sub>IH</sub>, the lowest input still read as 1. V<sub>OH</sub> and V<sub>OL</sub> are the outputs for a clean 1 and a clean 0. In CMOS, usually V<sub>OH</sub> = V<sub>DD</sub> and V<sub>OL</sub> = 0. One inverter drives the next, so the gap between what is sent and what is accepted is the room for noise:</p><p class="m">NM<sub>L</sub> = <span class="v">V<sub>IL</sub></span> − <span class="v">V<sub>OL</sub></span></p><p class="m">NM<sub>H</sub> = <span class="v">V<sub>OH</sub></span> − <span class="v">V<sub>IH</sub></span></p><p>Unequal widths make one margin bigger and the other smaller, so the inverter is only as safe as its smaller one.</p><h3>Why CMOS won</h3><p>In both resting states one switch is open, so no path runs from the supply to ground. Current flows only while the output is changing, plus a small leakage.</p></div>
+</div></details></div></div>
+
+<div class="band"><div class="in last">
+  <section><h2>Remember the two states</h2><table class="duo"><thead><tr><th>Input</th><th>PMOS</th><th>NMOS</th><th>Output</th></tr></thead><tbody><tr><th>0</th><td>On</td><td>Off</td><td>1, tied to V<sub>DD</sub></td></tr><tr><th>1</th><td>Off</td><td>On</td><td>0, tied to ground</td></tr><tr><th>Middle</th><td>On</td><td>On</td><td>Falls steeply</td></tr></tbody></table><p style="margin-top:12px">The PMOS pulls up and the NMOS pulls down. The output always has a strong path to one of the rails.</p></section>
+  <section><h2>Where you'll meet it again</h2><ul><li>NAND and NOR, next: more switches in the same two networks.</li><li>Delay: how fast each transistor can move the output.</li><li><a href="../../analog/common-source/" style="color:inherit">Common source</a>: biased at its switching point, an inverter is a pair of these.</li><li>Latches: two inverters in a loop hold a bit.</li></ul>
+  <p style="margin-top:14px;font-weight:600"><a data-next href="../nand-and-nor/" style="color:inherit">Next lesson: NAND and NOR</a></p>
+  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: transistors with ±0.35 V thresholds and a 1 V supply. Widths are in whole units, such as fins. The PMOS and NMOS are equally strong for the same width. Saturation starts at V<sub>DS</sub> = V<sub>OV</sub>. Both transistors have the same L, in multiples of the shortest length L<sub>min</sub>, and r<sub>o</sub> grows with it. The threshold stays the same at every L. The curve is drawn less steep than in a real inverter, so that each region is easy to see. Leakage is left out.</p></section>
+</div></div>
+</main>
+</div>
+</div>
+
+<script>
+{
+/* ---------- model: V is the input voltage, P and N the widths and L the length, in whole units ---------- */
+const s={k:'cur',V:0,P:4,N:4,L:1,dir:1,run:true,chal:false};
+/* ---------- captions and scripted runs: each step says a line and glides values to new ones ---------- */
+const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches, PI=Math.PI;
+let dirty=true, script=null, caption='';
+function say(x){if(x!==caption){caption=x;$('cap').textContent=x}}
+function play(steps,opt={}){script={steps,n:0,p:0,...opt};s.run=!still;enter();sync()}
+function enter(){const k=script.steps[script.n];if(k.set)k.set();script.from={...s};say(k.say);sync()}
+function stop(){script=null;say(live());sync()}
+function stepScript(dt){
+  const k=script.steps[script.n];script.p=Math.min(1,script.p+dt/k.d);
+  const g=still?1:Math.min(1,script.p*k.d/Math.min(2.5,k.d)),e=g*g*(3-2*g);
+  if(k.to){for(const x in k.to)s[x]=script.from[x]+(k.to[x]-script.from[x])*e;sync()}
+  if(script.p===1){script.p=0;if(++script.n<script.steps.length)enter();else{const f=script.end;script=null;if(f)f();sync()}}
+}
+const toBench=always=>{if($('page').clientWidth<900||always&&$('cap').getBoundingClientRect().top<60)$('cap').scrollIntoView({behavior:still?'auto':'smooth'})};
+function endChal(){if(s.chal){s.chal=false;$('csay').textContent='';$('chal').textContent='Start the challenge'}}
+/* demo(): steps; predict(n): steps and verdict; challenge(): sets the start values and returns the caption; judge(): text */
+function wireUp({demo,done,predict,challenge,judge}){
+  wireUp.judge=judge;
+  $('play').onclick=()=>{if(script)stop();else{s.run=!s.run;if(s.run&&s.restart)s.restart()}sync()};
+  $('watch').onclick=()=>{if(script&&script.demo){stop();return}endChal();play(demo(),{demo:true,end:()=>say(done)});toBench(true)};
+  $('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=[...$('opts').children].indexOf(b);
+    [...$('opts').children].forEach(x=>x.setAttribute('aria-pressed',x===b));endChal();$('psay').textContent='Testing your answer on the bench.';toBench(true);
+    const {steps,end,verdict}=predict(n);play(steps,{end:()=>{say(end);$('psay').textContent=verdict}})};
+  $('chal').onclick=()=>{script=null;if(s.chal){endChal();say(live());sync();return}
+    s.chal=true;$('chal').textContent='End the challenge';say(challenge());$('csay').textContent=judge();sync();toBench(false)};
+}
+const common=()=>{$('play').textContent=script?'Stop':s.run?'Pause':'Play';$('watch').textContent=script&&script.demo?'Stop the demonstration':'Watch the demonstration';dirty=true};
+
+/* ---------- flat schematic on grid paper, 9.6 by 6.3 units; dark wire is 0 V, red wire is high ---------- */
+const tint=v=>{const k=Math.max(0,Math.min(1,v)),c=(a,b)=>Math.round(a+(b-a)*k);return `rgb(${c(35,211)},${c(38,18)},${c(43,47)})`};
+function board(st,hh=3.14){   // hh: half the height of the paper
+  const id='g'+st.id;let W=1,H=1;
+  st.insertAdjacentHTML('beforeend',`<svg class="paper" viewBox="-4.95 ${-hh-.16} 9.9 ${2*hh+.47}" aria-hidden="true"><defs><pattern id="${id}" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M.2 0V1M.4 0V1M.6 0V1M.8 0V1M0 .2H1M0 .4H1M0 .6H1M0 .8H1" stroke="#dfe9ee" stroke-width=".008"/><path d="M0 0V1M0 0H1" stroke="#bdd2dc" stroke-width=".024"/></pattern></defs><rect x="-4.7" y="${.14-hh}" width="9.6" height="${2*hh+.02}" fill="#0002"/><rect x="-4.8" y="${-hh}" width="9.6" height="${2*hh}" fill="#fdfdfb"/><rect x="-4.8" y="${-hh}" width="9.6" height="${2*hh}" fill="url(#${id})"/><g stroke-linecap="round" stroke-linejoin="round"></g></svg>`);
+  const g=st.querySelector('g'),tags={},b={o:'',st};
+  const size=()=>{W=st.clientWidth;H=st.clientHeight;dirty=true};b.ro=new ResizeObserver(size);b.ro.observe(st);size();
+  const pts=P=>P.map(p=>p[0].toFixed(3)+' '+p[1].toFixed(3)).join('L');
+  b.path=(P,c,w=.11,x='')=>b.o+=`<path d="M${pts(P)}" stroke="${c}" stroke-width="${w}" fill="none" ${x}/>`;
+  b.wire=(P,v)=>b.path(P,tint(v));
+  b.part=(P,va,vb)=>{if(va===vb)return b.path(P,tint(va),.125);const n=P.length-1;for(let k=0;k<n;k++)b.path([P[k],P[k+1]],tint(va+(vb-va)*(k+.5)/n),.125)};
+  b.node=(x,y,v,r=.13)=>b.o+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${tint(v)}"/>`;
+  b.ground=(x,y)=>{for(const[w,d]of[[.42,.28],[.27,.42],[.12,.56]])b.path([[x-w,y+d],[x+w,y+d]],'#23262b',.09);b.path([[x,y],[x,y+.28]],'#23262b')};
+  b.battery=(x,y)=>{b.path([[x-.48,y-.13],[x+.48,y-.13]],'#23262b',.08);b.o+=`<rect x="${x-.25}" y="${y+.06}" width=".5" height=".15" fill="#23262b"/>`;b.path([[x-.74,y-.4],[x-.5,y-.4]],'#c8102e',.06);b.path([[x-.62,y-.52],[x-.62,y-.28]],'#c8102e',.06)};
+  b.disc=(x,y)=>b.o+=`<circle cx="${x}" cy="${y}" r=".52" fill="#ffcf24" stroke="#343941" stroke-width=".09"/>`;
+  b.sine=(x,y)=>{b.disc(x,y);b.path(Array.from({length:21},(_,k)=>[x-.3+k*.03,y-.2*Math.sin(k/20*2*PI)]),'#23262b',.07)};
+  b.source=(x,y)=>{b.disc(x,y);b.path([[x,y+.3],[x,y-.3]],'#1252d6',.09);b.path([[x-.16,y-.12],[x,y-.32],[x+.16,y-.12]],'#1252d6',.09)};
+  b.plates=(x,y,v)=>{b.path([[x-.6,y-.16],[x+.6,y-.16]],tint(v),.11);b.path([[x-.6,y+.16],[x+.6,y+.16]],'#23262b',.11)};
+  b.glow=(x,y,a,rx=1.1,ry=1.1,c='#ff7a00')=>{for(const k of[1,.72,.46])b.o+=`<ellipse cx="${x}" cy="${y}" rx="${rx*k}" ry="${ry*k}" fill="${c}" opacity="${(.22*Math.min(1,a)).toFixed(3)}"/>`};
+  /* value arrow: at(f) gives the path, f from -.5 to .5 at full size; the length follows |m| and the direction its sign */
+  b.arrow=(at,m,c)=>{const P=Array.from({length:25},(_,k)=>at((k/24-.5)*m)),e=P[24],to=p=>Math.hypot(p[0]-e[0],p[1]-e[1]);let len=0;for(let k=1;k<25;k++)len+=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]);
+    if(len<.08)return;const w=.09+.05*Math.min(1,Math.abs(m)),hl=Math.min(len*.7,w*3.2);let n=24;while(n>0&&to(P[n])<hl)n--;
+    const l=to(P[n])||1,x=(e[0]-P[n][0])/l,y=(e[1]-P[n][1])/l,X=e[0]-x*hl,Y=e[1]-y*hl,h=hl*.56;
+    b.path([...P.slice(0,n+1),[X+x*.02,Y+y*.02]],c,Math.min(w,hl*.6),'stroke-linecap="butt"');b.o+=`<path d="M${e[0]} ${e[1]}L${X-y*h} ${Y+x*h}L${X+y*h} ${Y-x*h}Z" fill="${c}"/>`};
+  /* charge along a path: evenly spaced dots, moved by off */
+  b.dots=(P,off,minus)=>{const gap=.5,L=[0];for(let k=1;k<P.length;k++)L.push(L[k-1]+Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]));let k=1;
+    for(let x=((off%gap)+gap)%gap;x<=L[L.length-1];x+=gap){while(k<P.length-1&&L[k]<x)k++;const f=(x-L[k-1])/(L[k]-L[k-1]||1),X=P[k-1][0]+(P[k][0]-P[k-1][0])*f,Y=P[k-1][1]+(P[k][1]-P[k-1][1])*f;
+      b.o+=minus?`<circle cx="${X}" cy="${Y}" r=".15" fill="#fff" stroke="#1252d6" stroke-width=".05"/><path d="M${X-.075} ${Y}h.15" stroke="#1252d6" stroke-width=".05"/>`:`<circle cx="${X}" cy="${Y}" r=".115" fill="#1252d6"/>`}};
+  b.tag=(key,html,x,y,c='',ax=.5,ay=.5)=>{let t=tags[key];if(!t){t=tags[key]={e:document.createElement('span')};st.append(t.e)}if(t.h!==html)t.e.innerHTML=t.h=html;t.e.className='tag '+c;Object.assign(t,{x,y,ax,ay,on:true})};
+  b.show=()=>{g.innerHTML=b.o;b.o='';const u=Math.min(W/9.9,H/(2*hh+.47));
+    for(const t of Object.values(tags)){t.e.style.display=t.on?'':'none';if(!t.on)continue;t.on=false;const w=t.e.offsetWidth,h=t.e.offsetHeight,x=W/2+t.x*u-w*t.ax,y=H/2+(t.y-.075)*u-h*t.ay;t.e.style.transform=`translate(${Math.max(2,Math.min(W-w-2,x))}px,${Math.max(2,Math.min(H-h-2,y))}px)`}};
+  return b;
+}
+/* resistor and coil shapes between two points, along x or y */
+const zig=(p,q,amp=.24)=>{const n=12,o=[p],up=p[0]===q[0];for(let k=1;k<n;k++){const f=k/n,t=k%2?(k%4===1?-amp:amp):0;o.push([p[0]+(q[0]-p[0])*f+(up?t:0),p[1]+(q[1]-p[1])*f+(up?0:t)])}o.push(q);return o};
+const coil=(p,q,loops=4)=>{const o=[p],up=p[0]===q[0],l=(up?q[1]-p[1]:q[0]-p[0])/loops;for(let k=1;k<=loops*10;k++){const f=k/10,n=Math.min(loops-1,Math.floor(f-1e-9)),a=PI*(f-n),d=n*l+l/2-Math.cos(a)*l/2,h=Math.sin(a)*Math.abs(l)*.62;o.push(up?[p[0]+h,p[1]+d]:[p[0]+d,p[1]-h])}return o};
+
+/* ---------- charts: draw into a pixel box; X and Y turn values into pixels ---------- */
+function chart(o,{x0,x1,y0,y1,xm,ym,xt,yt,xl='',title,c='var(--v)',note=''}){
+  const X=v=>x0+(v-xm[0])/(xm[1]-xm[0])*(x1-x0),Y=v=>y1-(v-ym[0])/(ym[1]-ym[0])*(y1-y0),n=v=>String(v).replace('-','−');
+  for(const v of yt)o.push(`<path d="M${x0} ${Y(v)}H${x1}" stroke="var(--line)"/><text x="${x0-7}" y="${Y(v)+5}" text-anchor="end">${n(v)}</text>`);
+  xt.forEach((v,k)=>o.push(`<text x="${X(v)}" y="${y1+19}" text-anchor="${k===xt.length-1?'end':'middle'}">${n(v)}${k===xt.length-1?xl:''}</text>`));
+  o.push(`<text x="${x0}" y="${y0-11}" style="fill:${c};font-weight:700">${title}</text>`+(note?`<text x="${x1}" y="${y0-11}" text-anchor="end">${note}</text>`:''));
+  const line=(f,a,b,st,n=120)=>{let d='';for(let k=0;k<=n;k++){const t=a+(b-a)*k/n;d+=(k?'L':'M')+X(t).toFixed(1)+' '+Y(f(t)).toFixed(1)}o.push(`<path d="${d}" fill="none" ${st}/>`)};
+  const dot=(x,y,c,r=7)=>o.push(`<circle cx="${X(x)}" cy="${Y(y)}" r="${r}" fill="${c}"/>`);
+  return{X,Y,line,dot};
+}
+const V4='stroke="var(--v)" stroke-width="4"',V2='stroke="var(--v)" stroke-width="2" opacity=".35"',I4='stroke="var(--i)" stroke-width="4"',I2='stroke="var(--i)" stroke-width="2" opacity=".35"',DASH='stroke-dasharray="6 5"';
+const f1=x=>x.toFixed(1),f2=x=>(Math.abs(x)<.005?0:x).toFixed(2).replace('-','−');
+
+s.run=!still;if(still)s.V=.3;
+/* ---------- digital parts on the grid paper. Volts 0 to 1; red wire is a 1, dark wire is a 0 ---------- */
+const INK='#23262b',RED='#c8102e',BLU='#1252d6',YEL='#ffcf24';
+const g2=(x,y,k,d,x0)=>`<g transform="translate(${x} ${y}) scale(${k})">${d}</g>`;
+/* MOSFET with its gate on the left (m=1) or right (m=-1). A PMOS has the circle. vt, vb: volts at the top and bottom */
+function fet(B,x,y,{p=0,g=0,on=0,vt=0,vb=0,h=.7,k=1,m=1,lead=1.1}={}){
+  const X=a=>x+a*k*m,q=.36*k;if(on)B.o+=`<rect x="${x-(m>0?.5:.22)*k}" y="${y-.62*k}" width="${.72*k}" height="${1.24*k}" rx=".12" fill="${YEL}" opacity=".75"/>`;
+  B.wire([[x,y-h],[x,y-q],[X(-.32),y-q]],vt);B.wire([[X(-.32),y+q],[x,y+q],[x,y+h]],vb);B.path([[X(-.32),y-q-.07],[X(-.32),y+q+.07]],INK,.12);
+  B.path([[X(-.56),y-.3*k],[X(-.56),y+.3*k]],tint(g),.11);B.wire([[X(p?-.84:-.56),y],[x-lead*m,y]],g);
+  if(p)B.o+=`<circle cx="${X(-.71)}" cy="${y}" r="${.13*k}" fill="#fff" stroke="${tint(g)}" stroke-width=".08"/>`}
+/* switch from top to bottom; r draws its on-resistance in the lower half */
+function sw(B,x,y,{on=0,vt=0,vb=0,h=.9,r=0}={}){const a=r?-h*.62:-.4,b=r?0:.4,c='#fff';B.wire([[x,y-h],[x,y+a]],vt);
+  B.path(on?[[x,y+a],[x,y+b]]:[[x+.46,y+a+.06],[x,y+b]],on?tint(vt):tint(vb),.12);
+  if(r)B.part(zig([x,y+b],[x,y+h],.17),on?vt:vb,vb);else B.wire([[x,y+b],[x,y+h]],vb);
+  for(const q of[a,b])B.o+=`<circle cx="${x}" cy="${y+q}" r=".1" fill="${c}" stroke="${INK}" stroke-width=".06"/>`}
+/* switch from left to right */
+function hs(B,x,y,on,v1,v2,w=.75){B.o+=`<rect x="${x-w}" y="${y-.62}" width="${2*w}" height=".95" rx=".12" fill="${YEL}" opacity="${on?.8:.25}"/>`;B.wire([[x-w,y],[x-.36,y]],v1);B.wire([[x+.36,y],[x+w,y]],v2);
+  B.path(on?[[x-.36,y],[x+.36,y]]:[[x-.36,y],[x+.28,y-.46]],on?tint(v1):INK,.12);for(const q of[-.36,.36])B.o+=`<circle cx="${x+q}" cy="${y}" r=".1" fill="#fff" stroke="${INK}" stroke-width=".06"/>`}
+const rail=(B,x,y,v=1,w=.42)=>B.path([[x-w,y],[x+w,y]],tint(v),.12);
+const cap=(B,x,y0,y1,v)=>{const c=(y0+y1)/2;B.wire([[x,y0],[x,c-.13]],v);B.path([[x-.42,c-.13],[x+.42,c-.13]],tint(v),.11);B.path([[x-.42,c+.13],[x+.42,c+.13]],INK,.11);B.wire([[x,c+.13],[x,y1]],0)};
+/* logic symbols, centre x,y, size k. The output leaves at tip(kind,x,k) */
+const SHAPE={AND:'M-.6 -.6H0A.6 .6 0 0 1 0 .6H-.6Z',OR:'M-.7 -.6H-.3Q.35 -.6 .62 0Q.35 .6 -.3 .6H-.7Q-.35 0 -.7 -.6Z',BUF:'M-.55 -.55L.5 0L-.55 .55Z'};
+const base_=k=>({NAND:'AND',NOR:'OR',XOR:'OR',NOT:'BUF'}[k]||k), inv=k=>/^N/.test(k);
+const tip=(n,x,k=1)=>x+k*((base_(n)==='AND'?.6:base_(n)==='OR'?.62:.5)+(inv(n)?.26:0));
+function sym(B,n,x,y,k=1){B.o+=g2(x,y,k,`<path d="${SHAPE[base_(n)]}" fill="${YEL}" stroke="${INK}" stroke-width="${.09/Math.sqrt(k)}"/>`+(n==='XOR'?`<path d="M-.92 -.6Q-.57 0 -.92 .6" fill="none" stroke="${INK}" stroke-width="${.09/Math.sqrt(k)}"/>`:'')+(inv(n)?`<circle cx="${tip(n,0)-.13}" cy="0" r=".13" fill="#fff" stroke="${INK}" stroke-width="${.08/Math.sqrt(k)}"/>`:''))}
+const box=(B,x0,y0,x1,y1,c='#fff',o=1)=>B.o+=`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx=".12" fill="${c}" fill-opacity="${o}" stroke="${INK}" stroke-width=".08"/>`;
+const txt=(B,x,y,t,z=.42,c=INK,w=600)=>B.o+=`<text x="${x}" y="${y+z*.35}" font-size="${z}" text-anchor="middle" font-weight="${w}" fill="${c}" stroke="none" style="font-family:inherit;fill:${c}">${t}</text>`;
+/* curved arrow from p to q, bowed sideways by b */
+const bow=(B,p,q,b,c=INK,w=1)=>{const L=Math.hypot(q[0]-p[0],q[1]-p[1]),n=[-(q[1]-p[1])/L,(q[0]-p[0])/L];B.arrow(f=>{const t=f+.5,h=4*b*t*(1-t);return[p[0]+(q[0]-p[0])*t+n[0]*h,p[1]+(q[1]-p[1])*t+n[1]*h]},w,c)};
+/* ---------- the transistors: the Analog lessons' long-channel model. V, uA, W and L in um ---------- */
+const VT=.4,UN=200,UP=200,LMIN=.1;
+const idm=(k,g,d,lam=.1)=>{const o=g-VT;if(o<=0||d<=0)return 0;const v=Math.min(d,o);return k*(o*v-v*v/2)*(1+lam*d)};   // k in uA/V2
+const solve=(f,a,b)=>{for(let k=0;k<44;k++){const m=(a+b)/2;f(m)>0?b=m:a=m}return(a+b)/2};                               // f rises from below 0 to above
+const RN=1000/(UN/LMIN*(1-VT));                                                                                          // kohm for W = 1 um, gate at 1 V
+/* ---------- buttons, sliders, tables ---------- */
+const fR=r=>r>=1e4?'very high':r>=.9995?(r<9.95?r.toFixed(2):r.toFixed(1))+' kΩ':Math.round(r*1000)+' Ω';
+const show=()=>{document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===s.k));document.querySelectorAll('[data-b]').forEach(b=>{const v=s[b.dataset.b];b.setAttribute('aria-pressed',!!v);b.textContent=`${b.dataset.n||b.dataset.b} = ${v}`})};
+const told=()=>{if(s.chal)$('csay').textContent=wireUp.judge();else say(live());sync()}, changed=()=>{script=null;told()};
+function bind({sl={},k,b}){for(const id in sl)$(id).addEventListener('input',()=>{s[sl[id]]=+$(id).value;changed()});
+  document.querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{script=null;s.k=e.dataset.k;if(k)k(s.k);changed()});
+  document.querySelectorAll('[data-b]').forEach(e=>e.onclick=()=>{script=null;s.run=false;if(b)b(e.dataset.b);else s[e.dataset.b]^=1;changed()})}
+const bit=v=>`<span class="${v?'one':''}">${v}</span>`;
+const tt=(head,rows,now,long)=>`<table class="tt${long?' long':''}"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r,k)=>`<tr${k===now?' class="now"':''}>${r.map((c,j)=>`<td${j===r.length-1?' class="y"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+/* a bench that steps by itself every few seconds while it runs. Scripted runs move the inputs themselves */
+let wait=0,was=false;
+function every(dt,secs,f){if(script){was=true;return}if(was){was=false;s.run=false;sync();return}if((wait+=dt)>secs){wait=0;f();told()}}
+/* ---------- clocked benches: time in seconds on screen, and a record of every change ---------- */
+const H={t:0,e:[]}, SPAN=9;
+const rec=(...k)=>{H.e.push([H.t,...k.map(q=>s[q])]);while(H.e.length>2&&H.e[1][0]<H.t-SPAN-1)H.e.shift()};
+const trace=j=>H.e.map(e=>[e[0],e[j]]);
+/* name of the x-axis, centred under a plot */
+const xlab=(q,x,y,t,c='var(--ink)')=>q.push(`<text x="${x}" y="${y}" text-anchor="middle" style="fill:${c};font-weight:700">${t}</text>`), VIN='Input V<tspan dy="3" font-size="10">in</tspan><tspan dy="-3"> (V)</tspan>';
+/* a span of time from x0 to x1 at height y. Its name sits above it, or beside it (side 1 right, -1 left, 0 leave out) when there is no room */
+const span2=(x0,x1,y,n,w,c,side=1)=>{const l=x1-x0,h=Math.min(8,l*.55),big=l>w+8;return l<2?'':`<path d="M${x0} ${y}H${x1-h}" stroke="${c}" stroke-width="2.5"/><path d="M${x1} ${y}l${-h} -5v10z" fill="${c}"/><path d="M${x0} ${y-6}v12" stroke="${c}" stroke-width="2"/>`+(big||side?`<text x="${big?(x0+x1)/2:side>0?x1+7:x0-7}" y="${big?y-7:y+5}" text-anchor="${big?'middle':side>0?'start':'end'}" style="fill:${c};font-weight:700">${n}</text>`:'')};
+const tsub=(a,b)=>`${a}<tspan dy="3" font-size="11">${b}</tspan>`;
+/* timing diagram. rows: {n: name, c: colour, seg: [[time, value]...], a: opacity}. more(X, row => [top, bottom]) adds marks underneath */
+function waves(el,rows,{a,b,t=b,xt=[],xl='Time',more,over,gut=74}={}){
+  const W=el.clientWidth,h=el.clientHeight,o=[];if(!W)return;const x0=gut,x1=W-14,bot=xt.length?48:28,R=(h-8-bot)/rows.length,X=v=>x0+(Math.max(a,Math.min(b,v))-a)/(b-a)*(x1-x0),Y=k=>[8+R*k+R*.24,8+R*(k+1)-R*.12];
+  if(more)o.push(more(X,Y,h-bot));
+  rows.forEach((r,k)=>{if(r.gap)return;const[y1,y0]=Y(k),y=v=>y0+(y1-y0)*v;let d='',p=null;for(const[q,v]of r.seg){if(q>t)break;d+=p===null?`M${X(q)} ${y(v)}`:`H${X(q)}V${y(v)}`;p=v}d+=`H${X(t)}`;
+    o.push(`<path d="M${x0} ${y0}H${x1}" stroke="var(--line)"/><text x="${x0-10}" y="${(y0+y1)/2+5}" text-anchor="end" style="fill:${r.c||'var(--ink)'};font-weight:700">${r.n}</text><path d="${d}" fill="none" stroke="${r.c||'var(--ink)'}" stroke-width="3.5" stroke-linejoin="round" opacity="${r.a||1}"/>`)});
+  for(const v of xt)o.push(`<text x="${X(v)}" y="${h-28}" text-anchor="${v===xt[xt.length-1]?'end':'middle'}">${v}</text>`);xlab(o,(x0+x1)/2,h-7,xl);
+  if(over)o.push(over(X,Y));
+  if(t<b)o.push(`<path d="M${X(t)} 8V${h-bot}" stroke="var(--soft)" stroke-dasharray="3 4"/>`);el.innerHTML=o.join('')}
+/* square law: the current starts gradually at the threshold, so the slope has no corner there and V_IL and V_IH move smoothly.
+   Threshold and output slope chosen so that the output falls gently from 0.35 V to 0.65 V. Saturation starts at V_DS = V_OV, as in the square law */
+const TH=.35, LL=()=>Math.round(s.L), GK=27, WP=()=>Math.round(s.P), WN=()=>Math.round(s.N), idv=(k,g,d)=>{const o=g-TH;if(o<=0||d<=0)return 0;const x=Math.min(1,d/o);return k/LL()*o*o*(2*x-x*x)*(1+6/LL()*d)};
+const In=(v,o)=>idv(GK*WN(),v,o), Ip=(v,o)=>idv(GK*WP(),1-v,1-o), out=v=>v<=TH?1:v>=1-TH?0:solve(o=>In(v,o)-Ip(v,o),0,1), cur=v=>v<=TH||v>=1-TH?0:In(v,out(v));
+const REG={off:'OFF',sat:'SAT',on:'ON (triode)'}, rN=(v,o)=>v<=TH?'off':o>=v-TH?'sat':'on', rP=(v,o)=>v>=1-TH?'off':o<=v+TH?'sat':'on';
+const vm=()=>solve(v=>v-out(v),0,1);
+let key,C;const calc=()=>{const id=WP()+'/'+WN()+'/'+LL();if(key===id)return C;key=id;const n=500,o=Array.from({length:n+1},(_,k)=>out(k/n));const m=vm(),g=v=>ss(v).a,a=solve(v=>g(v)-1,TH,m),b=solve(v=>1-g(v),m,1-TH);
+  const at=f=>solve(f,TH,1-TH);
+  return C={o,ps:at(v=>v+TH-out(v)),nt:at(v=>v-TH-out(v)),il:a,ih:b,oh:out(a),ol:out(b),vm:m,top:Math.max(...o.map((_,k)=>cur(k/n)))}};
+/* small-signal values at input v: gm in uA/V, ro in kohm */
+const ss=v=>{const o=out(v),e=1e-4,D=f=>(f(e)-f(-e))/2/e,z=x=>x<1e-6?0:x,gn=z(D(h=>In(v+h,o))),gp=z(-D(h=>Ip(v+h,o))),yn=z(D(h=>In(v,o+h))),yp=z(-D(h=>Ip(v,o+h)));return{gn,gp,rn:1000/yn,rp:1000/yp,a:(gn+gp)/(yn+yp)}};
+const kR=r=>r>9999?'∞':r<9.95?f1(r):Math.round(r)+'';
+const nOn=()=>s.V>TH, pOn=()=>s.V<1-TH;
+function sync(){show();const c=calc();$('V').value=s.V;$('P').value=s.P;$('N').value=s.N;$('oV').textContent=f2(s.V)+' V';$('oP').textContent=WP();$('oN').textContent=WN();$('L').value=s.L;$('oL').innerHTML=LL()+' × L<sub>min</sub>';$('wr').innerHTML=`W<sub>P</sub> / W<sub>N</sub> = ${WP()} / ${WN()} = <b>${f2(WP()/WN())}</b>`;$('V').disabled=s.chal;
+  const z=ss(s.V);$('nW').innerHTML=s.k==='gn'?`gain = (g<sub>m,n</sub> + g<sub>m,p</sub>) × (r<sub>o,n</sub> ∥ r<sub>o,p</sub>) <small>(${Math.round(z.gn)} + ${Math.round(z.gp)}) μA/V × (${kR(z.rn)} ∥ ${kR(z.rp)}) kΩ = <b>${f1(z.a)}</b></small>`:s.k==='rg'?`NMOS: ${REG[rN(s.V,out(s.V))]}<br>PMOS: ${REG[rP(s.V,out(s.V))]} <small>${f2(s.V)} V in, ${f2(out(s.V))} V out</small>`:s.k==='nm'?`NM<sub>L</sub> = V<sub>IL</sub> − V<sub>OL</sub><br>NM<sub>H</sub> = V<sub>OH</sub> − V<sub>IH</sub> <small>Usually V<sub>OH</sub> = V<sub>DD</sub> and V<sub>OL</sub> = 0</small>`:`${f2(s.V)} V in, ${f2(out(s.V))} V out`;common()}
+const RL={'off-on':'The NMOS is off. The PMOS is fully on, in triode, and holds the output at the supply.','sat-on':'The NMOS has just turned on, in saturation. The PMOS is still in triode, so the output drops slowly.','sat-sat':'Both are in saturation. The output falls fastest here, and the inverter acts like an amplifier.','on-sat':'The NMOS is now in triode and pulls the output low. The PMOS is in saturation and about to turn off.','on-off':'The PMOS is off. The NMOS is fully on, in triode, and holds the output at ground.'};
+function live(){if(s.k==='rg'){const o=out(s.V);return RL[rN(s.V,o)+'-'+rP(s.V,o)]}if(s.k==='nm')return 'The dots are where the slope is −1. Inputs in the yellow bands are read as a clean 0 or 1. The arrows show the room for noise.';if(s.k==='gn')return ss(s.V).a>1?'Both currents change with the input, so the two transconductances add. That change flows into both output resistances in parallel.':'Away from the middle, one transistor is in triode or off, so the slope is small.';return !nOn()?'The PMOS is on and the NMOS is off. The output is tied to the supply: a clean 1.':!pOn()?'The NMOS is on and the PMOS is off. The output is tied to ground: a clean 0.':'Both transistors are on, so current runs straight from the supply to ground.'}
+function advance(dt){if(script){was=true;return}if(was){was=false;s.run=false;sync();return}s.V+=dt*.16*s.dir;if(s.V>=1){s.V=1;s.dir=-1}if(s.V<=0){s.V=0;s.dir=1}if(!$('csay').textContent)say(live());sync()}
+wireUp({done:'Your turn: sweep the input, or change the widths and the length.',
+  demo:()=>[{say:'Input at 0 V. The PMOS switch is closed and the output sits at the supply.',d:4.5,set:()=>{s.k='cur';s.P=s.N=4;s.L=1;s.V=0}},
+    {say:'Raise the input. Past 0.35 V the NMOS starts to conduct, and the output begins to fall.',d:4.5,to:{V:.45}},
+    {say:'Around 0.5 V both are on. The output drops fastest and a pulse of current flows.',d:4.5,to:{V:.5}},
+    {say:'Input at 1 V: only the NMOS is on, and the output is a clean 0.',d:4.5,to:{V:1}},
+    {say:'The same sweep, by region. The NMOS goes from off to saturation to triode, and the PMOS goes the other way.',d:8,set:()=>{s.k='rg';s.V=0},to:{V:1}},
+    {say:'A wider PMOS pulls up harder, so the switching point moves to the right.',d:5.5,set:()=>{s.k='nm';s.V=.5;s.P=s.N=2},to:{P:8}},
+    {say:'A wider NMOS moves it to the left, and the larger noise margin changes sides.',d:5.5,set:()=>{s.P=s.N=2},to:{N:8}},
+    {say:'Widen both by the same factor: the curve stays, and the current grows.',d:5.5,set:()=>{s.k='cur';s.P=s.N=2},to:{P:8,N:8}},
+    {say:'The slope is a gain. The two transconductances add, and the change in current flows into both output resistances.',d:6.5,set:()=>{s.k='gn';s.P=s.N=4;s.L=1;s.V=.5}},
+    {say:'A longer L raises output resistance by more than it lowers transconductance, so the slope gets steeper.',d:6.5,to:{L:4}}],
+  predict:n=>({steps:[{say:'Input at 0 V. Look at the current plot.',d:4.5,set:()=>{s.k='cur';s.P=s.N=4;s.L=1;s.V=0}},{say:'Current flows only while the input passes through the middle.',d:5,to:{V:.5}}],end:'At 0 V in, the NMOS is an open circuit, so no current can reach ground.',
+    verdict:(n===1?'Right. ':'Not quite: almost none flows. ')+'The PMOS is on, but the NMOS is off and blocks the path. Only a tiny leakage remains.'}),
+  challenge(){s.k='cur';s.P=2;s.N=6;s.L=1;s.V=.5;s.run=false;return 'Set the widths so the switching point is 0.50 V.'},
+  judge(){const m=calc().vm;return WP()===WN()?'Solved: with equal strengths, equal widths balance at half the supply.':`It switches at ${m.toFixed(3)} V. The PMOS is too ${m<.5?'weak':'strong'}.`}});
+bind({sl:{V:'V',P:'P',N:'N',L:'L'},k:k=>{if(k==='gn'&&!s.chal){s.V=calc().vm;s.run=false}}});
+/* in the gain view the input follows the switching point when a size changes */
+for(const e of['V','P','N','L'])$(e).addEventListener('input',()=>{s.run=false;if(s.k==='gn'&&e!=='V'&&!s.chal)s.V=calc().vm;sync()});
+/* ---------- drawing ---------- */
+/* names on the input axis in place of numbers. The outer two lean outwards, so that all fit on a phone */
+const vn=(a,b)=>`${a}<tspan dy="3" font-size="10">${b}</tspan><tspan dy="-3">\u200b</tspan>`;
+function xname(q,a,y,W){
+  for(const[v,t,an,d]of[[0,'0','middle',0],[TH,vn('V','th,n'),'end',9],[.5,vn('V','DD')+'/2','middle',0],[1-TH,vn('V','DD')+'−|'+vn('V','th,p')+'|','start',-9],...W<340?[]:[[1,vn('V','DD'),'end',0]]])q.push(`<path d="M${a.X(v)} ${y}v5" stroke="var(--soft)" stroke-width="1.5"/><text x="${a.X(v)+d}" y="${y+19}" text-anchor="${an}" style="font-size:13px;stroke:none">${t}</text>`)}
+/* the output curve, with a strip under it for the region of each transistor */
+function regions(q,c,v,o,W,H){
+  const x0=58,h=H-28-12-62-46,Y=k=>28+h+12+k*32,a=chart(q,{x0,x1:W-14,y0:28,y1:28+h,xm:[0,1],ym:[0,1],xt:[],yt:[0,.5,1],title:'Output (V)'}),F=v=>c.o[Math.round(v*500)];
+  const S=[['NMOS',[[0,TH,'off'],[TH,c.nt,'sat'],[c.nt,1,'on']]],['PMOS',[[0,c.ps,'on'],[c.ps,1-TH,'sat'],[1-TH,1,'off']]]];
+  S.forEach(([,l],k)=>{for(const[p,r,t]of l)q.push(`<rect x="${a.X(p)}" y="${Y(k)}" width="${a.X(r)-a.X(p)}" height="28" fill="var(--r${t})" stroke="var(--bg)" stroke-width="2"/>`)});
+  for(const x of[TH,c.ps,c.nt,1-TH])q.push(`<path d="M${a.X(x)} 28V${28+h+12}" stroke="var(--soft)" stroke-width="1.5" stroke-dasharray="3 4"/>`);
+  q.push(`<path d="M${a.X(v)} 28V${Y(1)+28}" stroke="var(--v)" stroke-width="2"/>`);
+  S.forEach(([n,l],k)=>{q.push(`<text x="${x0-8}" y="${Y(k)+19}" text-anchor="end" style="fill:var(--ink);font-weight:700">${n}</text>`);for(const[p,r,t]of l)q.push(`<text x="${(a.X(p)+a.X(r))/2}" y="${Y(k)+19}" text-anchor="middle" style="fill:var(--ink);font-weight:700${a.X(r)-a.X(p)<34?';font-size:11px;stroke-width:2px':''}">${a.X(r)-a.X(p)<18?'':REG[t]}</text>`)});
+  xname(q,a,Y(1)+28,W);
+  a.line(F,0,1,V4,500);a.dot(v,o,'var(--v)',8);xlab(q,(x0+W-14)/2,H-8,VIN,'var(--v)');
+}
+const BD=board($('stage'));
+function draw(){
+  const B=BD,v=s.V,o=out(v),i=cur(v),c=calc(),nw=B.st.clientWidth<420,x=-1.2,X=2.9;
+  B.path([[1.45,-2.6],[1.45,2.6]],'#bdd2dc',.05,'stroke-dasharray=".16 .16"');
+  rail(B,x,-2.3);B.wire([[-3.9,0],[-2.8,0]],v);B.wire([[-2.8,-1.3],[-2.8,1.3]],v);B.node(-2.8,0,v,.11);fet(B,x,-1.3,{p:1,g:v,on:pOn(),vt:1,vb:o,k:1.15,h:1,lead:1.6});fet(B,x,1.3,{g:v,on:nOn(),vt:o,vb:0,k:1.15,h:1,lead:1.6});B.wire([[x,-.3],[x,.3]],o);B.wire([[x,0],[.7,0]],o);B.node(x,0,o,.11);B.ground(x,2.3);
+  if(i>.02*c.top)for(const y of[-1.3,1.3])B.arrow(f=>[x+.5,y+.95*f],.35+.65*Math.min(1,i/20),BLU);
+  const gn=s.k==='gn';
+  /* small-signal circuit: both gm in one current source, both ro in one resistor */
+  if(gn){const p=2.15,r=3.5,y0=-1.3,y1=.9;B.wire([[p,y0],[r,y0]],o);B.wire([[p,y0],[p,-.62]],o);B.wire([[p,.22],[p,y1]],0);B.o+=`<circle cx="${p}" cy="-.2" r=".42" fill="#fff" stroke="${INK}" stroke-width=".08"/>`;B.arrow(f=>[p,-.2+f],.55,BLU);
+    B.part(zig([r,y0],[r,y1],.19),o,0);B.node((p+r)/2,y0,o,.11);B.ground(p,y1);B.ground(r,y1);
+    B.tag('sg','g<sub>m,n</sub><br>+ g<sub>m,p</sub>',p,2.15,'i');B.tag('sr','r<sub>o,n</sub><br>∥ r<sub>o,p</sub>',r,2.15);B.tag('so','out',(p+r)/2,y0-.5,'v')}
+  /* the same thing as switches */
+  else{rail(B,X,-2.3);sw(B,X,-1.15,{on:pOn(),vt:1,vb:o,h:1.15});sw(B,X,1.15,{on:nOn(),vt:o,vb:0,h:1.15});B.wire([[X,0],[4.2,0]],o);B.node(X,0,o,.11);B.ground(X,2.3)}
+  B.tag('in',(nw?'':'in ')+f2(v)+' V',-3.95,-.45,'v');B.tag('o',(nw?'':'out ')+f2(o)+' V',.55,-.45,'v');B.tag('v',nw?'1 V':'V<sub>DD</sub> 1 V',x,-2.72);B.tag('r',`W<sub>P</sub> / W<sub>N</sub> = ${f2(WP()/WN())}`,nw?-3.5:-3.3,2.65);B.tag('s',gn?nw?'small signal':'for a small change':nw?'switches':'as switches',X,-2.72);
+  const rg=s.k==='rg';B.tag('p',(nw&&gn?'':'PMOS<br>')+(rg?REG[rP(v,o)]:gn?'g<sub>m,p</sub>'+(nw?'<br>':', ')+'r<sub>o,p</sub>':`W<sub>P</sub> = ${WP()}`),x+.75,nw?-1.5:-1.3,'',0,.5);B.tag('n',(nw&&gn?'':'NMOS<br>')+(rg?REG[rN(v,o)]:gn?'g<sub>m,n</sub>'+(nw?'<br>':', ')+'r<sub>o,n</sub>':`W<sub>N</sub> = ${WN()}`),x+.75,1.3,'',0,.5);B.show();
+  const el=$('plot'),W=el.clientWidth,H=el.clientHeight,q=[],nm=s.k==='nm',h=nm||gn?H-28-46:(H-28-72-46)*.62,vin=y=>xlab(q,(32+W)/2,y,VIN,'var(--v)');if(!W)return;
+  if(rg){regions(q,c,v,o,W,H);el.innerHTML=q.join('');return}
+  const a=chart(q,{x0:46,x1:W-14,y0:28,y1:28+h,xm:[0,1],ym:[0,1],xt:[],yt:nm?[.5]:[0,.5,1],title:'Output (V)'}),F=v=>c.o[Math.round(v*500)];
+  if(nm){/* the margins, with V_OL = 0 and V_OH = V_DD */const r=(x0,x1,t)=>{const l=a.X(x0),e=a.X(x1),y=28+h/2;q.push(`<rect x="${l}" y="28" width="${e-l}" height="${h}" fill="var(--hb)" opacity=".6"/><path d="M${l+9} ${y}H${e-9}" stroke="var(--ink)" stroke-width="2"/><path class="tips" d="M${l+1} ${y}l10 -5v10zM${e-1} ${y}l-10 -5v10z" fill="var(--ink)"/><text x="${(l+e)/2}" y="${y-12}" text-anchor="middle" style="fill:var(--ink);font-weight:700;font-size:16px">${vn('NM',t)}</text>`)};r(0,c.il,'L');r(c.ih,1,'H');
+    for(const[x,y]of[[c.il,c.oh],[c.ih,c.ol]])q.push(`<path d="M${a.X(x)} ${a.Y(y)}V${28+h}" fill="none" stroke="var(--soft)" stroke-width="1.5" stroke-dasharray="3 4"/>`);
+    for(const[y,t,d]of[[1,'OH',5],[0,'OL',5]])q.push(`<text x="39" y="${a.Y(y)+d}" text-anchor="end" style="font-size:13px;stroke:none">${vn('V',t)}</text>`);
+    for(const[v,t,an,d]of[[0,'0','middle',0],[c.il,vn('V','IL'),'end',5],[c.ih,vn('V','IH'),'start',-5],[1,vn('V','DD'),'end',0]])q.push(`<path d="M${a.X(v)} ${28+h}v5" stroke="var(--soft)" stroke-width="1.5"/><text x="${a.X(v)+d}" y="${28+h+19}" text-anchor="${an}" style="font-size:13px;stroke:none">${t}</text>`)}
+  else if(!gn)a.line(v=>v,0,1,'stroke="var(--soft)" stroke-width="1.5" '+DASH);
+  if(!nm)xname(q,a,28+h,W);vin(28+h+38);a.line(F,0,1,V4,500);if(nm)for(const[x,y]of[[c.il,c.oh],[c.ih,c.ol]])a.dot(x,y,'var(--ink)',6);if(nm)for(const[x,y,k]of[[c.il,c.oh,1],[c.ih,c.ol,-1]])q.push(`<path class="tan" d="M${a.X(x-Math.min(.09,1.03-y))} ${a.Y(Math.min(y+.09,1.03))}L${a.X(x+Math.min(.09,y))} ${a.Y(Math.max(y-.09,0))}" stroke="var(--ink)" stroke-width="2"/><text x="${a.X(x+.1*k)+4*k}" y="${a.Y(y-.09*k)+4}" text-anchor="${k>0?'start':'end'}" style="fill:var(--ink);font-weight:600">slope = −1</text>`);else if(!gn)a.dot(c.vm,c.vm,'var(--ink)',5);if(gn){const g=ss(v).a,d=.4/Math.max(g,2),lo=Math.max(-d,(o-1)/Math.max(g,1e-6),-v),hi=Math.min(d,o/Math.max(g,1e-6),1-v);q.push(`<path d="M${a.X(v+lo)} ${a.Y(o-g*lo)}L${a.X(v+hi)} ${a.Y(o-g*hi)}" stroke="var(--ink)" stroke-width="3" stroke-dasharray="7 5"/><text x="${a.X(1)}" y="${a.Y(.88)}" text-anchor="end" style="fill:var(--ink);font-weight:700;font-size:16px">slope = ${g<.05?0:'−'+f1(g)}</text>`)}a.dot(v,o,'var(--v)',8);
+  if(!nm&&!gn){const b=chart(q,{x0:46,x1:W-14,y0:28+h+72,y1:H-46,xm:[0,1],ym:[0,20],xt:[],yt:[0,10,20],title:'Supply current (μA)',c:'var(--i)'});b.line(v=>cur(v),0,1,I4,300);b.dot(v,i,'var(--i)');xname(q,b,H-46,W);vin(H-8)}
+  el.innerHTML=q.join('');
+}
+
+/* ---------- loop: draws only when something changed ---------- */
+let last=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  if(script)stepScript(dt);
+  if(s.run){advance(dt);dirty=true}
+  if(dirty){dirty=false;draw()}
+  requestAnimationFrame(frame);
+}
+const rop=new ResizeObserver(()=>dirty=true);document.querySelectorAll('.plot').forEach(e=>rop.observe(e));
+if(document.fonts)document.fonts.ready.then(()=>dirty=true);
+say(live());sync();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
