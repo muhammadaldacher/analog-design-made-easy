@@ -57,6 +57,32 @@ After all modules: **Summary slides**, the key equations and plots as a PDF ([re
 10. **Amplifier bandwidth**: Gain trades against speed ([ready](../lessons/analog/amplifier-bandwidth/))
 11. **Op-amp and feedback**: High gain plus feedback makes precise gain ([ready](../lessons/analog/op-amp-and-feedback/))
 
+## Digital Circuits Basics
+
+**Logic**
+
+1. **Bits and logic gates**: Every input has one answer: the truth table ([ready](../lessons/digital/logic-gates/))
+2. **Combinational logic**: Gates that choose and add ([ready](../lessons/digital/combinational-logic/))
+3. **The transistor: analog vs. digital**: Current source, or switch ([ready](../lessons/digital/transistor-analog-vs-digital/))
+
+**CMOS gates**
+
+4. **The CMOS inverter**: One transistor pulls up, the other pulls down ([ready](../lessons/digital/cmos-inverter/))
+5. **NAND and NOR**: Series and parallel switches make the logic ([ready](../lessons/digital/nand-and-nor/))
+6. **Transmission gates**: Two transistors make one good switch ([ready](../lessons/digital/transmission-gates/))
+7. **Delay**: On-resistance times load capacitance ([ready](../lessons/digital/gate-delay/))
+8. **Power**: Every charge of a capacitor costs energy ([ready](../lessons/digital/power/))
+
+**Clocked circuits**
+
+9. **Latches and flip-flops**: Follow while the clock is high, or sample at the edge ([ready](../lessons/digital/latches-and-flip-flops/))
+10. **Setup and hold**: Data must be still around the clock edge ([ready](../lessons/digital/setup-and-hold/))
+11. **Counters and state machines**: Stored bits plus logic step through states ([ready](../lessons/digital/counters-and-state-machines/))
+
+After all modules: **Summary slides**, the key equations and circuits as a PDF ([ready](../lessons/digital/summary/))
+
+Verilog, memories and synchronizers are left out for now.
+
 ## Transmission Lines
 
 **Waves on a wire**
