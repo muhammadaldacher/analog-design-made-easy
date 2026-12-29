@@ -270,13 +270,15 @@ function every(dt,secs,f){if(script){was=true;return}if(was){was=false;s.run=fal
 const H={t:0,e:[]}, SPAN=9;
 const rec=(...k)=>{H.e.push([H.t,...k.map(q=>s[q])]);while(H.e.length>2&&H.e[1][0]<H.t-SPAN-1)H.e.shift()};
 const trace=j=>H.e.map(e=>[e[0],e[j]]);
+/* name of the x-axis, centred under a plot */
+const xlab=(q,x,y,t,c='var(--ink)')=>q.push(`<text x="${x}" y="${y}" text-anchor="middle" style="fill:${c};font-weight:700">${t}</text>`), VIN='Input V<tspan dy="3" font-size="10">in</tspan><tspan dy="-3"> (V)</tspan>';
 /* timing diagram. rows: {n: name, c: colour, seg: [[time, value]...], a: opacity}. more(X, row => [top, bottom]) adds marks underneath */
-function waves(el,rows,{a,b,t=b,xt=[],xl='',more,gut=74}={}){
-  const W=el.clientWidth,h=el.clientHeight,o=[];if(!W)return;const x0=gut,x1=W-14,bot=xt.length?28:10,R=(h-8-bot)/rows.length,X=v=>x0+(Math.max(a,Math.min(b,v))-a)/(b-a)*(x1-x0),Y=k=>[8+R*k+R*.24,8+R*(k+1)-R*.12];
+function waves(el,rows,{a,b,t=b,xt=[],xl='Time',more,gut=74}={}){
+  const W=el.clientWidth,h=el.clientHeight,o=[];if(!W)return;const x0=gut,x1=W-14,bot=xt.length?48:28,R=(h-8-bot)/rows.length,X=v=>x0+(Math.max(a,Math.min(b,v))-a)/(b-a)*(x1-x0),Y=k=>[8+R*k+R*.24,8+R*(k+1)-R*.12];
   if(more)o.push(more(X,Y,h-bot));
   rows.forEach((r,k)=>{const[y1,y0]=Y(k),y=v=>y0+(y1-y0)*v;let d='',p=null;for(const[q,v]of r.seg){if(q>t)break;d+=p===null?`M${X(q)} ${y(v)}`:`H${X(q)}V${y(v)}`;p=v}d+=`H${X(t)}`;
     o.push(`<path d="M${x0} ${y0}H${x1}" stroke="var(--line)"/><text x="${x0-10}" y="${(y0+y1)/2+5}" text-anchor="end" style="fill:${r.c||'var(--ink)'};font-weight:700">${r.n}</text><path d="${d}" fill="none" stroke="${r.c||'var(--ink)'}" stroke-width="3.5" stroke-linejoin="round" opacity="${r.a||1}"/>`)});
-  for(const v of xt)o.push(`<text x="${X(v)}" y="${h-7}" text-anchor="${v===xt[xt.length-1]?'end':'middle'}">${v}${v===xt[xt.length-1]?xl:''}</text>`);
+  for(const v of xt)o.push(`<text x="${X(v)}" y="${h-28}" text-anchor="${v===xt[xt.length-1]?'end':'middle'}">${v}</text>`);xlab(o,(x0+x1)/2,h-7,xl);
   if(t<b)o.push(`<path d="M${X(t)} 8V${h-bot}" stroke="var(--soft)" stroke-dasharray="3 4"/>`);el.innerHTML=o.join('')}
 const In=(v,o)=>idm(UN/LMIN,v,o), Ip=(v,o)=>idm(UP/LMIN*s.R,1-v,1-o), out=v=>v<=VT?1:v>=1-VT?0:solve(o=>In(v,o)-Ip(v,o),0,1), cur=v=>v<=VT||v>=1-VT?0:In(v,out(v));
 const vm=()=>solve(v=>v-out(v),0,1);
@@ -309,7 +311,7 @@ function draw(){
   rail(B,X,-2.3);sw(B,X,-1.15,{on:pOn(),vt:1,vb:o,h:1.15});sw(B,X,1.15,{on:nOn(),vt:o,vb:0,h:1.15});B.wire([[X,0],[4.2,0]],o);B.node(X,0,o,.11);B.ground(X,2.3);
   B.tag('in',(nw?'':'in ')+f2(v)+' V',-3.95,-.45,'v');B.tag('o',(nw?'':'out ')+f2(o)+' V',.55,-.45,'v');B.tag('v',nw?'1 V':'V<sub>DD</sub> 1 V',x,-2.72);B.tag('s',nw?'switches':'as switches',X,-2.72);
   B.tag('p','PMOS',x+.75,-1.3,'',0,.5);B.tag('n','NMOS',x+.75,1.3,'',0,.5);B.show();
-  const el=$('plot'),W=el.clientWidth,H=el.clientHeight,q=[],nm=s.k==='nm',h=nm?H-28-46:(H-28-72-46)*.62,vin=y=>q.push(`<text x="${(32+W)/2}" y="${y}" text-anchor="middle" style="fill:var(--v);font-weight:700">Input V<tspan dy="3" font-size="10">in</tspan><tspan dy="-3"> (V)</tspan></text>`);if(!W)return;
+  const el=$('plot'),W=el.clientWidth,H=el.clientHeight,q=[],nm=s.k==='nm',h=nm?H-28-46:(H-28-72-46)*.62,vin=y=>xlab(q,(32+W)/2,y,VIN,'var(--v)');if(!W)return;
   const a=chart(q,{x0:46,x1:W-14,y0:28,y1:28+h,xm:[0,1],ym:[0,1],xt:[0,.25,.5,.75,1],yt:[0,.5,1],title:'Output (V)'}),F=v=>c.o[Math.round(v*500)];
   if(nm){const r=(x0,x1,t,an)=>q.push(`<rect x="${a.X(x0)}" y="28" width="${a.X(x1)-a.X(x0)}" height="${h}" fill="var(--hb)" opacity=".6"/><text x="${(a.X(x0)+a.X(x1))/2}" y="${28+h/2}" text-anchor="middle" style="fill:var(--ink);font-weight:700">${t}</text>`);r(c.ol,c.il,'read as 0');r(c.ih,c.oh,'read as 1')}
   else a.line(v=>v,0,1,'stroke="var(--soft)" stroke-width="1.5" '+DASH);
