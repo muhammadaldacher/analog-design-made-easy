@@ -61,7 +61,8 @@ const TOPICS=[
     ['Clocked circuits',[
       ['latches-and-flip-flops','Latches and flip-flops','Follow while the clock is high, or sample at the edge'],
       ['setup-and-hold','Setup and hold','Data must be still around the clock edge'],
-      ['counters-and-state-machines','Counters and state machines','Stored bits plus logic step through states']]],
+      ['counters','Counters','Flip-flops and two gates count clock edges'],
+      ['state-machines','State machines','Stored state plus logic: Moore and Mealy']]],
     ['Summary',[
       ['summary','Summary slides','Key equations and circuits, with a PDF']]]]},
   {dir:'transmission-lines',name:'Transmission Lines',text:'What happens when a wire is so long, or an edge so fast, that signals travel as waves.',modules:[

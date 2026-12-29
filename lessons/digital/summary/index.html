@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Digital Circuits summary | Analog Design Made Easy</title>
-<meta name="description" content="The key digital circuit equations, gates and plots on 14 slides, with a PDF to download.">
+<meta name="description" content="The key digital circuit equations, gates and plots on 15 slides, with a PDF to download.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="../../../assets/course.css">
 <style>
@@ -48,13 +48,13 @@ button:disabled{opacity:.5;cursor:default}
 <main>
 <section class="band top"><div class="in">
   <div class="head">
-    <div><h1>Digital Circuits summary</h1><p>The key equations, circuits and plots on 14 slides.</p></div>
+    <div><h1>Digital Circuits summary</h1><p>The key equations, circuits and plots on 15 slides.</p></div>
     <a class="get" href="digital-circuits-summary.pdf" download>Download the PDF</a>
   </div>
   <div class="jump" id="jump" role="group" aria-label="Jump to a module"></div>
   <div class="show">
     <img id="slide" src="slides/01.webp" width="1600" height="900" alt="Slide 1: Digital Circuits summary">
-    <div class="step"><button id="back">Previous slide</button><span id="count" aria-live="polite">1 of 14</span><button id="fwd">Next slide</button></div>
+    <div class="step"><button id="back">Previous slide</button><span id="count" aria-live="polite">1 of 15</span><button id="fwd">Next slide</button></div>
   </div>
   <p style="margin-top:26px;font-weight:600"><a data-next href="../../transmission-lines/when-is-a-wire-a-line/" style="color:inherit">Next course: Transmission Lines</a></p>
 </div></section>
@@ -62,8 +62,8 @@ button:disabled{opacity:.5;cursor:default}
 <script>
 {
 /* Slide titles are the alt text; JUMP is each module's first slide */
-const TITLES=["Digital Circuits summary", "Logic gates", "Combinational logic", "The transistor: analog vs. digital", "The CMOS inverter", "NAND and NOR", "Transmission gate", "Delay", "Power", "Latch", "Flip-flop", "Setup and hold", "Counters and state machines", "All on one page"];
-const JUMP=[["Logic", 2], ["CMOS gates", 5], ["Clocked circuits", 10], ["All on one page", 14]];
+const TITLES=["Digital Circuits summary", "Logic gates", "Combinational logic", "The transistor: analog vs. digital", "The CMOS inverter", "NAND and NOR", "Transmission gate", "Delay", "Power", "Latch", "Flip-flop", "Setup and hold", "Counters", "State machines", "All on one page"];
+const JUMP=[["Logic", 2], ["CMOS gates", 5], ["Clocked circuits", 10], ["All on one page", 15]];
 const $=id=>document.getElementById(id),file=n=>`slides/${String(n).padStart(2,'0')}.webp`;
 let at=1;
 const show=n=>{at=Math.max(1,Math.min(TITLES.length,n));

@@ -77,7 +77,8 @@ After all modules: **Summary slides**, the key equations and plots as a PDF ([re
 
 9. **Latches and flip-flops**: Follow while the clock is high, or sample at the edge ([ready](../lessons/digital/latches-and-flip-flops/))
 10. **Setup and hold**: Data must be still around the clock edge ([ready](../lessons/digital/setup-and-hold/))
-11. **Counters and state machines**: Stored bits plus logic step through states ([ready](../lessons/digital/counters-and-state-machines/))
+11. **Counters**: Flip-flops and two gates count clock edges ([ready](../lessons/digital/counters/))
+12. **State machines**: Stored state plus logic: Moore and Mealy ([ready](../lessons/digital/state-machines/))
 
 After all modules: **Summary slides**, the key equations and circuits as a PDF ([ready](../lessons/digital/summary/))
 
