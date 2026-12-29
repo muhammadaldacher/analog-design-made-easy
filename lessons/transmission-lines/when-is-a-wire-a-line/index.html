@@ -75,6 +75,9 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
 .live small{display:block}.duo tbody th{white-space:nowrap;padding-right:18px}
 @container (max-width:900px){.tb{grid-template-columns:minmax(0,1fr)}.ctl,.ctl.c3{gap:8px 18px!important}.plot{min-height:340px}.acts #play{margin-left:0}}
 @container (max-width:520px){.ctl.c3{grid-template-columns:minmax(0,1fr)!important}.acts button{padding:8px 12px;font-size:15px}.stage{height:270px}}
+.ctl.c2{grid-template-columns:repeat(2,minmax(0,1fr)) auto!important}.ctl.c2 .acts{grid-column:3;grid-row:1}@container (max-width:520px){.ctl.c2{grid-template-columns:repeat(2,minmax(0,1fr))!important}.ctl.c2 .acts{grid-column:1/-1;grid-row:auto}}
+.wg h3{margin:0 0 6px;font-size:19px;line-height:1.25}.wg p+p{margin-top:10px}.wg td.m{font-size:20px;line-height:1.3;white-space:nowrap}.wg .duo tbody th{white-space:normal}
+@container (max-width:820px){.wg>div+div{margin-top:10px;padding-top:18px;border-top:1px solid var(--line)}}
 </style>
 <main>
 <section class="band lab" aria-label="Circuit bench"><div class="in">
@@ -84,7 +87,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
     <div class="scope"><div class="live" id="nW"></div><svg class="plot" id="plot" role="img" aria-label="Voltage at both ends of the wire, and the difference between them, against time"></svg></div>
   </div>
   <div class="ctl c2">
-    <div class="acts"><button class="q" data-k="slow">Slow edge</button><button class="q" data-k="fast">Fast edge</button><button class="q" data-k="cable">Long cable</button><button id="play" class="q">Pause</button></div>
+    <div class="acts"><button id="play" class="q">Pause</button></div>
     <label for="L">Wire length ℓ <output id="oL"></output><input id="L" type="range" min="0" max="2" step="0.01" value="1"></label>
     <label for="T">Rise time t<sub>r</sub> <output id="oT"></output><input id="T" type="range" min="-1" max="1" step="0.01" value="0.7"></label>
   </div>
@@ -119,8 +122,16 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 @container (max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div class="band why"><div class="in"><details id="why"><summary>Where does the 6 come from?</summary><div class="wg">
-  <div><p>While the edge passes, the far end runs late by the delay. The ends differ most by the voltage the edge climbs in that time.</p><p style="margin-top:12px">If the delay is one sixth of the rise time, the ends differ by at most one sixth of the swing, about 17%. That is small enough to call the wire one node. It is a rule of thumb, not a cliff: some designers use a tenth to be safe.</p><p style="margin-top:12px">For a sine wave the same idea uses the wavelength: the distance the wave travels in one cycle. Beyond about a tenth of a wavelength, treat the wire as a line.</p></div>
-  <div class="m">Speed: v = c / √ε<sub>r</sub><br>Circuit board, ε<sub>r</sub> ≈ <b>4</b>: v ≈ <b>15</b> cm/ns<br>Largest difference: <span class="v">ΔV</span> = <span class="v">V</span> t<sub>d</sub> / t<sub>r</sub><br>Length of an edge: v t<sub>r</sub><br>Line if ℓ &gt; v t<sub>r</sub> / <b>6</b><br>Wavelength: λ = v / f<br>Sine wave: line if ℓ &gt; λ / <b>10</b></div>
+  <div><h3>The largest difference between the ends</h3><p>The far end runs late by the delay t<sub>d</sub>. In that time, the near end climbs a little higher:</p>
+    <p class="m"><span class="v">ΔV</span> = <span class="v">V</span> × t<sub>d</sub> / t<sub>r</sub></p>
+    <p>If the delay is one sixth of the rise time, the ends differ by only 17%. That is small enough to treat the wire as one node.</p>
+    <p>It is a rule of thumb. Some designers use a tenth to be safe.</p></div>
+  <div><h3>From time to length</h3><p>On a circuit board (ε<sub>r</sub> ≈ 4), signals travel at about half the speed of light:</p>
+    <p class="m">v = c / √ε<sub>r</sub> ≈ <b>15 cm/ns</b></p>
+    <table class="duo"><thead><tr><th></th><th>Edge</th><th>Sine wave</th></tr></thead><tbody>
+      <tr><th>Length on the wire</th><td class="m">v t<sub>r</sub></td><td class="m">λ = v / f</td></tr>
+      <tr><th>It's a line if</th><td class="m">ℓ &gt; v t<sub>r</sub> / <b>6</b></td><td class="m">ℓ &gt; λ / <b>10</b></td></tr>
+      <tr><th>Example</th><td>1 ns: over 2.5 cm</td><td>1 GHz: over 1.5 cm</td></tr></tbody></table></div>
 </div></details></div></div>
 
 <div class="band"><div class="in last">
@@ -257,7 +268,6 @@ const fL=c=>c>=99.5?(c/100).toFixed(1)+' m':(c<9.95?c.toFixed(1):Math.round(c))+
 const near=t=>ramp(t/tr()), far=t=>ramp((t-td())/tr());
 function sync(){
   $('oL').textContent=fL(cm());$('oT').textContent=fT(tr());$('L').value=s.L;$('T').value=s.T;$('L').disabled=s.chal;
-  document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',SET[b.dataset.k].every((v,k)=>Math.abs(v-[s.L,s.T][k])<.006)));
   const p=td()/tr();$('nW').innerHTML=`${isLine()?'Transmission line':'Plain wire'} <small>delay ${fT(td())} = ${p<1.995?Math.round(p*100)+'% of':f1(p)+' ×'} the rise time</small>`;common();
 }
 function live(){return isLine()?diff()>=1?'The whole edge fits on the wire. The far end hasn\'t moved yet when the near end is done.':`The far end lags. The two ends differ by up to ${f2(diff())} V, so this is a transmission line.`:`Both ends rise almost together, within ${f2(diff())} V. Treat it as a plain wire.`}
@@ -274,7 +284,6 @@ wireUp({done:'Your turn: change the length and the rise time.',
   judge(){const p=tr()/td();return p>=5.95&&p<=6.5?`Solved: ${fT(tr())}, six times the ${fT(td())} delay. Any faster and it is a transmission line.`:`At ${fT(tr())}, the ends differ by ${f2(diff())} V. ${p<6?'Still a line, so slow the edge down.':'A plain wire, but the edge could be faster.'}`}});
 const changed=()=>{script=null;if(s.chal)$('csay').textContent=wireUp.judge();else say(live());sync()};
 for(const k of['L','T'])$(k).addEventListener('input',()=>{s[k]=+$(k).value;changed()});
-document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{endChal();base(b.dataset.k);changed()});
 /* ---------- drawing: the wire on paper grows with its length ---------- */
 const B=board($('stage'));
 function draw(){
