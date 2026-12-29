@@ -86,7 +86,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
   <p id="cap" aria-live="polite"></p>
   <div class="acts pick"><span class="gp">Check</span><button class="q" data-k="su">Setup</button><button class="q" data-k="ho">Hold</button></div>
   <div class="bench tb">
-    <div class="stage" id="stage" role="img" aria-label="Two flip-flops with a block of logic between them, sharing one clock. The new bit travels from the first to the second. Arrows mark the clock-to-Q delay, the logic delay, and the setup or hold time."></div>
+    <div class="stage" id="stage" role="img" aria-label="Two flip-flops with a block of logic between them, sharing one clock. The new bit travels from the first to the second. The second one is highlighted, because setup and hold are checked there. Arrows mark the clock-to-Q delay, the logic delay, and the setup or hold time."></div>
     <div class="scope"><div class="live" id="nW"></div><svg class="plot" id="plot" role="img" aria-label="Timing diagram: the clock at each flip-flop, and the data at the second one, with the setup and hold windows shaded and an arrow for each delay"></svg></div>
   </div>
   <div class="ctl c3">
@@ -313,8 +313,8 @@ function draw(){
   B.wire([[-4.6,y],[-4,y]],1);B.wire([[-2.4,y],[-1.2,y]],q);B.wire([[1.2,y],[2.4,y]],d);B.wire([[4,y],[4.6,y]],caught);
   B.wire([[-4.3,2.2],[3.2,2.2]],c1);B.wire([[-3.2,2.2],[-3.2,.6]],c1);B.wire([[3.2,2.2],[3.2,.6]],c2);B.node(-3.2,2.2,c1,.11);
   if(s.K){box(B,-.75,1.8,.75,2.6);txt(B,0,2.2,'skew',.38)}
-  for(const x of[-3.2,3.2]){box(B,x-.8,-1.9,x+.8,.6);B.path([[x-.25,.6],[x,.3],[x+.25,.6]],INK,.08);txt(B,x-.45,y,'D',.42);txt(B,x+.45,y,'Q',.42)}
-  box(B,-1.2,-1.7,1.2,.3,YEL,.9);txt(B,0,y,'logic',.5);
+  for(const x of[-3.2,3.2]){box(B,x-.8,-1.9,x+.8,.6,x>0?'#bfe6d3':'#fff',1);txt(B,x,-1.5,x>0?'FF 2':'FF 1',.36,x>0?'#0b6b4a':INK,700);B.path([[x-.25,.6],[x,.3],[x+.25,.6]],INK,.08);txt(B,x-.45,y,'D',.42);txt(B,x+.45,y,'Q',.42)}
+  box(B,-1.2,-1.7,1.2,.3);txt(B,0,y,'logic',.5);
   /* the new bit on its way through */
   const w=t<CQ?-3.2+.8*t/CQ:t<a?-2.4+4.8*(t-CQ)/Math.max(1,s.L):2.4;B.o+=`<circle cx="${w}" cy="${y}" r=".24" fill="${RED}" stroke="#fff" stroke-width=".07"/>`;
   B.tag('c','CLK',-4.2,1.75);/* one arrow for each delay in the equation: clock to Q, through the logic, and D against the clock (setup: D first, hold: clock first) */
@@ -322,7 +322,7 @@ function draw(){
   const way=(P,C,Q,c)=>{const f=u=>[0,1].map(k=>(1-u)*(1-u)*P[k]+2*u*(1-u)*C[k]+u*u*Q[k]),dx=Q[0]-C[0],dy=Q[1]-C[1],l=Math.hypot(dx,dy),e=[Q[0]-dx/l*.3,Q[1]-dy/l*.3],n=[-dy/l*.17,dx/l*.17];
     B.path([...Array.from({length:14},(_,k)=>f(k/16)),e],c,.1);B.o+=`<path d="M${Q}L${e[0]+n[0]} ${e[1]+n[1]}L${e[0]-n[0]} ${e[1]-n[1]}Z" fill="${c}"/>`};
   const ck=x=>[x,.42],dp=x=>[x,-.36];way(ck(-3.02),[-2.2,.42],dp(-2.14),BLU);way([-1.2,-2.02],[0,-2.02],[1.2,-2.02],PU);if(isS())way(dp(2.14),[2.2,.42],ck(3.02),GR);else way(ck(3.02),[2.2,.42],dp(2.14),GR);
-  B.tag('q',nm('cq',CQ,BLU),-2.3,1,'',0,.5);B.tag('l',nm('logic',s.L,PU),0,-2.55);B.tag('w',isS()?nm('su',SU,GR):nm('h',TH,GR),2.3,1,'',1,.5);B.tag('d',nw?(d?'new':'old'):d?'new bit is here':'still the old bit',nw?1.8:3.25,y-(nw?.5:1.75),d?'v':'',.5,.5);if(caught===.5)B.tag('e','uncertain',3.9,1.5);
+  B.tag('q',nm('cq',CQ,BLU),-2.3,1,'',0,.5);B.tag('l',nm('logic',s.L,PU),0,-2.55);B.tag('w',isS()?nm('su',SU,GR):nm('h',TH,GR),2.3,1,'',1,.5);B.tag('d',nw?(d?'new':'old'):d?'new bit is here':'still the old bit',nw?1.8:3.25,y-(nw?.5:2.25),d?'v':'',.5,.5);B.tag('m',`<span style="color:${GR}">${(isS()?'setup':'hold')+(nw?' here':' checked here')}</span>`,3.2,-2.32);if(caught===.5)B.tag('e','uncertain',3.9,1.5);
   if(s.K)B.tag('k','+'+P(s.K),0,3);B.show();
   const E=span(),K=s.K,T=s.T,clk=o=>{const g=[[-1,0]];for(let k=0;k*T+o<E;k++){g.push([k*T+o,1]);g.push([k*T+o+T/2,0])}return g},xt=isS()?[0,400,800,1200]:[0,100,200,300];
   waves($('plot'),[...isS()?[{gap:1}]:[],{n:'CLK 1',seg:clk(0)},{n:'Q at 1',c:'var(--v)',seg:[[-1,0],[CQ,1]]},{n:'D at 2',c:'var(--v)',seg:[[-1,0],[a,1]]},{n:'CLK 2',seg:clk(K)}],{a:isS()?0:0,b:E,xt,xl:'Time (ps)',gut:64,
