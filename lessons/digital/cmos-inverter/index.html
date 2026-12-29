@@ -80,7 +80,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
 @container (max-width:900px){.tb{grid-template-columns:minmax(0,1fr)}.ctl,.ctl.c3{gap:8px 18px!important}.acts #play{margin-left:0}}
 @container (max-width:820px){.wg>div+div{margin-top:10px;padding-top:18px;border-top:1px solid var(--line)}}
 @container (max-width:520px){.ctl.c3{grid-template-columns:minmax(0,1fr)!important}.acts button{padding:8px 12px;font-size:15px}.stage{height:270px}}
-.wr{grid-column:1/-1;font-size:18px;text-align:right}@container (max-width:520px){.wr{text-align:left}}.ctl.c4{grid-template-columns:repeat(4,minmax(0,1fr))!important}@container (max-width:900px){.ctl.c4{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@container (max-width:520px){.ctl.c4{grid-template-columns:minmax(0,1fr)!important}}:root{--roff:light-dark(#e3e6e8,#3a474d);--rsat:light-dark(#ffdf70,#7a6420);--ron:light-dark(#bfe6d3,#1f5a45)}</style>
+.wr small{display:block;font-size:15px;margin-top:2px}.wr{grid-column:1/-1;font-size:18px;text-align:right}@container (max-width:520px){.wr{text-align:left}}.ctl.c4{grid-template-columns:repeat(4,minmax(0,1fr))!important}@container (max-width:900px){.ctl.c4{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@container (max-width:520px){.ctl.c4{grid-template-columns:minmax(0,1fr)!important}}:root{--roff:light-dark(#e3e6e8,#3a474d);--rsat:light-dark(#ffdf70,#7a6420);--ron:light-dark(#bfe6d3,#1f5a45)}</style>
 <main>
 <section class="band lab" aria-label="Circuit bench"><div class="in">
   <p id="cap" aria-live="polite"></p>
@@ -94,7 +94,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
     <label for="P">PMOS width W<sub>P</sub> <output id="oP"></output><input id="P" type="range" min="1" max="8" step="1" value="4"></label>
     <label for="N">NMOS width W<sub>N</sub> <output id="oN"></output><input id="N" type="range" min="1" max="8" step="1" value="4"></label>
     <label for="L">Length L <output id="oL"></output><input id="L" type="range" min="1" max="4" step="1" value="1"></label>
-    <div class="wr" id="wr"></div>
+    <div class="wr"><span id="wr"></span><small>Assumes the PMOS and NMOS are equally strong for the same width</small></div>
   </div>
 </div></section>
 
@@ -295,14 +295,13 @@ const REG={off:'OFF',sat:'SAT',on:'ON (triode)'}, rN=(v,o)=>v<=TH?'off':o>=v-TH?
 const vm=()=>solve(v=>v-out(v),0,1);
 let key,C;const calc=()=>{const id=WP()+'/'+WN()+'/'+LL();if(key===id)return C;key=id;const n=500,o=Array.from({length:n+1},(_,k)=>out(k/n));const m=vm(),g=v=>ss(v).a,a=solve(v=>g(v)-1,TH,m),b=solve(v=>1-g(v),m,1-TH);
   const at=f=>solve(f,TH,1-TH);
-  return C={o,ps:at(v=>v+TH-out(v)),nt:at(v=>v-TH-out(v)),il:a,ih:b,oh:out(a),ol:out(b),vm:m,sl:-g(m),top:Math.max(...o.map((_,k)=>cur(k/n)))}};
+  return C={o,ps:at(v=>v+TH-out(v)),nt:at(v=>v-TH-out(v)),il:a,ih:b,oh:out(a),ol:out(b),vm:m,top:Math.max(...o.map((_,k)=>cur(k/n)))}};
 /* small-signal values at input v: gm in uA/V, ro in kohm */
 const ss=v=>{const o=out(v),e=1e-4,D=f=>(f(e)-f(-e))/2/e,z=x=>x<1e-6?0:x,gn=z(D(h=>In(v+h,o))),gp=z(-D(h=>Ip(v+h,o))),yn=z(D(h=>In(v,o+h))),yp=z(-D(h=>Ip(v,o+h)));return{gn,gp,rn:1000/yn,rp:1000/yp,a:(gn+gp)/(yn+yp)}};
-const nmv=(a,b)=>`${f2(a)} − ${f2(b)} = ${f2(+f2(a)-+f2(b))}`;
 const kR=r=>r>9999?'∞':r<9.95?f1(r):Math.round(r)+'';
 const nOn=()=>s.V>TH, pOn=()=>s.V<1-TH;
 function sync(){show();const c=calc();$('V').value=s.V;$('P').value=s.P;$('N').value=s.N;$('oV').textContent=f2(s.V)+' V';$('oP').textContent=WP();$('oN').textContent=WN();$('L').value=s.L;$('oL').innerHTML=LL()+' × L<sub>min</sub>';$('wr').innerHTML=`W<sub>P</sub> / W<sub>N</sub> = ${WP()} / ${WN()} = <b>${f2(WP()/WN())}</b>`;$('V').disabled=s.chal;
-  const z=ss(s.V);$('nW').innerHTML=s.k==='gn'?`gain = (g<sub>m,n</sub> + g<sub>m,p</sub>) × (r<sub>o,n</sub> ∥ r<sub>o,p</sub>) <small>(${Math.round(z.gn)} + ${Math.round(z.gp)}) μA/V × (${kR(z.rn)} ∥ ${kR(z.rp)}) kΩ = <b>${f1(z.a)}</b></small>`:s.k==='rg'?`NMOS: ${REG[rN(s.V,out(s.V))]}<br>PMOS: ${REG[rP(s.V,out(s.V))]} <small>${f2(s.V)} V in, ${f2(out(s.V))} V out</small>`:s.k==='nm'?`NM<sub>L</sub> = V<sub>IL</sub> − V<sub>OL</sub> = ${nmv(c.il,c.ol)} V<br>NM<sub>H</sub> = V<sub>OH</sub> − V<sub>IH</sub> = ${nmv(c.oh,c.ih)} V`:`${f2(s.V)} V in, ${f2(out(s.V))} V out <small>it switches at ${c.vm.toFixed(3)} V, with a slope of ${f1(c.sl).replace('-','−')}</small>`;common()}
+  const z=ss(s.V);$('nW').innerHTML=s.k==='gn'?`gain = (g<sub>m,n</sub> + g<sub>m,p</sub>) × (r<sub>o,n</sub> ∥ r<sub>o,p</sub>) <small>(${Math.round(z.gn)} + ${Math.round(z.gp)}) μA/V × (${kR(z.rn)} ∥ ${kR(z.rp)}) kΩ = <b>${f1(z.a)}</b></small>`:s.k==='rg'?`NMOS: ${REG[rN(s.V,out(s.V))]}<br>PMOS: ${REG[rP(s.V,out(s.V))]} <small>${f2(s.V)} V in, ${f2(out(s.V))} V out</small>`:s.k==='nm'?`NM<sub>L</sub> = V<sub>IL</sub> − V<sub>OL</sub><br>NM<sub>H</sub> = V<sub>OH</sub> − V<sub>IH</sub>`:`${f2(s.V)} V in, ${f2(out(s.V))} V out`;common()}
 const RL={'off-on':'The NMOS is off. The PMOS is fully on, in triode, and holds the output at the supply.','sat-on':'The NMOS has just turned on, in saturation. The PMOS is still in triode, so the output drops slowly.','sat-sat':'Both are in saturation. The output falls fastest here, and the inverter acts like an amplifier.','on-sat':'The NMOS is now in triode and pulls the output low. The PMOS is in saturation and about to turn off.','on-off':'The PMOS is off. The NMOS is fully on, in triode, and holds the output at ground.'};
 function live(){if(s.k==='rg'){const o=out(s.V);return RL[rN(s.V,o)+'-'+rP(s.V,o)]}if(s.k==='nm')return 'The dots are where the slope is −1. Each yellow band is the room between what one inverter sends and what the next one still reads correctly.';if(s.k==='gn')return ss(s.V).a>1?'Both currents change with the input, so the two transconductances add. That change flows into both output resistances in parallel.':'Away from the middle, one transistor is in triode or off, so the slope is small.';return !nOn()?'The PMOS is on and the NMOS is off. The output is tied to the supply: a clean 1.':!pOn()?'The NMOS is on and the PMOS is off. The output is tied to ground: a clean 0.':'Both transistors are on, so current runs straight from the supply to ground.'}
 function advance(dt){if(script){was=true;return}if(was){was=false;s.run=false;sync();return}s.V+=dt*.16*s.dir;if(s.V>=1){s.V=1;s.dir=-1}if(s.V<=0){s.V=0;s.dir=1}if(!$('csay').textContent)say(live());sync()}
