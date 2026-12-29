@@ -121,16 +121,16 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 .last{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 56px}.last ul{margin:14px 0 0;padding-left:20px}.last li{margin-bottom:8px}
 @container (max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
 </style>
-<div class="band why"><div class="in"><details id="why"><summary>Why does it come out inverted, and which gate is better?</summary><div class="wg">
+<div class="band why"><div class="in"><details id="why"><summary>Why does it come out inverted, and how wide are the transistors?</summary><div class="wg">
   <div><h3>Two networks, never both on</h3><p>The NMOS network pulls the output down when its switches conduct. The PMOS network is its mirror image: series becomes parallel, and parallel becomes series. So exactly one of them conducts for every input.</p><h3>Why always inverted</h3><p>An NMOS turns on with a 1 and pulls the output to 0. So a single CMOS stage always inverts. To get AND or OR, add an inverter.</p></div>
-  <div><h3>Which one is faster</h3><p>Two transistors in series have twice the resistance. To make up for it, each one must be twice as wide:</p><table class="duo"><thead><tr><th>Same drive as a 2 : 1 inverter</th><th>NAND</th><th>NOR</th></tr></thead><tbody><tr><th>PMOS width</th><td>2</td><td>4</td></tr><tr><th>NMOS width</th><td>2</td><td>1</td></tr><tr><th>Width on each input</th><td>4</td><td>5</td></tr></tbody></table><h3>So prefer the NAND</h3><p>A NOR stacks the PMOS, which are already weaker, so it needs more width and loads the gate before it more. Designers use NAND where they can.</p></div>
+  <div><h3>How to size them</h3><p>Two transistors in series have twice the resistance. To make up for it, each one must be twice as wide:</p><table class="duo"><thead><tr><th>Same drive as the inverter</th><th>NAND</th><th>NOR</th></tr></thead><tbody><tr><th>PMOS width</th><td>1</td><td>2</td></tr><tr><th>NMOS width</th><td>2</td><td>1</td></tr><tr><th>Width on each input</th><td>3</td><td>3</td></tr></tbody></table><h3>NAND or NOR</h3><p>With a PMOS and NMOS of equal strength, the two gates are equally good. In a process where the PMOS is weaker, the NOR suffers more because it stacks the PMOS, so designers prefer the NAND.</p></div>
 </div></details></div></div>
 
 <div class="band"><div class="in last">
   <section><h2>Remember the networks</h2><table class="duo"><thead><tr><th></th><th>NAND</th><th>NOR</th></tr></thead><tbody><tr><th>NMOS, pull-down</th><td>Series</td><td>Parallel</td></tr><tr><th>PMOS, pull-up</th><td>Parallel</td><td>Series</td></tr><tr><th>Output is 0 if</th><td>A and B are 1</td><td>A or B is 1</td></tr></tbody></table><p style="margin-top:12px">Every gate with N inputs built this way needs 2N transistors.</p></section>
   <section><h2>Where you'll meet it again</h2><ul><li>Transmission gates, next: switches in the signal path itself.</li><li>Latches: two NOR or two NAND gates in a loop also make one.</li><li>SRAM and flash: memory cells sit in NOR or NAND arrays, named after these gates.</li><li>PLLs: the reset of a phase detector is a NAND or an AND.</li></ul>
   <p style="margin-top:14px;font-weight:600"><a data-next href="../transmission-gates/" style="color:inherit">Next lesson: Transmission gates</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: transistors as ideal switches. The width table assumes that a PMOS needs twice the width of an NMOS.</p></section>
+  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: transistors as ideal switches. The width table assumes that the PMOS and NMOS are equally strong for the same width.</p></section>
 </div></div>
 </main>
 </div>
@@ -170,9 +170,9 @@ const common=()=>{$('play').textContent=script?'Stop':s.run?'Pause':'Play';$('wa
 
 /* ---------- flat schematic on grid paper, 9.6 by 6.3 units; dark wire is 0 V, red wire is high ---------- */
 const tint=v=>{const k=Math.max(0,Math.min(1,v)),c=(a,b)=>Math.round(a+(b-a)*k);return `rgb(${c(35,211)},${c(38,18)},${c(43,47)})`};
-function board(st){
+function board(st,hh=3.14){   // hh: half the height of the paper
   const id='g'+st.id;let W=1,H=1;
-  st.insertAdjacentHTML('beforeend',`<svg class="paper" viewBox="-4.95 -3.3 9.9 6.75" aria-hidden="true"><defs><pattern id="${id}" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M.2 0V1M.4 0V1M.6 0V1M.8 0V1M0 .2H1M0 .4H1M0 .6H1M0 .8H1" stroke="#dfe9ee" stroke-width=".008"/><path d="M0 0V1M0 0H1" stroke="#bdd2dc" stroke-width=".024"/></pattern></defs><rect x="-4.7" y="-3" width="9.6" height="6.3" fill="#0002"/><rect x="-4.8" y="-3.14" width="9.6" height="6.28" fill="#fdfdfb"/><rect x="-4.8" y="-3.14" width="9.6" height="6.28" fill="url(#${id})"/><g stroke-linecap="round" stroke-linejoin="round"></g></svg>`);
+  st.insertAdjacentHTML('beforeend',`<svg class="paper" viewBox="-4.95 ${-hh-.16} 9.9 ${2*hh+.47}" aria-hidden="true"><defs><pattern id="${id}" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M.2 0V1M.4 0V1M.6 0V1M.8 0V1M0 .2H1M0 .4H1M0 .6H1M0 .8H1" stroke="#dfe9ee" stroke-width=".008"/><path d="M0 0V1M0 0H1" stroke="#bdd2dc" stroke-width=".024"/></pattern></defs><rect x="-4.7" y="${.14-hh}" width="9.6" height="${2*hh+.02}" fill="#0002"/><rect x="-4.8" y="${-hh}" width="9.6" height="${2*hh}" fill="#fdfdfb"/><rect x="-4.8" y="${-hh}" width="9.6" height="${2*hh}" fill="url(#${id})"/><g stroke-linecap="round" stroke-linejoin="round"></g></svg>`);
   const g=st.querySelector('g'),tags={},b={o:'',st};
   const size=()=>{W=st.clientWidth;H=st.clientHeight;dirty=true};b.ro=new ResizeObserver(size);b.ro.observe(st);size();
   const pts=P=>P.map(p=>p[0].toFixed(3)+' '+p[1].toFixed(3)).join('L');
@@ -197,7 +197,7 @@ function board(st){
     for(let x=((off%gap)+gap)%gap;x<=L[L.length-1];x+=gap){while(k<P.length-1&&L[k]<x)k++;const f=(x-L[k-1])/(L[k]-L[k-1]||1),X=P[k-1][0]+(P[k][0]-P[k-1][0])*f,Y=P[k-1][1]+(P[k][1]-P[k-1][1])*f;
       b.o+=minus?`<circle cx="${X}" cy="${Y}" r=".15" fill="#fff" stroke="#1252d6" stroke-width=".05"/><path d="M${X-.075} ${Y}h.15" stroke="#1252d6" stroke-width=".05"/>`:`<circle cx="${X}" cy="${Y}" r=".115" fill="#1252d6"/>`}};
   b.tag=(key,html,x,y,c='',ax=.5,ay=.5)=>{let t=tags[key];if(!t){t=tags[key]={e:document.createElement('span')};st.append(t.e)}if(t.h!==html)t.e.innerHTML=t.h=html;t.e.className='tag '+c;Object.assign(t,{x,y,ax,ay,on:true})};
-  b.show=()=>{g.innerHTML=b.o;b.o='';const u=Math.min(W/9.9,H/6.75);
+  b.show=()=>{g.innerHTML=b.o;b.o='';const u=Math.min(W/9.9,H/(2*hh+.47));
     for(const t of Object.values(tags)){t.e.style.display=t.on?'':'none';if(!t.on)continue;t.on=false;const w=t.e.offsetWidth,h=t.e.offsetHeight,x=W/2+t.x*u-w*t.ax,y=H/2+(t.y-.075)*u-h*t.ay;t.e.style.transform=`translate(${Math.max(2,Math.min(W-w-2,x))}px,${Math.max(2,Math.min(H-h-2,y))}px)`}};
   return b;
 }
@@ -247,7 +247,7 @@ const txt=(B,x,y,t,z=.42,c=INK,w=600)=>B.o+=`<text x="${x}" y="${y+z*.35}" font-
 /* curved arrow from p to q, bowed sideways by b */
 const bow=(B,p,q,b,c=INK,w=1)=>{const L=Math.hypot(q[0]-p[0],q[1]-p[1]),n=[-(q[1]-p[1])/L,(q[0]-p[0])/L];B.arrow(f=>{const t=f+.5,h=4*b*t*(1-t);return[p[0]+(q[0]-p[0])*t+n[0]*h,p[1]+(q[1]-p[1])*t+n[1]*h]},w,c)};
 /* ---------- the transistors: the Analog lessons' long-channel model. V, uA, W and L in um ---------- */
-const VT=.4,UN=200,UP=100,LMIN=.1;
+const VT=.4,UN=200,UP=200,LMIN=.1;
 const idm=(k,g,d,lam=.1)=>{const o=g-VT;if(o<=0||d<=0)return 0;const v=Math.min(d,o);return k*(o*v-v*v/2)*(1+lam*d)};   // k in uA/V2
 const solve=(f,a,b)=>{for(let k=0;k<44;k++){const m=(a+b)/2;f(m)>0?b=m:a=m}return(a+b)/2};                               // f rises from below 0 to above
 const RN=1000/(UN/LMIN*(1-VT));                                                                                          // kohm for W = 1 um, gate at 1 V
