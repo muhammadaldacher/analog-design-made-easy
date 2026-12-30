@@ -41,12 +41,18 @@ const TOPICS=[
       ['common-source','Common source','Voltage gain, inverted'],
       ['common-drain','Common drain','Follows the input, drives loads'],
       ['common-gate','Common gate','Low input resistance, passes current'],
-      ['choosing-a-stage','Choosing between the three','Gain, Rin and Rout side by side']]],
-    ['Building an op-amp',[
+      ['choosing-a-stage','Choosing between the three','Rin, Rout, Gm and gain in one table']]],
+    ['Current sources and loads',[
       ['current-mirrors','Current sources and mirrors','Copy a current'],
+      ['active-loads','Active Loads','Four loads for a common source, compared'],
+      ['cascode','Cascode','Stack two transistors to hold the current still']]],
+    ['Building an op-amp',[
       ['differential-pair','Differential pair','Amplify the difference, reject the common'],
+      ['five-transistor-op-amp','A simple op-amp','Pair, mirror and tail: five transistors'],
       ['amplifier-bandwidth','Amplifier bandwidth','Gain trades against speed'],
-      ['op-amp-and-feedback','Op-amp and feedback','High gain plus feedback makes precise gain']]]]},
+      ['op-amp-and-feedback','Op-amp and feedback','High gain plus feedback makes precise gain']]],
+    ['Summary',[
+      ['summary','Summary slides','Key equations and circuits, with a PDF']]]]},
   {dir:'digital',name:'Digital Circuits Basics',text:'Transistors as switches: from logic gates to clocked circuits that remember and count.',modules:[
     ['Logic',[
       ['logic-gates','Bits and logic gates','Every input has one answer: the truth table'],

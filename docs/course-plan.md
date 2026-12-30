@@ -45,17 +45,35 @@ After all modules: **Summary slides**, the key equations and plots as a PDF ([re
 
 ## Analog Circuits Basics
 
+**The transistor**
+
 1. **The MOSFET**: Gate voltage controls a channel ([ready](../lessons/analog/mosfet/))
 2. **Modes and I-V curves**: Cutoff, triode, saturation and the square law ([ready](../lessons/analog/modes-and-iv-curves/))
 3. **Small signal**: gm and ro are local slopes ([ready](../lessons/analog/small-signal/))
+
+**One-transistor amplifiers**
+
 4. **Common source**: Voltage gain, inverted ([ready](../lessons/analog/common-source/))
 5. **Common drain**: Follows the input, drives loads ([ready](../lessons/analog/common-drain/))
 6. **Common gate**: Low input resistance, passes current ([ready](../lessons/analog/common-gate/))
-7. **Choosing between the three**: Gain, Rin and Rout side by side ([ready](../lessons/analog/choosing-a-stage/))
+7. **Choosing between the three**: Rin, Rout, Gm and gain in one table, simple or accurate ([ready](../lessons/analog/choosing-a-stage/))
+
+**Current sources and loads**
+
 8. **Current sources and mirrors**: Copy a current ([ready](../lessons/analog/current-mirrors/))
-9. **Differential pair**: Amplify the difference, reject the common ([ready](../lessons/analog/differential-pair/))
-10. **Amplifier bandwidth**: Gain trades against speed ([ready](../lessons/analog/amplifier-bandwidth/))
-11. **Op-amp and feedback**: High gain plus feedback makes precise gain ([ready](../lessons/analog/op-amp-and-feedback/))
+9. **Active Loads**: Four loads for a common source, compared ([ready](../lessons/analog/active-loads/))
+10. **Cascode**: Stack two transistors to hold the current still ([ready](../lessons/analog/cascode/))
+
+**Building an op-amp**
+
+11. **Differential pair**: Amplify the difference, reject the common ([ready](../lessons/analog/differential-pair/))
+12. **A simple op-amp**: Pair, mirror and tail: five transistors ([ready](../lessons/analog/five-transistor-op-amp/))
+13. **Amplifier bandwidth**: Gain trades against speed ([ready](../lessons/analog/amplifier-bandwidth/))
+14. **Op-amp and feedback**: High gain plus feedback makes precise gain ([ready](../lessons/analog/op-amp-and-feedback/))
+
+After all modules: **Summary slides**, the key equations and circuits as a PDF ([ready](../lessons/analog/summary/))
+
+Two-stage op-amps, compensation, noise and mismatch are left out for now.
 
 ## Digital Circuits Basics
 
