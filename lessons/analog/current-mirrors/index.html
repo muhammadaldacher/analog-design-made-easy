@@ -73,10 +73,10 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
 @media(min-height:640px){@container (max-width:760px){#cap{position:sticky;top:var(--bar);z-index:2;background:var(--field);padding:8px 0;font-size:17px}.pair+.ctl{position:sticky;bottom:0;z-index:2;background:var(--field);padding:8px 0}.pair>section{scroll-margin-top:96px}}}
 </style>
 <style>
-.pair+.ctl{grid-template-columns:auto repeat(3,minmax(0,1fr));margin-bottom:0}.acts #play{margin-left:0}
+.pair+.ctl{grid-template-columns:auto repeat(4,minmax(0,1fr));margin-bottom:0}.acts #play{margin-left:0}
 .stage{height:clamp(330px,36cqi,470px)}.plot{height:clamp(330px,33cqi,430px)}.live small{font-size:16px;font-weight:500;color:var(--soft)}
-@container (max-width:1000px){.pair+.ctl{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@container (max-width:760px){.pair+.ctl{gap:4px 14px}.ctl output{float:none;display:block}.acts{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}.acts #play{display:block}.stage{height:300px}.plot{height:350px}}
+@container (max-width:1000px){.pair+.ctl{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container (max-width:760px){.pair+.ctl{gap:0 18px;grid-template-columns:repeat(2,minmax(0,1fr))}.ctl label{font-size:15px}.pair+.ctl input{height:36px}.ctl output{float:right;display:inline}.acts{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}.acts #play{display:block}.stage{height:300px}.plot{height:350px}}
 .opts[hidden]{display:none}
 
 </style>
@@ -93,13 +93,14 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
   <p id="cap" aria-live="polite"></p>
   <div class="pair">
     <section><h2>Two transistors, one gate voltage</h2><div class="stage" id="st" tabindex="0" role="img" aria-label="Schematic: a reference current flows into the first transistor, whose drain is tied to its gate. The same gate wire feeds a second transistor, which draws the output current. In the 3D view, the arrow keys turn it."></div></section>
-    <section class="card"><div class="live" id="nA"></div><svg class="plot" id="pl" role="img" aria-label="Output current against output voltage"></svg><div class="par"><ul><li>Model parameters</li><li>W<sub>1</sub>/L = 10</li><li>V<sub>TH</sub> = 0.4 V</li><li>µC<sub>ox</sub> = 200 µA/V²</li><li>λ = 0.1 per volt</li></ul><p>Matched long-channel NMOS and an ideal reference current. Real pairs also have small random mismatch.</p></div></section>
+    <section class="card"><div class="live" id="nA"></div><svg class="plot" id="pl" role="img" aria-label="Output current against output voltage"></svg><div class="par"><ul><li>Model parameters</li><li>W<sub>1</sub>/L = 10</li><li>V<sub>TH</sub> = 0.4 V</li><li>µC<sub>ox</sub> = 200 µA/V²</li></ul><p>Matched long-channel NMOS and an ideal reference current. Real pairs also have small random mismatch.</p></div></section>
   </div>
   <div class="ctl">
     <div class="acts"><button id="play" class="q"></button><button id="view" class="q"></button></div>
     <label for="I">I<sub>REF</sub> <output id="oI"></output><input id="I" type="range" min="0.02" max="0.1" step="0.002"></label>
     <label for="N">W<sub>2</sub> / W<sub>1</sub> <output id="oN"></output><input id="N" type="range" min="1" max="4" step="0.5"></label>
     <label for="O">V<sub>OUT</sub> <output id="oO"></output><input id="O" type="range" min="0" max="1.8" step="0.01"></label>
+    <label for="L">λ <output id="oL"></output><input id="L" type="range" min="0" max="0.3" step="0.01"></label>
   </div>
 </div></section>
 
@@ -115,7 +116,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
   <section><h2>Predict</h2><p>The mirror copies I<sub>REF</sub>. You pull its output down close to 0. What happens to the output current?</p>
     <div class="opts" id="opts"><button class="q" aria-pressed="false">It holds at about I<sub>REF</sub></button><button class="q" aria-pressed="false">It drops well below I<sub>REF</sub></button><button class="q" aria-pressed="false">It reverses</button></div>
     <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
-  <section><h2>Watch</h2><p>A short captioned run: set a gate voltage, copy the current, scale it, then run out of voltage.</p>
+  <section><h2>Watch</h2><p>A short captioned run: set a gate voltage, copy the current, scale it, tilt it with λ, then run out of voltage.</p>
     <button id="watch">Watch the demonstration</button></section>
   <section><h2>Challenge</h2><p>Reach the target current, within 5%, from a mirror that still works with a very low output voltage.</p>
     <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
@@ -134,11 +135,11 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 </style>
 <div class="band why"><div class="in"><details id="why"><summary>Why does the first transistor find the right voltage?</summary><div class="wg">
   <div><p>Its drain is tied to its gate. If it carries less than I<sub>REF</sub>, the extra current charges the gate and raises it. If it carries more, the gate is pulled down. It settles where the two match.</p><p style=margin-top:12px>The second transistor has the same V<sub>GS</sub> and the same threshold, so each unit of width carries the same current. Twice the width carries twice the current.</p><p style=margin-top:12px>The copy is not perfect. The two drains sit at different voltages, and r<sub>o</sub> turns that difference into a small current error. Below the overdrive, the second transistor is in triode and the copy fails.</p></div>
-  <div class="m">I<sub>REF</sub> = ½ µC<sub>ox</sub> (W<sub>1</sub>/L) V<sub>OV</sub>²<br>I<sub>OUT</sub> = ½ µC<sub>ox</sub> (W<sub>2</sub>/L) V<sub>OV</sub>²<br>Divide: I<sub>OUT</sub> / I<sub>REF</sub> = W<sub>2</sub> / W<sub>1</sub><br>Output resistance: r<sub>o</sub><br>Lowest output voltage: V<sub>OV</sub></div>
+  <div class="m">I<sub>REF</sub> = ½ µC<sub>ox</sub> (W<sub>1</sub>/L) V<sub>OV</sub>²<br>I<sub>OUT</sub> = ½ µC<sub>ox</sub> (W<sub>2</sub>/L) V<sub>OV</sub>²<br>Divide: I<sub>OUT</sub> / I<sub>REF</sub> = W<sub>2</sub> / W<sub>1</sub><br>Output resistance: r<sub>o</sub> ≈ <b>1</b> / (λ I<sub>OUT</sub>)<br>Lowest output voltage: V<sub>OV</sub></div>
 </div></details></div></div>
 
 <div class="band"><div class="in last">
-  <section><h2>Remember the two limits</h2><table class="duo"><thead><tr><th>Ideal current source</th><th>Mirror output</th></tr></thead><tbody><tr><td>Same current at any voltage</td><td>Rises slightly with voltage, by V / r<sub>o</sub></td></tr><tr><td>Works down to 0</td><td>Works down to <b>V<sub>OV</sub></b></td></tr></tbody></table><p style="margin-top:12px">A small overdrive leaves more room for the output. A long transistor gives a larger r<sub>o</sub>.</p></section>
+  <section><h2>Remember the two limits</h2><table class="duo"><thead><tr><th>Ideal current source</th><th>Mirror output</th></tr></thead><tbody><tr><td>Same current at any voltage</td><td>Rises slightly with voltage, by V / r<sub>o</sub></td></tr><tr><td>Works down to 0</td><td>Works down to <b>V<sub>OV</sub></b></td></tr></tbody></table><p style="margin-top:12px">A small overdrive leaves more room for the output. A long transistor has a smaller λ, so a larger r<sub>o</sub>.</p></section>
   <section><h2>Where you'll meet it again</h2><ul><li>One reference current on a chip is mirrored to every amplifier that needs bias.</li><li>A mirror makes the tail current of the differential pair.</li><li>Turned upside down with PMOS transistors, a mirror replaces the load resistor. That is the next lesson.</li></ul>
   <p style="margin-top:14px;font-weight:600"><a data-next href="../pmos-and-active-loads/" style="color:inherit">Next lesson: PMOS and active loads</a></p></section>
 </div></div>
@@ -204,8 +205,8 @@ function chart(id){
 const DASH='stroke="var(--soft)" stroke-width="2" stroke-dasharray="5 4"', INKT='style="fill:var(--ink);font-weight:600"';
 /* ---------- transistor: long-channel NMOS. Volts, mA, kohm ---------- */
 const VDL='V<tspan font-size="11" dy="3">DD</tspan>',NO=()=>'';
-const VT=.4, UC=.2, VDD=1.8, LA=.1;
-const ids=(wl,vgs,vds)=>{const o=vgs-VT;if(o<=0||vds<=0)return 0;const v=Math.min(vds,o);return UC*wl*(o*v-v*v/2)*(1+LA*vds)};
+const VT=.4, UC=.2, VDD=1.8, L0=.1;
+const ids=(wl,vgs,vds)=>{const o=vgs-VT;if(o<=0||vds<=0)return 0;const v=Math.min(vds,o);return UC*wl*(o*v-v*v/2)*(1+s.l*vds)};   // s.l is lambda, set by its slider
 const root=(f,a,b)=>{const u=f(a)>0;for(let k=0;k<44;k++){const m=(a+b)/2;if(f(m)>0===u)a=m;else b=m}return(a+b)/2};
 /* ---------- loop: draws only when something changed ---------- */
 let B3=null,last=0;
@@ -217,13 +218,13 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 function start(){wire();const ro=new ResizeObserver(()=>dirty=true);document.querySelectorAll('.plot').forEach(e=>ro.observe(e));say(K.live());sync();requestAnimationFrame(frame)}
-const s={i:.1,n:1,o:1,ph:0,run:!still,chal:false,flat:true};
+const s={i:.1,n:1,o:1,l:L0,ph:0,run:!still,chal:false,flat:true};
 const vg=(i=s.i)=>root(v=>ids(10,v,v)-i,VT,1.8),I=(o=s.o)=>ids(10*s.n,vg(),o),ov=()=>vg()-VT,ok=()=>s.o>=ov()-1e-9;
-const K={rate:.3,sliders:[{id:'I',k:'i',f:NO},{id:'N',k:'n',f:x=>+x.toFixed(1)+'×'},{id:'O',k:'o',f:NO}],
-  live(){const e=(I()/s.i/s.n-1)*100;return!ok()?'The output is below the overdrive: M2 is in triode, and the copy fails.':Math.abs(e)<.6?'A clean copy: both transistors have the same gate and nearly the same drain voltage.':`A good copy, ${Math.abs(e).toFixed(0)}% ${e>0?'high':'low'}, because the two drain voltages differ.`},
+const K={rate:.3,sliders:[{id:'I',k:'i',f:NO},{id:'N',k:'n',f:x=>+x.toFixed(1)+'×'},{id:'O',k:'o',f:NO},{id:'L',k:'l',f:x=>x<.005?'0':x.toFixed(2)+' /V'}],
+  live(){const e=(I()/s.i/s.n-1)*100;return!ok()?'The output is below the overdrive: M2 is in triode, and the copy fails.':s.l<.005?'With λ = 0 the copy is perfect: the current is flat at any V<sub>OUT</sub> above the overdrive.':Math.abs(e)>=8?`The copy is ${Math.abs(e).toFixed(0)}% ${e>0?'high':'low'}. The larger λ is, the more the current follows V<sub>OUT</sub>.`:Math.abs(e)<.6?'A clean copy: both transistors have the same gate and nearly the same drain voltage.':`A good copy, ${Math.abs(e).toFixed(0)}% ${e>0?'high':'low'}, because the two drain voltages differ.`},
   nums(){$('nA').innerHTML=`I<sub>OUT</sub> = ${(I()/s.i).toFixed(2)} × I<sub>REF</sub> <small>needs V<sub>OUT</sub> ≥ V<sub>OV</sub></small>`},
   plots(){
-    const c=chart('pl');if(!c.ok)return;const t=s.i*s.n,M=.45,v=vg(),w=ov();
+    const c=chart('pl');if(!c.ok)return;const t=s.i*s.n,M=.55,v=vg(),w=ov();
     const p=c.panel(28,c.H-80,{x:[0,1.8],y:[0,M],xt:[[0,0],[1.8,VDL]],yt:[[0,0]],title:'Output current',c:'i',note:'dashed: ideal'});
     p.box(0,0,w,M,'fill="var(--v)" opacity=".14"');p.seg(0,t,1.8,t,DASH);if(s.chal){p.seg(0,.24,1.8,.24,'stroke="var(--v)" stroke-width="2.5" stroke-dasharray="3 5"');p.text(1.78,.29,'target','text-anchor="end" style="fill:var(--v);font-weight:700"')}else p.text(1.78,t+.025,(s.n===1?'':+s.n.toFixed(1)+' × ')+'I<tspan font-size="11" dy="3">REF</tspan>',`text-anchor="end" ${INKT}`);p.curve(x=>ids(10*s.n,v,x),'stroke="var(--i)" stroke-width="4"',0,1.8,160);p.seg(s.o,0,s.o,I(),'stroke="var(--v)" stroke-width="2" stroke-dasharray="2 4"');p.dot(s.o,I(),'v',8);
     p.text(w+.03,M*.06,'copies from V<tspan font-size="11" dy="3">OV</tspan><tspan dy="-3"> up</tspan>',INKT);c.add(`<text x="${p.X(.9)}" y="${c.H-6}" text-anchor="middle" style="fill:var(--v);font-weight:700">Output voltage</text>`);c.done();
@@ -238,14 +239,15 @@ const K={rate:.3,sliders:[{id:'I',k:'i',f:NO},{id:'N',k:'n',f:x=>+x.toFixed(1)+'
     const vm=x=>.5+.5*Math.min(1,Math.abs(x));B.arc('ag1',[a+.14,z+.95,0],[a+1.3,z+.24,g],.3,vm(g),'#c8102e');B.arc('ag2',[b-.14,z+.95,0],[b-1.3,z+.24,g],-.3,vm(g),'#c8102e');B.arc('ao',[b+1,z+.75,0],[b+1,z-.75,s.o],.28,s.o>.02?vm(s.o/1.8):0,'#c8102e');B.arc('ai1',[a-.4,z-.6,g],[a-.4,z+.6,0],0,Math.min(1,.35+.65*s.i/.4),'#1252d6');B.arc('ai2',[b+.4,z-.6,s.o],[b+.4,z+.6,0],0,io>.002?Math.min(1,.35+.65*io/.4):0,'#1252d6');B.tag('tvo','v','V<sub>DS</sub>',[b+1.4,z,s.o/2],0,.5);
     B.tag('ts','v','V<sub>DD</sub>',[a-1,-2.7,VDD],.5,1.3);B.tag('tr','i','I<sub>REF</sub>',[a-.5,-1.8,(VDD+g)/2],1,.5);B.tag('tg','v','V<sub>GS</sub>',[m,z+.95,g/2],.5,.5);B.tag('to','v','V<sub>OUT</sub>',[3.7,-1.6,s.o],.6,1.4);B.tag('ti','i','I<sub>OUT</sub>',[b+.3,1.8,0],0,.4);B.tag('t1','','M1',[a-.7,z,.1],1,.5);B.tag('t2','','M2',[b+.2,-.75,s.o],0,.5);
   },
-  demo:[{say:'I<sub>REF</sub> is pushed into M1. Its gate, tied to its drain, settles at the voltage that current needs.',d:6.5,set:{i:.1,n:1,o:1}},
+  demo:[{say:'I<sub>REF</sub> is pushed into M1. Its gate, tied to its drain, settles at the voltage that current needs.',d:6.5,set:{i:.1,n:1,o:1,l:L0}},
     {say:'M2 shares that gate voltage, so it draws the same current.',d:5.5},
     {say:'Make M2 three times wider. Same gate voltage, three times the current.',d:7,to:{n:3}},
     {say:'Halve the reference. The gate drops a little, and the output halves with it.',d:7,to:{i:.05}},
-    {say:'Now lower the output voltage. The current holds until the overdrive, then collapses.',d:8.5,set:{i:.1,n:1},to:{o:.06},show:'pl'}],
+    {say:'Raise λ, as in a shorter transistor. The flat part tilts, so the copy depends more on V<sub>OUT</sub>.',d:7.5,set:{i:.1,n:1,o:1.6},to:{l:.3},show:'pl'},
+    {say:'Now lower the output voltage. The current holds until the overdrive, then collapses.',d:8.5,set:{i:.1,n:1,o:1,l:L0},to:{o:.06},show:'pl'}],
   demoEnd:'Your turn: set a current, then see how low the output can go.',
-  predict:{right:1,steps:[{say:'With plenty of output voltage, the current is a copy of I<sub>REF</sub>.',d:4,set:{i:.1,n:1,o:1}},{say:'Pulling the output down close to 0.',d:7,to:{o:.1},show:'pl'}],after:'Below the overdrive, M2 is only a resistor.',why:'It drops well below I<sub>REF</sub>. The output must stay above V<sub>OV</sub> to keep M2 in saturation. Close to 0, M2 is in triode.'},
-  chal:{set:{i:.08,n:2,o:.25},lock:['O'],say:'Use I<sub>REF</sub> and the width ratio. The output is held low.',judge(){const i=I(),a=Math.abs(i/.24-1)<=.05,b=ok();return a&&b?`Solved: on target, with an overdrive below V<sub>OUT</sub>. A small reference and a wide copy keep the overdrive low.`:`The current is ${a?'close enough':i<.24?'too low':'too high'}. V<sub>OV</sub> is ${b?'below V<sub>OUT</sub>, which is fine.':'above V<sub>OUT</sub>, so M2 is in triode.'}`}}};
+  predict:{right:1,steps:[{say:'With plenty of output voltage, the current is a copy of I<sub>REF</sub>.',d:4,set:{i:.1,n:1,o:1,l:L0}},{say:'Pulling the output down close to 0.',d:7,to:{o:.1},show:'pl'}],after:'Below the overdrive, M2 is only a resistor.',why:'It drops well below I<sub>REF</sub>. The output must stay above V<sub>OV</sub> to keep M2 in saturation. Close to 0, M2 is in triode.'},
+  chal:{set:{i:.08,n:2,o:.25,l:L0},lock:['O','L'],say:'Use I<sub>REF</sub> and the width ratio. The output is held low, and λ is fixed.',judge(){const i=I(),a=Math.abs(i/.24-1)<=.05,b=ok();return a&&b?`Solved: on target, with an overdrive below V<sub>OUT</sub>. A small reference and a wide copy keep the overdrive low.`:`The current is ${a?'close enough':i<.24?'too low':'too high'}. V<sub>OV</sub> is ${b?'below V<sub>OUT</sub>, which is fine.':'above V<sub>OUT</sub>, so M2 is in triode.'}`}}};
 /* ---------- 3D bench: height above the board is voltage ---------- */
 try{
   const V=(x,y,z)=>new THREE.Vector3(x,y,z),VS=1.25,H=1.8*VS,Y0=.07,X0=0,INK=new THREE.Color('#23262b'),RED=new THREE.Color('#d3122f'),NZ=12;   // VS: height of 1 V
