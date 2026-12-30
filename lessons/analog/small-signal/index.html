@@ -80,7 +80,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
 @container (max-width:760px){.pair+.ctl{gap:4px 14px;grid-template-columns:repeat(2,minmax(0,1fr))}.ctl output{float:none;display:block}.acts{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}.acts #play{display:block}.stage{height:300px}.plot{height:350px}}
 .opts[hidden]{display:none}
 @container (max-width:760px){.pair+.ctl{gap:0 18px}.ctl label{font-size:15px}.ctl output{float:right;display:inline}.pair+.ctl input{height:36px}}
-.model{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px 36px;align-items:center;margin-top:18px}.model svg{width:100%;display:block}.model text{font:600 19px Barlow,sans-serif;fill:var(--ink)}.model p{margin-top:8px}
+.model{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px 36px;align-items:center;margin-top:18px}.model svg{width:100%;display:block}.model text{font:600 21px Barlow,sans-serif;fill:var(--ink)}.model{--cap:light-dark(#7a2fb5,#cfa0ff)}#caps{margin:12px 0 4px}.model .duo th{color:var(--cap);font-weight:700;width:52px}.model .duo tr:last-child td,.model .duo tr:last-child th{border-bottom:1px solid var(--line)}.model p{margin-top:8px}
 @container (max-width:760px){.model{grid-template-columns:minmax(0,1fr)}}
 </style>
 <main>
@@ -97,7 +97,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
     <label for="W">W/L <output id="oW"></output><input id="W" type="range" min="5" max="25" step="1"></label>
     <label for="A">Wiggle size <output id="oA"></output><input id="A" type="range" min="0.005" max="0.1" step="0.005"></label>
   </div>
-  <div class="card model"><svg id="md" viewBox="0 0 560 190" role="img" aria-label="Small-signal model: a controlled current source gm times vgs, in parallel with ro"></svg><div><h2>What the signal sees</h2><p id="mt"></p></div></div>
+  <div class="card model"><svg id="md" viewBox="0 0 640 205" role="img" aria-label="Small-signal model: a controlled current source gm times vgs, in parallel with ro. The button adds the capacitors Cgs, Cgd and Cdb."></svg><div><h2>What the signal sees</h2><button id="caps" class="q">Show parasitic capacitors</button><div id="mt"></div></div></div>
 </div></section>
 
 <style>
@@ -214,9 +214,9 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 function start(){wire();const ro=new ResizeObserver(()=>dirty=true);document.querySelectorAll('.plot').forEach(e=>ro.observe(e));say(K.live());sync();requestAnimationFrame(frame)}
-const s={g:.65,d:.9,w:20,a:.05,ph:PI/2,run:!still,chal:false};
+const s={g:.65,d:.9,w:20,a:.05,ph:PI/2,run:!still,chal:false,cap:false};
 const I=(g=s.g,d=s.d)=>ids(s.w,g,d),e=1e-5,gm=()=>(I(s.g+e)-I(s.g-e))/2/e,gds=()=>(I(s.g,s.d+e)-I(s.g,s.d-e))/2/e,sat=()=>s.d>=s.g-VT-1e-9;
-const pc=x=>x.toFixed(x<9.95?1:0)+'%',sg=x=>(x<0?'−':'+')+Math.round(Math.abs(x)*1000)+' µA',ro=()=>1/gds();
+const sg=x=>(x<0?'−':'+')+Math.round(Math.abs(x)*1000)+' µA',ro=()=>1/gds();
 const at0=(f,o)=>{const q={g:s.g,d:s.d,w:s.w};Object.assign(s,o);const r=f();Object.assign(s,q);return r},P0={g:.65,d:.9,w:20},C0={g:.75,d:.9,w:10},x1=(f,o=P0)=>(f()/at0(f,o)).toFixed(2)+' ×';
 const K={rate:.5,sliders:[{id:'G',k:'g',f:NO},{id:'D',k:'d',f:NO},{id:'W',k:'w',f:x=>Math.round(x)},{id:'A',k:'a',f:NO}],
   live(){
@@ -226,10 +226,17 @@ const K={rate:.5,sliders:[{id:'G',k:'g',f:NO},{id:'D',k:'d',f:NO},{id:'W',k:'w',
   nums(){
     const i=I();$('nA').innerHTML=`g<sub>m</sub>${sat()?' ≈ 2 I<sub>D</sub> / V<sub>OV</sub>':''}<small class="rel">${sat()?'':'in triode, '}${x1(gm)} the starting value</small>`;
     $('nB').innerHTML=`r<sub>o</sub>${sat()?' ≈ 1 / (λ I<sub>D</sub>)':''}<small class="rel">${sat()?'':'in triode, '}${x1(ro)} the starting value</small>`;
-    const up=I(s.g+s.a)-i,g=gm()*s.a;
-    $('mt').innerHTML=`A gate change v<sub>gs</sub> should add a current g<sub>m</sub> v<sub>gs</sub>. At this wiggle size the straight line is off by ${pc(Math.abs(up-g)/up*100)}. The most gain this transistor can give is g<sub>m</sub> r<sub>o</sub> = ${Math.round(gm()*ro())}.`;
+    const far=s.a>=.09,cap=s.cap;$('caps').textContent=cap?'Hide parasitic capacitors':'Show parasitic capacitors';
+    $('mt').innerHTML=cap?`<p>${sat()?'At low frequency these are open circuits. At high frequency they let the signal leak away, so the gain falls.':'In triode the channel touches both ends, so the gate capacitance splits evenly.'}</p><table class="duo"><tbody>
+<tr><th>C<sub>gs</sub></th><td>${sat()?'≈ ⅔ W L C<sub>ox</sub> + overlap. Gate to channel, the largest.':'≈ ½ W L C<sub>ox</sub> + overlap.'}</td></tr>
+<tr><th>C<sub>gd</sub></th><td>${sat()?'≈ overlap only. Small, but it links output back to input.':'≈ ½ W L C<sub>ox</sub> + overlap. Much larger than in saturation.'}</td></tr>
+<tr><th>C<sub>db</sub></th><td>Drain junction to body. It loads the output.</td></tr></tbody></table><p>A wider transistor makes all three larger. The body is tied to the source here.</p>`
+      :`<p>A gate change v<sub>gs</sub> adds a current g<sub>m</sub> v<sub>gs</sub>. ${far?'This wiggle is large, so the straight line is only a rough match.':'The smaller the wiggle, the better this straight-line model fits.'}</p><p>The most gain this transistor can give is <span style="white-space:nowrap">g<sub>m</sub> r<sub>o</sub></span>.</p>`;
     const l=(d,c='var(--ink)',w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`,t=(x,y,v,a='middle',c='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${c}>${v}</text>`,sb=(a,b)=>`${a}<tspan font-size="13" dy="4">${b}</tspan><tspan dy="-4"> </tspan>`;
-    $('md').innerHTML=l('M20 40H110M20 150H540M250 150V122M250 68V40H540M400 40V58l12 6l-24 11l24 11l-24 11l24 11l-24 11l12 6V150')+`<circle cx="250" cy="95" r="27" fill="none" stroke="var(--i)" stroke-width="3"/>`+l('M250 80V110M241 101L250 111L259 101','var(--i)')+t(20,28,'Gate','start')+t(540,28,'Drain','end')+t(20,175,'Source','start')+t(65,102,sb('v','gs'),'middle','style="fill:var(--v)"')+t(65,62,'+')+t(65,138,'−')+t(212,101,sb('g','m')+' '+sb('v','gs'),'end','style="fill:var(--i)"')+t(424,101,sb('r','o'),'start');
+    const C='var(--cap)',cp=(x,n)=>l(`M${x} 50V100M${x} 113V170`,C)+l(`M${x-16} 100H${x+16}M${x-16} 113H${x+16}`,C,4)+t(x+24,114,sb('C',n),'start',`style="fill:${C}"`);
+    $('md').innerHTML=l('M20 50H'+(cap?130:110)+'M20 170H620M330 170V139M330 85V50H620M450 50V72l12 6l-24 11l24 11l-24 11l24 11l-24 11l12 6V170')
+      +(cap?cp(130,'gs')+cp(555,'db')+l('M130 50H222M235 50H330',C)+l('M222 34V66M235 34V66',C,4)+t(229,22,sb('C','gd'),'middle',`style="fill:${C}"`):'')
+      +`<circle cx="330" cy="112" r="27" fill="none" stroke="var(--i)" stroke-width="3"/>`+l('M330 97V127M321 118L330 128L339 118','var(--i)')+t(20,36,'Gate','start')+t(620,36,'Drain','end')+t(20,196,'Source','start')+t(52,118,sb('v','gs'),'middle','style="fill:var(--v)"')+t(52,76,'+')+t(52,160,'−')+t(294,118,sb('g','m')+' '+sb('v','gs'),'end','style="fill:var(--i)"')+t(472,118,sb('r','o'),'start');
   },
   plots(){
     const i=I(),g=gm(),q=gds(),w=Math.sin(s.ph)*s.a,M=.75,yt=[[0,0]];
@@ -250,6 +257,7 @@ const K={rate:.5,sliders:[{id:'G',k:'g',f:NO},{id:'D',k:'d',f:NO},{id:'W',k:'w',
   predict:{right:1,steps:[{say:'A small overdrive. Note the current and g<sub>m</sub>.',d:4,set:{g:.6,d:1.2,w:20,a:.03},show:'pA'},{say:'Raising the gate until the current is four times larger.',d:6,to:{g:.8}}],after:'Four times the current, twice the g<sub>m</sub>.',why:'g<sub>m</sub> doubles. Four times the current takes twice the overdrive, and g<sub>m</sub> = 2 I<sub>D</sub> / V<sub>OV</sub>.'},
   chal:{set:{g:.75,d:.9,w:10,a:.03},lock:['D'],say:'Use the gate and W/L. The drain is held still.',judge(){const i=I(),g=gm(),G=g/at0(gm,C0),J=i/at0(I,C0),a=G>=1.2995,b=J<=.9005;return a&&b?`Solved: ${G.toFixed(2)} × g<sub>m</sub> from ${J.toFixed(2)} × the current. A wide transistor with a small overdrive is the efficient choice.`:`${G.toFixed(2)} × g<sub>m</sub>${a?', enough':', too little'}. ${J.toFixed(2)} × the current${b?', within budget':', too much'}.`}}};
 
+$('caps').onclick=()=>{s.cap=!s.cap;sync()};
 start();
 }
 </script>
