@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PMOS and active loads | Analog Design Made Easy</title>
-<meta name="description" content="Interactive lesson: how a PMOS works, and why a PMOS current source gives an amplifier far more gain than a load resistor.">
+<meta name="description" content="Interactive lesson: a common-source amplifier with four loads compared: a resistor, a PMOS current mirror, a diode-connected PMOS and an NMOS.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="../../../assets/course.css">
 <style>
@@ -40,8 +40,8 @@ button:disabled{opacity:.5;cursor:default}
 </style>
 <header class="band top"><div class="in">
   <div class="head">
-    <div><h1>PMOS and active loads</h1><p>A PMOS is an NMOS turned upside down: its source sits at the supply, and it turns on when the gate goes low. Use one in place of the load resistor and the gain grows several times.</p></div>
-    <div class="eq m">A<sub>v</sub> = −g<sub>m,n</sub> (r<sub>o,n</sub> ∥ r<sub>o,p</sub>)<br>PMOS on: <span class="v">V<sub>SG</sub></span> &gt; |<span class="v">V<sub>TH,p</sub></span>|</div>
+    <div><h1>PMOS and active loads</h1><p>The load decides how much gain a common-source amplifier has. Try a resistor, a PMOS current mirror, a diode-connected PMOS and an NMOS above the same input transistor.</p></div>
+    <div class="eq m">A<sub>v</sub> = −g<sub>m,n</sub> (r<sub>o,n</sub> ∥ R<sub>load</sub>)<br>PMOS on: <span class="v">V<sub>SG</sub></span> &gt; |<span class="v">V<sub>TH,p</sub></span>|</div>
   </div>
 </div></header>
 
@@ -81,22 +81,33 @@ label[hidden]{display:none!important}.plot[hidden]{display:none}.eqs{font-size:1
 @container (max-width:900px){.tb{grid-template-columns:minmax(0,1fr)}.ctl,.ctl.c3{gap:8px 18px!important}.acts #play{margin-left:0}}
 @container (max-width:820px){.wg>div+div{margin-top:10px;padding-top:18px;border-top:1px solid var(--line)}}
 @container (max-width:520px){.ctl.c3{grid-template-columns:minmax(0,1fr)!important}.ctl label[hidden]{display:none}.acts button{padding:8px 12px;font-size:15px}.stage{height:270px}}
+.cmpb{background:var(--bg);border-radius:8px;padding:16px 18px 8px;margin-top:22px}.cn{margin:4px 0 0;color:var(--soft)}.cmp{border-collapse:collapse;width:100%;margin-top:12px}.cmp th,.cmp td{text-align:left;padding:10px 14px 10px 10px;border-top:1px solid var(--line);vertical-align:top}.cmp thead th{border:0;font-weight:600;vertical-align:bottom}.cmp tbody th,.cmp td b{font-weight:700}.cmp td:nth-child(3),.cmp td:nth-child(2),.cmp td:nth-child(5){white-space:nowrap}.cmp .now{background:var(--hb)}
+@container (max-width:900px){.cmp,.cmp tbody,.cmp tr,.cmp tbody th{display:block}.cmp thead{display:none}.cmp tr{border-top:1px solid var(--line);padding:10px}.cmp tbody th,.cmp td{border:0;padding:2px 0}.cmp tbody th{font-size:18px}.cmp td{display:grid;grid-template-columns:minmax(110px,34%) 1fr;gap:12px;white-space:normal!important}.cmp td::before{content:attr(data-h);color:var(--soft)}}
 </style>
 <main>
 <section class="band lab" aria-label="Circuit bench"><div class="in">
   <p id="cap" aria-live="polite"></p>
-  <div class="acts pick"><span class="gp">Show</span><button class="q" data-k="one">A PMOS</button><button class="q" data-k="res">Resistor load</button><button class="q" data-k="act">PMOS load</button></div>
+  <div class="acts pick"><button class="q" data-k="res">Resistor load</button><button class="q" data-k="mir">PMOS load (current mirror)</button><button class="q" data-k="dio">Diode-connected PMOS</button><button class="q" data-k="nmo">NMOS load</button></div>
   <div class="bench tb">
-    <div class="stage" id="stage" role="img" aria-label="An NMOS from the output to ground, with a resistor or a PMOS from the supply to the output. Arrows show the gate-source voltages, drain-source voltages and the current."></div>
+    <div class="stage" id="stage" role="img" aria-label="A common-source NMOS from the output to ground, with the chosen load from the supply to the output. Arrows show the gate-source voltages, drain-source voltages and the currents."></div>
     <div class="scope"><div class="live" id="nW"></div><svg class="plot" id="plot" role="img" aria-label="Current against output voltage for the transistor and its load, and output voltage against input voltage"></svg></div>
   </div>
   <div class="ctl c3">
     <div class="acts"><button id="play" class="q">Pause</button></div>
-    <label for="D">Drain voltage V<sub>D</sub> <output id="oD"></output><input id="D" type="range" min="0" max="1.8" step="0.01" value="1"></label>
     <label for="N">NMOS gate V<sub>in</sub> <output id="oN"></output><input id="N" type="range" min="0.56" max="0.68" step="0.001" value="0.62"></label>
-    <label for="P">PMOS V<sub>SG</sub> <output id="oP"></output><input id="P" type="range" min="0.4" max="0.7" step="0.001" value="0.62"></label>
-    <label for="L">Length L of both <output id="oL"></output><input id="L" type="range" min="1" max="3" step="0.1" value="1"></label>
+    <label for="R">Load resistor R<sub>D</sub> <output id="oR"></output><input id="R" type="range" min="2" max="14" step="0.5" value="10"></label>
+    <label for="I">Mirror current I<sub>REF</sub> <output id="oI"></output><input id="I" type="range" min="60" max="140" step="0.5" value="100"></label>
+    <label for="K">W/L of the load <output id="oK"></output><input id="K" type="range" min="2" max="20" step="0.5" value="5"></label>
+    <label for="L">Length L of the transistors <output id="oL"></output><input id="L" type="range" min="1" max="3" step="0.1" value="1"></label>
   </div>
+  <div class="cmpb"><h2>Compare the four loads</h2>
+  <p class="cn">The same NMOS and about 100 µA each time. The highlighted row is the load shown above.</p>
+  <table class="cmp"><thead><tr><th>Load</th><th>Resistance of the load</th><th>Gain A<sub>v</sub></th><th>Gain here</th><th>Highest output</th><th>In short</th></tr></thead><tbody>
+  <tr data-r="res"><th>Resistor</th><td data-h="Resistance of the load"><span>R<sub>D</sub></span></td><td data-h="Gain"><span>−g<sub>m,n</sub> (R<sub>D</sub> ∥ r<sub>o,n</sub>)</span></td><td data-h="Gain here"><span><b id="gres"></b></span></td><td data-h="Highest output"><span>V<sub>DD</sub></span></td><td data-h="In short"><span>Simple. A larger R<sub>D</sub> gives more gain but uses up the supply.</span></td></tr>
+  <tr data-r="mir"><th>PMOS current mirror</th><td data-h="Resistance of the load"><span>r<sub>o,p</sub></span></td><td data-h="Gain"><span>−g<sub>m,n</sub> (r<sub>o,n</sub> ∥ r<sub>o,p</sub>)</span></td><td data-h="Gain here"><span><b id="gmir"></b></span></td><td data-h="Highest output"><span>V<sub>DD</sub> − V<sub>OV,p</sub></span></td><td data-h="In short"><span>Highest gain. The output needs feedback to stay in the middle.</span></td></tr>
+  <tr data-r="dio"><th>Diode-connected PMOS</th><td data-h="Resistance of the load"><span>1/g<sub>m,p</sub></span></td><td data-h="Gain"><span>≈ −g<sub>m,n</sub> / g<sub>m,p</sub></span></td><td data-h="Gain here"><span><b id="gdio"></b></span></td><td data-h="Highest output"><span>V<sub>DD</sub> − |V<sub>TH,p</sub>|</span></td><td data-h="In short"><span>Low gain, but set by the sizes. It biases itself.</span></td></tr>
+  <tr data-r="nmo"><th>NMOS</th><td data-h="Resistance of the load"><span>1/(g<sub>m2</sub> + g<sub>mb2</sub>)</span></td><td data-h="Gain"><span>≈ −g<sub>m1</sub> / (g<sub>m2</sub> + g<sub>mb2</sub>)</span></td><td data-h="Gain here"><span><b id="gnmo"></b></span></td><td data-h="Highest output"><span>V<sub>DD</sub> − V<sub>TH2</sub></span></td><td data-h="In short"><span>Lowest gain and lowest output, because of the body effect. Needs no PMOS.</span></td></tr>
+  </tbody></table></div>
 </div></section>
 
 <style>
@@ -108,12 +119,12 @@ label[hidden]{display:none!important}.plot[hidden]{display:none}.eqs{font-size:1
 @container (max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
 </style>
 <div class="band"><div class="in three">
-  <section><h2>Predict</h2><p>A PMOS replaces the 10 kΩ load resistor, at the same current. What happens to the gain?</p>
-    <div class="opts" id="opts"><button class="q" aria-pressed="false">It stays the same</button><button class="q" aria-pressed="false">It falls</button><button class="q" aria-pressed="false">It grows several times</button></div>
+  <section><h2>Predict</h2><p>The same NMOS carries about 100 µA with each load. Which load gives the largest gain?</p>
+    <div class="opts" id="opts"><button class="q" aria-pressed="false">Resistor, 10 kΩ</button><button class="q" aria-pressed="false">PMOS current mirror</button><button class="q" aria-pressed="false">Diode-connected PMOS</button><button class="q" aria-pressed="false">NMOS</button></div>
     <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
-  <section><h2>Watch</h2><p>A short captioned run: turn on a PMOS, then swap it in for the resistor.</p>
+  <section><h2>Watch</h2><p>A short captioned run through the four loads.</p>
     <button id="watch">Watch the demonstration</button></section>
-  <section><h2>Challenge</h2><p>The NMOS gate is fixed at 0.640 V and the output is stuck low. Set the PMOS so that the output rests between 0.7 and 1.1 V.</p>
+  <section><h2>Challenge</h2><p>The PMOS mirror is the load, the NMOS gate is fixed at 0.640 V, and the output is stuck low. Set I<sub>REF</sub> so that the output rests between 0.7 and 1.1 V.</p>
     <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
 </div></div>
 
@@ -127,16 +138,16 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 .last{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 56px}.last ul{margin:14px 0 0;padding-left:20px}.last li{margin-bottom:8px}
 @container (max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
 </style>
-<div class="band why"><div class="in"><details id="why"><summary>Why not just use a bigger resistor?</summary><div class="wg">
-  <div><h3>A resistor uses up the supply</h3><p>At 100 µA, 10 kΩ already drops 1 V. To get ten times the gain you would need 100 kΩ, and that would drop 10 V. The supply is only 1.8 V.</p><h3>A PMOS does not</h3><p>A transistor in saturation holds its current almost steady while its voltage changes. For a signal it looks like r<sub>o</sub>, here about 100 kΩ. But it only needs about V<sub>OV</sub> = 0.2 V across it to do that.</p><p>Large resistance for the signal, small voltage for the bias. That is why it is called an <b>active load</b>.</p></div>
-  <div><h3>Where the gain comes from</h3><p class="m"><span class="i">i<sub>d</sub></span> = g<sub>m,n</sub> <span class="v">v<sub>in</sub></span></p><p class="m"><span class="v">v<sub>out</sub></span> = −<span class="i">i<sub>d</sub></span> (r<sub>o,n</sub> ∥ r<sub>o,p</sub>)</p><p>The PMOS gate is held still, so the PMOS adds no signal current. Only its r<sub>o</sub> counts.</p><h3>The price</h3><p>Two current sources now fight over the output. The smallest mismatch pushes it to one of the rails. So real circuits set the PMOS gate with a current mirror, and use feedback to hold the output in the middle.</p><h3>PMOS and NMOS side by side</h3><p>Holes move more slowly than electrons, so a real PMOS is often made wider, by up to about two times, to carry the same current.</p></div>
+<div class="band why"><div class="in"><details id="why"><summary>Why does each load give that gain?</summary><div class="wg">
+  <div><h3>The one rule</h3><p class="m"><span class="i">i<sub>d</sub></span> = g<sub>m,n</sub> <span class="v">v<sub>in</sub></span></p><p class="m"><span class="v">v<sub>out</sub></span> = −<span class="i">i<sub>d</sub></span> (r<sub>o,n</sub> ∥ R<sub>load</sub>)</p><p>The NMOS makes the same signal current every time. Only the resistance it flows into changes.</p><h3>Resistor</h3><p>At 100 µA, 10 kΩ already drops 1 V. Ten times the resistance would need 10 V, and the supply is only 1.8 V.</p><h3>PMOS current mirror</h3><p>The mirror holds the PMOS gate still, so the PMOS is a current source. For a signal it looks like r<sub>o,p</sub>, here about 100 kΩ, yet it only needs about V<sub>OV</sub> = 0.2 V across it. This is called an <b>active load</b>.</p><p>The price: two current sources fight over the output. A small mismatch pushes it to one end, so real circuits use feedback to hold it in the middle.</p></div>
+  <div><h3>Diode-connected PMOS</h3><p>Its gate is tied to its drain, which is the output. When the output falls, V<sub>SG</sub> grows and the PMOS gives more current. That is how a resistor of 1/g<sub>m,p</sub> behaves, and it is small.</p><p class="m">A<sub>v</sub> ≈ −√((W/L)<sub>n</sub> / (W/L)<sub>p</sub>)</p><p>This holds when both are equally strong per width, as here.</p><h3>NMOS load</h3><p>Its gate and drain sit at the supply and its source is the output. It also looks like 1/g<sub>m</sub>. But its source moves while its body stays at ground, so its threshold rises with the output. This is the <b>body effect</b>. It adds g<sub>mb2</sub>, which lowers the gain a little more.</p></div>
 </div></details></div></div>
 
 <div class="band"><div class="in last">
-  <section><h2>Remember the mirror image</h2><table class="duo"><thead><tr><th></th><th>NMOS</th><th>PMOS</th></tr></thead><tbody><tr><th>Source sits at</th><td>The low side</td><td>The high side</td></tr><tr><th>Turns on when</th><td>V<sub>GS</sub> &gt; V<sub>TH</sub></td><td>V<sub>SG</sub> &gt; |V<sub>TH,p</sub>|</td></tr><tr><th>Saturation</th><td>V<sub>DS</sub> ≥ V<sub>OV</sub></td><td>V<sub>SD</sub> ≥ V<sub>OV</sub></td></tr><tr><th>Current</th><td>Drain to source</td><td>Source to drain</td></tr></tbody></table><table class="duo"><thead><tr><th>Load</th><th>Gain</th><th>Here</th></tr></thead><tbody><tr><th>Resistor</th><td>g<sub>m</sub> (R<sub>D</sub> ∥ r<sub>o</sub>)</td><td>about 9</td></tr><tr><th>PMOS</th><td>g<sub>m</sub> (r<sub>o,n</sub> ∥ r<sub>o,p</sub>)</td><td>about 50</td></tr></tbody></table></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Cascode, next: raises r<sub>o</sub> itself, for even more gain.</li><li>A simple op-amp: a PMOS mirror is the load of the differential pair.</li><li><a href="../../digital/cmos-inverter/" style="color:inherit">The CMOS inverter</a>: the same two transistors with their gates joined.</li></ul>
+  <section><h2>Remember the mirror image</h2><table class="duo"><thead><tr><th></th><th>NMOS</th><th>PMOS</th></tr></thead><tbody><tr><th>Source sits at</th><td>The low side</td><td>The high side</td></tr><tr><th>Turns on when</th><td>V<sub>GS</sub> &gt; V<sub>TH</sub></td><td>V<sub>SG</sub> &gt; |V<sub>TH,p</sub>|</td></tr><tr><th>Saturation</th><td>V<sub>DS</sub> ≥ V<sub>OV</sub></td><td>V<sub>SD</sub> ≥ V<sub>OV</sub></td></tr><tr><th>Current</th><td>Drain to source</td><td>Source to drain</td></tr></tbody></table></section>
+  <section><h2>Where you'll meet it again</h2><ul><li>Cascode, next: raises r<sub>o</sub> itself, for even more gain.</li><li>A simple op-amp: a PMOS mirror is the load of the differential pair.</li><li><a href="../current-mirrors/" style="color:inherit">Current mirrors</a>: how I<sub>REF</sub> is copied.</li></ul>
   <p style="margin-top:14px;font-weight:600"><a data-next href="../cascode/" style="color:inherit">Next lesson: Cascode</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: long-channel transistors on a 1.8 V supply, with thresholds of 0.4 V, W/L = 20, and λ = 0.1 per volt at the shortest L shown. r<sub>o</sub> grows with L, and W grows with it to keep W/L. The PMOS and NMOS are equally strong here. The resistor is 10 kΩ. The input wiggle is ±3 mV.</p></section>
+  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: long-channel transistors on a 1.8 V supply, with thresholds of 0.4 V and λ = 0.1 per volt at the shortest L. The input NMOS and the mirror have W/L = 20. r<sub>o</sub> grows with L, and W grows with it to keep W/L. The PMOS and NMOS are equally strong per width. The body effect is included only for the NMOS load, as a threshold that rises 0.2 V for each volt on its source. The input wiggle is ±3 mV.</p></section>
 </div></div>
 </main>
 </div>
@@ -144,8 +155,8 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 
 <script>
 {
-/* ---------- model: N is the NMOS gate voltage, P the PMOS source-gate voltage, D the drain voltage of the lone PMOS, L the length ---------- */
-const s={k:'one',D:1,N:.62,P:.62,L:1,ph:Math.PI/2,run:true,chal:false};
+/* ---------- model: N is the input gate voltage, R the resistor in kohm, I the mirror's reference current, K the load's W/L, L the length ---------- */
+const D0={N:.62,R:10,I:100,K:5,L:1},s={k:'res',...D0,ph:Math.PI/2,run:true,chal:false};
 /* ---------- captions and scripted runs: each step says a line and glides values to new ones ---------- */
 const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches, PI=Math.PI;
 let dirty=true, script=null, caption='';
@@ -254,50 +265,59 @@ const told=()=>{if(s.chal)$('csay').textContent=wireUp.judge();else say(live());
 function bind(sl,k){for(const id in sl)$(id).addEventListener('input',()=>{s[sl[id]]=+$(id).value;changed()});
   document.querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{script=null;s.k=e.dataset.k;if(k)k(s.k);changed()})}
 function advance(dt){s.ph+=dt*2.8}
-const KN=4000,RD=10,WIG=.003,lam=()=>.1/s.L;
-const In=(g,o)=>idm(KN,g,o,lam()),Ip=(o,g=s.P)=>idm(KN,g,VDD-o,lam()),Ir=o=>(VDD-o)/RD*1000,load=o=>s.k==='res'?Ir(o):Ip(o);
-const out=(g,ld=load)=>solve(o=>In(g,o)-ld(o),0,VDD);
-const ss=()=>{const o=out(s.N);return{o,gm:der(g=>In(g,o),s.N),rn:1000/der(v=>In(s.N,v),o),rp:-1000/der(v=>Ip(v),o)}};
-const gain=()=>{const z=ss();return z.gm/1000*par(z.rn,s.k==='res'?RD:z.rp)};
-function sync(){show();const one=s.k==='one';for(const[i,k,f]of[['D','D',fV],['N','N',v=>v.toFixed(3)+' V'],['P','P',v=>v.toFixed(3)+' V'],['L','L',v=>f1(v)+' ×']]){$(i).value=s[k];$('o'+i).textContent=f(s[k])}
-  $('D').parentNode.hidden=!one;$('N').parentNode.hidden=one;$('P').parentNode.hidden=s.k==='res';$('N').disabled=$('L').disabled=s.chal;
-  if(one)$('nW').innerHTML=`I<sub>D</sub> = ${fI(Ip(s.D))} <small>V<sub>SG</sub> = ${s.P.toFixed(3)} V, V<sub>SD</sub> = ${fV(VDD-s.D)}: ${s.P<=VT?'off':VDD-s.D>=s.P-VT?'saturation':'triode'}</small>`;
-  else{const z=ss(),r=s.k==='res';$('nW').innerHTML=`Gain = −g<sub>m,n</sub> (r<sub>o,n</sub> ∥ ${r?'R<sub>D</sub>':'r<sub>o,p</sub>'}) = ${gain()<.05?'0':'−'+f1(gain())}<small>${fG(z.gm)} × (${fR(z.rn)} ∥ ${r?'10 kΩ':fR(z.rp)}), output rests at ${fV(z.o)}</small>`}
-  common()}
-function live(){if(s.k==='one')return s.P<=VT?'V<sub>SG</sub> is below the threshold, so the PMOS is off.'.replace(/<.?sub>/g,''):VDD-s.D>=s.P-VT?'The PMOS is in saturation: move the drain and the current hardly changes. It is a current source from the supply.':'The drain is too close to the supply, so the PMOS is in triode and its current falls.';
-  const o=out(s.N),lo=o<s.N-VT,hi=s.k==='act'&&VDD-o<s.P-VT;
-  if(s.k==='res')return lo?'The NMOS is in triode, so the gain has collapsed.':'The resistor line is steep, so a small change in current moves the output only a little.';
-  return lo?'The NMOS wins. The output is stuck low, the NMOS is in triode, and the gain has collapsed.':hi?'The PMOS wins. The output is stuck high, the PMOS is in triode, and the gain has collapsed.':'Two nearly flat curves cross. A tiny change in either one moves the crossing a long way: that is the gain.'}
-const base=()=>Object.assign(s,{k:'act',D:1,N:.62,P:.62,L:1});
-wireUp({done:'Your turn: move either gate by a few millivolts, then try a longer L.',
-  demo:()=>[{say:'A PMOS alone. Its source is at the supply. With its gate at the supply too, it is off.',d:5,set:()=>{base();s.k='one';s.P=.4}},
-    {say:'Lower its gate, which raises the source-gate voltage, and current flows down from the supply.',d:6,to:{P:.62}},
-    {say:'Move the drain. Until it comes close to the supply, the current hardly changes.',d:7,set:()=>s.D=.2,to:{D:1.7}},
-    {say:'An amplifier with a 10 kΩ load. The output is where the two curves cross, and the gain is about 9.',d:6.5,set:()=>{base();s.k='res'}},
-    {say:'Now the PMOS is the load, at the same current. The curves are both nearly flat, and the gain is about 50.',d:7,set:()=>s.k='act'},
-    {say:'Longer transistors have a higher output resistance, so the curves get flatter and the gain grows again.',d:7,to:{L:3}},
-    {say:'The price: a few millivolts too much on one gate and the output is stuck at one end.',d:7,set:()=>s.L=1,to:{N:.655}}],
-  predict:n=>({steps:[{say:'The resistor load first. The gain is about 9.',d:4,set:()=>{base();s.k='res'}},{say:'The same current, now from a PMOS.',d:5,set:()=>s.k='act'}],end:'Same current, same NMOS, almost six times the gain.',
-    verdict:(n===2?'Right. ':'Not quite: it grows several times. ')+'The NMOS makes the same signal current, but it now flows into about 50 kΩ instead of 9 kΩ.'}),
-  challenge(){base();s.N=.64;s.P=.6;return 'Raise the PMOS source-gate voltage, slowly. The output should rest near the middle.'},
-  judge(){const o=out(s.N);return o>=.7&&o<=1.1?`Solved: the output rests at ${fV(o)} and the gain is ${f1(gain())}. Notice how narrow the window is. Real circuits set this gate with a mirror.`:`The output rests at ${fV(o)}. The PMOS current is too ${o<.7?'small':'large'}.`}});
-bind({D:'D',N:'N',P:'P',L:'L'});
+const KN=4000,WIG=.003,ETA=.2,lam=()=>s.k==='mir'?.1/s.L:.1;
+const In=(g,o)=>idm(KN,g,o,lam());
+/* the mirror's V_SG is whatever makes the diode-connected side carry I_REF */
+const vsg=()=>solve(v=>idm(KN,v,v,lam())-s.I,VT,1.5);
+const load=(o,g)=>s.k==='res'?(VDD-o)/s.R*1000:s.k==='mir'?idm(KN,g??vsg(),VDD-o,lam()):idm(200*s.K,VDD-o-(s.k==='nmo'?ETA*o:0),VDD-o,lam());
+const out=g=>{const p=s.k==='mir'?vsg():0;return solve(o=>In(g,o)-load(o,p),0,VDD)};
+const ss=()=>{const o=out(s.N);return{o,gm:der(g=>In(g,o),s.N),rn:1000/der(v=>In(s.N,v),o),rl:-1000/der(v=>load(v),o)}};
+const gain=()=>{const z=ss();return z.gm/1000*par(z.rn,z.rl)};
+const as=(o,f)=>{const q={...s};Object.assign(s,o);const r=f();Object.assign(s,q);return r};
+for(const k of['res','mir','dio','nmo'])$('g'+k).textContent='−'+as({k,...D0},()=>f1(gain()));
+const EQ={res:'R<sub>D</sub>',mir:'r<sub>o,p</sub>',dio:'r<sub>o,p</sub> ∥ 1/g<sub>m,p</sub>',nmo:'r<sub>o2</sub> ∥ 1/(g<sub>m2</sub> + g<sub>mb2</sub>)'},ON={N:'res mir dio nmo',R:'res',I:'mir',K:'dio nmo',L:'mir'};
+function sync(){show();for(const[k,f]of[['N',v=>v.toFixed(3)+' V'],['R',v=>f1(v)+' kΩ'],['I',v=>f1(v)+' µA'],['K',f1],['L',v=>f1(v)+' ×']]){$(k).value=s[k];$('o'+k).textContent=f(s[k]);$(k).parentNode.hidden=!ON[k].includes(s.k)}
+  $('N').disabled=$('L').disabled=s.chal;document.querySelectorAll('[data-r]').forEach(r=>r.classList.toggle('now',r.dataset.r===s.k));
+  const z=ss(),n=s.k==='nmo',g=gain();$('nW').innerHTML=`Gain = −g<sub>${n?'m1':'m,n'}</sub> (r<sub>${n?'o1':'o,n'}</sub> ∥ ${EQ[s.k]}) = ${g<.05?'0':'−'+f1(g)}<small>${fG(z.gm)} × (${fR(z.rn)} ∥ ${fR(z.rl)}), output rests at ${fV(z.o)}</small>`;common()}
+function live(){const o=out(s.N);
+  if(o<s.N-VT)return 'The output is stuck low, the input NMOS is in triode, and the gain has collapsed.';
+  if(s.k==='mir'&&VDD-o<vsg()-VT)return 'The output is stuck high, the PMOS is in triode, and the gain has collapsed.';
+  return{res:'The resistor line is steep, so a small change in current moves the output only a little.',mir:'Two nearly flat curves cross. A tiny change in either one moves the crossing a long way: that is the gain.',dio:'The PMOS gate is tied to the output. Its curve is steep, so the gain is low. A smaller W/L raises it.',nmo:'The upper NMOS has its gate at the supply. Its curve is steep, and the output cannot get near the supply.'}[s.k]}
+const base=k=>Object.assign(s,D0,{k});
+wireUp({done:'Your turn: pick a load, move the input gate by a few millivolts, and compare the gain.',
+  demo:()=>[{say:'A common-source amplifier with a 10 kΩ load. The output is where the two curves cross, and the gain is about 9.',d:6.5,set:()=>base('res')},
+    {say:'A larger resistor gives more gain, but it uses up the supply: the output drops toward the bottom.',d:7,to:{R:14}},
+    {say:'Now a PMOS load. A mirror copies the reference current into it. Both curves are nearly flat, and the gain is about 50.',d:7.5,set:()=>base('mir')},
+    {say:'The price: a few millivolts too much on the input and the output is stuck at one end.',d:7,to:{N:.655}},
+    {say:'Tie the PMOS gate to its own drain instead. The curve is steep, so the gain is only about 2.',d:7,set:()=>base('dio')},
+    {say:'That gain is set by the sizes. A smaller load gives more gain, but the output rests lower.',d:7,to:{K:2}},
+    {say:'An NMOS works in a similar way. The body effect makes its gain a little lower still.',d:7,set:()=>base('nmo')}],
+  predict:n=>({steps:[{say:'The resistor first. The gain is about 9.',d:4,set:()=>base('res')},{say:'The diode-connected PMOS: about 2.',d:3.5,set:()=>base('dio')},{say:'The NMOS load: a little less.',d:3.5,set:()=>base('nmo')},{say:'And the PMOS current mirror.',d:4,set:()=>base('mir')}],end:'Same NMOS, same current. The mirror gives about 50.',
+    verdict:(n===1?'Right. ':'Not quite: it is the PMOS current mirror. ')+'The NMOS makes the same signal current each time, and the mirror offers it the largest resistance, r_o.'}),
+  challenge(){base('mir');s.N=.64;s.I=90;return 'Raise the mirror current, slowly. The output should rest near the middle.'},
+  judge(){if(s.k!=='mir')return 'Go back to the PMOS load (current mirror) for this one.';const o=out(s.N);return o>=.7&&o<=1.1?`Solved: the output rests at ${fV(o)} and the gain is ${f1(gain())}. Notice how narrow the window is. Real circuits use feedback to stay inside it.`:`The output rests at ${fV(o)}. The PMOS current is too ${o<.7?'small':'large'}.`}});
+bind({N:'N',R:'R',I:'I',K:'K',L:'L'});
 /* ---------- drawing ---------- */
 const BD=board($('stage'),3.5);
 function draw(){
-  const B=BD,x=-.35,one=s.k==='one',r=s.k==='res',w=WIG*Math.sin(s.ph),g=s.N+w,o=one?s.D:out(g),i=one?Ip(o):In(g,o),nw=B.st.clientWidth<420;
-  rail(B,x,-2.75,.6);
-  if(r){B.wire([[x,-2.75],[x,-2.4]],1);B.part(zig([x,-2.4],[x,-.9]),1,q8(o));B.wire([[x,-.9],[x,0]],q8(o));B.tag('rd','R<sub>D</sub> 10 kΩ',x+.5,-1.65,'',0,.5)}
-  else{const y=-1.45;fet(B,x,y,{p:1,g:VDD-s.P,on:s.P>VT,vt:VDD,vb:o,h:1.3,lead:2.1});marks(B,x,y,{p:1,vgs:s.P,vds:VDD-o,i,im:180,key:'p'});B.tag('pg',`gate ${fV(VDD-s.P)}`,x-2.2,y+.1,'v',.9,-.35);B.tag('pn','PMOS',x-2.2,y-.3,'',1,.9)}
-  if(one){B.wire([[x,-.2],[x,.7]],q8(o));B.wire([[x,.25],[2.6,.25]],q8(o));B.node(x,.25,q8(o),.11);B.o+=`<circle cx="${x}" cy=".8" r=".12" fill="#fff" stroke="${tint(q8(o))}" stroke-width=".08"/>`;B.tag('do',`drain ${fV(o)}`,2.7,-.2,'v')}
-  else{const y=1.45;fet(B,x,y,{g,on:g>VT,vt:o,vb:0,h:1.3,lead:2.1});B.ground(x,2.72);marks(B,x,y,{vgs:g,vds:o,i,im:180,key:'n'});B.wire([[x,0],[2.6,0]],q8(o));B.node(x,0,q8(o),.11);
-    B.sine(x-2.6,y+.55);B.wire([[x-2.1,y],[x-2.6,y],[x-2.6,y+.05]],q8(g));B.wire([[x-2.6,y+1.05],[x-2.6,y+1.25]],0);B.ground(x-2.6,2.72);B.tag('ng',`in ${g.toFixed(3)} V`,x-2.4,y-.5,'v',.5,.5);B.tag('nn','NMOS',x+.45,2.65,'',0,.5);B.tag('o',`out ${fV(o)}`,2.75,-.45,'v')}
-  B.tag('v','1.8 V',x,-3.1);B.tag('i','I<sub>D</sub> '+fI(i),r?x-.4:x+1.5,r?-.45:-2.45,'i',r?1:0,.5);B.show();
-  const el=$('plot'),W=el.clientWidth,H=el.clientHeight,q=[];if(!W)return;const h=one?H-28-46:(H-28-72-46)*.55;
-  const a=chart(q,{x0:46,x1:W-14,y0:28,y1:28+h,xm:[0,1.8],ym:[0,250],xt:[0,.6,1.2,1.8],yt:[0,100,200],title:'Current (µA)',c:'var(--i)',note:one?'':r?'purple: resistor':'purple: PMOS'});
-  a.line(one?v=>Ip(v):v=>Math.min(250,load(v)),0,1.8,PUR,240);if(!one)a.line(v=>In(g,v),0,1.8,I4,240);a.dot(o,i,'var(--v)',8);xlab(q,(32+W)/2,28+h+39,one?'Drain voltage (V)':'Output voltage (V)');
-  if(!one){const b=chart(q,{x0:46,x1:W-14,y0:28+h+72,y1:H-46,xm:[.56,.68],ym:[0,1.8],xt:[.56,.6,.64,.68],yt:[0,.9,1.8],title:'Output (V)',note:r?'':'dashed: resistor load'});
-    if(!r)b.line(v=>out(v,Ir),.56,.68,SOFT,60);b.line(v=>out(v),.56,.68,V4,r?60:200);b.dot(g,o,'var(--v)',8);xlab(q,(32+W)/2,H-7,'NMOS gate voltage (V)')}
+  const B=BD,k=s.k,mr=k==='mir',x=mr?1.3:-.35,w=WIG*Math.sin(s.ph),g=s.N+w,o=out(g),i=In(g,o),y=-1.45,y2=1.45,nw=B.st.clientWidth<420;
+  if(k==='res'){rail(B,x,-2.75,.6);B.wire([[x,-2.75],[x,-2.4]],1);B.part(zig([x,-2.4],[x,-.9]),1,q8(o));B.wire([[x,-.9],[x,0]],q8(o));B.tag('rd',`R<sub>D</sub> ${f1(s.R)} kΩ`,x+.5,-1.65,'',0,.5)}
+  else if(mr){const v=vsg(),l=-3.1,mx=(l+x)/2,c=q8(VDD-v);
+    B.path([[l-.4,-2.75],[x+.4,-2.75]],tint(1),.12);
+    fet(B,l,y,{p:1,g:VDD-v,on:1,vt:VDD,vb:VDD-v,h:1.3,m:-1,lead:mx-l});fet(B,x,y,{p:1,g:VDD-v,on:1,vt:VDD,vb:o,h:1.3,lead:x-mx});
+    /* the left gate is tied to its own drain */
+    B.wire([[mx,y],[mx,-.3],[l,-.3]],c);B.node(mx,y,c,.11);B.node(l,-.3,c,.11);B.wire([[l,-.2],[l,.93]],c);src(B,l,1.45);B.wire([[l,1.97],[l,2.72]],0);B.ground(l,2.72);
+    B.tag('ir',`I<sub>REF</sub> ${f1(s.I)} µA`,l+.25,.22,'i',0,.5);marks(B,x,y,{p:1,vgs:v,vds:VDD-o,i,im:180,key:'p'})}
+  else if(k==='dio'){rail(B,x,-2.75,.6);fet(B,x,y,{p:1,g:o,on:VDD-o>VT,vt:VDD,vb:o,h:1.3,lead:1.75});B.wire([[x-1.75,y],[x-1.75,0],[x,0]],q8(o));marks(B,x,y,{p:1,vgs:VDD-o,vds:VDD-o,i,im:180,key:'p'});B.tag('pn','gate tied<br>to drain',x-2,-.75,'',1,.5)}
+  else{B.path([[x-1.95,-2.75],[x+.6,-2.75]],tint(1),.12);fet(B,x,y,{g:VDD,on:1,vt:VDD,vb:o,h:1.3,lead:1.75});B.wire([[x-1.75,y],[x-1.75,-2.75]],1);marks(B,x,y,{vgs:VDD-o,vds:VDD-o,i,im:180,key:'q',sub:'2'});B.tag('pn','gate at<br>the supply',x-2,y-.15,'',1,.5)}
+  const a=2.6;fet(B,x,y2,{g,on:g>VT,vt:o,vb:0,h:1.3,lead:a-.5});B.ground(x,2.72);marks(B,x,y2,{vgs:g,vds:o,i,im:180,key:'n',sub:k==='nmo'?'1':''});B.wire([[x,0],[x+2.95,0]],q8(o));B.node(x,0,q8(o),.11);
+  B.sine(x-a,y2+.55);B.wire([[x-a+.5,y2],[x-a,y2],[x-a,y2+.05]],q8(g));B.wire([[x-a,y2+1.05],[x-a,y2+1.25]],0);B.ground(x-a,2.72);B.tag('ng',`in ${g.toFixed(3)} V`,x-a+.2,y2-.5,'v',.5,.5);B.tag('o',`out ${fV(o)}`,x+(mr?2.4:2.6),-.45,'v');
+  B.tag('v','1.8 V',mr?-.8:x,-3.1);B.tag('i','I<sub>D</sub> '+fI(i),k==='res'?x-.4:x+1.1,k==='res'?-.45:-2.45,'i',k==='res'?1:0,.5);B.show();
+  const el=$('plot'),W=el.clientWidth,H=el.clientHeight,q=[];if(!W)return;const h=(H-28-72-46)*.55,X=(32+W)/2;
+  const c=chart(q,{x0:46,x1:W-14,y0:28,y1:28+h,xm:[0,1.8],ym:[0,250],xt:[0,.6,1.2,1.8],yt:[0,100,200],title:'Current (µA)',c:'var(--i)',note:'purple: '+{res:'resistor',mir:'PMOS mirror',dio:'diode PMOS',nmo:'NMOS load'}[k]}),pv=mr?vsg():0;
+  c.line(v=>load(v,pv),load(0,pv)>250?solve(v=>250-load(v,pv),0,VDD):0,1.8,PUR,240);c.line(v=>In(g,v),0,1.8,I4,240);c.dot(o,i,'var(--v)',8);xlab(q,X,28+h+39,'Output voltage (V)');
+  const b=chart(q,{x0:46,x1:W-14,y0:28+h+72,y1:H-46,xm:[.56,.68],ym:[0,1.8],xt:[.56,.6,.64,.68],yt:[0,.9,1.8],title:'Output (V)',note:k==='res'?'':'dashed: 10 kΩ load'});
+  if(k!=='res')b.line(v=>as({k:'res',R:10},()=>out(v)),.56,.68,SOFT,60);b.line(v=>out(v),.56,.68,V4,mr?160:60);b.dot(g,o,'var(--v)',8);xlab(q,X,H-7,'Input voltage (V)');
   el.innerHTML=q.join('');
 }
 

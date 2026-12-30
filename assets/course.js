@@ -44,7 +44,7 @@ const TOPICS=[
       ['choosing-a-stage','Choosing between the three','Gain, Rin and Rout side by side']]],
     ['Current sources and loads',[
       ['current-mirrors','Current sources and mirrors','Copy a current'],
-      ['pmos-and-active-loads','PMOS and active loads','A transistor as the load: far more gain'],
+      ['pmos-and-active-loads','PMOS and active loads','Four loads for a common source, compared'],
       ['cascode','Cascode','Stack two transistors to hold the current still']]],
     ['Building an op-amp',[
       ['differential-pair','Differential pair','Amplify the difference, reject the common'],
