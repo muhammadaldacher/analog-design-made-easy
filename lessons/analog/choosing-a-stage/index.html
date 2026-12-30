@@ -39,7 +39,7 @@ button:disabled{opacity:.5;cursor:default}
 </style>
 <header class="band top"><div class="in">
   <div class="head">
-    <div><h1>Choosing between the three</h1><p>One transistor, three ways to connect it. The right choice depends on what drives it and what it has to drive.</p></div>
+    <div><h1>Choosing between the three</h1><p>One transistor, three ways to connect it. The right choice depends on the gain you need, what the input draws, and the load.</p></div>
     <div class="eq m">Gate: R<sub>in</sub> → ∞<br>Source: R = <b>1</b> / g<sub>m</sub><br>Drain: R<sub>out</sub> = R<sub>D</sub></div>
   </div>
 </div></header>
@@ -73,10 +73,10 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
 @media(min-height:640px){@container (max-width:760px){#cap{position:sticky;top:var(--bar);z-index:2;background:var(--field);padding:8px 0;font-size:17px}.pair+.ctl{position:sticky;bottom:0;z-index:2;background:var(--field);padding:8px 0}.pair>section{scroll-margin-top:96px}}}
 </style>
 <style>
-.pair+.ctl{grid-template-columns:auto repeat(2,minmax(0,1fr));margin-bottom:0}.acts #play{margin-left:0}
+.pair+.ctl{grid-template-columns:auto minmax(0,1fr);margin-bottom:0}.acts #play{margin-left:0}
 .stage{height:clamp(330px,36cqi,470px)}.plot{height:clamp(330px,33cqi,430px)}.live small{font-size:16px;font-weight:500;color:var(--soft)}
-@container (max-width:1000px){.pair+.ctl{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@container (max-width:760px){.pair+.ctl{gap:4px 14px}.ctl output{float:none;display:block}.acts{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}.acts #play{display:block}.stage{height:300px}.plot{height:350px}}
+@container (max-width:1000px){.pair+.ctl{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:760px){.pair+.ctl{gap:4px 14px}.acts{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}.acts #play{display:block}.stage{height:300px}.plot{height:350px}}
 .opts[hidden]{display:none}
 .pair{grid-template-columns:repeat(3,minmax(0,1fr))}.plot{height:190px}.sch{display:block;width:100%;max-height:200px}.sch text{font:600 15px Barlow,sans-serif;fill:var(--ink)}.keep{font-size:16px;margin:-2px 0 8px}.keep b{color:var(--v)}
 .pair+.ctl{margin-top:18px}
@@ -98,11 +98,10 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
     <section class="card"><h2>Common source</h2><svg class="sch" id="c0" viewBox="9 0 268 190" aria-hidden="true"></svg><div class="live" id="n0"></div><p class="keep" id="k0"></p><svg class="plot" id="p0" role="img" aria-label="Common source output wave"></svg></section>
     <section class="card"><h2>Common drain</h2><svg class="sch" id="c1" viewBox="9 0 268 190" aria-hidden="true"></svg><div class="live" id="n1"></div><p class="keep" id="k1"></p><svg class="plot" id="p1" role="img" aria-label="Common drain output wave"></svg></section>
     <section class="card"><h2>Common gate</h2><svg class="sch" id="c2" viewBox="9 0 268 190" aria-hidden="true"></svg><div class="live" id="n2"></div><p class="keep" id="k2"></p><svg class="plot" id="p2" role="img" aria-label="Common gate output wave"></svg></section>
-    <div class="par"><ul><li>Model parameters</li><li>g<sub>m</sub> = 1 mS</li><li>R<sub>D</sub> = 10 kΩ</li><li>signal 10 mV peak</li></ul><p>r<sub>o</sub> and capacitances are left out, and bias parts are not drawn. R<sub>sig</sub> is inside the signal source, so it is not drawn either. For the common drain, “load keeps” compares the output with no load at all.</p></div>
+    <div class="par"><ul><li>Model parameters</li><li>g<sub>m</sub> = 1 mS</li><li>R<sub>D</sub> = 10 kΩ</li><li>signal 10 mV peak</li><li>R<sub>sig</sub> ≈ 0</li></ul><p>r<sub>o</sub> and capacitances are left out, and bias parts are not drawn. The signal source’s own resistance, R<sub>sig</sub>, is so small that it takes nothing from the signal. For the common drain, “load keeps” compares the output with no load at all.</p></div>
   </div>
   <div class="ctl">
     <div class="acts"><button id="play" class="q"></button></div>
-    <label for="S">Signal source R<sub>sig</sub> <output id="oS"></output><input id="S" type="range" min="-1.3" max="2" step="0.01"></label>
     <label for="R">Load R<sub>L</sub> <output id="oR"></output><input id="R" type="range" min="-1" max="2" step="0.01"></label>
   </div>
 </div></section>
@@ -116,10 +115,10 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
 @container (max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
 </style>
 <div class="band"><div class="in three">
-  <section><h2>Predict</h2><p>A sensor has a very high resistance inside it, R<sub>sig</sub> = 100/g<sub>m</sub>, and the load is light. Which stage gives the largest output?</p>
+  <section><h2>Predict</h2><p>You connect a heavy load, only one fifth of R<sub>D</sub>. Which stage keeps the largest share of its output?</p>
     <div class="opts" id="opts"><button class="q" aria-pressed="false">Common source</button><button class="q" aria-pressed="false">Common drain</button><button class="q" aria-pressed="false">Common gate</button></div>
     <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
-  <section><h2>Watch</h2><p>A short captioned run: one signal through three stages, as the source weakens and the load gets heavier.</p>
+  <section><h2>Watch</h2><p>A short captioned run: one signal through three stages, first with a light load, then with a heavy one.</p>
     <button id="watch">Watch the demonstration</button></section>
   <section><h2>Challenge</h2><p id="job">Three jobs, three stages. Pick the best one for each.</p>
     <button id="chal">Start the challenge</button><div class="opts" id="jobs" hidden><button class="q">Common source</button><button class="q">Common drain</button><button class="q">Common gate</button></div><p class="say" id="csay" aria-live="polite"></p></section>
@@ -137,12 +136,12 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 .left div{grid-template-columns:112px minmax(0,1fr)}
 </style>
 <div class="band why"><div class="in"><details id="why"><summary>Where do these resistances come from?</summary><div class="wg">
-  <div><p>The gate draws no steady current, so any stage with its input at the gate leaves the signal source unloaded. The source terminal looks like 1/g<sub>m</sub>, so it loads its driver.</p><p style=margin-top:12px>At the output it is the reverse. A stage that delivers its signal from the source has 1/g<sub>m</sub> of output resistance. One that delivers from the drain has R<sub>D</sub>.</p><p style=margin-top:12px>So follow the terminals: gate in is a high input resistance, source in is a low one. Drain out is a high output resistance, source out is a low one.</p></div>
-  <div class="m">Common source: −g<sub>m</sub> (R<sub>D</sub> ∥ R<sub>L</sub>)<br>Common drain: g<sub>m</sub>R<sub>L</sub> / (<b>1</b> + g<sub>m</sub>R<sub>L</sub>)<br>Common gate: (R<sub>D</sub> ∥ R<sub>L</sub>) / (R<sub>sig</sub> + <b>1</b>/g<sub>m</sub>)<br>Here g<sub>m</sub> R<sub>D</sub> = <b>10</b></div>
+  <div><p>The gate draws no steady current, so any stage with its input at the gate takes nothing from the signal source. The source terminal looks like 1/g<sub>m</sub>, so it does draw current from its driver.</p><p style=margin-top:12px>At the output it is the reverse. A stage that delivers its signal from the source has 1/g<sub>m</sub> of output resistance. One that delivers from the drain has R<sub>D</sub>.</p><p style=margin-top:12px>So follow the terminals: gate in is a high input resistance, source in is a low one. Drain out is a high output resistance, source out is a low one.</p></div>
+  <div class="m">Common source: −g<sub>m</sub> (R<sub>D</sub> ∥ R<sub>L</sub>)<br>Common drain: g<sub>m</sub>R<sub>L</sub> / (<b>1</b> + g<sub>m</sub>R<sub>L</sub>)<br>Common gate: +g<sub>m</sub> (R<sub>D</sub> ∥ R<sub>L</sub>)<br>Here g<sub>m</sub> R<sub>D</sub> = <b>10</b></div>
 </div></details></div></div>
 
 <div class="band"><div class="in last">
-  <section><h2>Remember the table</h2><table class="duo"><thead><tr><th></th><th>Gain</th><th>R<sub>in</sub></th><th>R<sub>out</sub></th></tr></thead><tbody><tr><th>Common source</th><td>−g<sub>m</sub>R<sub>D</sub></td><td>very high</td><td>R<sub>D</sub></td></tr><tr><th>Common drain</th><td>just under 1</td><td>very high</td><td><b>1/g<sub>m</sub></b></td></tr><tr><th>Common gate</th><td>+g<sub>m</sub>R<sub>D</sub></td><td><b>1/g<sub>m</sub></b></td><td>R<sub>D</sub></td></tr></tbody></table><p style="margin-top:12px">Need gain? Common source. Need to drive a load? Common drain. Have a current, or a low-resistance source to match? Common gate.</p></section>
+  <section><h2>Remember the table</h2><table class="duo"><thead><tr><th></th><th>Gain</th><th>R<sub>in</sub></th><th>R<sub>out</sub></th></tr></thead><tbody><tr><th>Common source</th><td>−g<sub>m</sub>R<sub>D</sub></td><td>very high</td><td>R<sub>D</sub></td></tr><tr><th>Common drain</th><td>just under 1</td><td>very high</td><td><b>1/g<sub>m</sub></b></td></tr><tr><th>Common gate</th><td>+g<sub>m</sub>R<sub>D</sub></td><td><b>1/g<sub>m</sub></b></td><td>R<sub>D</sub></td></tr></tbody></table><p style="margin-top:12px">Need gain? Common source. Need to drive a load? Common drain. Have a current as the input, or need gain without inverting? Common gate.</p></section>
   <section><h2>Where you'll meet it again</h2><ul><li>Op-amps: common source stages for gain, often a common drain at the output.</li><li>Cascode: a common source feeding a common gate.</li><li>Receiver front ends: a common gate input that matches the cable.</li></ul>
   <p style="margin-top:14px;font-weight:600"><a data-next href="../current-mirrors/" style="color:inherit">Next lesson: Current sources and mirrors</a></p></section>
 </div></div>
@@ -221,9 +220,9 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 function start(){wire();const ro=new ResizeObserver(()=>dirty=true);document.querySelectorAll('.plot').forEach(e=>ro.observe(e));say(K.live());sync();requestAnimationFrame(frame)}
-const s={g:.05,r:100,ph:PI/2,run:!still,chal:false,job:0},GM=1,RD=10,A=10,par=(a,b)=>a*b/(a+b);
-const gains=()=>[-GM*par(RD,s.r),GM*s.r/(1+GM*s.r),par(RD,s.r)/(s.g+1/GM)],NAME=['Common source','Common drain','Common gate'];
-const kin=()=>[1,1,1/GM/(1/GM+s.g)],kout=()=>[RD,1/GM,RD].map(o=>s.r/(s.r+o)),pct=x=>x<.0995?(x*100).toFixed(1)+'%':Math.round(x*100)+'%';   // share kept at the input and at the output
+const s={r:100,ph:PI/2,run:!still,chal:false,job:0},GM=1,RD=10,A=10,par=(a,b)=>a*b/(a+b);
+const gains=()=>[-GM*par(RD,s.r),GM*s.r/(1+GM*s.r),GM*par(RD,s.r)],NAME=['Common source','Common drain','Common gate'];
+const RIN=['very high','very high','1/g<sub>m</sub>'],kout=()=>[RD,1/GM,RD].map(o=>s.r/(s.r+o)),pct=x=>x<.0995?(x*100).toFixed(1)+'%':Math.round(x*100)+'%';   // share of the output kept by the load
 const fg=x=>(x<0?'−':'')+(Math.abs(x)<.995?Math.abs(x).toFixed(2):Math.abs(x).toFixed(1)),mv=x=>x<9.95?x.toFixed(1)+' mV':Math.round(x)+' mV';
 /* one drawing per stage: the same transistor, with a different terminal used for input and output */
 const sch=k=>{const l=d=>`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`,r=(x,y)=>`V${y}l7 4l-14 7l14 7l-14 7l14 7l-14 7l7 4`,g=(x,y)=>l(`M${x-11} ${y}H${x+11}M${x-7} ${y+5}H${x+7}M${x-3} ${y+10}H${x+3}`),t=(x,y,v,c='',a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${c&&`style="fill:var(--${c})"`}>${v}</text>`;
@@ -235,27 +234,26 @@ const sch=k=>{const l=d=>`<path d="${d}" fill="none" stroke="var(--ink)" stroke-
   return fet+l(`M130 10${r(130,16)}V72M108 10H152M130 128V152M102 100H86V108`)+g(86,108)+RS(130,152)+RL+t(144,42,'R<tspan font-size="11" dy="3">D</tspan>','','start')};
 for(const k of[0,1,2])$('c'+k).innerHTML=sch(k);
 const nr=x=>x<9.95?x.toFixed(x<.995?2:1):''+Math.round(x);
-const K={rate:.45,sliders:[{id:'S',k:'g',f:x=>nr(x)+' × 1/g<sub>m</sub>',to:x=>Math.log10(x),from:x=>10**x},{id:'R',k:'r',f:x=>nr(x/10)+' × R<sub>D</sub>',to:x=>Math.log10(x),from:x=>10**x}],
-  live(){const w=s.g>3,h=s.r<6;
-    return w&&h?'Weak source, heavy load: the common gate loses at both ends, and the common drain loses the least.':w?'Weak source: the common gate loads it down. The two gate inputs lose nothing.':h?'Heavy load: the drain outputs lose most of their signal. The common drain loses the least.':'Strong source, light load: almost nothing is lost, so the two stages with gain look best.'},
-  nums(){const g=gains(),a=kin(),o=kout();for(const k of[0,1,2]){$('n'+k).innerHTML=`Gain = ${fg(g[k])}`;$('k'+k).innerHTML=`Input keeps <b>${pct(a[k])}</b>, load keeps <b>${pct(o[k])}</b>`}},
+const K={rate:.45,sliders:[{id:'R',k:'r',f:x=>nr(x/10)+' × R<sub>D</sub>',to:x=>Math.log10(x),from:x=>10**x}],
+  live(){return s.r<6?'Heavy load: the drain outputs lose most of their signal. The common drain loses the least.':'Light load: almost nothing is lost, so the two stages with gain look best.'},
+  nums(){const g=gains(),o=kout();for(const k of[0,1,2]){$('n'+k).innerHTML=`Gain = ${fg(g[k])}`;$('k'+k).innerHTML=`R<sub>in</sub> <b>${RIN[k]}</b>, load keeps <b>${pct(o[k])}</b>`}},
   plots(){const g=gains(),u=(s.ph/2/PI)%2;for(const k of[0,1,2]){const c=chart('p'+k);if(!c.ok)return;const p=c.panel(28,c.H-56,{x:[0,2],y:[-105,105],yt:[[-100,'−10'],[0,0],[100,10]],title:'Output / signal',xl:'Time',note:'dashed: signal'});p.curve(t=>A*Math.sin(2*PI*t),DASH);p.curve(t=>g[k]*A*Math.sin(2*PI*t));p.dot(u,g[k]*A*Math.sin(2*PI*u));c.done()}},
-  demo:[{say:'A strong source and a light load. Common source and common gate both amplify, and only one inverts.',d:7.5,set:{g:.05,r:100},show:'p0'},
-    {say:'Weaken the source: a very large R<sub>sig</sub>. The common gate loads it down, so its signal vanishes.',d:7.5,to:{g:100},show:'p2'},
-    {say:'The two stages with their input at the gate don\'t notice. The gate draws no steady current.',d:6.5,show:'p0'},
+  demo:[{say:'A light load. Common source and common gate both amplify, and only one inverts.',d:7.5,set:{r:100},show:'p0'},
+    {say:'The common drain has a gain of just under 1. On its own, that looks useless.',d:6.5,show:'p1'},
     {say:'Now a heavy load, one fifth of R<sub>D</sub>. The common source loses over 80% of its output, because it drives through R<sub>D</sub>.',d:8,to:{r:2},show:'p0'},
+    {say:'The common gate drives through R<sub>D</sub> too, so it loses just as much.',d:6.5,show:'p2'},
     {say:'The common drain keeps two thirds, because it drives through only 1/g<sub>m</sub>. So it often follows a common source: gain first, then drive.',d:8,show:'p1'}],
-  demoEnd:'Your turn: move the two sliders and watch where each stage loses signal.',
-  predict:{right:0,steps:[{say:'A strong source first. Two stages amplify well.',d:4,set:{g:.05,r:100}},{say:'Now the sensor, with its high R<sub>sig</sub>.',d:7,to:{g:100},show:'p0'}],after:'The common source still amplifies. The common gate has lost almost everything.',why:'Common source. Its gate draws no steady current, so the full signal arrives and is amplified. The common gate\'s input, 1/g<sub>m</sub>, would leave only 1% of it.'}};
+  demoEnd:'Your turn: make the load heavier and watch which stage loses the most.',
+  predict:{right:1,steps:[{say:'A light load first. All three keep almost all of their output.',d:4,set:{r:100}},{say:'Now the heavy load.',d:7,to:{r:2},show:'p1'}],after:'The common drain keeps the most. The other two lose over 80%.',why:'Common drain. It drives the load through only 1/g<sub>m</sub>. The other two drive it through R<sub>D</sub>, which is ten times larger here.'}};
 /* challenge: three jobs */
-const JOBS=[['Job 1. A microphone has a high resistance inside, and the load is light. Make the signal as large as possible.',{g:50,r:100},0,'High input resistance and gain: common source.'],
-  ['Job 2. An amplifier with a high output resistance already gives enough signal, but it must drive a heavy load, half of RD. Keep the signal upright and close to full size.',{g:20,r:5},1,'It loads neither side much, and it doesn\'t invert: common drain.'],
-  ['Job 3. A line needs an input that matches its own resistance, 1/gm, and still get gain.',{g:1,r:100},2,'An input resistance of 1/g<sub>m</sub>: common gate.']];
-const job=()=>{const j=JOBS[s.job];$('job').textContent=j[0];Object.assign(s,j[1]);say('The sliders are set for this job. Compare the three outputs.');sync()};
+const JOBS=[['Job 1. Amplify a signal without drawing any steady current from its source. The load is light.',{r:100},0,'Its gate draws no steady current, and it has gain: common source.'],
+  ['Job 2. The signal is already large enough, but it must drive a heavy load, half of R<sub>D</sub>. Keep it upright and close to full size.',{r:5},1,'It drives through only 1/g<sub>m</sub>, and it doesn\'t invert: common drain.'],
+  ['Job 3. Amplify a signal and keep it upright. The load is light, and the signal source can supply current.',{r:100},2,'It has gain and doesn\'t invert: common gate.']];
+const job=()=>{const j=JOBS[s.job];$('job').innerHTML=j[0];Object.assign(s,j[1]);say('The load is set for this job. Compare the three outputs.');sync()};
 const stopJobs=()=>{s.chal=false;$('jobs').hidden=true;$('chal').hidden=false;$('job').textContent='Three jobs, three stages. Pick the best one for each.'};
 $('chal').onclick=()=>{script=null;s.chal=true;s.job=0;$('chal').hidden=true;$('jobs').hidden=false;$('csay').textContent='';job();toBench(false)};
 $('jobs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=[...$('jobs').children].indexOf(b),j=JOBS[s.job];
-  if(n!==j[2]){$('csay').innerHTML=['Common source inverts, and its output resistance is R<sub>D</sub>. Its input resistance is very high.','Common drain has no voltage gain, and its input resistance is very high.','Common gate\'s input is only 1/g<sub>m</sub>, so it loads this source.'][n]+' Try another.';return}
+  if(n!==j[2]){$('csay').innerHTML=['Common source inverts the signal, and it drives the load through R<sub>D</sub>.','Common drain has no voltage gain.','Common gate has an input resistance of only 1/g<sub>m</sub>, so it draws current. It also drives the load through R<sub>D</sub>.'][n]+' Try another.';return}
   $('csay').innerHTML='Right. '+j[3];if(++s.job<3)job();else{stopJobs();$('csay').innerHTML+=' All three jobs done.';$('chal').textContent='Do the jobs again';sync()}};
 $('watch').addEventListener('click',()=>{if(s.chal)stopJobs()},true);$('opts').addEventListener('click',()=>{if(s.chal)stopJobs()},true);
 
