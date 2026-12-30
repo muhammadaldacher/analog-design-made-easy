@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Choosing between the three | Analog Design Made Easy</title>
-<meta name="description" content="Interactive lesson: common source, common drain and common gate side by side, with the same signal source and the same load.">
+<meta name="description" content="Common source, common gate and common drain side by side: Rin, Rout, Gm and gain, with simple or accurate equations.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="../../../assets/course.css">
 <style>
@@ -32,232 +32,84 @@ button:disabled{opacity:.5;cursor:default}
 <div class="page" id="page">
 <style>
 .top{background:var(--field);padding-bottom:0}
-.head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px 40px;align-items:end}
-.head p{font-size:19px;max-width:56ch;margin-top:8px}
+.head{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:end;justify-content:space-between}.head p{font-size:19px;max-width:56ch;margin-top:8px}
 .eq{font-size:clamp(23px,2.7cqi,31px);line-height:1.35}
-@container (max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
-</style>
-<header class="band top"><div class="in">
-  <div class="head">
-    <div><h1>Choosing between the three</h1><p>One transistor, three ways to connect it. The right choice depends on the gain you need, what the input draws, and the load.</p></div>
-    <div class="eq m">Gate: R<sub>in</sub> → ∞<br>Source: R = <b>1</b> / g<sub>m</sub><br>Drain: R<sub>out</sub> = R<sub>D</sub></div>
-  </div>
-</div></header>
-
-<style>
-.lab{background:var(--field);padding-top:10px}
-.tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:15px;line-height:1.25;padding:2px 7px;border-radius:4px;background:#fff;color:#23262b;pointer-events:none;box-shadow:0 1px 3px #0004}
-.tag.v{color:#c8102e}.tag.i{color:#1252d6}
-#cap{min-height:52px;font-size:19px;line-height:1.35;font-weight:500;margin:0 0 6px;max-width:70ch}
-.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:14px 28px;align-items:center;margin-top:16px}
-.acts{display:flex;gap:10px;flex-wrap:wrap}
-.ctl label{display:block;font-weight:600}.ctl output{float:right;font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);display:block;cursor:pointer}
-@container (max-width:900px){.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.acts{grid-column:1/-1}}
-</style>
-<style>
-.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px}
-.stage{position:relative;height:clamp(260px,27cqi,350px);touch-action:pan-y;cursor:grab;overflow:hidden;border-radius:8px}
-.stage canvas{display:block;width:100%;height:100%}
-.tag b{color:#1252d6;font-weight:600}
-.pair+.ctl{grid-template-columns:auto repeat(2,minmax(0,1fr));gap:10px 28px;margin:8px 0 18px}
-.acts [aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}.acts #play{margin-left:10px}
-.card{background:var(--bg);border-radius:8px;padding:14px 18px 12px;font-variant-numeric:tabular-nums}
-.live{font-size:clamp(17px,1.5cqi,20px);font-weight:600;margin-bottom:4px}
-.plot{display:block;width:100%;height:270px}
-.plot text{font:500 14px Barlow,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
-.duo{border-collapse:collapse;width:100%;margin-top:12px}.duo th,.duo td{text-align:left;padding:9px 12px 9px 0;border-top:1px solid var(--line);vertical-align:top}.duo thead th{border:0}.duo tbody th{font-weight:500;color:var(--soft)}
-@container (max-width:1000px){.pair+.ctl{grid-template-columns:repeat(2,minmax(0,1fr))}.pair+.ctl .acts{grid-column:1/-1}}
-@container (max-width:760px){.pair h2{font-size:21px}.pair{grid-template-columns:minmax(0,1fr)}.pair+.ctl{gap:4px 20px}.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.acts button{padding:8px 4px;font-size:15px}.acts #play{display:none}}
-/* stacked circuits: keep the caption and the controls in view */
-@media(min-height:640px){@container (max-width:760px){#cap{position:sticky;top:var(--bar);z-index:2;background:var(--field);padding:8px 0;font-size:17px}.pair+.ctl{position:sticky;bottom:0;z-index:2;background:var(--field);padding:8px 0}.pair>section{scroll-margin-top:96px}}}
-</style>
-<style>
-.pair+.ctl{grid-template-columns:auto minmax(0,1fr);margin-bottom:0}.acts #play{margin-left:0}
-.stage{height:clamp(330px,36cqi,470px)}.plot{height:clamp(330px,33cqi,430px)}.live small{font-size:16px;font-weight:500;color:var(--soft)}
-@container (max-width:1000px){.pair+.ctl{grid-template-columns:minmax(0,1fr)}}
-@container (max-width:760px){.pair+.ctl{gap:4px 14px}.acts{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}.acts #play{display:block}.stage{height:300px}.plot{height:350px}}
-.opts[hidden]{display:none}
-.pair{grid-template-columns:repeat(3,minmax(0,1fr))}.plot{height:190px}.sch{display:block;width:100%;max-height:200px}.sch text{font:600 15px Barlow,sans-serif;fill:var(--ink)}.keep{font-size:16px;margin:-2px 0 8px}.keep b{color:var(--v)}
-.pair+.ctl{margin-top:18px}
-.duo{border-collapse:collapse;width:100%;margin-top:14px}.duo th,.duo td{text-align:left;padding:9px 10px 9px 0;border-top:1px solid var(--line)}.duo thead th{border:0}
-@container (max-width:760px){.pair{grid-template-columns:minmax(0,1fr)}.plot{height:150px}.sch{max-height:170px}}
-</style>
-<style id="par-css">
-.par{border-top:1px solid var(--line);margin-top:10px;padding-top:8px;font-size:15px;line-height:1.35}
-.par ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px 16px;font-weight:600}.par li:first-child{font-weight:700}
-.par p{margin:4px 0 0!important;font-size:14px!important;color:var(--soft);max-width:none}
-.pair>.par{grid-column:1/-1;background:var(--bg);border:0;border-radius:8px;margin:0;padding:10px 18px}
-@container (min-width:761px){.pair .card:has(.par) .plot{height:clamp(290px,29cqi,390px)}}
-@container (min-width:901px){.tb .scope:has(.par) .plot{min-height:285px}}
-</style>
-<main>
-<section class="band lab" aria-label="Choosing between the three bench"><div class="in">
-  <p id="cap" aria-live="polite"></p>
-  <div class="pair">
-    <section class="card"><h2>Common source</h2><svg class="sch" id="c0" viewBox="9 0 268 190" aria-hidden="true"></svg><div class="live" id="n0"></div><p class="keep" id="k0"></p><svg class="plot" id="p0" role="img" aria-label="Common source output wave"></svg></section>
-    <section class="card"><h2>Common drain</h2><svg class="sch" id="c1" viewBox="9 0 268 190" aria-hidden="true"></svg><div class="live" id="n1"></div><p class="keep" id="k1"></p><svg class="plot" id="p1" role="img" aria-label="Common drain output wave"></svg></section>
-    <section class="card"><h2>Common gate</h2><svg class="sch" id="c2" viewBox="9 0 268 190" aria-hidden="true"></svg><div class="live" id="n2"></div><p class="keep" id="k2"></p><svg class="plot" id="p2" role="img" aria-label="Common gate output wave"></svg></section>
-    <div class="par"><ul><li>Model parameters</li><li>g<sub>m</sub> = 1 mS</li><li>R<sub>D</sub> = 10 kΩ</li><li>signal 10 mV peak</li><li>R<sub>sig</sub> ≈ 0</li></ul><p>r<sub>o</sub> and capacitances are left out, and bias parts are not drawn. The signal source’s own resistance, R<sub>sig</sub>, is so small that it takes nothing from the signal. For the common drain, “load keeps” compares the output with no load at all.</p></div>
-  </div>
-  <div class="ctl">
-    <div class="acts"><button id="play" class="q"></button></div>
-    <label for="R">Load R<sub>L</sub> <output id="oR"></output><input id="R" type="range" min="-1" max="2" step="0.01"></label>
-  </div>
-</div></section>
-
-<style>
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 44px}
-.three section{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
-.opts{display:grid;gap:8px;width:100%}.opts button{text-align:left;font-weight:500}
-.opts button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
-.say{min-height:3em;font-weight:500}
-@container (max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
-</style>
-<div class="band"><div class="in three">
-  <section><h2>Predict</h2><p>You connect a heavy load, only one fifth of R<sub>D</sub>. Which stage keeps the largest share of its output?</p>
-    <div class="opts" id="opts"><button class="q" aria-pressed="false">Common source</button><button class="q" aria-pressed="false">Common drain</button><button class="q" aria-pressed="false">Common gate</button></div>
-    <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
-  <section><h2>Watch</h2><p>A short captioned run: one signal through three stages, first with a light load, then with a heavy one.</p>
-    <button id="watch">Watch the demonstration</button></section>
-  <section><h2>Challenge</h2><p id="job">Three jobs, three stages. Pick the best one for each.</p>
-    <button id="chal">Start the challenge</button><div class="opts" id="jobs" hidden><button class="q">Common source</button><button class="q">Common drain</button><button class="q">Common gate</button></div><p class="say" id="csay" aria-live="polite"></p></section>
-</div></div>
-
-<style>
-.why{background:var(--field)}
-details{background:var(--bg);border-radius:8px;padding:6px 22px}summary{font-size:25px;font-weight:700;min-height:52px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+.lab{background:var(--field);padding-top:16px}
+.pick{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-bottom:14px}.pick div{display:flex;gap:10px}.pick [aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+#cap{flex:1 1 380px;font-size:18px;line-height:1.35;font-weight:500;min-height:2.7em;display:flex;align-items:center}#cap>span{display:block}
+.x{color:light-dark(#7a2fb5,#cfa0ff)}.m b.x{font-weight:400}
+/* the table: dark headings, banded rows. Both sets of equations share each cell, so nothing moves when they switch */
+.wrap{overflow-x:auto;border-radius:8px}
+.big{width:100%;min-width:700px;border-collapse:separate;border-spacing:0;table-layout:fixed}.big col:first-child{width:100px}
+.big th,.big td{background:var(--bg);text-align:center;vertical-align:middle;border-left:1px solid var(--line);border-top:1px solid var(--line)}
+.big thead th,.big tbody th{background:light-dark(#23262b,#0a171c);color:#fff;font-size:21px;font-weight:700;padding:10px 6px}.big tbody th{position:sticky;left:0;z-index:1}.big thead th small{display:block;font-size:15px;font-weight:500}
+.big thead th:first-child{background:var(--field);border:0;position:sticky;left:0;z-index:1}.big td:nth-child(2),.big thead th:nth-child(2){border-left:0}
+.sch{display:block;width:100%;height:232px;margin:8px auto}.sch path,.sch circle{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}.sch circle[fill]{fill:currentColor}.sch text{font:600 15px Barlow,sans-serif;fill:currentColor}.sch text.v{fill:var(--v)}
+.role td{padding:8px 6px;font-weight:500;line-height:1.35}
+.big td.m{display:table-cell;font-size:clamp(20px,2.1cqi,25px);white-space:nowrap;height:82px;padding:4px 6px}.big tr:nth-child(odd) td{background:light-dark(#f4f4f1,#112831)}.big tr:last-child td.m{font-size:clamp(21px,2.2cqi,27px)}
+.big.simple .a,.big.acc .s{display:none}
+.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 .1em}.f>span{padding:0 .2em}.f>span+span{border-top:1.5px solid currentColor}
+.note{margin-top:12px;font-size:15px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.say{min-height:3em;font-weight:500;margin-top:12px}
+.why{background:var(--field)}details{background:var(--bg);border-radius:8px;padding:6px 22px}summary{font-size:25px;font-weight:700;min-height:52px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
 summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:3px}details[open] summary::after{content:"Close"}
-.wg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 44px;padding:4px 0 18px}.wg .m{font-size:21px;line-height:1.7}
-.bars{display:grid;gap:12px;margin-top:18px}.bars div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center;font-size:20px;font-weight:600}
-.bars i{display:block;font-style:normal;background:var(--v);color:var(--bg);padding:7px 12px;border-radius:4px;text-align:right}
+.wg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 44px;padding:4px 0 18px}.wg .m{font-size:21px;line-height:1.7}.wg p+p{margin-top:12px}
 .last{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 56px}.last ul{margin:14px 0 0;padding-left:20px}.last li{margin-bottom:8px}
 @container (max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
-.left div{grid-template-columns:112px minmax(0,1fr)}
+@container (max-width:760px){.big{min-width:630px}.big col:first-child{width:68px}.big thead th,.big tbody th{font-size:17px}.big thead th small{font-size:14px}.sch{height:180px}.role td{font-size:15px}.big td.m{font-size:18px;height:70px}.big tr:last-child td.m{font-size:18px}}
 </style>
-<div class="band why"><div class="in"><details id="why"><summary>Where do these resistances come from?</summary><div class="wg">
-  <div><p>The gate draws no steady current, so any stage with its input at the gate takes nothing from the signal source. The source terminal looks like 1/g<sub>m</sub>, so it does draw current from its driver.</p><p style=margin-top:12px>At the output it is the reverse. A stage that delivers its signal from the source has 1/g<sub>m</sub> of output resistance. One that delivers from the drain has R<sub>D</sub>.</p><p style=margin-top:12px>So follow the terminals: gate in is a high input resistance, source in is a low one. Drain out is a high output resistance, source out is a low one.</p></div>
-  <div class="m">Common source: −g<sub>m</sub> (R<sub>D</sub> ∥ R<sub>L</sub>)<br>Common drain: g<sub>m</sub>R<sub>L</sub> / (<b>1</b> + g<sub>m</sub>R<sub>L</sub>)<br>Common gate: +g<sub>m</sub> (R<sub>D</sub> ∥ R<sub>L</sub>)<br>Here g<sub>m</sub> R<sub>D</sub> = <b>10</b></div>
-</div></details></div></div>
+<header class="band top"><div class="in"><div class="head">
+  <div><h1>Choosing between the three</h1><p>One transistor, three ways to connect it. The table shows what each one is good at.</p></div>
+  <div class="eq m">Gain = G<sub>m</sub> × R<sub>out</sub></div>
+</div></div></header>
+<main>
+<section class="band lab" aria-label="The three stages compared"><div class="in">
+  <div class="pick"><div role="group" aria-label="Equations"><button class="q" data-k="simple">Simple</button><button class="q" data-k="acc">Accurate</button></div><p id="cap" aria-live="polite"></p></div>
+  <div class="wrap" tabindex="0" role="region" aria-label="Comparison table"><table class="big simple" id="big"><colgroup><col><col><col><col></colgroup>
+<thead><tr><th><span hidden>Quantity</span></th><th scope="col">CS<small>Common source</small></th><th scope="col">CG<small>Common gate</small></th><th scope="col">CD<small>Common drain (source follower)</small></th></tr></thead>
+<tbody>
+<tr class="pic"><th scope="row">Circuit</th><td><svg class="sch" viewBox="20 0 220 212" role="img" aria-label="Common source stage, with R D from the supply to the drain and R S from the source to ground"><path d="M108 10H152M130 10V18M130 54V82H112V114H130V146M130 182V192M102 82V114M119 192H141M123 197H137M127 202H133"/><path d="M130 18l7 4l-14 7l14 7l-14 7l14 7l-7 4"/><path d="M130 146l7 4l-14 7l14 7l-14 7l14 7l-7 4"/><text x="146" y="41" text-anchor="start">R<tspan font-size="11" dy="3">D</tspan></text><text x="146" y="169" text-anchor="start">R<tspan font-size="11" dy="3">S</tspan></text><path d="M102 98H75"/><circle cx="70" cy="98" r="4.5"/><text x="60" y="103" text-anchor="end" class=v>v<tspan font-size="11" dy="3">in</tspan></text><path d="M130 66H172"/><circle cx="177" cy="66" r="4.5"/><circle cx="130" cy="66" r="3" fill="currentColor"/><text x="188" y="71" text-anchor="start" class=v>v<tspan font-size="11" dy="3">out</tspan></text></svg></td><td><svg class="sch" viewBox="20 0 220 212" role="img" aria-label="Common gate stage, with R D from the supply to the drain and R S from the source to ground"><path d="M108 10H152M130 10V18M130 54V82H112V114H130V146M130 182V192M102 82V114M119 192H141M123 197H137M127 202H133"/><path d="M130 18l7 4l-14 7l14 7l-14 7l14 7l-7 4"/><path d="M130 146l7 4l-14 7l14 7l-14 7l14 7l-7 4"/><text x="146" y="41" text-anchor="start">R<tspan font-size="11" dy="3">D</tspan></text><text x="146" y="169" text-anchor="start">R<tspan font-size="11" dy="3">S</tspan></text><path d="M102 98H80V106M69 106H91M73 111H87M77 116H83"/><path d="M130 66H172"/><circle cx="177" cy="66" r="4.5"/><circle cx="130" cy="66" r="3" fill="currentColor"/><text x="188" y="71" text-anchor="start" class=v>v<tspan font-size="11" dy="3">out</tspan></text><path d="M130 130H172"/><circle cx="177" cy="130" r="4.5"/><circle cx="130" cy="130" r="3" fill="currentColor"/><text x="188" y="135" text-anchor="start" class=v>v<tspan font-size="11" dy="3">in</tspan></text></svg></td><td><svg class="sch" viewBox="20 0 220 212" role="img" aria-label="Common drain stage, with R D from the supply to the drain and R S from the source to ground"><path d="M108 10H152M130 10V18M130 54V82H112V114H130V146M130 182V192M102 82V114M119 192H141M123 197H137M127 202H133"/><path d="M130 18l7 4l-14 7l14 7l-14 7l14 7l-7 4"/><path d="M130 146l7 4l-14 7l14 7l-14 7l14 7l-7 4"/><text x="146" y="41" text-anchor="start">R<tspan font-size="11" dy="3">D</tspan></text><text x="146" y="169" text-anchor="start">R<tspan font-size="11" dy="3">S</tspan></text><path d="M102 98H75"/><circle cx="70" cy="98" r="4.5"/><text x="60" y="103" text-anchor="end" class=v>v<tspan font-size="11" dy="3">in</tspan></text><path d="M130 130H172"/><circle cx="177" cy="130" r="4.5"/><circle cx="130" cy="130" r="3" fill="currentColor"/><text x="188" y="135" text-anchor="start" class=v>v<tspan font-size="11" dy="3">out</tspan></text></svg></td></tr>
+<tr class="role"><th scope="row">Role</th><td>Voltage and current amplifier</td><td>Voltage amplifier<br>Current buffer</td><td>Voltage buffer<br>Current amplifier</td></tr>
+<tr><th scope="row">R<sub>in</sub></th><td class="m"><div class="s">∞</div><div class="a">∞</div></td><td class="m"><div class="s"><span class="f"><span><b>1</b></span><span>g<sub>m</sub></span></span></div><div class="a"><b class="x"><i>R<sub>S</sub></i> ∥ </b><span class="f"><span><b>1</b></span><span>g<sub>m</sub></span></span> <b class="x">(1 + <i><span class="f"><span>R<sub>D</sub></span><span>r<sub>o</sub></span></span></i>)</b></div></td><td class="m"><div class="s">∞</div><div class="a">∞</div></td></tr>
+<tr><th scope="row">R<sub>out</sub></th><td class="m"><div class="s">R<sub>D</sub></div><div class="a">R<sub>D</sub> <b class="x">∥ <i>r<sub>o</sub></i> (1 + <i>g<sub>m</sub> R<sub>S</sub></i>)</b></div></td><td class="m"><div class="s">R<sub>D</sub></div><div class="a">R<sub>D</sub> <b class="x">∥ <i>r<sub>o</sub></i></b></div></td><td class="m"><div class="s"><span class="f"><span><b>1</b></span><span>g<sub>m</sub></span></span></div><div class="a"><b class="x"><i>R<sub>S</sub></i> ∥ </b><span class="f"><span><b>1</b></span><span>g<sub>m</sub></span></span> <b class="x">(1 + <i><span class="f"><span>R<sub>D</sub></span><span>r<sub>o</sub></span></span></i>)</b></div></td></tr>
+<tr><th scope="row">G<sub>m</sub></th><td class="m"><div class="s">−g<sub>m</sub></div><div class="a"><span class="f"><span>−g<sub>m</sub></span><span><b class="x">1 + <i>g<sub>m</sub> R<sub>S</sub></i></b></span></span></div></td><td class="m"><div class="s">g<sub>m</sub></div><div class="a">g<sub>m</sub></div></td><td class="m"><div class="s">g<sub>m</sub></div><div class="a"><span class="f"><span>g<sub>m</sub></span><span><b class="x">1 + <i>R<sub>D</sub> / r<sub>o</sub></i></b></span></span></div></td></tr>
+<tr><th scope="row">Gain</th><td class="m"><div class="s">−g<sub>m</sub> R<sub>D</sub></div><div class="a"><span class="f"><span>−g<sub>m</sub> R<sub>D</sub></span><span><b class="x">1 + <i>g<sub>m</sub> R<sub>S</sub></i> + <i>R<sub>D</sub> / r<sub>o</sub></i></b></span></span></div></td><td class="m"><div class="s">g<sub>m</sub> R<sub>D</sub></div><div class="a"><span class="f"><span>g<sub>m</sub> R<sub>D</sub></span><span><b class="x">1 + <i>R<sub>D</sub> / r<sub>o</sub></i></b></span></span></div></td><td class="m"><div class="s">≈ <b>1</b></div><div class="a"><span class="f"><span>g<sub>m</sub> R<sub>S</sub></span><span>g<sub>m</sub> R<sub>S</sub> <b class="x">+ 1 + <i>R<sub>D</sub> / r<sub>o</sub></i></b></span></span></div></td></tr>
+</tbody></table></div>
+  <p class="note">The input is an ideal voltage source, and the body effect (g<sub>mb</sub>) is ignored. The accurate equations drop only terms of about 1/(g<sub>m</sub> r<sub>o</sub>).</p>
+</div></section>
 
 <div class="band"><div class="in last">
-  <section><h2>Remember the table</h2><table class="duo"><thead><tr><th></th><th>Gain</th><th>R<sub>in</sub></th><th>R<sub>out</sub></th></tr></thead><tbody><tr><th>Common source</th><td>−g<sub>m</sub>R<sub>D</sub></td><td>very high</td><td>R<sub>D</sub></td></tr><tr><th>Common drain</th><td>just under 1</td><td>very high</td><td><b>1/g<sub>m</sub></b></td></tr><tr><th>Common gate</th><td>+g<sub>m</sub>R<sub>D</sub></td><td><b>1/g<sub>m</sub></b></td><td>R<sub>D</sub></td></tr></tbody></table><p style="margin-top:12px">Need gain? Common source. Need to drive a load? Common drain. Have a current as the input, or need gain without inverting? Common gate.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Op-amps: common source stages for gain, often a common drain at the output.</li><li>Cascode: a common source feeding a common gate.</li><li>Receiver front ends: a common gate input that matches the cable.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../accurate-equations/" style="color:inherit">Next lesson: More accurate equations</a></p></section>
+  <section><h2>Pick the stage</h2><p id="job" style="margin-top:8px"></p>
+    <div class="opts" id="jobs"><button class="q">Common source</button><button class="q">Common gate</button><button class="q">Common drain</button></div><p class="say" id="csay" aria-live="polite"></p></section>
+  <section><h2>Where you'll meet it again</h2><ul><li>Op-amps: common source stages for gain, often a common drain at the output.</li><li>Cascode: a common source feeding a common gate.</li><li>Current-source loads: R<sub>D</sub> becomes another r<sub>o</sub>, so the simple equations no longer work.</li></ul>
+  <p style="margin-top:14px;font-weight:600"><a data-next href="../current-mirrors/" style="color:inherit">Next lesson: Current sources and mirrors</a></p></section>
 </div></div>
+
+<div class="band why"><div class="in"><details id="why"><summary>Where do the extra terms come from?</summary><div class="wg">
+  <div><p><b>R<sub>S</sub> fights the input.</b> When the gate rises, the current through R<sub>S</sub> rises too and lifts the source. So V<sub>GS</sub> moves less than the gate, and G<sub>m</sub> drops by 1 + g<sub>m</sub>R<sub>S</sub>.</p><p><b>The same effect helps R<sub>out</sub>.</b> If the drain is pulled up, any extra current also lifts the source, which turns the transistor down. So the drain looks like r<sub>o</sub> times 1 + g<sub>m</sub>R<sub>S</sub>.</p><p><b>r<sub>o</sub> lets the drain side show at the source.</b> Part of the current flows back through r<sub>o</sub>, so the source looks like 1/g<sub>m</sub> times 1 + R<sub>D</sub>/r<sub>o</sub>.</p></div>
+  <div class="m">Into the drain: r<sub>o</sub> (<b>1</b> + g<sub>m</sub> R<sub>S</sub>)<br>Into the source: <span class="f"><span><b>1</b></span><span>g<sub>m</sub></span></span> (<b>1</b> + <span class="f"><span>R<sub>D</sub></span><span>r<sub>o</sub></span></span>)<br>Into the gate: ∞<br>G<sub>m</sub>: short the output, then i<sub>out</sub> / v<sub>in</sub></div>
+</div></details></div></div>
 </main>
 </div>
 </div>
 
 <script>
 {
-/* ---------- shared bench code: controls, captions, scripted runs ---------- */
-const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches, PI=Math.PI, clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), mix=(a,b,f)=>a+(b-a)*f;
-let dirty=true, script=null, caption='';
-const say=x=>{if(x!==caption){caption=x;$('cap').innerHTML=x}};
-const fR=r=>r>=.9995?+r.toFixed(r<10?2:1)+' kΩ':Math.round(r*1000)+' Ω', fI=i=>i>=.9995?i.toFixed(2)+' mA':Math.round(i*1000)+' µA', fG=g=>g>=1?g.toFixed(2)+' mS':Math.round(g*1000)+' µS', fV=v=>v.toFixed(2)+' V', fm=v=>Math.round(v*1000)+' mV';
-function sync(){
-  for(const q of K.sliders){const e=$(q.id);e.value=q.to?q.to(s[q.k]):s[q.k];$('o'+q.id).innerHTML=q.f(s[q.k]);e.disabled=!!s.chal&&(K.chal?.lock||[]).includes(q.id)}
-  if($('play'))$('play').textContent=s.run?'Pause':'Play';
-  if($('view'))$('view').textContent=s.flat?'3D view':'Flat view';
-  $('watch').textContent=script&&script.demo?'Stop the demonstration':'Watch the demonstration';
-  K.nums();dirty=true;
-}
-/* scripted runs: each step sets values, then glides others to a target */
-function play(steps,opt={}){script={steps,n:0,p:0,...opt};s.run=!still;enter();sync()}
-function enter(){const k=script.steps[script.n];if(k.set)Object.assign(s,k.set);script.from={...s};say(k.say);if(k.show&&$('page').clientWidth<=760)$(k.show).parentNode.scrollIntoView({behavior:still?'auto':'smooth'});sync()}
-function stepScript(dt){
-  const k=script.steps[script.n];script.p=Math.min(1,script.p+dt/k.d);const e=Math.min(1,script.p/.7),f=still?1:e*e*(3-2*e);
-  if(k.to){for(const q in k.to)s[q]=mix(script.from[q],k.to[q],f);sync()}
-  if(script.p===1){script.p=0;if(++script.n<script.steps.length)enter();else{const g=script.end;script=null;if(g)g();sync()}}
-}
-const toBench=always=>{if($('page').clientWidth<900||always&&$('cap').getBoundingClientRect().top<60)$('cap').scrollIntoView({behavior:still?'auto':'smooth'})};
-const endChal=()=>{if(s.chal){s.chal=false;$('csay').innerHTML='';$('chal').textContent='Start the challenge'}};
-const moved=()=>{script=null;if(s.chal)$('csay').innerHTML=K.chal.judge();say(K.live());sync()};
-function wire(){
-  for(const q of K.sliders)$(q.id).addEventListener('input',()=>{const x=+$(q.id).value;s[q.k]=q.from?q.from(x):x;moved()});
-  if($('play'))$('play').onclick=()=>{s.run=!s.run;if(!s.run)script=null;sync()};
-  if($('view'))$('view').onclick=()=>{s.flat=!s.flat;sync()};
-  $('watch').onclick=()=>{if(script&&script.demo){script=null;say(K.live());sync();return}endChal();play(K.demo,{demo:true,end:()=>say(K.demoEnd)});toBench(true)};
-  if(K.predict)$('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=[...$('opts').children].indexOf(b);
-    [...$('opts').children].forEach(x=>x.setAttribute('aria-pressed',x===b));endChal();$('psay').textContent='Testing your choice.';toBench(true);
-    play(K.predict.steps,{end:()=>{say(K.predict.after);$('psay').innerHTML=(n===K.predict.right?'Right. ':'Not quite. ')+K.predict.why}})};
-  if(K.chal)$('chal').onclick=()=>{script=null;if(s.chal){endChal();say(K.live());sync();return}
-    s.chal=true;Object.assign(s,K.chal.set);$('chal').textContent='End the challenge';$('csay').innerHTML=K.chal.judge();say(K.chal.say);sync();toBench(false)};
-}
-/* ---------- plots ---------- */
-function chart(id){
-  const el=$(id),W=el.clientWidth,H=el.clientHeight;let o='';
-  return{W,H,ok:W>0,add:x=>o+=x,done:()=>el.innerHTML=o,
-    panel(t,h,{x,y,xt=[],yt=[],title='',c='v',note='',xl='',L=50,R=14,log=false}){
-      const w=W-L-R,X=v=>L+(v-x[0])/(x[1]-x[0])*w,Y=v=>t+h-(v-y[0])/(y[1]-y[0])*h,cy=v=>clamp(v,Math.min(...y),Math.max(...y));
-      for(const[v,l]of yt)o+=`<path d="M${L} ${Y(v)}H${W-R}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+5}" text-anchor="end">${l}</text>`;
-      for(const[v,l]of xt)o+=`<text x="${X(v)}" y="${t+h+20}" text-anchor="${X(v)>W-R-16?'end':'middle'}">${l}</text>`;
-      if(xl)o+=`<text x="${(L+W-R)/2}" y="${t+h+(xt.length?40:21)}" text-anchor="middle" style="fill:var(--ink);font-weight:700">${xl}</text>`;
-      if(title)o+=`<text x="${L}" y="${t-12}" style="fill:var(--${c});font-weight:700">${title}</text>`;
-      if(note)o+=`<text x="${W-R}" y="${t-12}" text-anchor="end">${note}</text>`;
-      return{X,Y,
-        curve(fn,e='stroke="var(--v)" stroke-width="4"',a=x[0],b=x[1],n=120){let d='',out=true;for(let k=0;k<=n;k++){const v=a+(b-a)*k/n,f=fn(v),q=cy(f),z=Math.abs(q-f)>1e-6;if(z&&out)continue;d+=(out?'M':'L')+X(v).toFixed(1)+' '+Y(q).toFixed(1);out=z}o+=`<path d="${d}" fill="none" ${e}/>`},
-        seg(a,b,c2,d2,e){o+=`<path d="M${X(a)} ${Y(cy(b))}L${X(c2)} ${Y(cy(d2))}" fill="none" ${e}/>`},
-        box(a,b,c2,d2,e){o+=`<rect x="${X(a)}" y="${Y(cy(d2))}" width="${Math.max(0,X(c2)-X(a))}" height="${Math.max(0,Y(cy(b))-Y(cy(d2)))}" ${e}/>`},
-        dot(a,b,c2='v',r=7){o+=`<circle cx="${X(a)}" cy="${Y(cy(b))}" r="${r}" fill="var(--${c2})" stroke="var(--bg)" stroke-width="2"/>`},
-        text(a,b,l,e=''){o+=`<text x="${X(a)}" y="${Y(cy(b))}" ${e}>${l}</text>`}};
-    }};
-}
-const DASH='stroke="var(--soft)" stroke-width="2" stroke-dasharray="5 4"', INKT='style="fill:var(--ink);font-weight:600"';
-/* ---------- transistor: long-channel NMOS. Volts, mA, kohm ---------- */
-const VDL='V<tspan font-size="11" dy="3">DD</tspan>',NO=()=>'';
-const VT=.4, UC=.2, VDD=1.8, LA=.1;
-const ids=(wl,vgs,vds)=>{const o=vgs-VT;if(o<=0||vds<=0)return 0;const v=Math.min(vds,o);return UC*wl*(o*v-v*v/2)*(1+LA*vds)};
-const root=(f,a,b)=>{const u=f(a)>0;for(let k=0;k<44;k++){const m=(a+b)/2;if(f(m)>0===u)a=m;else b=m}return(a+b)/2};
-/* ---------- loop: draws only when something changed ---------- */
-let B3=null,last=0;
-function frame(now){
-  const dt=Math.min(.05,(now-last)/1000||0);last=now;
-  if(script)stepScript(dt);
-  if(s.run&&K.rate){s.ph+=2*PI*dt*K.rate;dirty=true}
-  if(dirty){dirty=false;K.plots();if(B3){B3.begin(dt);if(B3.on){K.draw(B3,s.run?dt:0);B3.end()}}}
-  requestAnimationFrame(frame);
-}
-function start(){wire();const ro=new ResizeObserver(()=>dirty=true);document.querySelectorAll('.plot').forEach(e=>ro.observe(e));say(K.live());sync();requestAnimationFrame(frame)}
-const s={r:100,ph:PI/2,run:!still,chal:false,job:0},GM=1,RD=10,A=10,par=(a,b)=>a*b/(a+b);
-const gains=()=>[-GM*par(RD,s.r),GM*s.r/(1+GM*s.r),GM*par(RD,s.r)],NAME=['Common source','Common drain','Common gate'];
-const RIN=['very high','very high','1/g<sub>m</sub>'],kout=()=>[RD,1/GM,RD].map(o=>s.r/(s.r+o)),pct=x=>x<.0995?(x*100).toFixed(1)+'%':Math.round(x*100)+'%';   // share of the output kept by the load
-const fg=x=>(x<0?'−':'')+(Math.abs(x)<.995?Math.abs(x).toFixed(2):Math.abs(x).toFixed(1)),mv=x=>x<9.95?x.toFixed(1)+' mV':Math.round(x)+' mV';
-/* one drawing per stage: the same transistor, with a different terminal used for input and output */
-const sch=k=>{const l=d=>`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`,r=(x,y)=>`V${y}l7 4l-14 7l14 7l-14 7l14 7l-14 7l7 4`,g=(x,y)=>l(`M${x-11} ${y}H${x+11}M${x-7} ${y+5}H${x+7}M${x-3} ${y+10}H${x+3}`),t=(x,y,v,c='',a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${c&&`style="fill:var(--${c})"`}>${v}</text>`;
-  /* the input wire at height y, and the load from the output wire to ground */
-  const RS=(x,y)=>l(`M${x} ${y}H57`)+`<circle cx="52" cy="${y}" r="4.5" fill="none" stroke="var(--ink)" stroke-width="2.4"/>`+t(51,y+24,'in','v'),RL=l(`M130 66H214M190 66V78${r(190,78)}V128`)+g(190,128)+t(202,108,'R<tspan font-size="11" dy="3">L</tspan>','','start')+t(218,71,'out','v','start');
-  const fet=l('M130 72V84H112V116H130V128M102 84V116');
-  if(k===0)return fet+l(`M130 10${r(130,16)}V72M108 10H152M130 128V160`)+RS(102,100)+RL+g(130,160)+t(144,42,'R<tspan font-size="11" dy="3">D</tspan>','','start');
-  if(k===1)return fet+l(`M130 10V72M108 10H152M130 128${r(130,130)}V174M130 128H190`)+RS(102,100)+g(130,174)+t(195,133,'out','v','start')+t(144,160,'R<tspan font-size="11" dy="3">L</tspan>','','start');
-  return fet+l(`M130 10${r(130,16)}V72M108 10H152M130 128V152M102 100H86V108`)+g(86,108)+RS(130,152)+RL+t(144,42,'R<tspan font-size="11" dy="3">D</tspan>','','start')};
-for(const k of[0,1,2])$('c'+k).innerHTML=sch(k);
-const nr=x=>x<9.95?x.toFixed(x<.995?2:1):''+Math.round(x);
-const K={rate:.45,sliders:[{id:'R',k:'r',f:x=>nr(x/10)+' × R<sub>D</sub>',to:x=>Math.log10(x),from:x=>10**x}],
-  live(){return s.r<6?'Heavy load: the drain outputs lose most of their signal. The common drain loses the least.':'Light load: almost nothing is lost, so the two stages with gain look best.'},
-  nums(){const g=gains(),o=kout();for(const k of[0,1,2]){$('n'+k).innerHTML=`Gain = ${fg(g[k])}`;$('k'+k).innerHTML=`R<sub>in</sub> <b>${RIN[k]}</b>, load keeps <b>${pct(o[k])}</b>`}},
-  plots(){const g=gains(),u=(s.ph/2/PI)%2;for(const k of[0,1,2]){const c=chart('p'+k);if(!c.ok)return;const p=c.panel(28,c.H-56,{x:[0,2],y:[-105,105],yt:[[-100,'−10'],[0,0],[100,10]],title:'Output / signal',xl:'Time',note:'dashed: signal'});p.curve(t=>A*Math.sin(2*PI*t),DASH);p.curve(t=>g[k]*A*Math.sin(2*PI*t));p.dot(u,g[k]*A*Math.sin(2*PI*u));c.done()}},
-  demo:[{say:'A light load. Common source and common gate both amplify, and only one inverts.',d:7.5,set:{r:100},show:'p0'},
-    {say:'The common drain has a gain of just under 1. On its own, that looks useless.',d:6.5,show:'p1'},
-    {say:'Now a heavy load, one fifth of R<sub>D</sub>. The common source loses over 80% of its output, because it drives through R<sub>D</sub>.',d:8,to:{r:2},show:'p0'},
-    {say:'The common gate drives through R<sub>D</sub> too, so it loses just as much.',d:6.5,show:'p2'},
-    {say:'The common drain keeps two thirds, because it drives through only 1/g<sub>m</sub>. So it often follows a common source: gain first, then drive.',d:8,show:'p1'}],
-  demoEnd:'Your turn: make the load heavier and watch which stage loses the most.',
-  predict:{right:1,steps:[{say:'A light load first. All three keep almost all of their output.',d:4,set:{r:100}},{say:'Now the heavy load.',d:7,to:{r:2},show:'p1'}],after:'The common drain keeps the most. The other two lose over 80%.',why:'Common drain. It drives the load through only 1/g<sub>m</sub>. The other two drive it through R<sub>D</sub>, which is ten times larger here.'}};
-/* challenge: three jobs */
-const JOBS=[['Job 1. Amplify a signal without drawing any steady current from its source. The load is light.',{r:100},0,'Its gate draws no steady current, and it has gain: common source.'],
-  ['Job 2. The signal is already large enough, but it must drive a heavy load, half of R<sub>D</sub>. Keep it upright and close to full size.',{r:5},1,'It drives through only 1/g<sub>m</sub>, and it doesn\'t invert: common drain.'],
-  ['Job 3. Amplify a signal and keep it upright. The load is light, and the signal source can supply current.',{r:100},2,'It has gain and doesn\'t invert: common gate.']];
-const job=()=>{const j=JOBS[s.job];$('job').innerHTML=j[0];Object.assign(s,j[1]);say('The load is set for this job. Compare the three outputs.');sync()};
-const stopJobs=()=>{s.chal=false;$('jobs').hidden=true;$('chal').hidden=false;$('job').textContent='Three jobs, three stages. Pick the best one for each.'};
-$('chal').onclick=()=>{script=null;s.chal=true;s.job=0;$('chal').hidden=true;$('jobs').hidden=false;$('csay').textContent='';job();toBench(false)};
-$('jobs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=[...$('jobs').children].indexOf(b),j=JOBS[s.job];
-  if(n!==j[2]){$('csay').innerHTML=['Common source inverts the signal, and it drives the load through R<sub>D</sub>.','Common drain has no voltage gain.','Common gate has an input resistance of only 1/g<sub>m</sub>, so it draws current. It also drives the load through R<sub>D</sub>.'][n]+' Try another.';return}
-  $('csay').innerHTML='Right. '+j[3];if(++s.job<3)job();else{stopJobs();$('csay').innerHTML+=' All three jobs done.';$('chal').textContent='Do the jobs again';sync()}};
-$('watch').addEventListener('click',()=>{if(s.chal)stopJobs()},true);$('opts').addEventListener('click',()=>{if(s.chal)stopJobs()},true);
-
-start();
+const $=id=>document.getElementById(id);
+/* simple or accurate equations */
+const CAP={simple:'Simple: r<sub>o</sub> is very large. R<sub>S</sub> is 0 in the common source, and very large in the other two.',acc:'Accurate: R<sub>S</sub>, R<sub>D</sub> and r<sub>o</sub> all count. <b class="x">Purple</b> marks what the simple equations leave out.'};
+const show=k=>{$('big').className='big '+k;$('cap').innerHTML='<span>'+CAP[k]+'</span>';document.querySelectorAll('.pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))};
+document.querySelector('.pick').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.k)};
+show('simple');
+/* three jobs, one stage each */
+const JOBS=[['Job 1 of 3. Amplify a signal without drawing any steady current from its source.',0,'R<sub>in</sub> is infinite, and it has gain: common source.'],
+  ['Job 2 of 3. The signal is already large enough, but it must drive a heavy load.',2,'Its R<sub>out</sub> is only about 1/g<sub>m</sub>, so the load takes little of the signal: common drain.'],
+  ['Job 3 of 3. The input signal is a current. Turn it into a larger voltage at the output.',1,'Its low R<sub>in</sub> takes the current in and passes it on to R<sub>D</sub>: common gate.']];
+const NO=['The common source has an infinite R<sub>in</sub>, so it can\'t take in a current, and its R<sub>out</sub> is high.','The common gate has a low R<sub>in</sub>, so it draws current from its source, and its R<sub>out</sub> is high.','The common drain has a gain of only about 1, and no current can enter its gate.'];
+let n=0;const job=()=>$('job').innerHTML=JOBS[n][0];job();
+$('jobs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=[...$('jobs').children].indexOf(b),j=JOBS[n];
+  if(k!==j[1]){$('csay').innerHTML=NO[k]+' Try another.';return}
+  n=(n+1)%3;$('csay').innerHTML='Right. '+j[2]+(n?'':' All three done.');job()};
 }
 </script>
 </body>

@@ -56,21 +56,20 @@ After all modules: **Summary slides**, the key equations and plots as a PDF ([re
 4. **Common source**: Voltage gain, inverted ([ready](../lessons/analog/common-source/))
 5. **Common drain**: Follows the input, drives loads ([ready](../lessons/analog/common-drain/))
 6. **Common gate**: Low input resistance, passes current ([ready](../lessons/analog/common-gate/))
-7. **Choosing between the three**: Gain, Rin and Rout side by side ([ready](../lessons/analog/choosing-a-stage/))
-8. **More accurate equations**: Add RS and ro back, and see when they matter ([ready](../lessons/analog/accurate-equations/))
+7. **Choosing between the three**: Rin, Rout, Gm and gain in one table, simple or accurate ([ready](../lessons/analog/choosing-a-stage/))
 
 **Current sources and loads**
 
-9. **Current sources and mirrors**: Copy a current ([ready](../lessons/analog/current-mirrors/))
-10. **PMOS and active loads**: Four loads for a common source, compared ([ready](../lessons/analog/pmos-and-active-loads/))
-11. **Cascode**: Stack two transistors to hold the current still ([ready](../lessons/analog/cascode/))
+8. **Current sources and mirrors**: Copy a current ([ready](../lessons/analog/current-mirrors/))
+9. **PMOS and active loads**: Four loads for a common source, compared ([ready](../lessons/analog/pmos-and-active-loads/))
+10. **Cascode**: Stack two transistors to hold the current still ([ready](../lessons/analog/cascode/))
 
 **Building an op-amp**
 
-12. **Differential pair**: Amplify the difference, reject the common ([ready](../lessons/analog/differential-pair/))
-13. **A simple op-amp**: Pair, mirror and tail: five transistors ([ready](../lessons/analog/five-transistor-op-amp/))
-14. **Amplifier bandwidth**: Gain trades against speed ([ready](../lessons/analog/amplifier-bandwidth/))
-15. **Op-amp and feedback**: High gain plus feedback makes precise gain ([ready](../lessons/analog/op-amp-and-feedback/))
+11. **Differential pair**: Amplify the difference, reject the common ([ready](../lessons/analog/differential-pair/))
+12. **A simple op-amp**: Pair, mirror and tail: five transistors ([ready](../lessons/analog/five-transistor-op-amp/))
+13. **Amplifier bandwidth**: Gain trades against speed ([ready](../lessons/analog/amplifier-bandwidth/))
+14. **Op-amp and feedback**: High gain plus feedback makes precise gain ([ready](../lessons/analog/op-amp-and-feedback/))
 
 After all modules: **Summary slides**, the key equations and circuits as a PDF ([ready](../lessons/analog/summary/))
 

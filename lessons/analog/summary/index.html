@@ -62,7 +62,7 @@ button:disabled{opacity:.5;cursor:default}
 <script>
 {
 /* Slide titles are the alt text; JUMP is each module's first slide */
-const TITLES=["Analog Circuits summary", "The MOSFET", "Modes and I-V curves", "Small signal", "Common source", "Common drain (source follower)", "Common gate", "Choosing between the three", "More accurate equations", "Current mirror", "Four loads for a common source", "Cascode", "Differential pair", "A simple op-amp", "Amplifier bandwidth", "Op-amp and feedback", "All on one page"];
+const TITLES=["Analog Circuits summary", "The MOSFET", "Modes and I-V curves", "Small signal", "Common source", "Common drain (source follower)", "Common gate", "Choosing between the three: simple", "Choosing between the three: accurate", "Current mirror", "Four loads for a common source", "Cascode", "Differential pair", "A simple op-amp", "Amplifier bandwidth", "Op-amp and feedback", "All on one page"];
 const JUMP=[["The transistor", 2], ["One-transistor amplifiers", 5], ["Current sources and loads", 10], ["Building an op-amp", 13], ["All on one page", 17]];
 const $=id=>document.getElementById(id),file=n=>`slides/${String(n).padStart(2,'0')}.webp`;
 let at=1;

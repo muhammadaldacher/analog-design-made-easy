@@ -41,8 +41,7 @@ const TOPICS=[
       ['common-source','Common source','Voltage gain, inverted'],
       ['common-drain','Common drain','Follows the input, drives loads'],
       ['common-gate','Common gate','Low input resistance, passes current'],
-      ['choosing-a-stage','Choosing between the three','Gain, Rin and Rout side by side'],
-      ['accurate-equations','More accurate equations','Add RS and ro back, and see when they matter']]],
+      ['choosing-a-stage','Choosing between the three','Rin, Rout, Gm and gain in one table']]],
     ['Current sources and loads',[
       ['current-mirrors','Current sources and mirrors','Copy a current'],
       ['pmos-and-active-loads','PMOS and active loads','Four loads for a common source, compared'],
