@@ -81,8 +81,10 @@ label[hidden]{display:none!important}.plot[hidden]{display:none}.eqs{font-size:1
 @container (max-width:900px){.tb{grid-template-columns:minmax(0,1fr)}.ctl,.ctl.c3{gap:8px 18px!important}.acts #play{margin-left:0}}
 @container (max-width:820px){.wg>div+div{margin-top:10px;padding-top:18px;border-top:1px solid var(--line)}}
 @container (max-width:520px){.ctl.c3{grid-template-columns:minmax(0,1fr)!important}.ctl label[hidden]{display:none}.acts button{padding:8px 12px;font-size:15px}.stage{height:270px}}
-.tb #plot{min-height:450px}.cmpb{background:var(--bg);border-radius:8px;padding:16px 18px 8px;margin-top:22px}.cn{margin:4px 0 0;color:var(--soft)}.cmp{border-collapse:collapse;width:100%;margin-top:12px}.cmp th,.cmp td{text-align:left;padding:10px 14px 10px 10px;border-top:1px solid var(--line);vertical-align:top}.cmp thead th{border:0;font-weight:600;vertical-align:bottom}.cmp tbody th,.cmp td b{font-weight:700}.cmp td:nth-child(3),.cmp td:nth-child(2),.cmp td:nth-child(5){white-space:nowrap}.cmp .now{background:var(--hb)}
-@container (max-width:900px){.cmp,.cmp tbody,.cmp tr,.cmp tbody th{display:block}.cmp thead{display:none}.cmp tr{border-top:1px solid var(--line);padding:10px}.cmp tbody th,.cmp td{border:0;padding:2px 0}.cmp tbody th{font-size:18px}.cmp td{display:grid;grid-template-columns:minmax(110px,34%) 1fr;gap:12px;white-space:normal!important}.cmp td::before{content:attr(data-h);color:var(--soft)}}
+.tb #plot{min-height:450px}.cmpb{background:var(--bg);border-radius:8px;padding:16px 18px 8px;margin-top:22px}.cn{margin:4px 0 0;color:var(--soft)}.cmpw{overflow-x:auto;margin-top:12px}.cmp{border-collapse:separate;border-spacing:0;width:100%;min-width:580px;table-layout:fixed}.cmp th,.cmp td{text-align:center;padding:10px 8px;border-top:1px solid var(--line);vertical-align:middle}
+.cmp thead th,.cmp thead td{border:0;font-weight:700;vertical-align:bottom}.cmp tr>:first-child{width:118px;text-align:left;font-weight:600;position:sticky;left:0;background:var(--bg)}.cmp tbody tr:last-child td{font-size:16px;line-height:1.35;vertical-align:top}.cmp tbody tr:last-child th{vertical-align:top}.cmp .now{background:var(--hb)}
+.in.last{grid-template-columns:minmax(0,1fr)}
+@container (max-width:820px){.cmp{font-size:15px}.cmp th,.cmp td{padding:9px 5px}.cmp tr>:first-child{width:88px}.cmp tbody tr:last-child td{font-size:14px}}
 </style>
 <style id="par-css">
 .par{border-top:1px solid var(--line);margin-top:10px;padding-top:8px;font-size:15px;line-height:1.35}
@@ -109,13 +111,15 @@ label[hidden]{display:none!important}.plot[hidden]{display:none}.eqs{font-size:1
     <label for="L">Length L of the transistors <output id="oL"></output><input id="L" type="range" min="1" max="3" step="0.1" value="1"></label>
   </div>
   <div class="cmpb"><h2>Compare the four loads</h2>
-  <p class="cn">The same NMOS and the same current each time. The highlighted row is the load shown above.</p>
-  <table class="cmp"><thead><tr><th>Load</th><th>Resistance of the load</th><th>Gain A<sub>v</sub></th><th>Gain here</th><th>Highest output</th><th>In short</th></tr></thead><tbody>
-  <tr data-r="res"><th>Resistor</th><td data-h="Resistance of the load"><span>R<sub>D</sub></span></td><td data-h="Gain"><span>−g<sub>m,n</sub> (R<sub>D</sub> ∥ r<sub>o,n</sub>)</span></td><td data-h="Gain here"><span><b id="gres"></b></span></td><td data-h="Highest output"><span>V<sub>DD</sub></span></td><td data-h="In short"><span>Simple. A larger R<sub>D</sub> gives more gain but uses up the supply.</span></td></tr>
-  <tr data-r="mir"><th>PMOS current mirror</th><td data-h="Resistance of the load"><span>r<sub>o,p</sub></span></td><td data-h="Gain"><span>−g<sub>m,n</sub> (r<sub>o,n</sub> ∥ r<sub>o,p</sub>)</span></td><td data-h="Gain here"><span><b id="gmir"></b></span></td><td data-h="Highest output"><span>V<sub>DD</sub> − V<sub>OV,p</sub></span></td><td data-h="In short"><span>Highest gain. The output needs feedback to stay in the middle.</span></td></tr>
-  <tr data-r="dio"><th>Diode-connected PMOS</th><td data-h="Resistance of the load"><span>1/g<sub>m,p</sub></span></td><td data-h="Gain"><span>≈ −g<sub>m,n</sub> / g<sub>m,p</sub></span></td><td data-h="Gain here"><span><b id="gdio"></b></span></td><td data-h="Highest output"><span>V<sub>DD</sub> − |V<sub>TH,p</sub>|</span></td><td data-h="In short"><span>Low gain, but set by the sizes. It biases itself.</span></td></tr>
-  <tr data-r="nmo"><th>NMOS</th><td data-h="Resistance of the load"><span>1/(g<sub>m2</sub> + g<sub>mb2</sub>)</span></td><td data-h="Gain"><span>≈ −g<sub>m1</sub> / (g<sub>m2</sub> + g<sub>mb2</sub>)</span></td><td data-h="Gain here"><span><b id="gnmo"></b></span></td><td data-h="Highest output"><span>V<sub>DD</sub> − V<sub>TH2</sub></span></td><td data-h="In short"><span>Lowest gain and lowest output, because of the body effect. Needs no PMOS.</span></td></tr>
-  </tbody></table></div>
+  <p class="cn">The same NMOS and the same current each time. Headroom is the part of the supply that the load needs across itself while it carries that current. The highlighted column is the load shown above.</p>
+  <div class="cmpw" tabindex="0" role="region" aria-label="Comparison table"><table class="cmp"><thead><tr><td></td><th data-r="res">Resistor</th><th data-r="mir">PMOS current mirror</th><th data-r="dio">Diode-connected PMOS</th><th data-r="nmo">NMOS</th></tr></thead><tbody>
+  <tr><th>Load resistance</th><td data-r="res">R<sub>D</sub></td><td data-r="mir">r<sub>o,p</sub></td><td data-r="dio">1/g<sub>m,p</sub></td><td data-r="nmo">1/(g<sub>m2</sub> + g<sub>mb2</sub>)</td></tr>
+  <tr><th>Gain A<sub>v</sub></th><td data-r="res">−g<sub>m,n</sub> (R<sub>D</sub> ∥ r<sub>o,n</sub>)</td><td data-r="mir">−g<sub>m,n</sub> (r<sub>o,n</sub> ∥ r<sub>o,p</sub>)</td><td data-r="dio">≈ −g<sub>m,n</sub> / g<sub>m,p</sub></td><td data-r="nmo">≈ −g<sub>m1</sub> / (g<sub>m2</sub> + g<sub>mb2</sub>)</td></tr>
+  <tr><th>Gain here</th><td data-r="res"><b id="gres"></b></td><td data-r="mir"><b id="gmir"></b></td><td data-r="dio"><b id="gdio"></b></td><td data-r="nmo"><b id="gnmo"></b></td></tr>
+  <tr><th>Headroom</th><td data-r="res">I<sub>D</sub> R<sub>D</sub></td><td data-r="mir">V<sub>OV,p</sub></td><td data-r="dio">|V<sub>TH,p</sub>| + V<sub>OV,p</sub></td><td data-r="nmo">V<sub>TH2</sub> + V<sub>OV2</sub></td></tr>
+  <tr><th>Highest output</th><td data-r="res">V<sub>DD</sub></td><td data-r="mir">V<sub>DD</sub> − V<sub>OV,p</sub></td><td data-r="dio">V<sub>DD</sub> − |V<sub>TH,p</sub>|</td><td data-r="nmo">V<sub>DD</sub> − V<sub>TH2</sub></td></tr>
+  <tr><th>In short</th><td data-r="res">Simple. A larger R<sub>D</sub> gives more gain but uses up the supply.</td><td data-r="mir">Highest gain. The output needs feedback to stay in the middle.</td><td data-r="dio">Low gain, but set by the sizes. It biases itself.</td><td data-r="nmo">Lowest gain and lowest output, because of the body effect. Needs no PMOS.</td></tr>
+  </tbody></table></div></div>
 </div></section>
 
 <style>
@@ -152,7 +156,6 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 </div></details></div></div>
 
 <div class="band"><div class="in last">
-  <section><h2>Remember the mirror image</h2><table class="duo"><thead><tr><th></th><th>NMOS</th><th>PMOS</th></tr></thead><tbody><tr><th>Source sits at</th><td>The low side</td><td>The high side</td></tr><tr><th>Turns on when</th><td>V<sub>GS</sub> &gt; V<sub>TH</sub></td><td>V<sub>SG</sub> &gt; |V<sub>TH,p</sub>|</td></tr><tr><th>Saturation</th><td>V<sub>DS</sub> ≥ V<sub>OV</sub></td><td>V<sub>SD</sub> ≥ V<sub>OV</sub></td></tr><tr><th>Current</th><td>Drain to source</td><td>Source to drain</td></tr></tbody></table></section>
   <section><h2>Where you'll meet it again</h2><ul><li>Cascode, next: raises r<sub>o</sub> itself, for even more gain.</li><li>A simple op-amp: a PMOS mirror is the load of the differential pair.</li><li><a href="../current-mirrors/" style="color:inherit">Current mirrors</a>: how I<sub>REF</sub> is copied.</li></ul>
   <p style="margin-top:14px;font-weight:600"><a data-next href="../cascode/" style="color:inherit">Next lesson: Cascode</a></p></section>
 </div></div>
