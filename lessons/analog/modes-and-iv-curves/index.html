@@ -73,12 +73,20 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
 @container (max-width:900px){.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctl label:last-child{grid-column:1/-1}}
 @container (max-width:600px){.scope{padding:12px 8px 6px}}
 </style>
+<style id="par-css">
+.par{border-top:1px solid var(--line);margin-top:10px;padding-top:8px;font-size:15px;line-height:1.35}
+.par ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px 16px;font-weight:600}.par li:first-child{font-weight:700}
+.par p{margin:4px 0 0!important;font-size:14px!important;color:var(--soft);max-width:none}
+.pair>.par{grid-column:1/-1;background:var(--bg);border:0;border-radius:8px;margin:0;padding:10px 18px}
+@container (min-width:761px){.pair .card:has(.par) .plot{height:clamp(290px,29cqi,390px)}}
+@container (min-width:901px){.tb .scope:has(.par) .plot{min-height:285px}}
+</style>
 <main>
 <section class="band lab" aria-label="Transistor bench"><div class="in">
   <p id="cap" aria-live="polite"></p>
   <div class="bench">
     <div class="scope"><div id="mw"><svg id="map" tabindex="0" role="application" aria-label="Map of drain current against drain voltage, one curve per gate voltage. Drag the red dot, or use the arrow keys: left and right change the drain voltage, up and down change the gate voltage."></svg><div id="dot"></div></div></div>
-    <div class="scope"><div class="mode" id="mode"></div><p id="cond"></p><svg id="side" viewBox="0 0 400 196" role="img" aria-label="Cross-section of the transistor at this point"></svg><p class="big i" id="cur"></p><svg id="tr" role="img" aria-label="Drain current against gate voltage at this drain voltage"></svg><div id="act"></div></div>
+    <div class="scope"><div class="mode" id="mode"></div><p id="cond"></p><svg id="side" viewBox="0 0 400 196" role="img" aria-label="Cross-section of the transistor at this point"></svg><p class="big i" id="cur"></p><svg id="tr" role="img" aria-label="Drain current against gate voltage at this drain voltage"></svg><div id="act"></div><div class="par"><ul><li>Model parameters</li><li>V<sub>TH</sub> = 0.4 V</li><li>V<sub>DD</sub> = 1 V</li><li>µC<sub>ox</sub> = 200 µA/V²</li></ul><p>Ideal long-channel NMOS. The current below threshold and the slight rise in saturation (r<sub>o</sub>) are left out.</p></div></div>
   </div>
   <div class="ctl">
     <div class="acts"><button id="play"></button></div>
@@ -129,8 +137,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div class="last">
   <section><h2>Where you'll meet it again</h2><ul><li>Amplifiers sit in saturation, where the gate controls the current and the drain barely matters.</li><li>Current mirrors copy a current by sharing one V<sub>GS</sub>.</li><li>Switches and tunable resistors, such as on-chip terminations, use triode.</li></ul>
   <p style="margin-top:14px;font-weight:600"><a data-next href="../small-signal/" style="color:inherit">Next lesson: Small signal</a></p></section>
-  <section><h2>Good to know</h2><p style="margin-top:14px">Saturation means the opposite in a bipolar transistor. There it is the low-voltage region that amplifiers avoid.</p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal long-channel NMOS, V<sub>TH</sub> = 0.4 V, V<sub>DD</sub> = 1 V, µC<sub>ox</sub> = 200 µA/V². It ignores the tiny current below threshold and the slight rise in saturation, which arrives with r<sub>o</sub> in the small signal lesson.</p></section>
+  <section><h2>Good to know</h2><p style="margin-top:14px">Saturation means the opposite in a bipolar transistor. There it is the low-voltage region that amplifiers avoid.</p></section>
   </div>
 </div></div>
 </main>

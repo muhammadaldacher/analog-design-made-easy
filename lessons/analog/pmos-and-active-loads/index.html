@@ -84,13 +84,21 @@ label[hidden]{display:none!important}.plot[hidden]{display:none}.eqs{font-size:1
 .cmpb{background:var(--bg);border-radius:8px;padding:16px 18px 8px;margin-top:22px}.cn{margin:4px 0 0;color:var(--soft)}.cmp{border-collapse:collapse;width:100%;margin-top:12px}.cmp th,.cmp td{text-align:left;padding:10px 14px 10px 10px;border-top:1px solid var(--line);vertical-align:top}.cmp thead th{border:0;font-weight:600;vertical-align:bottom}.cmp tbody th,.cmp td b{font-weight:700}.cmp td:nth-child(3),.cmp td:nth-child(2),.cmp td:nth-child(5){white-space:nowrap}.cmp .now{background:var(--hb)}
 @container (max-width:900px){.cmp,.cmp tbody,.cmp tr,.cmp tbody th{display:block}.cmp thead{display:none}.cmp tr{border-top:1px solid var(--line);padding:10px}.cmp tbody th,.cmp td{border:0;padding:2px 0}.cmp tbody th{font-size:18px}.cmp td{display:grid;grid-template-columns:minmax(110px,34%) 1fr;gap:12px;white-space:normal!important}.cmp td::before{content:attr(data-h);color:var(--soft)}}
 </style>
+<style id="par-css">
+.par{border-top:1px solid var(--line);margin-top:10px;padding-top:8px;font-size:15px;line-height:1.35}
+.par ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px 16px;font-weight:600}.par li:first-child{font-weight:700}
+.par p{margin:4px 0 0!important;font-size:14px!important;color:var(--soft);max-width:none}
+.pair>.par{grid-column:1/-1;background:var(--bg);border:0;border-radius:8px;margin:0;padding:10px 18px}
+@container (min-width:761px){.pair .card:has(.par) .plot{height:clamp(290px,29cqi,390px)}}
+@container (min-width:901px){.tb .scope:has(.par) .plot{min-height:285px}}
+</style>
 <main>
 <section class="band lab" aria-label="Circuit bench"><div class="in">
   <p id="cap" aria-live="polite"></p>
   <div class="acts pick"><button class="q" data-k="res">Resistor load</button><button class="q" data-k="mir">PMOS load (current mirror)</button><button class="q" data-k="dio">Diode-connected PMOS</button><button class="q" data-k="nmo">NMOS load</button></div>
   <div class="bench tb">
     <div class="stage" id="stage" role="img" aria-label="A common-source NMOS from the output to ground, with the chosen load from the supply to the output. Arrows show the gate-source voltages, drain-source voltages and the currents."></div>
-    <div class="scope"><div class="live" id="nW"></div><svg class="plot" id="plot" role="img" aria-label="Current against output voltage for the transistor and its load, and output voltage against input voltage"></svg></div>
+    <div class="scope"><div class="live" id="nW"></div><svg class="plot" id="plot" role="img" aria-label="Current against output voltage for the transistor and its load, and output voltage against input voltage"></svg><div class="par"><ul><li>Model parameters</li><li>W/L = 20</li><li>V<sub>TH</sub> = 0.4 V</li><li>λ = 0.1 per volt at the shortest L</li><li>V<sub>DD</sub> = 1.8 V</li><li>R<sub>D</sub> = 10 kΩ and I<sub>D</sub> ≈ 100 µA at the start</li><li>input ±3 mV</li></ul><p>PMOS and NMOS are equally strong per width. r<sub>o</sub> grows with L, and W grows with it to keep W/L. Only the NMOS load has a body effect: its threshold rises 0.2 V per volt on its source.</p></div></div>
   </div>
   <div class="ctl c3">
     <div class="acts"><button id="play" class="q">Pause</button></div>
@@ -146,8 +154,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 <div class="band"><div class="in last">
   <section><h2>Remember the mirror image</h2><table class="duo"><thead><tr><th></th><th>NMOS</th><th>PMOS</th></tr></thead><tbody><tr><th>Source sits at</th><td>The low side</td><td>The high side</td></tr><tr><th>Turns on when</th><td>V<sub>GS</sub> &gt; V<sub>TH</sub></td><td>V<sub>SG</sub> &gt; |V<sub>TH,p</sub>|</td></tr><tr><th>Saturation</th><td>V<sub>DS</sub> ≥ V<sub>OV</sub></td><td>V<sub>SD</sub> ≥ V<sub>OV</sub></td></tr><tr><th>Current</th><td>Drain to source</td><td>Source to drain</td></tr></tbody></table></section>
   <section><h2>Where you'll meet it again</h2><ul><li>Cascode, next: raises r<sub>o</sub> itself, for even more gain.</li><li>A simple op-amp: a PMOS mirror is the load of the differential pair.</li><li><a href="../current-mirrors/" style="color:inherit">Current mirrors</a>: how I<sub>REF</sub> is copied.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../cascode/" style="color:inherit">Next lesson: Cascode</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: long-channel transistors on a 1.8 V supply, with thresholds of 0.4 V and λ = 0.1 per volt at the shortest L. The input NMOS and the mirror have W/L = 20. r<sub>o</sub> grows with L, and W grows with it to keep W/L. The PMOS and NMOS are equally strong per width. The body effect is included only for the NMOS load, as a threshold that rises 0.2 V for each volt on its source. At the start R<sub>D</sub> = 10 kΩ and the current is about 100 µA. The input wiggle is ±3 mV.</p></section>
+  <p style="margin-top:14px;font-weight:600"><a data-next href="../cascode/" style="color:inherit">Next lesson: Cascode</a></p></section>
 </div></div>
 </main>
 </div>

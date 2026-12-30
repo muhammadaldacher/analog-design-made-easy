@@ -81,12 +81,21 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
 
 .eq{font-size:clamp(20px,2.2cqi,27px)}
 </style>
+<style id="par-css">
+.par{border-top:1px solid var(--line);margin-top:10px;padding-top:8px;font-size:15px;line-height:1.35}
+.par ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px 16px;font-weight:600}.par li:first-child{font-weight:700}
+.par p{margin:4px 0 0!important;font-size:14px!important;color:var(--soft);max-width:none}
+.pair>.par{grid-column:1/-1;background:var(--bg);border:0;border-radius:8px;margin:0;padding:10px 18px}
+@container (min-width:761px){.pair .card:has(.par) .plot{height:clamp(290px,29cqi,390px)}}
+@container (min-width:901px){.tb .scope:has(.par) .plot{min-height:285px}}
+</style>
 <main>
 <section class="band lab" aria-label="Amplifier bandwidth bench"><div class="in">
   <p id="cap" aria-live="polite"></p>
   <div class="pair">
     <section class="card"><h2>Against frequency</h2><div class="live" id="nA"></div><svg class="plot" id="pA" role="img" aria-label="Gain against frequency, with the bandwidth and the unity-gain frequency marked"></svg></section>
     <section class="card"><h2>Against time</h2><div class="live" id="nB"></div><svg class="plot" id="pB" role="img" aria-label="Output against time after a small input step"></svg></section>
+    <div class="par"><ul><li>Model parameters</li><li>input step 10 mV</li></ul><p>Common source stage with one pole, at its output. r<sub>o</sub> and the transistor’s own capacitances are left out, so C<sub>L</sub> stands for everything at the output. The minus sign of the gain is not shown.</p></div>
   </div>
   <div class="ctl">
     <div class="acts"><button id="play" class="q"></button></div>
@@ -133,8 +142,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 <div class="band"><div class="in last">
   <section><h2>Remember what each knob does</h2><table class="duo"><thead><tr><th>Double</th><th>Gain</th><th>Bandwidth</th><th>Product</th></tr></thead><tbody><tr><th>R<sub>D</sub></th><td>× 2</td><td>÷ 2</td><td><b>same</b></td></tr><tr><th>g<sub>m</sub></th><td>× 2</td><td>same</td><td><b>× 2</b></td></tr><tr><th>C<sub>L</sub></th><td>same</td><td>÷ 2</td><td><b>÷ 2</b></td></tr></tbody></table><p style="margin-top:12px">More g<sub>m</sub> usually costs more current. That is the real price of speed.</p></section>
   <section><h2>Where you'll meet it again</h2><ul><li>Op-amp data sheets quote this product as GBW, or unity-gain frequency.</li><li>Feedback trades gain for bandwidth on purpose, as the next lesson shows.</li><li>High-speed receivers use small R<sub>D</sub> and several low-gain stages.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../op-amp-and-feedback/" style="color:inherit">Next lesson: Op-amp and feedback</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: a common source stage with a single pole at its output, driven by an ideal voltage source with a 10 mV step. r<sub>o</sub> and the transistor's own capacitances are left out, so C<sub>L</sub> stands for everything at the output. The minus sign of the gain is not shown.</p></section>
+  <p style="margin-top:14px;font-weight:600"><a data-next href="../op-amp-and-feedback/" style="color:inherit">Next lesson: Op-amp and feedback</a></p></section>
 </div></div>
 </main>
 </div>

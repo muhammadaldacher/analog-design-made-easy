@@ -82,13 +82,21 @@ label[hidden]{display:none!important}.plot[hidden]{display:none}.eqs{font-size:1
 @container (max-width:820px){.wg>div+div{margin-top:10px;padding-top:18px;border-top:1px solid var(--line)}}
 @container (max-width:520px){.ctl.c3{grid-template-columns:minmax(0,1fr)!important}.ctl label[hidden]{display:none}.acts button{padding:8px 12px;font-size:15px}.stage{height:270px}}
 </style>
+<style id="par-css">
+.par{border-top:1px solid var(--line);margin-top:10px;padding-top:8px;font-size:15px;line-height:1.35}
+.par ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px 16px;font-weight:600}.par li:first-child{font-weight:700}
+.par p{margin:4px 0 0!important;font-size:14px!important;color:var(--soft);max-width:none}
+.pair>.par{grid-column:1/-1;background:var(--bg);border:0;border-radius:8px;margin:0;padding:10px 18px}
+@container (min-width:761px){.pair .card:has(.par) .plot{height:clamp(290px,29cqi,390px)}}
+@container (min-width:901px){.tb .scope:has(.par) .plot{min-height:285px}}
+</style>
 <main>
 <section class="band lab" aria-label="Circuit bench"><div class="in">
   <p id="cap" aria-live="polite"></p>
   <div class="acts pick"><span class="gp">Show</span><button class="q" data-k="one">One transistor</button><button class="q" data-k="cas">Cascode</button><button class="q" data-k="ro">Why R<sub>out</sub> grows</button><button class="q" data-k="gn">Gain</button></div>
   <div class="bench tb">
     <div class="stage" id="stage" role="img" aria-label="Two NMOS transistors in a stack from the output to ground. The lower gate gets the input and the upper gate a fixed bias voltage. The node between them hardly moves."></div>
-    <div class="scope"><div class="live" id="nW"></div><div class="eqs" id="ms"></div><svg class="plot" id="plot" role="img" aria-label="Output current against output voltage, and the middle node against output voltage"></svg></div>
+    <div class="scope"><div class="live" id="nW"></div><div class="eqs" id="ms"></div><svg class="plot" id="plot" role="img" aria-label="Output current against output voltage, and the middle node against output voltage"></svg><div class="par"><ul><li>Model parameters</li><li>W/L = 20 (both)</li><li>V<sub>TH</sub> = 0.4 V</li><li>µC<sub>ox</sub> = 200 µA/V²</li><li>λ = 0.1 per volt</li></ul><p>No body effect. The gain view has an ideal current source as its load. A real one has its own r<sub>o</sub> and needs a cascode too.</p></div></div>
   </div>
   <div class="ctl c3">
     <div class="acts"><button id="play" class="q">Pause</button></div>
@@ -134,8 +142,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 <div class="band"><div class="in last">
   <section><h2>Remember the trade</h2><table class="duo"><thead><tr><th></th><th>One transistor</th><th>Cascode</th></tr></thead><tbody><tr><th>Output resistance</th><td>r<sub>o</sub></td><td>g<sub>m</sub> r<sub>o</sub> × r<sub>o</sub></td></tr><tr><th>Largest gain</th><td>g<sub>m</sub> r<sub>o</sub></td><td>about (g<sub>m</sub> r<sub>o</sub>)²</td></tr><tr><th>Lowest output</th><td>V<sub>OV</sub></td><td>2 V<sub>OV</sub> at best</td></tr></tbody></table><p style="margin-top:12px">Same current, one more transistor, about 100 times the output resistance.</p></section>
   <section><h2>Where you'll meet it again</h2><ul><li>Current mirrors: a cascode mirror copies more accurately, because its drain voltages hardly differ.</li><li>High-gain op-amps stack cascodes on both the NMOS and the PMOS side.</li><li><a href="../common-gate/" style="color:inherit">Common gate</a>: what the upper transistor is doing.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../differential-pair/" style="color:inherit">Next lesson: Differential pair</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: two equal long-channel NMOS transistors with W/L = 20, V<sub>TH</sub> = 0.4 V, µC<sub>ox</sub> = 200 µA/V² and λ = 0.1 per volt. The body effect is left out. The gain view assumes an ideal current source as the load. A real load, such as a plain PMOS, has its own r<sub>o</sub> and needs a cascode too.</p></section>
+  <p style="margin-top:14px;font-weight:600"><a data-next href="../differential-pair/" style="color:inherit">Next lesson: Differential pair</a></p></section>
 </div></div>
 </main>
 </div>

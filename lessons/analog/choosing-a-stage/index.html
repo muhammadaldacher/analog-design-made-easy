@@ -83,6 +83,14 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
 .duo{border-collapse:collapse;width:100%;margin-top:14px}.duo th,.duo td{text-align:left;padding:9px 10px 9px 0;border-top:1px solid var(--line)}.duo thead th{border:0}
 @container (max-width:760px){.pair{grid-template-columns:minmax(0,1fr)}.plot{height:150px}.sch{max-height:170px}}
 </style>
+<style id="par-css">
+.par{border-top:1px solid var(--line);margin-top:10px;padding-top:8px;font-size:15px;line-height:1.35}
+.par ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px 16px;font-weight:600}.par li:first-child{font-weight:700}
+.par p{margin:4px 0 0!important;font-size:14px!important;color:var(--soft);max-width:none}
+.pair>.par{grid-column:1/-1;background:var(--bg);border:0;border-radius:8px;margin:0;padding:10px 18px}
+@container (min-width:761px){.pair .card:has(.par) .plot{height:clamp(290px,29cqi,390px)}}
+@container (min-width:901px){.tb .scope:has(.par) .plot{min-height:285px}}
+</style>
 <main>
 <section class="band lab" aria-label="Choosing between the three bench"><div class="in">
   <p id="cap" aria-live="polite"></p>
@@ -90,6 +98,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
     <section class="card"><h2>Common source</h2><svg class="sch" id="c0" viewBox="-14 0 268 190" aria-hidden="true"></svg><div class="live" id="n0"></div><p class="keep" id="k0"></p><svg class="plot" id="p0" role="img" aria-label="Common source output wave"></svg></section>
     <section class="card"><h2>Common drain</h2><svg class="sch" id="c1" viewBox="-14 0 268 190" aria-hidden="true"></svg><div class="live" id="n1"></div><p class="keep" id="k1"></p><svg class="plot" id="p1" role="img" aria-label="Common drain output wave"></svg></section>
     <section class="card"><h2>Common gate</h2><svg class="sch" id="c2" viewBox="-14 0 268 190" aria-hidden="true"></svg><div class="live" id="n2"></div><p class="keep" id="k2"></p><svg class="plot" id="p2" role="img" aria-label="Common gate output wave"></svg></section>
+    <div class="par"><ul><li>Model parameters</li><li>g<sub>m</sub> = 1 mS</li><li>R<sub>D</sub> = 10 kΩ</li><li>signal 10 mV peak</li></ul><p>r<sub>o</sub> and capacitances are left out, and bias parts are not drawn. For the common drain, “load keeps” compares the output with no load at all.</p></div>
   </div>
   <div class="ctl">
     <div class="acts"><button id="play" class="q"></button></div>
@@ -135,8 +144,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 <div class="band"><div class="in last">
   <section><h2>Remember the table</h2><table class="duo"><thead><tr><th></th><th>Gain</th><th>R<sub>in</sub></th><th>R<sub>out</sub></th></tr></thead><tbody><tr><th>Common source</th><td>−g<sub>m</sub>R<sub>D</sub></td><td>very high</td><td>R<sub>D</sub></td></tr><tr><th>Common drain</th><td>just under 1</td><td>very high</td><td><b>1/g<sub>m</sub></b></td></tr><tr><th>Common gate</th><td>+g<sub>m</sub>R<sub>D</sub></td><td><b>1/g<sub>m</sub></b></td><td>R<sub>D</sub></td></tr></tbody></table><p style="margin-top:12px">Need gain? Common source. Need to drive a load? Common drain. Have a current, or a low-resistance source to match? Common gate.</p></section>
   <section><h2>Where you'll meet it again</h2><ul><li>Op-amps: common source stages for gain, often a common drain at the output.</li><li>Cascode: a common source feeding a common gate.</li><li>Receiver front ends: a common gate input that matches the cable.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../current-mirrors/" style="color:inherit">Next lesson: Current sources and mirrors</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: small-signal stages with g<sub>m</sub> = 1 mS, R<sub>D</sub> = 10 kΩ, r<sub>o</sub> ignored, and a 10 mV peak signal. For the common drain, “load keeps” compares the output with no load at all. Bias parts are not drawn. Only low frequencies are considered, so capacitances are left out.</p></section>
+  <p style="margin-top:14px;font-weight:600"><a data-next href="../current-mirrors/" style="color:inherit">Next lesson: Current sources and mirrors</a></p></section>
 </div></div>
 </main>
 </div>

@@ -80,12 +80,20 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
 .opts[hidden]{display:none}
 
 </style>
+<style id="par-css">
+.par{border-top:1px solid var(--line);margin-top:10px;padding-top:8px;font-size:15px;line-height:1.35}
+.par ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px 16px;font-weight:600}.par li:first-child{font-weight:700}
+.par p{margin:4px 0 0!important;font-size:14px!important;color:var(--soft);max-width:none}
+.pair>.par{grid-column:1/-1;background:var(--bg);border:0;border-radius:8px;margin:0;padding:10px 18px}
+@container (min-width:761px){.pair .card:has(.par) .plot{height:clamp(290px,29cqi,390px)}}
+@container (min-width:901px){.tb .scope:has(.par) .plot{min-height:285px}}
+</style>
 <main>
 <section class="band lab" aria-label="Current sources and mirrors bench"><div class="in">
   <p id="cap" aria-live="polite"></p>
   <div class="pair">
     <section><h2>Two transistors, one gate voltage</h2><div class="stage" id="st" tabindex="0" role="img" aria-label="Schematic: a reference current flows into the first transistor, whose drain is tied to its gate. The same gate wire feeds a second transistor, which draws the output current. In the 3D view, the arrow keys turn it."></div></section>
-    <section class="card"><div class="live" id="nA"></div><svg class="plot" id="pl" role="img" aria-label="Output current against output voltage"></svg></section>
+    <section class="card"><div class="live" id="nA"></div><svg class="plot" id="pl" role="img" aria-label="Output current against output voltage"></svg><div class="par"><ul><li>Model parameters</li><li>W<sub>1</sub>/L = 10</li><li>V<sub>TH</sub> = 0.4 V</li><li>µC<sub>ox</sub> = 200 µA/V²</li><li>λ = 0.1 per volt</li></ul><p>Matched long-channel NMOS and an ideal reference current. Real pairs also have small random mismatch.</p></div></section>
   </div>
   <div class="ctl">
     <div class="acts"><button id="play" class="q"></button><button id="view" class="q"></button></div>
@@ -132,8 +140,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 <div class="band"><div class="in last">
   <section><h2>Remember the two limits</h2><table class="duo"><thead><tr><th>Ideal current source</th><th>Mirror output</th></tr></thead><tbody><tr><td>Same current at any voltage</td><td>Rises slightly with voltage, by V / r<sub>o</sub></td></tr><tr><td>Works down to 0</td><td>Works down to <b>V<sub>OV</sub></b></td></tr></tbody></table><p style="margin-top:12px">A small overdrive leaves more room for the output. A long transistor gives a larger r<sub>o</sub>.</p></section>
   <section><h2>Where you'll meet it again</h2><ul><li>One reference current on a chip is mirrored to every amplifier that needs bias.</li><li>A mirror makes the tail current of the differential pair.</li><li>Turned upside down with PMOS transistors, a mirror replaces the load resistor. That is the next lesson.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../pmos-and-active-loads/" style="color:inherit">Next lesson: PMOS and active loads</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: matched long-channel NMOS transistors, W<sub>1</sub>/L = 10, V<sub>TH</sub> = 0.4 V, µC<sub>ox</sub> = 200 µA/V², λ = 0.1 per volt. The reference current is ideal, and the output voltage is held by whatever the mirror is connected to. Real pairs also have small random mismatch.</p></section>
+  <p style="margin-top:14px;font-weight:600"><a data-next href="../pmos-and-active-loads/" style="color:inherit">Next lesson: PMOS and active loads</a></p></section>
 </div></div>
 </main>
 </div>

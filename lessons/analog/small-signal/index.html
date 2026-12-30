@@ -83,6 +83,14 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
 .model{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px 36px;align-items:center;margin-top:18px}.model svg{width:100%;display:block}.model text{font:600 21px Barlow,sans-serif;fill:var(--ink)}.model{--cap:light-dark(#7a2fb5,#cfa0ff)}#caps{margin:12px 0 4px}.model .duo th{color:var(--cap);font-weight:700;width:52px}.model .duo tr:last-child td,.model .duo tr:last-child th{border-bottom:1px solid var(--line)}.model p{margin-top:8px}
 @container (max-width:760px){.model{grid-template-columns:minmax(0,1fr)}}
 </style>
+<style id="par-css">
+.par{border-top:1px solid var(--line);margin-top:10px;padding-top:8px;font-size:15px;line-height:1.35}
+.par ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px 16px;font-weight:600}.par li:first-child{font-weight:700}
+.par p{margin:4px 0 0!important;font-size:14px!important;color:var(--soft);max-width:none}
+.pair>.par{grid-column:1/-1;background:var(--bg);border:0;border-radius:8px;margin:0;padding:10px 18px}
+@container (min-width:761px){.pair .card:has(.par) .plot{height:clamp(290px,29cqi,390px)}}
+@container (min-width:901px){.tb .scope:has(.par) .plot{min-height:285px}}
+</style>
 <main>
 <section class="band lab" aria-label="Small signal bench"><div class="in">
   <p id="cap" aria-live="polite"></p>
@@ -97,7 +105,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
     <label for="W">W/L <output id="oW"></output><input id="W" type="range" min="5" max="25" step="1"></label>
     <label for="A">Wiggle size <output id="oA"></output><input id="A" type="range" min="0.005" max="0.1" step="0.005"></label>
   </div>
-  <div class="card model"><svg id="md" viewBox="0 0 640 205" role="img" aria-label="Small-signal model: a controlled current source gm times vgs, in parallel with ro. The button adds the capacitors Cgs, Cgd and Cdb."></svg><div><h2>What the signal sees</h2><button id="caps" class="q">Show parasitic capacitors</button><div id="mt"></div></div></div>
+  <div class="card model"><svg id="md" viewBox="0 0 640 205" role="img" aria-label="Small-signal model: a controlled current source gm times vgs, in parallel with ro. The button adds the capacitors Cgs, Cgd and Cdb."></svg><div><h2>What the signal sees</h2><button id="caps" class="q">Show parasitic capacitors</button><div id="mt"></div><div class="par"><ul><li>Model parameters</li><li>V<sub>TH</sub> = 0.4 V</li><li>µC<sub>ox</sub> = 200 µA/V²</li><li>λ = 0.1 per volt</li></ul><p>Long-channel NMOS. Real transistors leave this square law when V<sub>OV</sub> gets close to 0.1 V.</p></div></div></div>
 </div></section>
 
 <style>
@@ -137,8 +145,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 <div class="band"><div class="in last">
   <section><h2>Remember what g<sub>m</sub> costs</h2><div class="bars left"><div><span class="m">½ V<sub>OV</sub></span><i style="width:100%">2 g<sub>m</sub>, same current</i></div><div><span class="m">V<sub>OV</sub></span><i style="width:50%;min-width:180px">g<sub>m</sub></i></div><div><span class="m"><b>2</b> V<sub>OV</sub></span><i style="width:25%;min-width:90px">½ g<sub>m</sub></i></div></div><p style="margin-top:12px">For the same current, a smaller overdrive gives more g<sub>m</sub>, but needs a wider transistor.</p><p style="margin-top:8px">A larger current always means a smaller r<sub>o</sub>.</p></section>
   <section><h2>Where you'll meet it again</h2><ul><li>Every amplifier gain in this course is g<sub>m</sub> times a resistance.</li><li>Current sources are judged by how large r<sub>o</sub> is.</li><li>Designers often start from the ratio g<sub>m</sub> / I<sub>D</sub>.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../common-source/" style="color:inherit">Next lesson: Common source</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: long-channel NMOS, V<sub>TH</sub> = 0.4 V, µC<sub>ox</sub> = 200 µA/V², λ = 0.1 per volt. Real transistors reach a limit near V<sub>OV</sub> = 0.1 V, where this square law stops being accurate.</p></section>
+  <p style="margin-top:14px;font-weight:600"><a data-next href="../common-source/" style="color:inherit">Next lesson: Common source</a></p></section>
 </div></div>
 </main>
 </div>

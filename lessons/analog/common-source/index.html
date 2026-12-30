@@ -85,13 +85,21 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
 .ms text{font:600 17px Barlow,sans-serif}.md{padding-top:6px}.md .m{font-size:clamp(20px,1.9cqi,25px);line-height:1.5}.md ol{margin:12px 0 14px;padding-left:22px}.md li{margin-bottom:9px}.md .ans{border-top:1px solid var(--line);padding-top:12px}
 @container (max-width:760px){.pick button{padding:8px 10px;font-size:15px}.pick{gap:8px}.acts .gp:not(:first-child){margin-left:0}}
 </style>
+<style id="par-css">
+.par{border-top:1px solid var(--line);margin-top:10px;padding-top:8px;font-size:15px;line-height:1.35}
+.par ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px 16px;font-weight:600}.par li:first-child{font-weight:700}
+.par p{margin:4px 0 0!important;font-size:14px!important;color:var(--soft);max-width:none}
+.pair>.par{grid-column:1/-1;background:var(--bg);border:0;border-radius:8px;margin:0;padding:10px 18px}
+@container (min-width:761px){.pair .card:has(.par) .plot{height:clamp(290px,29cqi,390px)}}
+@container (min-width:901px){.tb .scope:has(.par) .plot{min-height:285px}}
+</style>
 <main>
 <section class="band lab" aria-label="Common source bench"><div class="in">
   <p id="cap" aria-live="polite"></p>
   <div class="acts pick"><span class="gp">Show</span><button class="q" data-v="c">Circuit</button><span class="gp">Small-signal model</span><button class="q" data-v="gain">Gain</button><button class="q" data-v="rin">R<sub>in</sub></button><button class="q" data-v="rout">R<sub>out</sub></button></div>
   <div class="pair">
     <section><h2>Gate in, drain out</h2><div class="stage" id="st" tabindex="0" role="img" aria-label="Schematic: a resistor from the supply to the drain, and a transistor from the drain to ground. The output at the drain moves opposite to the gate, and further. In the 3D view, the arrow keys turn it."><div class="ms" id="ms" hidden></div></div></section>
-    <section class="card"><div class="live" id="nA"></div><svg class="plot" id="pl" role="img" aria-label="Input and output waves, and output voltage against gate voltage"></svg><div class="md" id="md" hidden></div></section>
+    <section class="card"><div class="live" id="nA"></div><svg class="plot" id="pl" role="img" aria-label="Input and output waves, and output voltage against gate voltage"></svg><div class="md" id="md" hidden></div><div class="par"><ul><li>Model parameters</li><li>W/L = 20</li><li>V<sub>TH</sub> = 0.4 V</li><li>µC<sub>ox</sub> = 200 µA/V²</li><li>λ = 0.1 per volt</li><li>V<sub>DD</sub> = 1.8 V</li></ul><p>Long-channel NMOS. Dots show conventional current.</p></div></section>
   </div>
   <div class="ctl">
     <div class="acts"><button id="play" class="q"></button><button id="view" class="q"></button></div>
@@ -138,8 +146,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 <div class="band"><div class="in last">
   <section><h2>Remember the trade</h2><div class="bars left"><div><span>Gain</span><i style="width:100%">g<sub>m</sub> R<sub>D</sub> = 2 V<sub>RD</sub> / V<sub>OV</sub></i></div></div><p style="margin-top:12px">V<sub>RD</sub> is the steady voltage across the resistor. If V<sub>RD</sub> is 5 times V<sub>OV</sub>, the gain is about 10, whatever the current. r<sub>o</sub> takes a little off.</p><p style="margin-top:8px">So gain costs <b>supply voltage</b>. Swing needs some of the same supply.</p></section>
   <section><h2>Where you'll meet it again</h2><ul><li>Most amplifiers begin with this stage, with a transistor in place of R<sub>D</sub>: see <a href="../pmos-and-active-loads/" style="color:inherit">PMOS and active loads</a>.</li><li>A logic inverter is a common source stage pushed to both ends.</li><li>A differential pair is two of these sharing one current.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../common-drain/" style="color:inherit">Next lesson: Common drain</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: long-channel NMOS with W/L = 20, V<sub>TH</sub> = 0.4 V, µC<sub>ox</sub> = 200 µA/V², λ = 0.1 per volt, and a 1.8 V supply. Waves are computed from the full curves, so clipping is real. Dots show conventional current.</p></section>
+  <p style="margin-top:14px;font-weight:600"><a data-next href="../common-drain/" style="color:inherit">Next lesson: Common drain</a></p></section>
 </div></div>
 </main>
 </div>
