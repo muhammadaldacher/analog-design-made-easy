@@ -22,6 +22,7 @@ button.q{background:transparent;color:var(--ink);border-color:currentColor}
 button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid var(--i);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.live .rel{display:inline-block;margin-left:28px}
 </style>
 </head>
 <body>
@@ -91,10 +92,10 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
   </div>
   <div class="ctl">
     <div class="acts"><button id="play" class="q"></button></div>
-    <label for="G">Gate bias V<sub>GS</sub> <output id="oG"></output><input id="G" type="range" min="0.45" max="0.9" step="0.01"></label>
+    <label for="G">Gate bias V<sub>GS</sub> <output id="oG"></output><input id="G" type="range" min="0.45" max="0.8" step="0.01"></label>
     <label for="D">Drain bias V<sub>DS</sub> <output id="oD"></output><input id="D" type="range" min="0.1" max="1.8" step="0.02"></label>
-    <label for="W">W/L <output id="oW"></output><input id="W" type="range" min="5" max="50" step="1"></label>
-    <label for="A">Wiggle size <output id="oA"></output><input id="A" type="range" min="0.005" max="0.15" step="0.005"></label>
+    <label for="W">W/L <output id="oW"></output><input id="W" type="range" min="5" max="25" step="1"></label>
+    <label for="A">Wiggle size <output id="oA"></output><input id="A" type="range" min="0.005" max="0.1" step="0.005"></label>
   </div>
   <div class="card model"><svg id="md" viewBox="0 0 560 190" role="img" aria-label="Small-signal model: a controlled current source gm times vgs, in parallel with ro"></svg><div><h2>What the signal sees</h2><p id="mt"></p></div></div>
 </div></section>
@@ -223,19 +224,19 @@ const K={rate:.5,sliders:[{id:'G',k:'g',f:NO},{id:'D',k:'d',f:NO},{id:'W',k:'w',
     if(s.a>=.09)return'A large wiggle: the curve pulls away from the straight line, so the output is distorted.';
     return'Small wiggle: the curve and its slope agree, so current change = g<sub>m</sub> × gate change.'},
   nums(){
-    const i=I();$('nA').innerHTML=`g<sub>m</sub>${sat()?' ≈ 2 I<sub>D</sub> / V<sub>OV</sub>':''} <small>${sat()?'':'in triode, '}${x1(gm)} the starting value</small>`;
-    $('nB').innerHTML=`r<sub>o</sub>${sat()?' ≈ 1 / (λ I<sub>D</sub>)':''} <small>${sat()?'':'in triode, '}${x1(ro)} the starting value</small>`;
+    const i=I();$('nA').innerHTML=`g<sub>m</sub>${sat()?' ≈ 2 I<sub>D</sub> / V<sub>OV</sub>':''}<small class="rel">${sat()?'':'in triode, '}${x1(gm)} the starting value</small>`;
+    $('nB').innerHTML=`r<sub>o</sub>${sat()?' ≈ 1 / (λ I<sub>D</sub>)':''}<small class="rel">${sat()?'':'in triode, '}${x1(ro)} the starting value</small>`;
     const up=I(s.g+s.a)-i,g=gm()*s.a;
     $('mt').innerHTML=`A gate change v<sub>gs</sub> should add a current g<sub>m</sub> v<sub>gs</sub>. At this wiggle size the straight line is off by ${pc(Math.abs(up-g)/up*100)}. The most gain this transistor can give is g<sub>m</sub> r<sub>o</sub> = ${Math.round(gm()*ro())}.`;
     const l=(d,c='var(--ink)',w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`,t=(x,y,v,a='middle',c='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${c}>${v}</text>`,sb=(a,b)=>`${a}<tspan font-size="13" dy="4">${b}</tspan><tspan dy="-4"> </tspan>`;
     $('md').innerHTML=l('M20 40H110M20 150H540M250 150V122M250 68V40H540M400 40V58l12 6l-24 11l24 11l-24 11l24 11l-24 11l12 6V150')+`<circle cx="250" cy="95" r="27" fill="none" stroke="var(--i)" stroke-width="3"/>`+l('M250 80V110M241 101L250 111L259 101','var(--i)')+t(20,28,'Gate','start')+t(540,28,'Drain','end')+t(20,175,'Source','start')+t(65,102,sb('v','gs'),'middle','style="fill:var(--v)"')+t(65,62,'+')+t(65,138,'−')+t(212,101,sb('g','m')+' '+sb('v','gs'),'end','style="fill:var(--i)"')+t(424,101,sb('r','o'),'start');
   },
   plots(){
-    const i=I(),g=gm(),q=gds(),w=Math.sin(s.ph)*s.a,M=[.1,.2,.4,.8,1.6,3.2].find(x=>x>=Math.max(1.9*i,.08))||3.2,yt=[[0,0]];
+    const i=I(),g=gm(),q=gds(),w=Math.sin(s.ph)*s.a,M=.75,yt=[[0,0]];
     const one=(id,x,xt,at,f,k,swing,mid)=>{const c=chart(id);if(!c.ok)return;const p=c.panel(28,c.H-74,{x,y:[0,M],xt,yt,title:'Drain current',c:'i'});
       const a=clamp(at-swing,...x),b=clamp(at+swing,...x);p.box(a,0,b,f(at),'fill="var(--v)" opacity=".16"');p.box(x[0],f(a),at,f(b),'fill="var(--i)" opacity=".16"');
       p.curve(f,'stroke="var(--i)" stroke-width="4"',x[0],x[1],160);const r=(x[1]-x[0])*.3,lo=Math.max(x[0],at-r,k>0?at-i/k:-9),hi=Math.min(x[1],at+r,k>0?at+(M-i)/k:9);p.seg(lo,i+k*(lo-at),hi,i+k*(hi-at),'stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="7 5"');
-      const z=clamp(at+swing*Math.sin(s.ph),...x);p.seg(z,0,z,f(z),'stroke="var(--v)" stroke-width="2" stroke-dasharray="2 4"');p.dot(z,f(z));c.add(`<text x="${p.X((x[0]+x[1])/2)}" y="${c.H-6}" text-anchor="middle" style="fill:var(--v);font-weight:700">${mid} voltage</text>`);c.done()};
+      const z=clamp(at+swing*Math.sin(s.ph),...x);p.seg(z,0,z,f(z),'stroke="var(--v)" stroke-width="2" stroke-dasharray="2 4"');if(f(z)<=M)p.dot(z,f(z));c.add(`<text x="${p.X((x[0]+x[1])/2)}" y="${c.H-6}" text-anchor="middle" style="fill:var(--v);font-weight:700">${mid} voltage</text>`);c.done()};
     one('pA',[0,1.1],[[0,0],[VT,'V<tspan font-size="11" dy="3">TH</tspan>']],s.g,v=>I(v),g,s.a,'Gate');
     one('pB',[0,1.8],[[0,0],[1.8,VDL]],s.d,v=>I(s.g,v),q,Math.min(.25,s.a*4),'Drain');
   },
@@ -243,7 +244,7 @@ const K={rate:.5,sliders:[{id:'G',k:'g',f:NO},{id:'D',k:'d',f:NO},{id:'W',k:'w',
     {say:'Wiggle the gate. The current follows along the slope. That slope is g<sub>m</sub>.',d:7,to:{a:.05},show:'pA'},
     {say:'Now the drain. The curve is almost flat, so the current hardly changes: r<sub>o</sub> is large.',d:6.5,show:'pB'},
     {say:'Raise the bias. The gate curve gets steeper, so g<sub>m</sub> grows, but r<sub>o</sub> shrinks.',d:7.5,to:{g:.8},show:'pA'},
-    {say:'Wiggle too hard and the curve bends away from the line. That is distortion.',d:7,to:{a:.15}},
+    {say:'Wiggle too hard and the curve bends away from the line. That is distortion.',d:7,to:{a:.1}},
     {say:'Drop the drain into triode. The curve is steep, and r<sub>o</sub> collapses.',d:7,set:{a:.05},to:{d:.16},show:'pB'}],
   demoEnd:'Your turn: move the bias point and watch both slopes.',
   predict:{right:1,steps:[{say:'A small overdrive. Note the current and g<sub>m</sub>.',d:4,set:{g:.6,d:1.2,w:20,a:.03},show:'pA'},{say:'Raising the gate until the current is four times larger.',d:6,to:{g:.8}}],after:'Four times the current, twice the g<sub>m</sub>.',why:'g<sub>m</sub> doubles. Four times the current takes twice the overdrive, and g<sub>m</sub> = 2 I<sub>D</sub> / V<sub>OV</sub>.'},
