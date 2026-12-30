@@ -113,7 +113,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
     <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
   <section><h2>Watch</h2><p>A short captioned run: wiggle the gate, wiggle the drain, then wiggle too hard.</p>
     <button id="watch">Watch the demonstration</button></section>
-  <section><h2>Challenge</h2><p>Get g<sub>m</sub> of at least 1 mS from at most 120 µA, with the drain at 0.9 V.</p>
+  <section><h2>Challenge</h2><p>Raise g<sub>m</sub> to at least 1.3 times its starting value, with at most 0.9 times the starting current.</p>
     <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
 </div></div>
 
@@ -134,7 +134,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 </div></details></div></div>
 
 <div class="band"><div class="in last">
-  <section><h2>Remember what g<sub>m</sub> costs</h2><div class="bars left"><div><span class="m">V<sub>OV</sub> = <b>0.1</b></span><i style="width:100%">2 mS from 100 µA</i></div><div><span class="m">V<sub>OV</sub> = <b>0.2</b></span><i style="width:50%;min-width:180px">1 mS</i></div><div><span class="m">V<sub>OV</sub> = <b>0.4</b></span><i style="width:25%;min-width:90px">0.5 mS</i></div></div><p style="margin-top:12px">For the same current, a smaller overdrive gives more g<sub>m</sub>, but needs a wider transistor.</p><p style="margin-top:8px">A larger current always means a smaller r<sub>o</sub>.</p></section>
+  <section><h2>Remember what g<sub>m</sub> costs</h2><div class="bars left"><div><span class="m">½ V<sub>OV</sub></span><i style="width:100%">2 g<sub>m</sub>, same current</i></div><div><span class="m">V<sub>OV</sub></span><i style="width:50%;min-width:180px">g<sub>m</sub></i></div><div><span class="m"><b>2</b> V<sub>OV</sub></span><i style="width:25%;min-width:90px">½ g<sub>m</sub></i></div></div><p style="margin-top:12px">For the same current, a smaller overdrive gives more g<sub>m</sub>, but needs a wider transistor.</p><p style="margin-top:8px">A larger current always means a smaller r<sub>o</sub>.</p></section>
   <section><h2>Where you'll meet it again</h2><ul><li>Every amplifier gain in this course is g<sub>m</sub> times a resistance.</li><li>Current sources are judged by how large r<sub>o</sub> is.</li><li>Designers often start from the ratio g<sub>m</sub> / I<sub>D</sub>.</li></ul>
   <p style="margin-top:14px;font-weight:600"><a data-next href="../common-source/" style="color:inherit">Next lesson: Common source</a></p>
   <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: long-channel NMOS, V<sub>TH</sub> = 0.4 V, µC<sub>ox</sub> = 200 µA/V², λ = 0.1 per volt. Real transistors reach a limit near V<sub>OV</sub> = 0.1 V, where this square law stops being accurate.</p></section>
@@ -199,6 +199,7 @@ function chart(id){
 }
 const DASH='stroke="var(--soft)" stroke-width="2" stroke-dasharray="5 4"', INKT='style="fill:var(--ink);font-weight:600"';
 /* ---------- transistor: long-channel NMOS. Volts, mA, kohm ---------- */
+const VDL='V<tspan font-size="11" dy="3">DD</tspan>',NO=()=>'';
 const VT=.4, UC=.2, VDD=1.8, LA=.1;
 const ids=(wl,vgs,vds)=>{const o=vgs-VT;if(o<=0||vds<=0)return 0;const v=Math.min(vds,o);return UC*wl*(o*v-v*v/2)*(1+LA*vds)};
 const root=(f,a,b)=>{const u=f(a)>0;for(let k=0;k<44;k++){const m=(a+b)/2;if(f(m)>0===u)a=m;else b=m}return(a+b)/2};
@@ -215,37 +216,38 @@ function start(){wire();const ro=new ResizeObserver(()=>dirty=true);document.que
 const s={g:.65,d:.9,w:20,a:.05,ph:PI/2,run:!still,chal:false};
 const I=(g=s.g,d=s.d)=>ids(s.w,g,d),e=1e-5,gm=()=>(I(s.g+e)-I(s.g-e))/2/e,gds=()=>(I(s.g,s.d+e)-I(s.g,s.d-e))/2/e,sat=()=>s.d>=s.g-VT-1e-9;
 const pc=x=>x.toFixed(x<9.95?1:0)+'%',sg=x=>(x<0?'−':'+')+Math.round(Math.abs(x)*1000)+' µA',ro=()=>1/gds();
-const K={rate:.5,sliders:[{id:'G',k:'g',f:fV},{id:'D',k:'d',f:fV},{id:'W',k:'w',f:x=>Math.round(x)},{id:'A',k:'a',f:x=>'±'+fm(x)}],
+const at0=(f,o)=>{const q={g:s.g,d:s.d,w:s.w};Object.assign(s,o);const r=f();Object.assign(s,q);return r},P0={g:.65,d:.9,w:20},C0={g:.75,d:.9,w:10},x1=(f,o=P0)=>(f()/at0(f,o)).toFixed(2)+' ×';
+const K={rate:.5,sliders:[{id:'G',k:'g',f:NO},{id:'D',k:'d',f:NO},{id:'W',k:'w',f:x=>Math.round(x)},{id:'A',k:'a',f:NO}],
   live(){
     if(!sat())return'Triode: the drain curve is steep here, so r<sub>o</sub> collapses. Amplifiers stay to the right of the knee.';
     if(s.a>=.09)return'A large wiggle: the curve pulls away from the straight line, so the output is distorted.';
     return'Small wiggle: the curve and its slope agree, so current change = g<sub>m</sub> × gate change.'},
   nums(){
-    const i=I();$('nA').innerHTML=`g<sub>m</sub> = ${fG(gm())} <small>${sat()?`= 2 × ${fI(i)} / ${fV(s.g-VT)}`:'in triode'}</small>`;
-    $('nB').innerHTML=`r<sub>o</sub> = ${fR(ro())} <small>${sat()?'at':'in triode, at'} ${fI(i)}</small>`;
+    const i=I();$('nA').innerHTML=`g<sub>m</sub>${sat()?' ≈ 2 I<sub>D</sub> / V<sub>OV</sub>':''} <small>${sat()?'':'in triode, '}${x1(gm)} the starting value</small>`;
+    $('nB').innerHTML=`r<sub>o</sub>${sat()?' ≈ 1 / (λ I<sub>D</sub>)':''} <small>${sat()?'':'in triode, '}${x1(ro)} the starting value</small>`;
     const up=I(s.g+s.a)-i,g=gm()*s.a;
-    $('mt').innerHTML=`+${fm(s.a)} on the gate should add ${fI(g)}. The real curve adds ${fI(up)}, so the straight line is off by ${pc(Math.abs(up-g)/up*100)}. The most gain this transistor can give is g<sub>m</sub> r<sub>o</sub> = ${Math.round(gm()*ro())}.`;
+    $('mt').innerHTML=`A gate change v<sub>gs</sub> should add a current g<sub>m</sub> v<sub>gs</sub>. At this wiggle size the straight line is off by ${pc(Math.abs(up-g)/up*100)}. The most gain this transistor can give is g<sub>m</sub> r<sub>o</sub> = ${Math.round(gm()*ro())}.`;
     const l=(d,c='var(--ink)',w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`,t=(x,y,v,a='middle',c='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${c}>${v}</text>`,sb=(a,b)=>`${a}<tspan font-size="13" dy="4">${b}</tspan><tspan dy="-4"> </tspan>`;
-    $('md').innerHTML=l('M20 40H110M20 150H540M250 150V122M250 68V40H540M400 40V58l12 6l-24 11l24 11l-24 11l24 11l-24 11l12 6V150')+`<circle cx="250" cy="95" r="27" fill="none" stroke="var(--i)" stroke-width="3"/>`+l('M250 80V110M241 101L250 111L259 101','var(--i)')+t(20,28,'Gate','start')+t(540,28,'Drain','end')+t(20,175,'Source','start')+t(65,102,sb('v','gs'),'middle','style="fill:var(--v)"')+t(65,62,'+')+t(65,138,'−')+t(212,101,`${fG(gm())} × ${sb('v','gs')}`,'end','style="fill:var(--i)"')+t(424,101,fR(ro()),'start');
+    $('md').innerHTML=l('M20 40H110M20 150H540M250 150V122M250 68V40H540M400 40V58l12 6l-24 11l24 11l-24 11l24 11l-24 11l12 6V150')+`<circle cx="250" cy="95" r="27" fill="none" stroke="var(--i)" stroke-width="3"/>`+l('M250 80V110M241 101L250 111L259 101','var(--i)')+t(20,28,'Gate','start')+t(540,28,'Drain','end')+t(20,175,'Source','start')+t(65,102,sb('v','gs'),'middle','style="fill:var(--v)"')+t(65,62,'+')+t(65,138,'−')+t(212,101,sb('g','m')+' '+sb('v','gs'),'end','style="fill:var(--i)"')+t(424,101,sb('r','o'),'start');
   },
   plots(){
-    const i=I(),g=gm(),q=gds(),w=Math.sin(s.ph)*s.a,M=[.1,.2,.4,.8,1.6,3.2].find(x=>x>=Math.max(1.9*i,.08))||3.2,yt=[0,.5,1].map(f=>[f*M,Math.round(f*M*1000)]);
-    const one=(id,x,xt,at,f,k,swing,mid)=>{const c=chart(id);if(!c.ok)return;const p=c.panel(28,c.H-74,{x,y:[0,M],xt,yt,title:'Drain current (µA)',c:'i'});
+    const i=I(),g=gm(),q=gds(),w=Math.sin(s.ph)*s.a,M=[.1,.2,.4,.8,1.6,3.2].find(x=>x>=Math.max(1.9*i,.08))||3.2,yt=[[0,0]];
+    const one=(id,x,xt,at,f,k,swing,mid)=>{const c=chart(id);if(!c.ok)return;const p=c.panel(28,c.H-74,{x,y:[0,M],xt,yt,title:'Drain current',c:'i'});
       const a=clamp(at-swing,...x),b=clamp(at+swing,...x);p.box(a,0,b,f(at),'fill="var(--v)" opacity=".16"');p.box(x[0],f(a),at,f(b),'fill="var(--i)" opacity=".16"');
       p.curve(f,'stroke="var(--i)" stroke-width="4"',x[0],x[1],160);const r=(x[1]-x[0])*.3,lo=Math.max(x[0],at-r,k>0?at-i/k:-9),hi=Math.min(x[1],at+r,k>0?at+(M-i)/k:9);p.seg(lo,i+k*(lo-at),hi,i+k*(hi-at),'stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="7 5"');
-      const z=clamp(at+swing*Math.sin(s.ph),...x);p.seg(z,0,z,f(z),'stroke="var(--v)" stroke-width="2" stroke-dasharray="2 4"');p.dot(z,f(z));c.add(`<text x="${p.X((x[0]+x[1])/2)}" y="${c.H-6}" text-anchor="middle" style="fill:var(--v);font-weight:700">${mid} voltage (V)</text>`);c.done()};
-    one('pA',[0,1.1],[0,.2,.4,.6,.8,1].map(v=>[v,v]),s.g,v=>I(v),g,s.a,'Gate');
-    one('pB',[0,1.8],[0,.6,1.2,1.8].map(v=>[v,v]),s.d,v=>I(s.g,v),q,Math.min(.25,s.a*4),'Drain');
+      const z=clamp(at+swing*Math.sin(s.ph),...x);p.seg(z,0,z,f(z),'stroke="var(--v)" stroke-width="2" stroke-dasharray="2 4"');p.dot(z,f(z));c.add(`<text x="${p.X((x[0]+x[1])/2)}" y="${c.H-6}" text-anchor="middle" style="fill:var(--v);font-weight:700">${mid} voltage</text>`);c.done()};
+    one('pA',[0,1.1],[[0,0],[VT,'V<tspan font-size="11" dy="3">TH</tspan>']],s.g,v=>I(v),g,s.a,'Gate');
+    one('pB',[0,1.8],[[0,0],[1.8,VDL]],s.d,v=>I(s.g,v),q,Math.min(.25,s.a*4),'Drain');
   },
-  demo:[{say:'A steady 0.65 V on the gate gives a steady current. This is the bias point.',d:4.5,set:{g:.65,d:.9,w:20,a:.005}},
+  demo:[{say:'A steady voltage on the gate gives a steady current. This is the bias point.',d:4.5,set:{g:.65,d:.9,w:20,a:.005}},
     {say:'Wiggle the gate. The current follows along the slope. That slope is g<sub>m</sub>.',d:7,to:{a:.05},show:'pA'},
     {say:'Now the drain. The curve is almost flat, so the current hardly changes: r<sub>o</sub> is large.',d:6.5,show:'pB'},
     {say:'Raise the bias. The gate curve gets steeper, so g<sub>m</sub> grows, but r<sub>o</sub> shrinks.',d:7.5,to:{g:.8},show:'pA'},
     {say:'Wiggle too hard and the curve bends away from the line. That is distortion.',d:7,to:{a:.15}},
     {say:'Drop the drain into triode. The curve is steep, and r<sub>o</sub> collapses.',d:7,set:{a:.05},to:{d:.16},show:'pB'}],
   demoEnd:'Your turn: move the bias point and watch both slopes.',
-  predict:{right:1,steps:[{say:'Overdrive 0.2 V. Note the current and g<sub>m</sub>.',d:4,set:{g:.6,d:1.2,w:20,a:.03},show:'pA'},{say:'Raising the gate until the current is four times larger.',d:6,to:{g:.8}}],after:'Four times the current, twice the g<sub>m</sub>.',why:'g<sub>m</sub> doubles. Four times the current takes twice the overdrive, and g<sub>m</sub> = 2 I<sub>D</sub> / V<sub>OV</sub>.'},
-  chal:{set:{g:.75,d:.9,w:10,a:.03},lock:['D'],say:'Use the gate and W/L. The drain is held at 0.9 V.',judge(){const i=I(),g=gm(),a=g>=.9995,b=i<=.1205;return a&&b?`Solved: ${fG(g)} from ${fI(i)}, with an overdrive of ${fV(s.g-VT)}. A wide transistor with a small overdrive is the efficient choice.`:`${fG(g)}${a?', enough':', too little'}. ${fI(i)}${b?', within budget':', too much'}.`}}};
+  predict:{right:1,steps:[{say:'A small overdrive. Note the current and g<sub>m</sub>.',d:4,set:{g:.6,d:1.2,w:20,a:.03},show:'pA'},{say:'Raising the gate until the current is four times larger.',d:6,to:{g:.8}}],after:'Four times the current, twice the g<sub>m</sub>.',why:'g<sub>m</sub> doubles. Four times the current takes twice the overdrive, and g<sub>m</sub> = 2 I<sub>D</sub> / V<sub>OV</sub>.'},
+  chal:{set:{g:.75,d:.9,w:10,a:.03},lock:['D'],say:'Use the gate and W/L. The drain is held still.',judge(){const i=I(),g=gm(),G=g/at0(gm,C0),J=i/at0(I,C0),a=G>=1.2995,b=J<=.9005;return a&&b?`Solved: ${G.toFixed(2)} × g<sub>m</sub> from ${J.toFixed(2)} × the current. A wide transistor with a small overdrive is the efficient choice.`:`${G.toFixed(2)} × g<sub>m</sub>${a?', enough':', too little'}. ${J.toFixed(2)} × the current${b?', within budget':', too much'}.`}}};
 
 start();
 }

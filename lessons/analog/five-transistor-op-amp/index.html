@@ -107,12 +107,12 @@ label[hidden]{display:none!important}.plot[hidden]{display:none}.eqs{font-size:1
 @container (max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
 </style>
 <div class="band"><div class="in three">
-  <section><h2>Predict</h2><p>V<sub>+</sub> rises by 5 mV and V<sub>−</sub> stays. What does the output do?</p>
-    <div class="opts" id="opts"><button class="q" aria-pressed="false">It rises by 5 mV</button><button class="q" aria-pressed="false">It rises by about 0.3 V</button><button class="q" aria-pressed="false">It falls by about 0.3 V</button></div>
+  <section><h2>Predict</h2><p>V<sub>+</sub> rises a little and V<sub>−</sub> stays. What does the output do?</p>
+    <div class="opts" id="opts"><button class="q" aria-pressed="false">It rises by the same small amount</button><button class="q" aria-pressed="false">It rises, many times as far</button><button class="q" aria-pressed="false">It falls, many times as far</button></div>
     <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
   <section><h2>Watch</h2><p>A short captioned run: balance it, tip it, then follow the signal through the mirror.</p>
     <button id="watch">Watch the demonstration</button></section>
-  <section><h2>Challenge</h2><p>Get a gain of at least 80, but keep at least 50 µA of tail current so that it stays fast.</p>
+  <section><h2>Challenge</h2><p>Get a gain of at least 80, but keep at least half the normal tail current so that it stays fast.</p>
     <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
 </div></div>
 
@@ -212,9 +212,9 @@ const coil=(p,q,loops=4)=>{const o=[p],up=p[0]===q[0],l=(up?q[1]-p[1]:q[0]-p[0])
 
 /* ---------- charts: draw into a pixel box; X and Y turn values into pixels ---------- */
 function chart(o,{x0,x1,y0,y1,xm,ym,xt,yt,xl='',title,c='var(--v)',note=''}){
-  const X=v=>x0+(v-xm[0])/(xm[1]-xm[0])*(x1-x0),Y=v=>y1-(v-ym[0])/(ym[1]-ym[0])*(y1-y0),n=v=>String(v).replace('-','−');
-  for(const v of yt)o.push(`<path d="M${x0} ${Y(v)}H${x1}" stroke="var(--line)"/><text x="${x0-7}" y="${Y(v)+5}" text-anchor="end">${n(v)}</text>`);
-  xt.forEach((v,k)=>o.push(`<text x="${X(v)}" y="${y1+19}" text-anchor="${k===xt.length-1?'end':'middle'}">${n(v)}${k===xt.length-1?xl:''}</text>`));
+  const X=v=>x0+(v-xm[0])/(xm[1]-xm[0])*(x1-x0),Y=v=>y1-(v-ym[0])/(ym[1]-ym[0])*(y1-y0),n=v=>String(v).replace('-','−'),P=v=>Array.isArray(v)?v:[v,n(v)];   // a tick is a number, or [number, label]
+  for(const[v,l]of yt.map(P))o.push(`<path d="M${x0} ${Y(v)}H${x1}" stroke="var(--line)"/><text x="${x0-7}" y="${Y(v)+5}" text-anchor="end">${l}</text>`);
+  xt.map(P).forEach(([v,l],k)=>o.push(`<text x="${X(v)}" y="${y1+19}" text-anchor="${k===xt.length-1&&k?'end':'middle'}">${l}${k===xt.length-1?xl:''}</text>`));
   o.push(`<text x="${x0}" y="${y0-11}" style="fill:${c};font-weight:700">${title}</text>`+(note?`<text x="${x1}" y="${y0-11}" text-anchor="end">${note}</text>`:''));
   const line=(f,a,b,st,n=120)=>{let d='';for(let k=0;k<=n;k++){const t=a+(b-a)*k/n;d+=(k?'L':'M')+X(t).toFixed(1)+' '+Y(f(t)).toFixed(1)}o.push(`<path d="${d}" fill="none" ${st}/>`)};
   const dot=(x,y,c,r=7)=>o.push(`<circle cx="${X(x)}" cy="${Y(y)}" r="${r}" fill="${c}"/>`);
@@ -246,6 +246,7 @@ const solve=(f,a,b)=>{for(let k=0;k<40;k++){const m=(a+b)/2;f(m)>0?b=m:a=m}retur
 const der=(f,x,e=1e-4)=>(f(x+e)-f(x-e))/2/e, par=(a,b)=>1/(1/a+1/b);
 const fV=v=>v.toFixed(2)+' V',fI=i=>Math.round(i)+' µA',fG=g=>g>=999.5?(g/1000).toFixed(2)+' mS':Math.round(g)+' µS',fR=r=>!isFinite(r)||r>1e6?'∞':r>=999.5?(r/1000).toFixed(r<9995?1:0)+' MΩ':r>=9.95?Math.round(r)+' kΩ':r>=.9995?r.toFixed(1)+' kΩ':Math.round(r*1000)+' Ω';   // g in uS, r in kohm
 const xlab=(q,x,y,t,c='var(--ink)')=>q.push(`<text x="${x}" y="${y}" text-anchor="middle" style="fill:${c};font-weight:700">${t}</text>`),tsub=(a,b,c='')=>`${a}<tspan dy="3" font-size="11">${b}</tspan><tspan dy="-3">${c||'&#8203;'}</tspan>`;
+const VDL='V<tspan dy="3" font-size="11">DD</tspan>',V01=[0,[VDD,VDL]];   // voltage axes run from 0 to V_DD
 const SOFT='stroke="var(--soft)" stroke-width="2.5" stroke-dasharray="6 5"',PUR='stroke="var(--p)" stroke-width="4"';
 /* ---------- buttons and sliders ---------- */
 const show=()=>document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===s.k));
@@ -260,23 +261,23 @@ function op(mv){const p=s.M+mv/2000,n=s.M-mv/2000,vb=VB();let a,o,i1,i2;
 let key,C;const curve=()=>{const id=s.T+'/'+s.M;if(id===key)return C;key=id;return C=Array.from({length:121},(_,k)=>op(k-60))};
 const at=mv=>{const c=curve(),u=Math.max(0,Math.min(119.999,mv+60)),k=Math.floor(u),f=u-k;return{o:c[k].o+(c[k+1].o-c[k].o)*f,i1:c[k].i1+(c[k+1].i1-c[k].i1)*f,i2:c[k].i2+(c[k+1].i2-c[k].i2)*f}};
 const ss=()=>{const q=op(0),gm=der(g=>idm(KN,g,q.o-q.x,LA),q.n-q.x),r2=1000/der(d=>idm(KN,q.n-q.x,d,LA),q.o-q.x),r4=1000/der(d=>idm(KP,VDD-q.a,d,LA),VDD-q.o);return{gm,r2,r4,A:gm/1000*par(r2,r4)}};
-function sync(){show();$('D').value=s.D;$('T').value=s.T;$('M').value=s.M;$('oD').textContent=(s.D>.5?'+':s.D<-.5?'−':'')+Math.abs(Math.round(s.D))+' mV';$('oT').textContent=fI(s.T);$('oM').textContent=fV(s.M);$('D').disabled=$('M').disabled=s.chal;
-  const z=ss();$('nW').innerHTML=`Gain = g<sub>m1</sub> (r<sub>o2</sub> ∥ r<sub>o4</sub>) = ${Math.round(z.A)}<small>${fG(z.gm)} × (${fR(z.r2)} ∥ ${fR(z.r4)}), when balanced</small>`;common()}
+function sync(){show();$('D').value=s.D;$('T').value=s.T;$('M').value=s.M;$('oT').textContent=(s.T/100).toFixed(2)+' ×';$('D').disabled=$('M').disabled=s.chal;
+  const z=ss();$('nW').innerHTML=`Gain = g<sub>m1</sub> (r<sub>o2</sub> ∥ r<sub>o4</sub>) = ${Math.round(z.A)}<small>when balanced</small>`;common()}
 function live(){const d=Math.abs(s.D);if(s.k==='sig')return 'V+ goes up: M1 takes more, the mirror copies that to M4, and M2 takes less. Both push the output up.';
-  if(d>25)return `The output is stuck ${s.D>0?'high':'low'}: the difference is too large. In use, feedback keeps it within a few millivolts.`;
+  if(d>25)return `The output is stuck ${s.D>0?'high':'low'}: the difference is too large. In use, feedback keeps the two inputs almost equal.`;
   return d<2?'Balanced: the tail current splits in half, and the output rests at the same voltage as the mirror node on the left.':`${s.D>0?'V+ is higher, so the output moves up':'V− is higher, so the output moves down'}, by many times the difference.`}
 const base=()=>Object.assign(s,{k:'open',D:0,T:100,M:1});
 wireUp({done:'Your turn: tip the inputs, then see what the tail current does to the gain.',
   demo:()=>[{say:'Equal inputs. The tail current splits evenly, and the mirror supplies the same current on both sides.',d:6,set:base},
-    {say:'Tip the inputs by only 10 mV. The output climbs toward the supply.',d:6.5,to:{D:10}},
+    {say:'Tip the inputs only a little. The output climbs toward the supply.',d:6.5,to:{D:10}},
     {say:'Tip them the other way, and the output falls.',d:6.5,to:{D:-10}},
     {say:'Follow the signal. M1 takes more current, and the PMOS mirror copies it to the right-hand side.',d:7,set:()=>{base();s.k='sig'}},
     {say:'Move both inputs together. The output hardly notices.',d:7,set:base,to:{M:1.2}},
     {say:'Use less tail current. The gain goes up, but the amplifier gets slower.',d:7,set:base,to:{T:40}}],
-  predict:n=>({steps:[{say:'Balanced. Note the output.',d:4,set:base},{say:'V+ goes up by 5 mV.',d:5.5,to:{D:5}}],end:'5 mV in, about 0.3 V out, in the same direction.',
-    verdict:(n===1?'Right. ':'Not quite: it rises by about 0.3 V. ')+'The gain is almost 70. V+ is the input that moves the output the same way, which is why it carries the plus sign.'}),
+  predict:n=>({steps:[{say:'Balanced. Note the output.',d:4,set:base},{say:'V+ goes up a little.',d:5.5,to:{D:5}}],end:'The output moved the same way, almost 70 times as far.',
+    verdict:(n===1?'Right. ':'Not quite: it rises, many times as far. ')+'The gain is almost 70. V+ is the input that moves the output the same way, which is why it carries the plus sign.'}),
   challenge(){base();s.T=160;return 'Use the tail current. Watch the gain readout.'},
-  judge(){const A=ss().A,a=A>=79.95,b=s.T>=49.9;return a&&b?`Solved: a gain of ${Math.round(A)} with ${fI(s.T)}. Less current raises the output resistance faster than it lowers gm.`:`Gain ${Math.round(A)}${a?', enough':', too low'}. ${fI(s.T)}${b?', enough':', too little'}.`}});
+  judge(){const A=ss().A,a=A>=79.95,b=s.T>=49.9;return a&&b?`Solved: a gain of ${Math.round(A)} with ${(s.T/100).toFixed(2)} × the normal tail current. Less current raises the output resistance faster than it lowers gm.`:`Gain ${Math.round(A)}${a?', enough':', too low'}. Tail current ${(s.T/100).toFixed(2)} ×${b?', enough':', too little'}.`}});
 bind({D:'D',T:'T',M:'M'});
 /* ---------- drawing ---------- */
 const BD=board($('stage'),4.1);
@@ -289,14 +290,14 @@ function draw(){
   fet(B,l,yn,{g:q.p,on:1,vt:q.a,vb:q.x,h:.8,lead:1.7});fet(B,r,yn,{g:q.n,on:1,vt:q.o,vb:q.x,h:.8,m:-1,lead:1.7});B.wire([[l,yn+.8],[l,1.6],[r,1.6],[r,yn+.8]],q8(q.x));B.wire([[0,1.6],[0,1.8]],q8(q.x));B.node(0,1.6,q8(q.x),.11);
   fet(B,0,yt,{g:q.vb,on:1,vt:q.x,vb:0,h:.8,lead:1.6});B.ground(0,3.4);
   const nm=(k,x,y,ax=.5)=>B.tag(k,k,x,y,'',ax,.5);nm('M3',l-.35,yp-.05,1);nm('M4',r+.35,yp-.05,0);nm('M1',l+.35,yn+.55,0);nm('M2',r-.35,yn+.55,1);nm('M5',.35,yt+.65,0);
-  B.tag('v','1.8 V',0,-3.8);B.tag('p',sig?'V<sub>+</sub> up':`V<sub>+</sub> ${q.p.toFixed(3)}`,l-1.8,yn,'v',.85,-.35);B.tag('n',sig?'V<sub>−</sub> still':`V<sub>−</sub> ${q.n.toFixed(3)}`,r+1.8,yn,'v',.15,-.35);B.tag('o',sig?'out rises':`out ${fV(q.o)}`,3.9,-1.25,'v',.6,.5);B.tag('b','bias',-1.75,yt,'v',.7,-.35);
+  B.tag('v','V<sub>DD</sub>',0,-3.8);B.tag('p',sig?'V<sub>+</sub> up':'V<sub>+</sub>',l-1.8,yn,'v',.85,-.35);B.tag('n',sig?'V<sub>−</sub> still':'V<sub>−</sub>',r+1.8,yn,'v',.15,-.35);B.tag('o',sig?'V<sub>out</sub> rises':'V<sub>out</sub>',3.9,-1.25,'v',.6,.5);B.tag('b','bias',-1.75,yt,'v',.7,-.35);
   if(sig){const a=(x,y,d,k,t,ax)=>{bow(B,[x,y-.55*d],[x,y+.55*d],0,.7,BLU);B.tag(k,t,x+(ax?-.3:.3),y-(k==='s4'?.15:0),'i',ax,.5)};
     a(l-.45,-.75,1,'s1','+g<sub>m</sub>v/2',1);a(r+.45,-1.75,1,'s4',nw?'copy':'copy: +g<sub>m</sub>v/2',0);a(r+.45,-.1,-1,'s2','−g<sub>m</sub>v/2',0);}
-  else{for(const[x,i,k,ax]of[[l,q.i1,'1',1],[r,q.i2,'2',0]]){const g=ax?-1:1;bow(B,[x+g*.45,-1.05],[x+g*.45,-.05],0,i/I,BLU);B.tag('i'+k,`I<sub>${k}</sub> ${fI(i)}`,x+g*.75,ax?-.6:-.35,'i',ax,.5)}bow(B,[.95,2.05],[.95,3.05],0,(q.i1+q.i2)/I,BLU);B.tag('t',fI(q.i1+q.i2),1.25,2.55,'i',0,.5)}
+  else{for(const[x,i,k,ax]of[[l,q.i1,'1',1],[r,q.i2,'2',0]]){const g=ax?-1:1;bow(B,[x+g*.45,-1.05],[x+g*.45,-.05],0,i/I,BLU);B.tag('i'+k,`I<sub>${k}</sub>`,x+g*.75,ax?-.6:-.35,'i',ax,.5)}bow(B,[.95,2.05],[.95,3.05],0,(q.i1+q.i2)/I,BLU);B.tag('t','I<sub>TAIL</sub>',1.25,2.55,'i',0,.5)}
   B.show();
-  const el=$('plot'),W=el.clientWidth,H=el.clientHeight,c=[];if(!W)return;const h=(H-28-72-46)*.56,xt=[-60,-30,0,30,60],X='Input difference (mV)';
-  const a=chart(c,{x0:46,x1:W-14,y0:28,y1:28+h,xm:[-60,60],ym:[0,1.8],xt,yt:[0,.9,1.8],title:'Output (V)'}),u=Math.max(-60,Math.min(60,mv));a.line(v=>at(v).o,-60,60,V4,120);a.dot(u,q.o,'var(--v)',8);xlab(c,(32+W)/2,28+h+39,X);
-  const b=chart(c,{x0:46,x1:W-14,y0:28+h+72,y1:H-46,xm:[0,2],ym:[0,1.8],xt:[],yt:[0,.9,1.8],title:'Output (V)',note:'input: ±2 mV'}),t=s.ph/2/PI%2;b.line(v=>at(s.D+WIG*Math.sin(2*PI*v)).o,0,2,V4,120);b.dot(t,q.o,'var(--v)',8);xlab(c,(32+W)/2,H-20,'Time');
+  const el=$('plot'),W=el.clientWidth,H=el.clientHeight,c=[];if(!W)return;const h=(H-28-72-46)*.56,xt=[[-46,'V'+'<tspan dy="3" font-size="11">−</tspan><tspan dy="-3"> higher</tspan>'],0,[60,'V'+'<tspan dy="3" font-size="11">+</tspan><tspan dy="-3"> higher</tspan>']],X='Input difference';
+  const a=chart(c,{x0:46,x1:W-14,y0:28,y1:28+h,xm:[-60,60],ym:[0,1.8],xt,yt:V01,title:'Output'}),u=Math.max(-60,Math.min(60,mv));a.line(v=>at(v).o,-60,60,V4,120);a.dot(u,q.o,'var(--v)',8);xlab(c,(32+W)/2,28+h+39,X);
+  const b=chart(c,{x0:46,x1:W-14,y0:28+h+72,y1:H-46,xm:[0,2],ym:[0,1.8],xt:[],yt:V01,title:'Output',note:'for a tiny input wave'}),t=s.ph/2/PI%2;b.line(v=>at(s.D+WIG*Math.sin(2*PI*v)).o,0,2,V4,120);b.dot(t,q.o,'var(--v)',8);xlab(c,(32+W)/2,H-20,'Time');
   el.innerHTML=c.join('');
 }
 

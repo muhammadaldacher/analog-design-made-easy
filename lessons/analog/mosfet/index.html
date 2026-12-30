@@ -73,7 +73,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
     <div class="acts"><button id="play"></button><button id="view" class="q"></button></div>
     <label for="G">Gate voltage V<sub>GS</sub> <output id="oG"></output><input id="G" type="range" min="0" max="1" step="0.01" value="0.8"></label>
     <label for="D">Drain voltage V<sub>DS</sub> <output id="oD"></output><input id="D" type="range" min="0" max="1" step="0.01" value="0.2"></label>
-    <div class="tau"><span class="m">V<sub>OV</sub></span> = <span id="oV"></span></div>
+    <div class="tau"><span class="m">V<sub>OV</sub></span> <span id="oV"></span></div>
   </div>
 </div></section>
 <style>
@@ -85,12 +85,12 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
 @container (max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
 </style>
 <div class="band"><div class="in three">
-  <section><h2>Predict</h2><p>The drain is at 0.5 V and the threshold V<sub>TH</sub> is 0.4 V. You raise the gate from 0 to 0.3 V. What flows?</p>
+  <section><h2>Predict</h2><p>The drain is well above 0. You raise the gate from 0, but stop just below the threshold V<sub>TH</sub>. What flows?</p>
     <div class="opts" id="opts"><button class="q" aria-pressed="false">About three quarters of the full current</button><button class="q" aria-pressed="false">Almost nothing</button><button class="q" aria-pressed="false">Full current: the drain pulls electrons across</button></div>
     <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
   <section><h2>Watch</h2><p>A short captioned run: the gate builds the channel, then the drain pinches it off.</p>
     <button id="watch"></button></section>
-  <section><h2>Challenge</h2><p>The drain is stuck at 0.3 V. Find the highest gate voltage that still keeps the channel pinched off.</p>
+  <section><h2>Challenge</h2><p>The drain voltage is held still. Find the highest gate voltage that still keeps the channel pinched off.</p>
     <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
 </div></div>
 <style>
@@ -117,7 +117,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <section><h2>Remember three pictures</h2><div class="st" id="st"></div></section>
   <section><h2>The symbol</h2><div class="sym"><svg viewBox="0 0 130 130" role="img" aria-label="NMOS symbol with gate, drain and source" fill="none" stroke="currentColor" stroke-width="4"><path d="M8 65H46M46 40V90M58 34V96M58 42H88V12M58 88H88V118"/><path d="M70 81l13 7-13 7z" fill="currentColor" stroke-width="1"/><g stroke="none" fill="currentColor" font-size="17" font-weight="600" font-family="Barlow,sans-serif"><text x="8" y="56">G</text><text x="98" y="24">D</text><text x="98" y="118">S</text></g><path d="M112 44V80" stroke="var(--i)"/><path d="M105 76h14l-7 13z" fill="var(--i)" stroke="none"/></svg><p>Gate, drain, source. Current I<sub>D</sub> runs from drain to source, opposite to the electrons. The gate itself draws no steady current, because the oxide insulates it.</p></div>
   <h2 style="margin-top:20px">Where you'll meet it again</h2><ul><li>Common source: a small wiggle on the gate steers the current.</li><li>Current sources: a pinched-off transistor holds its current steady.</li></ul><p style="margin-top:14px;font-weight:600"><a data-next href="../modes-and-iv-curves/" style="color:inherit">Next lesson: Modes and I-V curves</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal long-channel NMOS, body tied to source, V<sub>TH</sub> = 0.4 V, µC<sub>ox</sub>W/L = 2 mA/V². It ignores the tiny current below threshold and the slight rise after pinch-off. The layers are not to scale. A PMOS works the same way with every sign flipped.</p></section>
+  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal long-channel NMOS, body tied to source, V<sub>TH</sub> = 0.4 V, V<sub>DD</sub> = 1 V, µC<sub>ox</sub>W/L = 2 mA/V². It ignores the tiny current below threshold and the slight rise after pinch-off. The layers are not to scale. A PMOS works the same way with every sign flipped.</p></section>
 </div></div>
 </main>
 </div>
@@ -139,8 +139,8 @@ let dirty=true,script=null,caption='',phase=0;
 const f2=x=>x.toFixed(2)+' V',fI=i=>i<.5?'0 µA':Math.round(i)+' µA';
 function say(x){if(x!==caption){caption=x;$('cap').textContent=x}}
 function sync(){
-  $('G').value=s.g;$('D').value=s.d;$('D').disabled=s.chal;$('oG').textContent=f2(s.g);$('oD').textContent=f2(s.d);
-  const o=Math.round((s.g-VT)*100)/100;$('oV').textContent=(o<0?'−':'')+f2(Math.abs(o));
+  $('G').value=s.g;$('D').value=s.d;$('D').disabled=s.chal;
+  const o=Math.round((s.g-VT)*100)/100;$('oV').textContent=o<0?'< 0':o===0?'= 0':'> 0';
   $('play').textContent=s.run?'Pause electrons':'Run electrons';document.documentElement.classList.toggle('flat',s.flat);$('view').textContent=s.flat?'3D cutaway':'Flat cross-section';
   $('watch').textContent=script&&script.demo?'Stop the demonstration':'Watch the demonstration';dirty=true;
 }
@@ -165,25 +165,25 @@ $('watch').onclick=()=>{
   if(script&&script.demo){script=null;say(live());sync();return}
   endChal();see();
   play([
-    {say:'Gate at 0 V. Source and drain are two n-type islands with p-type silicon between them. No path.',set:{g:0,d:.1},t:4.5},
+    {say:'Gate at 0. Source and drain are two n-type islands with p-type silicon between them. No path.',set:{g:0,d:.1},t:4.5},
     {say:'Raise the gate. Its positive voltage pushes the holes away and leaves an empty region behind.',g:.4,t:5},
-    {say:'Past the 0.4 V threshold, electrons gather under the oxide: a channel. More gate voltage, more electrons.',g:.8,t:5.5},
+    {say:'Past the threshold, electrons gather under the oxide: a channel. More gate voltage, more electrons.',g:.8,t:5.5},
     {say:'A small drain voltage pulls them from source to drain. Current points the other way.',t:4.5},
     {say:'Raise the drain. Current grows, but the channel thins at the drain end.',d:.4,t:5.5},
-    {say:'At 0.4 V the drain has caught up with the overdrive, 0.8 − 0.4. The channel pinches off.',t:4.5},
+    {say:'The drain has caught up with the overdrive, VGS − VTH. The channel pinches off.',t:4.5},
     {say:'Beyond that the current holds steady: electrons are swept across the small gap.',d:1,t:6}
   ],{demo:true,end:()=>say('Your turn: move the gate and drain, or drag along the plots.')});
 };
 $('opts').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const n=[...$('opts').children].indexOf(b);
-  [...$('opts').children].forEach(x=>x.setAttribute('aria-pressed',x===b));endChal();$('psay').textContent='Testing with the drain at 0.5 V.';see();
-  play([{say:'Gate from 0 to 0.3 V. Holes move away, but no channel forms.',set:{g:0,d:.5},g:.3,t:4},{say:'Still 0.3 V: the drain alone can\'t pull electrons across without a channel.',t:3},{say:'Now past the threshold to 0.7 V. The channel forms and current flows.',g:.7,t:4}],
-    {end:()=>{say('Below 0.4 V: almost nothing. Above it: the gate sets the current.');$('psay').textContent=(n===1?'Right. ':'Not quite: almost nothing flows. ')+'Until the gate passes the threshold there is no channel, so the drain voltage has nothing to work with.'}});
+  [...$('opts').children].forEach(x=>x.setAttribute('aria-pressed',x===b));endChal();$('psay').textContent='Testing with the drain above 0.';see();
+  play([{say:'Gate from 0 to just below the threshold. Holes move away, but no channel forms.',set:{g:0,d:.5},g:.3,t:4},{say:'Still below it: the drain alone can\'t pull electrons across without a channel.',t:3},{say:'Now past the threshold. The channel forms and current flows.',g:.7,t:4}],
+    {end:()=>{say('Below the threshold: almost nothing. Above it: the gate sets the current.');$('psay').textContent=(n===1?'Right. ':'Not quite: almost nothing flows. ')+'Until the gate passes the threshold there is no channel, so the drain voltage has nothing to work with.'}});
 };
 function endChal(){if(s.chal){s.chal=false;$('csay').textContent='';$('chal').textContent='Start the challenge'}}
 function judge(){
   const o=Math.round((s.g-VT)*100);
-  $('csay').textContent=o<=0?'No channel yet. Raise the gate past 0.4 V.':o<30?`Pinched off at ${f2(s.g)}, but you can go higher.`:o>30?`At ${f2(s.g)} the channel reaches all the way to the drain. Come back down.`:'Solved: 0.70 V. The overdrive is then 0.3 V, the same as the drain voltage. Amplifier designers call the spare drain voltage headroom.';
+  $('csay').textContent=o<=0?'No channel yet. Raise the gate past the threshold.':o<30?'Pinched off, but you can go higher.':o>30?`Here the channel reaches all the way to the drain. Come back down.`:'Solved: the overdrive now equals the drain voltage. Amplifier designers call the spare drain voltage headroom.';
 }
 $('chal').onclick=()=>{script=null;if(s.chal)endChal();else{s.chal=true;s.g=.5;s.d=.3;$('chal').textContent='End the challenge';judge();see()}say(live());sync()};
 for(const[id,k]of[['G','g'],['D','d']])$(id).addEventListener('input',()=>{script=null;s[k]=+$(id).value;if(s.chal)judge();say(live());sync()});
@@ -196,10 +196,10 @@ function plot(){
   const L=44,Rr=14,top=28,gap=78,h=(H-top-gap-42)/2,w=W-L-Rr,X=v=>L+v*w,M=400,b=top+h+gap,Y=(o,i)=>o+h-i/M*h;geo={L,w,mid:top+h+gap/2};
   const path=(f,o)=>{let d='';for(let k=0;k<=100;k++)d+=(k?'L':'M')+X(k/100).toFixed(1)+' '+Y(o,f(k/100)).toFixed(1);return d};
   const ln=(x1,a,x2,c,col,e='')=>`<path d="M${x1} ${a}L${x2} ${c}" stroke="${col}" fill="none" ${e}/>`;let o='';
-  for(const t of[top,b]){for(const g of[0,200,400])o+=ln(L,Y(t,g),W-Rr,Y(t,g),'var(--line)')+`<text x="${L-7}" y="${Y(t,g)+5}" text-anchor="end">${g}</text>`;
-    for(const v of[0,.5,1])o+=`<text x="${X(v)}" y="${t+h+18}" text-anchor="${v===1?'end':'middle'}">${v}</text>`;
-    o+=`<text x="${X(.75)}" y="${t+h+18}" text-anchor="middle" style="fill:var(--v);font-weight:600">${t===top?'V_GS':'V_DS'} (V)</text>`.replace(/V_(\w+)/,'V<tspan font-size="11" dy="3">$1</tspan><tspan dy="-3"> </tspan>')}
-  o+=`<text x="${L}" y="17" style="fill:var(--i);font-weight:700">Current (µA) as the gate rises</text><text x="${L}" y="${b-11}" style="fill:var(--i);font-weight:700">Current (µA) as the drain rises</text>`;
+  for(const t of[top,b]){for(const g of[0])o+=ln(L,Y(t,g),W-Rr,Y(t,g),'var(--line)')+`<text x="${L-7}" y="${Y(t,g)+5}" text-anchor="end">${g}</text>`;
+    for(const v of[0,1])o+=`<text x="${X(v)}" y="${t+h+18}" text-anchor="${v===1?'end':'middle'}">${v?'V<tspan font-size="11" dy="3">DD</tspan>':0}</text>`;
+    o+=`<text x="${X(.5)}" y="${t+h+18}" text-anchor="middle" style="fill:var(--v);font-weight:600">${t===top?'V_GS':'V_DS'}</text>`.replace(/V_(\w+)/,'V<tspan font-size="11" dy="3">$1</tspan><tspan dy="-3"> </tspan>')}
+  o+=`<text x="${L}" y="17" style="fill:var(--i);font-weight:700">Current as the gate rises</text><text x="${L}" y="${b-11}" style="fill:var(--i);font-weight:700">Current as the drain rises</text>`;
   o+=ln(X(VT),top,X(VT),top+h,'var(--soft)','stroke-dasharray="2 4"')+`<text x="${X(VT)-6}" y="${top+16}" text-anchor="end">threshold</text>`;
   const ov=s.g-VT;if(ov>.005&&!s.chal)o+=ln(X(ov),b,X(ov),b+h,'var(--soft)','stroke-dasharray="2 4"')+`<text x="${X(ov)+6}" y="${b+16}">pinch-off</text>`;
   const i=ID(s.g,s.d);
@@ -273,7 +273,7 @@ try{
     em.count=n;em.instanceMatrix.needsUpdate=true;
   }
   /* labels */
-  const tag=k=>{const e=document.createElement('span');e.className='tag '+k;st.append(e);return e},tg={s:tag('v'),g:tag('v'),d:tag('v'),i:tag('i'),c:tag(''),o:tag('')};tg.s.textContent='Source 0 V';tg.o.textContent='oxide';
+  const tag=k=>{const e=document.createElement('span');e.className='tag '+k;st.append(e);return e},tg={s:tag('v'),g:tag('v'),d:tag('v'),i:tag('i'),c:tag(''),o:tag('')};tg.s.textContent='Source: 0';tg.o.textContent='oxide';
   let W=1,Hh=1;
   const put=(e,p,ax=.5,ay=.5)=>{p.project(cam);const w=e.offsetWidth,h=e.offsetHeight,x=Math.max(2,Math.min(W-w-2,(p.x+1)/2*W-w*ax)),y=Math.max(2,Math.min(Hh-h-2,(1-p.y)/2*Hh-h*ay));e.style.transform=`translate(${x}px,${y}px)`};
   const eye={yaw:0,pit:.02},want={yaw:.3,pit:.52};
@@ -297,7 +297,7 @@ try{
     electrons(ch);
     const A=W/Hh,Ds=18.2*(A<1.4?Math.pow(1.4/A,.95):1),cy=-.55;
     cam.position.set(Math.sin(eye.yaw)*Math.cos(eye.pit)*Ds,cy+Math.sin(eye.pit)*Ds,Math.cos(eye.yaw)*Math.cos(eye.pit)*Ds);cam.lookAt(0,cy,0);cam.updateMatrixWorld();cam.updateProjectionMatrix();ren.render(sce,cam);
-    const sm=W<520;tg.s.textContent=(sm?'S':'Source')+' 0 V';tg.g.textContent=(sm?'G ':'Gate ')+f2(s.g);tg.d.textContent=(sm?'D ':'Drain ')+f2(s.d);tg.i.innerHTML=i<.5?'no current':'I<sub>D</sub> = '+fI(i)+' ←';
+    const sm=W<520;tg.s.textContent=(sm?'S':'Source')+': 0';tg.g.innerHTML=(sm?'':'Gate ')+'V<sub>GS</sub>';tg.d.innerHTML=(sm?'':'Drain ')+'V<sub>DS</sub>';tg.i.innerHTML=i<.5?'no current':'I<sub>D</sub> ←';
     tg.c.textContent=off()?'no channel':pinched()?'pinched off':'channel';
     put(tg.s,V(-3,1.9,-1),.5,1);put(tg.g,V(0,2.5,-1),.5,1);put(tg.d,V(3,1.9,-1),.5,1);put(tg.i,V(3,-1.75,ZF));
     put(tg.c,V(off()?0:pinched()?-XI+2*XI*ch.xp:-.2,-.95,ZF),.5,.2);tg.o.style.display=s.flat||W<520?'none':'';put(tg.o,V(XI+.2,.14,.85),-.05,.5);

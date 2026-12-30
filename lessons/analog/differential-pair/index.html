@@ -106,12 +106,12 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
 @container (max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
 </style>
 <div class="band"><div class="in three">
-  <section><h2>Predict</h2><p>Both inputs rise by 0.2 V together. What do the two outputs do?</p>
+  <section><h2>Predict</h2><p>Both inputs rise together by the same amount. What do the two outputs do?</p>
     <div class="opts" id="opts"><button class="q" aria-pressed="false">Both fall</button><button class="q" aria-pressed="false">Neither moves</button><button class="q" aria-pressed="false">One falls and the other rises</button></div>
     <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
   <section><h2>Watch</h2><p>A short captioned run: tip the balance, tip it all the way, then move both inputs together.</p>
     <button id="watch">Watch the demonstration</button></section>
-  <section><h2>Challenge</h2><p>With R<sub>D</sub> = 5 kΩ and at most 200 µA of tail current, get a gain of at least 5 and an input range of at least ±0.25 V.</p>
+  <section><h2>Challenge</h2><p>Raise the gain to at least 5, but keep at least 80% of the starting input range and use at most 1.6 times the starting tail current.</p>
     <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
 </div></div>
 
@@ -199,6 +199,7 @@ function chart(id){
 }
 const DASH='stroke="var(--soft)" stroke-width="2" stroke-dasharray="5 4"', INKT='style="fill:var(--ink);font-weight:600"';
 /* ---------- transistor: long-channel NMOS. Volts, mA, kohm ---------- */
+const VDL='V<tspan font-size="11" dy="3">DD</tspan>',NO=()=>'';
 const VT=.4, UC=.2, VDD=1.8, LA=.1;
 const ids=(wl,vgs,vds)=>{const o=vgs-VT;if(o<=0||vds<=0)return 0;const v=Math.min(vds,o);return UC*wl*(o*v-v*v/2)*(1+LA*vds)};
 const root=(f,a,b)=>{const u=f(a)>0;for(let k=0;k<44;k++){const m=(a+b)/2;if(f(m)>0===u)a=m;else b=m}return(a+b)/2};
@@ -217,14 +218,14 @@ const s={d:0,m:1,t:.2,w:20,mode:1,ph:PI/2,run:!still,chal:false,flat:true},RD=5,
 const split=(x,t=s.t)=>{const k=UC*s.w,m=Math.sqrt(2*t/k),q=clamp(x,-m,m),d=k/2*q*Math.sqrt(Math.max(0,4*t/k-q*q));return[(t+d)/2,(t-d)/2]};
 const rng=()=>Math.sqrt(2*s.t/(UC*s.w)),gain=()=>Math.sqrt(UC*s.w*s.t)*RD,at=u=>{const w=Math.sin(u),d=s.d+(s.mode===1?Ad*w:0),m=s.m+(s.mode===2?Ac*w:0),[a,b]=split(d),k=UC*s.w,g1=m+d/2,g2=m-d/2;return{d,a,b,g1,g2,v1:VDD-a*RD,v2:VDD-b*RD,vs:Math.max(g1-VT-Math.sqrt(2*a/k),g2-VT-Math.sqrt(2*b/k))}};
 const bad=()=>{const q=[at(PI/2),at(-PI/2)];return q.some(p=>p.g1-VT>p.v1+1e-9&&p.a>1e-6||p.g2-VT>p.v2+1e-9&&p.b>1e-6)?1:q.some(p=>p.vs<.1)?2:0};
-const K={rate:.4,sliders:[{id:'D',k:'d',f:x=>(x>.0005?'+':x<-.0005?'−':'')+Math.round(Math.abs(x)*1000)+' mV'},{id:'M',k:'m',f:fV},{id:'T',k:'t',f:fI},{id:'W',k:'w',f:x=>Math.round(x)}],
-  live(){const b=bad();return b===1?'An output has dropped too far below its gate: that transistor is in triode.':b===2?'The shared source is almost at 0 V, so a real tail source would run out of room.':Math.abs(s.d)>=rng()?'Fully tipped: one side carries all of the tail current, and there is no gain left.':s.mode===2?'Both gates move together. The shared source follows, and the outputs stay still.':Math.abs(s.d)>.02?'Tipped to one side: that side carries more current, so its output is lower.':'Balanced: a small difference makes the outputs swing in opposite directions.'},
-  nums(){$('nA').innerHTML=`Gain = −${gain().toFixed(1)} <small>input range ±${fV(rng())}</small>`;$('wd').setAttribute('aria-pressed',s.mode===1);$('wc').setAttribute('aria-pressed',s.mode===2)},
+const K={rate:.4,sliders:[{id:'D',k:'d',f:NO},{id:'M',k:'m',f:NO},{id:'T',k:'t',f:NO},{id:'W',k:'w',f:x=>Math.round(x)}],
+  live(){const b=bad();return b===1?'An output has dropped too far below its gate: that transistor is in triode.':b===2?'The shared source is almost at 0, so a real tail source would run out of room.':Math.abs(s.d)>=rng()?'Fully tipped: one side carries all of the tail current, and there is no gain left.':s.mode===2?'Both gates move together. The shared source follows, and the outputs stay still.':Math.abs(s.d)>.02?'Tipped to one side: that side carries more current, so its output is lower.':'Balanced: a small difference makes the outputs swing in opposite directions.'},
+  nums(){$('nA').innerHTML=`Gain = −g<sub>m</sub> R<sub>D</sub> = −${gain().toFixed(1)} <small>input range ±√2 V<sub>OV</sub></small>`;$('wd').setAttribute('aria-pressed',s.mode===1);$('wc').setAttribute('aria-pressed',s.mode===2)},
   plots(){
     const c=chart('pl');if(!c.ok)return;const h=(c.H-28-84-28)/2,q=at(s.ph),r=rng();
-    const p=c.panel(28,h,{x:[-.5,.5],y:[0,.3],xt:[[-.4,'−400'],[0,'0'],[.4,'+400']],yt:[[0,0],[.1,100],[.2,200],[.3,300]],xl:'Input difference (mV)',title:'Current, left and right (µA)',c:'i'});
+    const p=c.panel(28,h,{x:[-.5,.5],y:[0,.3],xt:[[0,'0'],...(r>.19&&r<.41?[[-r,'−√2 V<tspan font-size="11" dy="3">OV</tspan>'],[r,'√2 V<tspan font-size="11" dy="3">OV</tspan>']]:[])],yt:[[0,0],[s.t,'I<tspan font-size="10" dy="3">TAIL</tspan>']],xl:'Input difference',title:'Current, left and right',c:'i'});
     p.box(-r,0,r,.3,'fill="var(--i)" opacity=".1"');p.curve(x=>split(x)[0],'stroke="var(--i)" stroke-width="4"');p.curve(x=>split(x)[1],'stroke="var(--i)" stroke-width="2.5" stroke-dasharray="7 5"');p.dot(q.d,q.a,'i');p.dot(q.d,q.b,'i',5);
-    const o=c.panel(28+h+84,h,{x:[0,2],y:[0,1.8],yt:[[0,0],[.9,.9],[1.8,1.8]],title:'Outputs (V)',xl:'Time',note:'solid left, dashed right'}),u=(s.ph/2/PI)%2;
+    const o=c.panel(28+h+84,h,{x:[0,2],y:[0,1.8],yt:[[0,0],[1.8,VDL]],title:'Outputs',xl:'Time',note:'solid left, dashed right'}),u=(s.ph/2/PI)%2;
     o.curve(t=>at(2*PI*t).v2,'stroke="var(--v)" stroke-width="2.5" stroke-dasharray="7 5"');o.curve(t=>at(2*PI*t).v1);o.dot(u,q.v1);o.dot(u,q.v2,'v',5);c.done();
   },
   draw(B,dt){
@@ -232,10 +233,10 @@ const K={rate:.4,sliders:[{id:'D',k:'d',f:x=>(x>.0005?'+':x<-.0005?'−':'')+Mat
     for(const[k,x,g,v,i,vg]of[['l',a,-1,q.v1,q.a,q.g1],['r',b,1,q.v2,q.b,q.g2]]){
       const p=B.path(k+'p',[[0,-2.7,VDD],[x,-2.7,VDD],[x,-2.5,VDD]]),r=B.res(k+'R',[x,-2.5,VDD],[x,-1.3,v],1),d=B.path(k+'d',[[x,-1.3,v],[x,z-.7,v]]),m=B.fet(k+'m',x,z,v,vg,q.vs,g),e=B.path(k+'e',[[x,z+.7,q.vs],[x,1.2,q.vs],[0,1.2,q.vs]]);
       B.path(k+'o',[[x,-1,v],[x+g*2.2,-1,v]]);B.path(k+'i',[[x+g*2.2,z,vg],[B.gx(x,g),z,vg]]);B.flow(k+'f',[p,r,d,m,e],dt*i*14);
-      B.tag(k+'to','v','out '+fV(v),[x+g*2.2,-1,v],g<0?.4:.6,1.4);B.tag(k+'ti','v','in '+fV(vg),[x+g*2.2,z,vg],g<0?.3:.7,1.35);B.tag(k+'tc','i',(g<0?'I<sub>1</sub> ':'I<sub>2</sub> ')+fI(i),[x+g*.35,1.75,0],g<0?1:0,.4);const vm=x=>.5+.5*Math.min(1,Math.abs(x));B.arc(k+'ag',[x+g*.14,z+.95,q.vs],[x+g*1.3,z+.24,vg],-.3*-g,vm(vg-q.vs),'#c8102e');B.arc(k+'ai',[x-g*.4,z-.6,v],[x-g*.4,z+.6,q.vs],0,i>.001?Math.min(1,.3+.7*i/.3):0,'#1252d6');B.tag(k+'tg','v','V<sub>GS'+(g<0?1:2)+'</sub>',[x+g*1.2,z+.85,(vg+q.vs)/2],g<0?1:0,.5);
+      B.tag(k+'to','v','V<sub>o'+(g<0?1:2)+'</sub>',[x+g*2.2,-1,v],g<0?.4:.6,1.4);B.tag(k+'ti','v','V<sub>i'+(g<0?1:2)+'</sub>',[x+g*2.2,z,vg],g<0?.3:.7,1.35);B.tag(k+'tc','i',g<0?'I<sub>1</sub>':'I<sub>2</sub>',[x+g*.35,1.75,0],g<0?1:0,.4);const vm=x=>.5+.5*Math.min(1,Math.abs(x));B.arc(k+'ag',[x+g*.14,z+.95,q.vs],[x+g*1.3,z+.24,vg],-.3*-g,vm(vg-q.vs),'#c8102e');B.arc(k+'ai',[x-g*.4,z-.6,v],[x-g*.4,z+.6,q.vs],0,i>.001?Math.min(1,.3+.7*i/.3):0,'#1252d6');B.tag(k+'tg','v','V<sub>GS'+(g<0?1:2)+'</sub>',[x+g*1.2,z+.85,(vg+q.vs)/2],g<0?1:0,.5);
     }
     const t1=B.path('t1',[[0,1.2,q.vs],[0,1.5,q.vs]]),t2=B.path('t2',[[0,1.5,q.vs],[0,2,0]]),t3=B.path('t3',[[0,2,0],[0,2.4,0]]);B.gnd('gn',0,2.4);B.disc('tail',0,1.75,q.vs/2+.04,'down');B.flow('tf',[t1,t2,t3],dt*s.t*14);
-    B.tag('ts','v','1.8 V',[0,-2.7,VDD],.5,1.3);B.tag('trd','','R<sub>D</sub> 5 kΩ<br>each',[0,-1.75,1.4],.5,.5);B.tag('tt','i',fI(s.t)+' tail',[.5,2.2,0],0,.4);
+    B.tag('ts','v','V<sub>DD</sub>',[0,-2.7,VDD],.5,1.3);B.tag('trd','','R<sub>D</sub> each',[0,-1.75,1.4],.5,.5);B.tag('tt','i','I<sub>TAIL</sub>',[.5,2.2,0],0,.4);
   },
   demo:[{say:'Equal inputs. The tail current splits in half, and the outputs sit level.',d:5,set:{d:0,m:1,t:.2,w:20,mode:0}},
     {say:'Add a small difference. The current shifts from side to side, and the outputs swing in opposite directions.',d:8,set:{mode:1}},
@@ -243,8 +244,8 @@ const K={rate:.4,sliders:[{id:'D',k:'d',f:x=>(x>.0005?'+':x<-.0005?'−':'')+Mat
     {say:'Level again. Now move both gates together. The shared source follows them, and the outputs don\'t move.',d:9,set:{d:0,mode:2},show:'st'},
     {say:'Use wider transistors. The gain rises, but the input range shrinks.',d:7.5,set:{mode:1},to:{w:60},show:'pl'}],
   demoEnd:'Your turn: try a difference, then a common change.',
-  predict:{right:1,steps:[{say:'Both inputs at 0.9 V. Note the outputs.',d:4,set:{d:0,m:.9,t:.2,w:20,mode:0}},{say:'Raising both by 0.2 V.',d:6,to:{m:1.1}}],after:'The shared source rose with the gates. Nothing else changed.',why:'Neither moves. The tail current is fixed and still splits evenly, so each resistor carries the same current as before.'},
-  chal:{set:{d:0,m:1,t:.12,w:12,mode:1},lock:['D','M'],say:'Use the tail current and W/L.',judge(){const g=gain(),r=rng(),a=g>=4.995,b=r>=.2495,c=s.t<=.2005;return a&&b&&c?`Solved: gain ${g.toFixed(1)} with a range of ±${fV(r)}. Current buys both, and W/L trades one for the other.`:`Gain ${g.toFixed(1)}${a?', enough':', too low'}. Range ±${fV(r)}${b?', enough':', too narrow'}.${c?'':' Over the 200 µA limit.'}`}}};
+  predict:{right:1,steps:[{say:'Both inputs at the same voltage. Note the outputs.',d:4,set:{d:0,m:.9,t:.2,w:20,mode:0}},{say:'Raising both together.',d:6,to:{m:1.1}}],after:'The shared source rose with the gates. Nothing else changed.',why:'Neither moves. The tail current is fixed and still splits evenly, so each resistor carries the same current as before.'},
+  chal:{set:{d:0,m:1,t:.12,w:12,mode:1},lock:['D','M'],say:'Use the tail current and W/L.',judge(){const g=gain(),r=rng(),x=r/Math.sqrt(.24/(UC*12)),y=s.t/.12,a=g>=4.995,b=x>=.7995,c=y<=1.6005;return a&&b&&c?`Solved: gain ${g.toFixed(1)} with ${Math.round(x*100)}% of the range. Current buys both, and W/L trades one for the other.`:`Gain ${g.toFixed(1)}${a?', enough':', too low'}. Range ${Math.round(x*100)}% of the start${b?', enough':', too narrow'}.${c?'':' Too much tail current.'}`}}};
 $('wd').onclick=()=>{s.mode=s.mode===1?0:1;moved()};$('wc').onclick=()=>{s.mode=s.mode===2?0:2;moved()};
 /* ---------- 3D bench: height above the board is voltage ---------- */
 try{

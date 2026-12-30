@@ -107,12 +107,12 @@ label[hidden]{display:none!important}.plot[hidden]{display:none}.eqs{font-size:1
 @container (max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
 </style>
 <div class="band"><div class="in three">
-  <section><h2>Predict</h2><p>The output rises from 0.8 V to 1.6 V. How far does the node between the transistors move?</p>
-    <div class="opts" id="opts"><button class="q" aria-pressed="false">The same 0.8 V</button><button class="q" aria-pressed="false">About half of it</button><button class="q" aria-pressed="false">Almost nothing</button></div>
+  <section><h2>Predict</h2><p>The output rises by almost half of V<sub>DD</sub>. How far does the node between the transistors move?</p>
+    <div class="opts" id="opts"><button class="q" aria-pressed="false">Just as far</button><button class="q" aria-pressed="false">About half as far</button><button class="q" aria-pressed="false">Almost nothing</button></div>
     <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
   <section><h2>Watch</h2><p>A short captioned run: one transistor, then two, then what happens when the voltage runs out.</p>
     <button id="watch">Watch the demonstration</button></section>
-  <section><h2>Challenge</h2><p>The output is held at 0.45 V. Choose the upper gate voltage so that both transistors stay in saturation.</p>
+  <section><h2>Challenge</h2><p>The output is held low. Choose the upper gate voltage so that both transistors stay in saturation.</p>
     <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
 </div></div>
 
@@ -127,7 +127,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 @container (max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div class="band why"><div class="in"><details id="why"><summary>How does the upper transistor shield the lower one?</summary><div class="wg">
-  <div><h3>Follow a change at the output</h3><p>Raise the output by 1 V. A little more current tries to flow through r<sub>o2</sub>, and it has to go down through M1. So the middle node V<sub>X</sub> rises a little.</p><p>But V<sub>X</sub> is the source of M2, and its gate is held still. When V<sub>X</sub> rises, V<sub>GS2</sub> shrinks, and M2 cuts its own current. That cancels almost all of the change.</p><p>What is left at V<sub>X</sub> is about 1 / (g<sub>m2</sub> r<sub>o2</sub>) of the change at the output, around 1%.</p><h3>It is a common gate stage</h3><p>M1 turns the input into a current. M2 passes that current up with a gain of 1, like the common gate stage, and hides M1 from the output.</p></div>
+  <div><h3>Follow a change at the output</h3><p>Raise the output. A little more current tries to flow through r<sub>o2</sub>, and it has to go down through M1. So the middle node V<sub>X</sub> rises a little.</p><p>But V<sub>X</sub> is the source of M2, and its gate is held still. When V<sub>X</sub> rises, V<sub>GS2</sub> shrinks, and M2 cuts its own current. That cancels almost all of the change.</p><p>What is left at V<sub>X</sub> is about 1 / (g<sub>m2</sub> r<sub>o2</sub>) of the change at the output, around 1%.</p><h3>It is a common gate stage</h3><p>M1 turns the input into a current. M2 passes that current up with a gain of 1, like the common gate stage, and hides M1 from the output.</p></div>
   <div><h3>The output resistance</h3><p class="m"><span class="v">v<sub>x</sub></span> = <span class="i">i</span> r<sub>o1</sub></p><p class="m"><span class="v">v<sub>out</sub></span> = <span class="v">v<sub>x</sub></span> + (<span class="i">i</span> + g<sub>m2</sub> <span class="v">v<sub>x</sub></span>) r<sub>o2</sub></p><p class="m">R<sub>out</sub> = r<sub>o1</sub> + r<sub>o2</sub> + g<sub>m2</sub> r<sub>o2</sub> r<sub>o1</sub></p><p>The last term is far larger than the other two.</p><h3>The price</h3><p>Both transistors need room to stay in saturation, one V<sub>OV</sub> each. So the output can go down only to about 2 V<sub>OV</sub> at best, instead of one.</p><p class="m">M1: <span class="v">V<sub>X</sub></span> = <span class="v">V<sub>B</sub></span> − <span class="v">V<sub>GS2</sub></span> ≥ <span class="v">V<sub>OV1</sub></span></p><p class="m">M2: <span class="v">V<sub>OUT</sub></span> ≥ <span class="v">V<sub>B</sub></span> − <span class="v">V<sub>TH</sub></span></p></div>
 </div></details></div></div>
 
@@ -212,9 +212,9 @@ const coil=(p,q,loops=4)=>{const o=[p],up=p[0]===q[0],l=(up?q[1]-p[1]:q[0]-p[0])
 
 /* ---------- charts: draw into a pixel box; X and Y turn values into pixels ---------- */
 function chart(o,{x0,x1,y0,y1,xm,ym,xt,yt,xl='',title,c='var(--v)',note=''}){
-  const X=v=>x0+(v-xm[0])/(xm[1]-xm[0])*(x1-x0),Y=v=>y1-(v-ym[0])/(ym[1]-ym[0])*(y1-y0),n=v=>String(v).replace('-','−');
-  for(const v of yt)o.push(`<path d="M${x0} ${Y(v)}H${x1}" stroke="var(--line)"/><text x="${x0-7}" y="${Y(v)+5}" text-anchor="end">${n(v)}</text>`);
-  xt.forEach((v,k)=>o.push(`<text x="${X(v)}" y="${y1+19}" text-anchor="${k===xt.length-1?'end':'middle'}">${n(v)}${k===xt.length-1?xl:''}</text>`));
+  const X=v=>x0+(v-xm[0])/(xm[1]-xm[0])*(x1-x0),Y=v=>y1-(v-ym[0])/(ym[1]-ym[0])*(y1-y0),n=v=>String(v).replace('-','−'),P=v=>Array.isArray(v)?v:[v,n(v)];   // a tick is a number, or [number, label]
+  for(const[v,l]of yt.map(P))o.push(`<path d="M${x0} ${Y(v)}H${x1}" stroke="var(--line)"/><text x="${x0-7}" y="${Y(v)+5}" text-anchor="end">${l}</text>`);
+  xt.map(P).forEach(([v,l],k)=>o.push(`<text x="${X(v)}" y="${y1+19}" text-anchor="${k===xt.length-1&&k?'end':'middle'}">${l}${k===xt.length-1?xl:''}</text>`));
   o.push(`<text x="${x0}" y="${y0-11}" style="fill:${c};font-weight:700">${title}</text>`+(note?`<text x="${x1}" y="${y0-11}" text-anchor="end">${note}</text>`:''));
   const line=(f,a,b,st,n=120)=>{let d='';for(let k=0;k<=n;k++){const t=a+(b-a)*k/n;d+=(k?'L':'M')+X(t).toFixed(1)+' '+Y(f(t)).toFixed(1)}o.push(`<path d="${d}" fill="none" ${st}/>`)};
   const dot=(x,y,c,r=7)=>o.push(`<circle cx="${X(x)}" cy="${Y(y)}" r="${r}" fill="${c}"/>`);
@@ -246,6 +246,7 @@ const solve=(f,a,b)=>{for(let k=0;k<40;k++){const m=(a+b)/2;f(m)>0?b=m:a=m}retur
 const der=(f,x,e=1e-4)=>(f(x+e)-f(x-e))/2/e, par=(a,b)=>1/(1/a+1/b);
 const fV=v=>v.toFixed(2)+' V',fI=i=>Math.round(i)+' µA',fG=g=>g>=999.5?(g/1000).toFixed(2)+' mS':Math.round(g)+' µS',fR=r=>!isFinite(r)||r>1e6?'∞':r>=999.5?(r/1000).toFixed(r<9995?1:0)+' MΩ':r>=9.95?Math.round(r)+' kΩ':r>=.9995?r.toFixed(1)+' kΩ':Math.round(r*1000)+' Ω';   // g in uS, r in kohm
 const xlab=(q,x,y,t,c='var(--ink)')=>q.push(`<text x="${x}" y="${y}" text-anchor="middle" style="fill:${c};font-weight:700">${t}</text>`),tsub=(a,b,c='')=>`${a}<tspan dy="3" font-size="11">${b}</tspan><tspan dy="-3">${c||'&#8203;'}</tspan>`;
+const VDL='V<tspan dy="3" font-size="11">DD</tspan>',V01=[0,[VDD,VDL]];   // voltage axes run from 0 to V_DD
 const SOFT='stroke="var(--soft)" stroke-width="2.5" stroke-dasharray="6 5"',PUR='stroke="var(--p)" stroke-width="4"';
 /* ---------- buttons and sliders ---------- */
 const show=()=>document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===s.k));
@@ -257,11 +258,11 @@ const KN=4000,LA=.1,I1=d=>idm(KN,s.N,d,LA),vx=(o=s.O)=>solve(x=>I1(x)-idm(KN,s.B
 const one=()=>s.k==='one',cur=()=>one()?I1(s.O):ic(),ov=()=>s.N-VT;
 const ss=()=>{const x=one()?s.O:vx(),y=v=>v>1e-7?1000/v:Infinity,z={g1:der(g=>idm(KN,g,x,LA),s.N),r1:y(der(I1,x))};if(!one()){const g=s.B-x,d=s.O-x;z.g2=der(v=>idm(KN,v,d,LA),g);z.r2=y(der(v=>idm(KN,g,v,LA),d));z.R=isFinite(z.r2)?z.r1+z.r2+z.g2/1000*z.r1*z.r2:Infinity}else z.R=z.r1;return z};
 const sat1=()=>one()?s.O>=ov()-1e-9:vx()>=ov()-.004,sat2=()=>s.O>=s.B-VT-1e-9,ok=()=>sat1()&&(one()||sat2());
-function sync(){show();for(const[i,d]of[['O',2],['B',2],['N',3]]){$(i).value=s[i];$('o'+i).textContent=s[i].toFixed(d)+' V'}$('B').parentNode.hidden=one();$('O').disabled=$('N').disabled=s.chal;
+function sync(){show();for(const[i,d]of[['O',2],['B',2],['N',3]]){$(i).value=s[i];$('o'+i).textContent=''}$('B').parentNode.hidden=one();$('O').disabled=$('N').disabled=s.chal;
   const z=ss(),t=s.k==='ro'||s.k==='gn';$('plot').toggleAttribute('hidden',t);$('ms').hidden=!t;
-  $('nW').innerHTML=s.k==='gn'?`Gain = −g<sub>m1</sub> R<sub>out</sub>`:`R<sub>out</sub> = ${one()?'r<sub>o</sub>':'g<sub>m2</sub> r<sub>o2</sub> r<sub>o1</sub> + r<sub>o1</sub> + r<sub>o2</sub>'} = ${fR(z.R)}<small>I<sub>OUT</sub> = ${cur().toFixed(1)} µA${one()?'':', V<sub>X</sub> = '+fV(vx())}</small>`;
-  if(s.k==='ro')$('ms').innerHTML=`<ol style="padding-left:22px;margin:14px 0"><li>Push a small current i into the output. It ends up in M1, so v<sub>x</sub> = i r<sub>o1</sub>.</li><li style="margin-top:8px">The gate of M2 is still, so v<sub>gs2</sub> = −v<sub>x</sub>. Its current source fights back with g<sub>m2</sub> v<sub>x</sub>.</li><li style="margin-top:8px">That extra current also flows through r<sub>o2</sub>, and makes a much larger voltage there.</li></ol><div class="m" style="font-size:22px;border-top:1px solid var(--line);padding-top:12px">R<sub>out</sub> ≈ (g<sub>m2</sub> r<sub>o2</sub>) × r<sub>o1</sub><br>= (${fG(z.g2)} × ${fR(z.r2)}) × ${fR(z.r1)}<br>= ${Math.round(z.g2*z.r2/1000)} × ${fR(z.r1)} ≈ ${fR(z.g2*z.r2/1000*z.r1)}</div>`;
-  if(s.k==='gn'){const a=z.g1/1000*z.r1,b=z.g1/1000*z.R,w=v=>Math.max(4,Math.log10(Math.max(1.2,v))/4.4*100);$('ms').innerHTML=[['One transistor',a,`g<sub>m1</sub> r<sub>o1</sub> = ${fG(z.g1)} × ${fR(z.r1)}`],['Cascode',b,`g<sub>m1</sub> R<sub>out</sub> = ${fG(z.g1)} × ${fR(z.R)}`]].map(([n,v,t])=>`<p style="margin:16px 0 5px"><b>${n}</b></p><div style="width:${w(v)}%;background:var(--v);color:var(--bg);border-radius:4px;padding:8px 0;height:42px"></div><p style="margin-top:5px">${t} = <b>${v<10?f1(v):Math.round(v).toLocaleString('en-US')}</b></p>`).join('')+'<p style="margin-top:14px;color:var(--soft);font-size:16px">Each step of ten has the same length. The load is an ideal current source.</p>'}
+  $('nW').innerHTML=s.k==='gn'?`Gain = −g<sub>m1</sub> R<sub>out</sub>`:`R<sub>out</sub> = ${one()?'r<sub>o</sub>':'g<sub>m2</sub> r<sub>o2</sub> r<sub>o1</sub> + r<sub>o1</sub> + r<sub>o2</sub>'}${one()?'':`<small>${isFinite(z.R)?(z.R/z.r1<9.95?f1(z.R/z.r1):Math.round(z.R/z.r1))+' × r<sub>o1</sub>':'M1 or M2 is off'}</small>`}`;
+  if(s.k==='ro')$('ms').innerHTML=`<ol style="padding-left:22px;margin:14px 0"><li>Push a small current i into the output. It ends up in M1, so v<sub>x</sub> = i r<sub>o1</sub>.</li><li style="margin-top:8px">The gate of M2 is still, so v<sub>gs2</sub> = −v<sub>x</sub>. Its current source fights back with g<sub>m2</sub> v<sub>x</sub>.</li><li style="margin-top:8px">That extra current also flows through r<sub>o2</sub>, and makes a much larger voltage there.</li></ol><div class="m" style="font-size:22px;border-top:1px solid var(--line);padding-top:12px">R<sub>out</sub> ≈ (g<sub>m2</sub> r<sub>o2</sub>) × r<sub>o1</sub><br>= ${Math.round(z.g2*z.r2/1000)} × r<sub>o1</sub></div>`;
+  if(s.k==='gn'){const a=z.g1/1000*z.r1,b=z.g1/1000*z.R,w=v=>Math.max(4,Math.log10(Math.max(1.2,v))/4.4*100);$('ms').innerHTML=[['One transistor',a,'g<sub>m1</sub> r<sub>o1</sub>'],['Cascode',b,'g<sub>m1</sub> R<sub>out</sub>']].map(([n,v,t])=>`<p style="margin:16px 0 5px"><b>${n}</b></p><div style="width:${w(v)}%;background:var(--v);color:var(--bg);border-radius:4px;padding:8px 0;height:42px"></div><p style="margin-top:5px">${t} = <b>${v<10?f1(v):Math.round(v).toLocaleString('en-US')}</b></p>`).join('')+'<p style="margin-top:14px;color:var(--soft);font-size:16px">Each step of ten has the same length. The load is an ideal current source.</p>'}
   common()}
 function live(){if(s.k==='ro'&&ok())return 'M2 pushes back against any change at the output, so the output looks like a very large resistance.';if(s.k==='gn'&&ok())return 'M1 makes the same signal current either way. The cascode sends it into a much larger resistance.';
   if(one())return sat1()?'One transistor: the current still creeps up as the output rises, because its drain sees all of the change.':'The output is below the overdrive, so the transistor is in triode.';
@@ -271,13 +272,13 @@ wireUp({done:'Your turn: move the output and watch the middle node.',
   demo:()=>[{say:'One transistor as a current source. Raise the output and the current creeps up.',d:7,set:()=>{base();s.k='one';s.O=.4},to:{O:1.8}},
     {say:'Add a second transistor on top. The same sweep, and the current holds still.',d:7,set:()=>{s.k='cas';s.O=.6},to:{O:1.8}},
     {say:'The middle node takes only about 1% of the change. The lower transistor never notices.',d:6},
-    {say:'The price is headroom. Below about 0.45 V the upper transistor drops into triode.',d:7,set:()=>s.O=1,to:{O:.15}},
+    {say:'The price is headroom. Below VB − VTH the upper transistor drops into triode.',d:7,set:()=>s.O=1,to:{O:.15}},
     {say:'In the small-signal model, the upper transistor multiplies the output resistance by its own gain.',d:7,set:()=>{base();s.k='ro'}},
     {say:'More output resistance means more gain: about 100 times more.',d:6,set:()=>s.k='gn'}],
-  predict:n=>({steps:[{say:'The output is at 0.8 V. Note the middle node.',d:4,set:()=>{base();s.O=.8}},{say:'Raising the output to 1.6 V.',d:6,to:{O:1.6}}],end:'The output moved by 0.8 V. The middle node moved by less than 0.01 V.',
+  predict:n=>({steps:[{say:'Start with the output near the middle. Note the middle node.',d:4,set:()=>{base();s.O=.8}},{say:'Raising the output close to the supply.',d:6,to:{O:1.6}}],end:'The middle node moved by about 1% of the change at the output.',
     verdict:(n===2?'Right. ':'Not quite: almost nothing. ')+'If the middle node rose, M2 would lose gate-source voltage and cut its own current. So the node stays where it is.'}),
   challenge(){base();s.O=.45;s.B=1.1;return 'Too high and M2 runs out of room. Too low and M1 does.'},
-  judge(){const a=sat1(),b=sat2();return a&&b?`Solved: the middle node sits at ${fV(vx())}, just enough for M1, and M2 still has room.`:!b?'M2 is in triode: its gate is more than one threshold above the output.':`M1 is in triode: the middle node is at ${fV(vx())}, and M1 needs ${fV(ov())}.`}});
+  judge(){const a=sat1(),b=sat2();return a&&b?'Solved: the middle node leaves just enough for M1, and M2 still has room.':!b?'M2 is in triode: its gate is more than one threshold above the output.':'M1 is in triode: the middle node is below its overdrive.'}});
 bind({O:'O',B:'B',N:'N'});
 /* ---------- drawing ---------- */
 const BD=board($('stage'),3.6),PV=v=>Math.max(.0,Math.min(1,v));let off=0;
@@ -285,22 +286,22 @@ function draw(){
   const B=BD,o=s.O,i=cur(),X=one()?o:vx(),x=.1,y1=one()?.6:1.55,y2=-1.2;if(s.run)off+=.0004*i;
   if(s.k==='ro'){model(B);B.show();return}
   const top=one()?-1.6:-2.75;B.wire([[2.9,top],[x,top],[x,one()?y1-1.2:y2-1]],q8(o));
-  if(!one()){fet(B,x,y2,{g:s.B,on:s.B-X>VT,vt:o,vb:X,h:1,lead:2.1});marks(B,x,y2,{vgs:s.B-X,vds:o-X,i,im:140,key:'2',sub:'2'});B.wire([[x,y2+1],[x,y1-1]],q8(X));B.node(x,(y1+y2)/2,q8(X),.12);B.wire([[x,(y1+y2)/2],[2.4,(y1+y2)/2]],q8(X));B.tag('x',`V<sub>X</sub> ${fV(X)}`,2.5,(y1+y2)/2,'v',0,.5);B.tag('b',`V<sub>B</sub> ${fV(s.B)}`,x-2.2,y2,'v',1,.5);B.tag('m2','M2',x+.3,y2-1.15,'',0,.5)}
+  if(!one()){fet(B,x,y2,{g:s.B,on:s.B-X>VT,vt:o,vb:X,h:1,lead:2.1});marks(B,x,y2,{vgs:s.B-X,vds:o-X,i,im:140,key:'2',sub:'2'});B.wire([[x,y2+1],[x,y1-1]],q8(X));B.node(x,(y1+y2)/2,q8(X),.12);B.wire([[x,(y1+y2)/2],[2.4,(y1+y2)/2]],q8(X));B.tag('x','V<sub>X</sub>',2.5,(y1+y2)/2,'v',0,.5);B.tag('b','V<sub>B</sub>',x-2.2,y2,'v',1,.5);B.tag('m2','M2',x+.3,y2-1.15,'',0,.5)}
   fet(B,x,y1,{g:s.N,on:1,vt:X,vb:0,h:one()?1.2:1,lead:2.1});marks(B,x,y1,{vgs:s.N,vds:X,i,im:140,key:'1',sub:one()?'':'1'});B.ground(x,y1+(one()?1.2:1));
-  B.tag('n',`V<sub>IN</sub> ${fV(s.N)}`,x-2.2,y1,'v',1,.5);B.tag('m1',one()?'NMOS':'M1',x+.3,y1+1.05,'',0,.5);B.tag('o',s.k==='gn'?'out':`V<sub>OUT</sub> ${fV(o)}`,2.95,top-.45,'v');B.tag('i',`I<sub>OUT</sub> ${i.toFixed(1)} µA`,one()?1.6:x-.5,one()?top+.5:top+.1,'i',one()?.5:1,.5);
+  B.tag('n','V<sub>IN</sub>',x-2.2,y1,'v',1,.5);B.tag('m1',one()?'NMOS':'M1',x+.3,y1+1.05,'',0,.5);B.tag('o',s.k==='gn'?'out':'V<sub>OUT</sub>',2.95,top-.45,'v');B.tag('i','I<sub>OUT</sub>',one()?1.6:x-.5,one()?top+.5:top+.1,'i',one()?.5:1,.5);
   if(s.run)B.dots([[2.9,top],[x,top],[x,(one()?y1:y2)-.36]],off);B.show();
-  const el=$('plot'),W=el.clientWidth,H=el.clientHeight,q=[];if(!W)return;const h=one()?H-28-46:(H-28-72-46)*.58,xt=[0,.6,1.2,1.8];
-  const a=chart(q,{x0:46,x1:W-14,y0:28,y1:28+h,xm:[0,1.8],ym:[0,160],xt,yt:[0,50,100,150],title:'Output current (µA)',c:'var(--i)',note:one()?'':'dashed: one transistor'});
+  const el=$('plot'),W=el.clientWidth,H=el.clientHeight,q=[];if(!W)return;const h=one()?H-28-46:(H-28-72-46)*.58,xt=V01;
+  const a=chart(q,{x0:46,x1:W-14,y0:28,y1:28+h,xm:[0,1.8],ym:[0,160],xt,yt:[0],title:'Output current',c:'var(--i)',note:one()?'':'dashed: one transistor'});
   if(!one())a.line(I1,0,1.8,SOFT,200);a.line(v=>one()?I1(v):ic(v),0,1.8,I4,200);
-  const lo=one()?ov():Math.max(s.B-VT,0);q.push(`<rect x="${a.X(0)}" y="28" width="${a.X(lo)-a.X(0)}" height="${h}" fill="var(--v)" opacity=".12"/>`);a.dot(o,i,'var(--v)',8);xlab(q,(32+W)/2,28+h+39,'Output voltage (V)');
-  if(!one()){const b=chart(q,{x0:46,x1:W-14,y0:28+h+72,y1:H-46,xm:[0,1.8],ym:[0,.8],xt,yt:[0,.4,.8],title:'Middle node '+tsub('V','X')+' (V)'});b.line(v=>vx(v),0,1.8,V4,200);b.dot(o,X,'var(--v)',8);xlab(q,(32+W)/2,H-7,'Output voltage (V)')}
+  const lo=one()?ov():Math.max(s.B-VT,0);q.push(`<rect x="${a.X(0)}" y="28" width="${a.X(lo)-a.X(0)}" height="${h}" fill="var(--v)" opacity=".12"/>`);a.dot(o,i,'var(--v)',8);xlab(q,(32+W)/2,28+h+39,'Output voltage');
+  if(!one()){const b=chart(q,{x0:46,x1:W-14,y0:28+h+72,y1:H-46,xm:[0,1.8],ym:[0,1.8],xt,yt:V01,title:'Middle node '+tsub('V','X')});b.line(v=>vx(v),0,1.8,V4,200);b.dot(o,X,'var(--v)',8);xlab(q,(32+W)/2,H-7,'Output voltage')}
   el.innerHTML=q.join('');
 }
 /* small-signal stack: gm2 vx beside ro2, on top of ro1 */
 function model(B){const z=ss(),x=.7,l=-1.6,D=INK,w=P=>B.path(P,D);B.path([[x,-2.8],[3,-2.8]],D);w([[l,-2.2],[x,-2.2],[x,-2.8]]);B.o+=`<rect x="-2.3" y="-1.85" width="3.7" height="1.7" rx=".15" fill="${YEL}" opacity=".45"/>`;
   w([[l,-2.2],[l,-1.52]]);w([[l,-.48],[l,.2],[x,.2]]);B.disc(l,-1);B.path([[l,-.72],[l,-1.2]],BLU,.09);B.path([[l-.16,-1.1],[l,-1.32],[l+.16,-1.1]],BLU,.09);
   B.part(zig([x,-2.2],[x,.2]),0,0);B.part(zig([x,.7],[x,2.4]),0,0);w([[x,.2],[x,.7]]);w([[x,2.4],[x,2.5]]);B.ground(x,2.5);B.node(x,.2,0,.12);B.node(x,-2.2,0,.1);
-  bow(B,[3.1,-2.35],[1.4,-2.35],0,1,RED);B.tag('R','R<sub>out</sub> '+fR(z.R),3,-1.8,'v');B.tag('gm','g<sub>m2</sub> v<sub>x</sub>',l-.75,-1,'i',1,.5);B.tag('r2','r<sub>o2</sub> '+fR(z.r2),x+.45,-1,'',0,.5);B.tag('r1','r<sub>o1</sub> '+fR(z.r1),x+.45,1.6,'',0,.5);B.tag('vx','v<sub>x</sub>',x-.5,.65,'v',1,.5);
+  bow(B,[3.1,-2.35],[1.4,-2.35],0,1,RED);B.tag('R','R<sub>out</sub>',3,-1.8,'v');B.tag('gm','g<sub>m2</sub> v<sub>x</sub>',l-.75,-1,'i',1,.5);B.tag('r2','r<sub>o2</sub>',x+.45,-1,'',0,.5);B.tag('r1','r<sub>o1</sub>',x+.45,1.6,'',0,.5);B.tag('vx','v<sub>x</sub>',x-.5,.65,'v',1,.5);
   bow(B,[x-.6,2.4],[x-.6,.9],-.2,.8);B.tag('u2','M2',-3.9,-2.3);B.tag('u1','M1: input still, so only r<sub>o1</sub>',-4.6,2.9,'',0,.5);B.tag('to','out',3,-3.2,'v')}
 
 /* ---------- loop: draws only when something changed ---------- */
