@@ -61,7 +61,7 @@ After all modules: **Summary slides**, the key equations and plots as a PDF ([re
 **Current sources and loads**
 
 8. **Current sources and mirrors**: Copy a current ([ready](../lessons/analog/current-mirrors/))
-9. **PMOS and active loads**: Four loads for a common source, compared ([ready](../lessons/analog/pmos-and-active-loads/))
+9. **Active Loads**: Four loads for a common source, compared ([ready](../lessons/analog/active-loads/))
 10. **Cascode**: Stack two transistors to hold the current still ([ready](../lessons/analog/cascode/))
 
 **Building an op-amp**
