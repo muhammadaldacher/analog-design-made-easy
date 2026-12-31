@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OpAmp Design summary | Analog Design Made Easy</title>
-<meta name="description" content="The key op-amp equations, circuits and plots on 15 slides, with a PDF to download.">
+<meta name="description" content="The key op-amp equations, circuits and plots on 19 slides, with a PDF to download.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="../../../assets/course.css">
 <style>
@@ -48,13 +48,13 @@ button:disabled{opacity:.5;cursor:default}
 <main>
 <section class="band top"><div class="in">
   <div class="head">
-    <div><h1>OpAmp Design summary</h1><p>The key equations, circuits and plots on 15 slides.</p></div>
+    <div><h1>OpAmp Design summary</h1><p>The key equations, circuits and plots on 19 slides.</p></div>
     <a class="get" href="opamp-design-summary.pdf" download>Download the PDF</a>
   </div>
   <div class="jump" id="jump" role="group" aria-label="Jump to a module"></div>
   <div class="show">
     <img id="slide" src="slides/01.webp" width="1600" height="900" alt="Slide 1: OpAmp Design summary">
-    <div class="step"><button id="back">Previous slide</button><span id="count" aria-live="polite">1 of 15</span><button id="fwd">Next slide</button></div>
+    <div class="step"><button id="back">Previous slide</button><span id="count" aria-live="polite">1 of 19</span><button id="fwd">Next slide</button></div>
   </div>
   <p style="margin-top:26px;font-weight:600"><a data-next href="../../digital/logic-gates/" style="color:inherit">Next course: Digital Circuits Basics</a></p>
 </div></section>
@@ -62,8 +62,8 @@ button:disabled{opacity:.5;cursor:default}
 <script>
 {
 /* Slide titles are the alt text; JUMP is each module's first slide */
-const TITLES=["OpAmp Design summary", "The ideal op-amp", "Inverting and non-inverting amplifiers", "The buffer", "Adding and subtracting", "Integrator and differentiator", "From ideal to real: the specs", "The two-stage op-amp", "Why it rings: phase margin", "Miller compensation", "The zero and the nulling resistor", "Slew rate, input range and swing", "Design it step by step", "A finished design", "All on one page"];
-const JUMP=[["Using an ideal op-amp", 2], ["Designing a two-stage op-amp", 7], ["All on one page", 15]];
+const TITLES=["OpAmp Design summary", "The ideal op-amp", "Inverting and non-inverting amplifiers", "The buffer", "Adding and subtracting", "Integrator and differentiator", "Finite gain and loop gain", "From ideal to real: the specs", "The two-stage op-amp", "Why it rings: phase margin", "Miller compensation", "The zero and the nulling resistor", "Slew rate, input range and swing", "Design it step by step", "A finished design", "Offset voltage", "Finding the CMRR", "Finding the PSRR", "All on one page"];
+const JUMP=[["Using an ideal op-amp", 2], ["Designing a two-stage op-amp", 8], ["Finding offset, CMRR and PSRR", 16], ["All on one page", 19]];
 const $=id=>document.getElementById(id),file=n=>`slides/${String(n).padStart(2,'0')}.webp`;
 let at=1;
 const show=n=>{at=Math.max(1,Math.min(TITLES.length,n));
