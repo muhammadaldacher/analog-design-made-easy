@@ -198,8 +198,8 @@ function demo(){
     {say:'Both start empty: no voltage on the capacitor, no current in the inductor.',d:4,us:.5,set:fresh,go:0},
     {say:'Push. The capacitor gets 1 mA and the inductor gets 1 V. The push jumps at once, but the result only climbs.',d:7,us:1,go:1},
     {say:'Stop pushing. The capacitor holds its 1 V. The inductor keeps its 1 mA flowing.',d:6.5,us:1,go:0},
-    {say:'Double C and L, then push again. The same push now climbs half as fast.',d:6.5,us:1,set:()=>{s.C=2;s.L=2},go:1},
-    {say:'Back to the first values, and reverse the push. Both ramp back down to zero. Neither one ever jumps.',d:7,us:1.6,set:()=>{s.C=1;s.L=1},go:-1}
+    {say:'Swap in parts twice as large, already at 1 V and 1 mA, and push again. The same push now climbs half as fast.',d:6.5,us:1,set:()=>{s.C=2;s.L=2},go:1},
+    {say:'Swap the first parts back in at the same level, and reverse the push. Both ramp back down to zero. Neither one ever jumps.',d:7,us:1.6,set:()=>{s.C=1;s.L=1},go:-1}
   ],{demo:true,end:()=>say('Your turn: push, stop and reverse, and try other values of C and L.')});
 }
 /* ---------- controls ---------- */
@@ -211,7 +211,7 @@ $('play').onclick=()=>{script=null;s.run=!s.run;sync()};
 $('view').onclick=()=>{s.flat=!s.flat;sync()};
 $('watch').onclick=()=>{if(script&&script.demo){stop();return}demo();toBench(true)};
 for(const id of['C','L']){
-  $(id).addEventListener('input',()=>{const x=+$(id).value;if(script)stop();s[id]=x;if(s.chal)judge();sync()});
+  $(id).addEventListener('input',()=>{const x=+$(id).value;if(script)stop();s[id]=x;if(s.v||s.i){reset();say('New, empty parts are in place. Press Push.')}if(s.chal)judge();sync()});
   $(id).addEventListener('change',()=>{if(s.chal)pulse()});
 }
 $('opts').onclick=e=>{
@@ -219,7 +219,7 @@ $('opts').onclick=e=>{
   [...$('opts').children].forEach(x=>x.setAttribute('aria-pressed',x===b));endChal();$('psay').textContent='Testing: watch the inductor.';toBench(true);
   play([
     {say:'First, 1 V for 1 µs brings the inductor up to 1 mA.',d:5,us:1,set:()=>{fresh();show('stL')},go:1},
-    {say:'Now the voltage is zero. The battery is just a wire, and the loop lies flat.',d:6,us:2.5,go:0}
+    {say:'Now the voltage is zero. The battery acts like a plain wire, so the whole loop is at 0 V.',d:6,us:2.5,go:0}
   ],{end:()=>{say('Still 1.00 mA. With no voltage, nothing changes the current.');
     $('psay').textContent=(n===2?'Right. ':'Not quite: it keeps flowing. ')+'Voltage changes an inductor\'s current. Zero voltage means zero change, not zero current.'+(n===1?' In a real inductor, its wire resistance does make it fade.':'')}});
 };

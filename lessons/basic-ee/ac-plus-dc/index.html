@@ -117,8 +117,8 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 @container (max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div class="band why"><div class="in"><details id="why"><summary>Why can you treat the two parts separately?</summary><div class="wg">
-  <div><p>The sources are in series, so by KVL their voltages add at every moment. The resistor is linear, so its current is the DC current plus the AC current. You can solve each part alone and add the answers. This is called superposition.</p><p style="margin-top:12px">To solve for one part, turn the other source off. A voltage source that is off holds 0 V, so it acts like a plain wire.</p><p style="margin-top:12px">Heat needs care, because it depends on voltage squared. Over whole cycles the cross term averages to zero, so the average heats add.</p></div>
-  <div class="m">KVL: <span class="v">v</span> = <span class="v">V<sub>DC</sub></span> + <span class="v">v<sub>ac</sub></span><br>Current: <span class="i">i</span> = <span class="v">V<sub>DC</sub></span> / R + <span class="v">v<sub>ac</sub></span> / R<br>Highest: <span class="v">V<sub>DC</sub></span> + <span class="v">V<sub>p</sub></span><br>Lowest: <span class="v">V<sub>DC</sub></span> − <span class="v">V<sub>p</sub></span><br>Average heat: <span class="v">V<sub>DC</sub></span><sup>2</sup> / R + <span class="v">V<sub>p</sub></span><sup>2</sup> / (<b>2</b>R)</div>
+  <div><p>The sources are in series, so by KVL their voltages add at every moment. The resistor is linear, so its current is the DC current plus the AC current. You can solve each part alone and add the answers. This is called superposition.</p><p style="margin-top:12px">To solve for one part, turn the other source off. A voltage source that is off holds 0 V, so it acts like a plain wire.</p><p style="margin-top:12px">Heat needs care, because it depends on voltage squared. Over whole cycles the cross term averages to zero, so the average powers add. That is also why the rms value of the sum is the root of the added squares, not the sum of the two rms values.</p></div>
+  <div class="m">KVL: <span class="v">v</span> = <span class="v">V<sub>DC</sub></span> + <span class="v">v<sub>ac</sub></span><br>Current: <span class="i">i</span> = <span class="v">V<sub>DC</sub></span> / R + <span class="v">v<sub>ac</sub></span> / R<br>Highest: <span class="v">V<sub>DC</sub></span> + <span class="v">V<sub>p</sub></span><br>Lowest: <span class="v">V<sub>DC</sub></span> − <span class="v">V<sub>p</sub></span><br>Average power: <span class="v">V<sub>DC</sub></span><sup>2</sup> / R + <span class="v">V<sub>p</sub></span><sup>2</sup> / (<b>2</b>R)<br><span class="v">V<sub>rms</sub></span> = √(<span class="v">V<sub>DC</sub></span><sup>2</sup> + <span class="v">V<sub>p</sub></span><sup>2</sup> / <b>2</b>)</div>
 </div></details></div></div>
 
 <div class="band"><div class="in last">
@@ -219,7 +219,7 @@ const dc=()=>s.m==='ac'?0:s.D, pk=()=>s.m==='dc'?0:s.P, ac=t=>pk()*Math.sin(2*PI
 function sync(){
   $('oD').textContent=f2(s.D)+' V';$('oP').textContent=f2(s.P)+' V';$('oF').textContent=Math.round(s.F)+' Hz';for(const k of['D','P','F'])$(k).value=s[k];
   document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===s.m));
-  $('nB').innerHTML=`Average ${f2(dc())} V <small>${pk()?`range ${f2(dc()-pk())} to ${f2(dc()+pk())} V`:'no swing'}</small>`;common();
+  $('nB').innerHTML=`Average ${f2(dc())} V <small>${pk()?`range ${f2(dc()-pk())} to ${f2(dc()+pk())} V`:'no swing'}, rms ${f2(Math.hypot(dc(),pk()/Math.SQRT2))} V</small>`;common();
 }
 function live(){
   if(s.m==='dc')return 'The sine source is off, so it acts like a wire. Only the steady level is left.';

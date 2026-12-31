@@ -84,7 +84,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
     <div class="scope"><div class="live" id="nB"></div><svg class="plot" id="bode" role="img" aria-label="Bode plot: gain in decibels and phase in degrees against frequency. Drag to set the frequency."></svg></div>
   </div>
   <div class="ctl">
-    <div class="acts"><button class="q" data-m="RC">R and C</button><button class="q" data-m="RL">L and R</button><button id="go" class="q">Go to f<sub>c</sub></button><button id="play" class="q">Pause</button></div>
+    <div class="acts"><button class="q" data-m="RC">R and C</button><button class="q" data-m="RL">L and R</button><button id="ld" class="q" aria-pressed="false">Add a 1 kΩ load</button><button id="go" class="q">Go to f<sub>c</sub></button><button id="play" class="q">Pause</button></div>
     <label for="F">Frequency <output id="oF"></output><input id="F" type="range" min="3" max="7" step="0.01" value="4"></label>
     <label for="R">Resistor R <output id="oR"></output><input id="R" type="range" min="200" max="4000" step="100" value="1000"></label>
     <label for="C">Capacitor C <output id="oC"></output><input id="C" type="range" min="0.5" max="2" step="0.1" value="1"></label>
@@ -122,12 +122,13 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 </style>
 <div class="band why"><div class="in"><details id="why"><summary>Why do high frequencies fade?</summary><div class="wg">
   <div><p>The two parts form a voltage divider. The capacitor's impedance falls as the frequency rises, so its share of the input shrinks. A fast wave reverses before much charge arrives, so the capacitor's voltage barely moves.</p><p style="margin-top:12px">At the cutoff both parts have the same size of impedance, but their voltages peak at different times. So they add like the sides of a right triangle: 0.71² + 0.71² = 1².</p><p style="margin-top:12px">With an inductor the roles swap. The inductor's impedance rises with frequency, so it blocks fast waves before they reach R. The Bode plot has the same shape.</p></div>
-  <div class="m">Divider: H = Z<sub>C</sub> / (R + Z<sub>C</sub>)<br>H = <b>1</b> / (<b>1</b> + j <b>2</b>π f R C)<br>Gain: <b>1</b> / √(<b>1</b> + (f / f<sub>c</sub>)<sup><b>2</b></sup>)<br>Phase: −arctan(f / f<sub>c</sub>)<br>From the step lesson, τ = R C, so f<sub>c</sub> = <b>1</b> / (<b>2</b>π τ)</div>
+  <div class="m">Divider: H = Z<sub>C</sub> / (R + Z<sub>C</sub>)<br>H = <b>1</b> / (<b>1</b> + j <b>2</b>π f R C)<br>Gain: <b>1</b> / √(<b>1</b> + (f / f<sub>c</sub>)<sup><b>2</b></sup>)<br>Phase: −arctan(f / f<sub>c</sub>)<br>From the step lesson, τ = R C, so f<sub>c</sub> = <b>1</b> / (<b>2</b>π τ)<br>Rise time, <b>10</b>% to <b>90</b>%: <b>2.2</b> τ ≈ <b>0.35</b> / f<sub>c</sub></div>
 </div></details></div></div>
 
 <div class="band"><div class="in last">
-  <section><h2>Remember the low-pass</h2><table class="duo"><thead><tr><th>Frequency</th><th>Gain</th><th>Phase</th></tr></thead><tbody><tr><th>f<sub>c</sub> / 10</th><td>1.00, 0 dB</td><td>−6°</td></tr><tr><th>f<sub>c</sub></th><td>0.71, −3 dB</td><td>−45°</td></tr><tr><th>10 f<sub>c</sub></th><td>0.10, −20 dB</td><td>−84°</td></tr></tbody></table><p style="margin-top:12px">Past the cutoff the gain falls 20 dB per decade. A larger R or C lowers the cutoff.</p></section>
+  <section><h2>Remember the low-pass</h2><table class="duo"><thead><tr><th>Frequency</th><th>Gain</th><th>Phase</th></tr></thead><tbody><tr><th>f<sub>c</sub> / 10</th><td>1.00, 0 dB</td><td>−6°</td></tr><tr><th>f<sub>c</sub></th><td>0.71, −3 dB</td><td>−45°</td></tr><tr><th>10 f<sub>c</sub></th><td>0.10, −20 dB</td><td>−84°</td></tr></tbody></table><p style="margin-top:12px">Past the cutoff the gain falls 20 dB per decade. With R and C, a larger R or C lowers the cutoff. With L and R, a larger L lowers it, but a larger R <b>raises</b> it.</p><p style="margin-top:8px"><b>Rise time ≈ 0.35 / f<sub>c</sub></b>: a filter with a low cutoff also has slow edges.</p></section>
   <section><h2>Where you'll meet it again</h2><ul><li>High-pass filter, next: swap the two parts.</li><li>Amplifier bandwidth: an output resistance and a load capacitance make a low-pass.</li><li>SerDes: a lossy channel fades high frequencies, a bit like a low-pass.</li><li>Supplies: a capacitor across the supply smooths out fast noise.</li></ul>
+  <p style="margin-top:14px"><b>Loading:</b> the filter has an output resistance, just like the source in the Thevenin lesson. Drive a load at least ten times larger than R, or put a buffer in between.</p>
   <p style="margin-top:14px;font-weight:600"><a data-next href="../high-pass-filter/" style="color:inherit">Next lesson: High-pass filter</a></p>
   <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal 1 V peak sine source and ideal parts, long after switch-on. The red arrow is the output voltage at each moment. Motion is slowed far more at high frequency than at low, so every wave can be followed, and the swing of the dots is exaggerated.</p></section>
 </div></div>
@@ -137,7 +138,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 
 <script>
 {
-const s={m:'RC',lf:4,R:1,C:1,L:1,ph:Math.PI/2,run:true,chal:false,ghost:null};
+const s={m:'RC',lf:4,R:1,C:1,L:1,ph:Math.PI/2,run:true,chal:false,ghost:null,ld:false};
 const MODES={RC:{ser:['R'],sh:'C'},RL:{ser:['L'],sh:'R'}},LOCK=['C'],PM=[-90,0],PT=[-90,-45,0],SIDE=1,PASS=c=>[.001,c],BLOCKS=[[20,-.915,-60,'signal',-1],[2000,6,-30.46,'noise',1]];
 /* ---------- captions and scripted runs: each step says a line and glides values to new ones ---------- */
 const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches, PI=Math.PI;
@@ -258,25 +259,28 @@ function advance(dt){s.ph+=dt*PI*.8}
 const zp=(k,f,p)=>k==='R'?[p.R,0]:k==='C'?[0,-1000/(2*PI*f*p.C)]:[0,2*PI*f*p.L/1000];
 const now=()=>MODES[s.m];                 // {ser: parts in series, sh: part to 0 V}
 function solve(f,p=s){
-  const{ser,sh}=now(),z=[...ser,sh].map(k=>zp(k,f,p)),t=z.reduce((a,b)=>[a[0]+b[0],a[1]+b[1]]),m2=t[0]**2+t[1]**2,I=[t[0]/m2,-t[1]/m2];
+  const{ser,sh}=now(),z=[...ser,sh].map(k=>zp(k,f,p));
+  if(p.ld){const[a,b]=z[z.length-1],d=(a+RLD)**2+b*b;z[z.length-1]=[(a*(a+RLD)+b*b)*RLD/d,b*RLD*RLD/d]}   // the load in parallel with the output part
+  const t=z.reduce((a,b)=>[a[0]+b[0],a[1]+b[1]]),m2=t[0]**2+t[1]**2,I=[t[0]/m2,-t[1]/m2];
   const mul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],pol=c=>({g:Math.hypot(...c),a:Math.atan2(c[1],c[0])});
   /* voltage left after each series part; the last one is the output */
   let left=t;const n=ser.map((_,k)=>{left=[left[0]-z[k][0],left[1]-z[k][1]];return pol(mul(left,I))});
   return{I:pol(I),n,out:n[n.length-1]};
 }
 const H=(f,p=s)=>solve(f,p).out;
-const corner=(p=s)=>s.m==='RL'?1000*p.R/(2*PI*p.L):1000/(2*PI*p.R*p.C);
+const RLD=1,par=p=>p.ld?p.R*RLD/(p.R+RLD):p.R,pass=(p=s)=>p.ld&&s.m==='RC'?RLD/(RLD+p.R):1;   // the load (kohm), R seen by C or L, and the gain at low frequency
+const corner=(p=s)=>s.m==='RL'?1000*par(p)/(2*PI*p.L):1000/(2*PI*par(p)*p.C);
 function vals(){
   $('oF').textContent=fF(kHz(s.lf));$('oR').textContent=fR(s.R);$('oC').textContent=f1(s.C)+' nF';$('oL').textContent=f1(s.L)+' mH';
   $('F').value=s.lf;$('R').value=Math.round(s.R*1000);$('C').value=s.C;$('L').value=s.L;
   const u=[...now().ser,now().sh];for(const k of['R','C','L'])$(k).disabled=!u.includes(k)||!!(s.chal&&LOCK.includes(k));
-  document.querySelectorAll('[data-m]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===s.m);b.disabled=s.chal});
+  document.querySelectorAll('[data-m]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===s.m);b.disabled=s.chal});$('ld').textContent=s.ld?'Remove the load':'Add a 1 kΩ load';$('ld').setAttribute('aria-pressed',s.ld);$('ld').disabled=s.chal;
   const q=H(kHz(s.lf));$('nW').innerHTML=`Out: ${fV(q.g)} <small>${fD(q.g)}, ${shift(q.a)}</small>`;common();
 }
 /* ---------- drawing: source on the left, series parts along the top, output part on the right ---------- */
 const B=board($('stage'));
 function draw(){
-  const X0=-3.5,XC=2.6,ZT=-1.85,ZB=2,{ser,sh}=now(),q=solve(kHz(s.lf)),at=x=>x.g*Math.sin(s.ph+x.a),v=[Math.sin(s.ph),...q.n.map(at)],Q=Math.abs,segs=[];
+  const X0=-3.5,XC=s.ld?1.45:2.6,XL=s.ld?2.8:2.6,ZT=-1.85,ZB=2,{ser,sh}=now(),q=solve(kHz(s.lf)),at=x=>x.g*Math.sin(s.ph+x.a),v=[Math.sin(s.ph),...q.n.map(at)],Q=Math.abs,segs=[];
   let cur=[[X0,0],[X0,ZT]];B.wire(cur,Q(v[0]));
   const put=(k,p,e,a,b)=>{
     if(k!=='C'){const w=k==='R'?zig(p,e):coil(p,e);B.part(w,Q(a),Q(b));cur.push(...w);return}
@@ -285,11 +289,14 @@ function draw(){
     cur.push(p,pt(-.24,0));segs.push(cur);cur=[pt(.24,0),e]};
   const span=ser.length===2?[[-2.3,-.9],[-.1,1.3]]:[[-1.5,.4]];let x=X0;
   ser.forEach((k,n)=>{const[a,b]=span[n];B.wire([[x,ZT],[a,ZT]],Q(v[n]));put(k,[a,ZT],[b,ZT],v[n],v[n+1]);x=b;B.tag('s'+n,`${k} ${{R:fR(s.R),C:f1(s.C)+' nF',L:f1(s.L)+' mH'}[k]}`,(a+b)/2,ZT+1.02)});
-  const o=v[v.length-1];B.wire([[x,ZT],[XC,ZT],[XC,-.9]],Q(o));cur.push([XC,ZT]);put(sh,[XC,-.9],[XC,1.1],o,0);
+  const o=v[v.length-1];B.wire([[x,ZT],[XC,ZT],[XC,-.9]],Q(o));cur.push([XC,ZT]);
+  if(s.ld){segs.push(cur);cur=[[XC,ZT]]}
+  put(sh,[XC,-.9],[XC,1.1],o,0);
   B.wire([[XC,1.1],[XC,ZB],[X0,ZB],[X0,0]],0);cur.push([XC,ZB],[X0,ZB],[X0,0]);segs.push(cur);
-  const off=-Math.min(1.5,.55*q.I.g)*Math.cos(s.ph+q.I.a);for(const w of segs)B.dots(w,off);
-  B.sine(X0,0);B.arrow(f=>[XC+.85+.3*(1-4*f*f),.1-2.4*f],o,'#c8102e');
-  B.tag('vo','V<sub>out</sub>',XC+1.68,.1,'v');B.tag('p',`${sh} ${{R:fR(s.R),C:f1(s.C)+' nF',L:f1(s.L)+' mH'}[sh]}`,XC-(sh==='C'?.8:.5),.1,'',1);
+  if(s.ld){const z=zig([XL,-.9],[XL,1.1]);B.wire([[XC,ZT],[XL,ZT],z[0]],Q(o));B.part(z,Q(o),0);B.wire([z[12],[XL,ZB],[XC,ZB]],0);segs.push([[XC,ZT],[XL,ZT],...z,[XL,ZB],[XC,ZB]]);B.tag('ld','R<sub>L</sub>',XL-.32,.1,'',1)}
+  const off=-Math.min(1.5,.55*q.I.g)*Math.cos(s.ph+q.I.a),offL=-Math.min(1.5,.55*q.out.g/RLD)*Math.cos(s.ph+q.out.a);segs.forEach((w,k)=>B.dots(w,s.ld&&k===segs.length-1?offL:off));
+  B.sine(X0,0);B.arrow(f=>[XL+(s.ld?.7:.85)+.3*(1-4*f*f),.1-2.4*f],o,'#c8102e');
+  B.tag('vo','V<sub>out</sub>',XL+1.6,.1,'v');B.tag('p',`${sh} ${{R:fR(s.R),C:f1(s.C)+' nF',L:f1(s.L)+' mH'}[sh]}`,XC-(sh==='C'?.8:.5),.1,'',1);
   B.tag('in','in 1 V peak',X0,ZT-.15,'v',.4,1.2);B.tag('out','out '+fV(q.out.g)+' peak',XC,ZT-.15,'v',.6,1.2);B.tag('g','0 V',-2.4,ZB+.05,'v',.5,-.25);
   B.tag('i',q.I.g>=.0995?q.I.g.toFixed(2)+' mA peak':p3(q.I.g*1000)+' µA peak',1,ZB+.05,'i',.5,-.25);B.show();
   waves($('waves'),q.out);marks();
@@ -297,21 +304,23 @@ function draw(){
 const setF=x=>{script=null;s.lf=x;if(!s.chal)say(live());sync()};
 dragF(setF);$('F').addEventListener('input',()=>setF(+$('F').value));
 $('go').onclick=()=>setF(lgf(center()));
-document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{script=null;s.m=b.dataset.m;s.ghost=null;say(live());sync()});
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{script=null;s.m=b.dataset.m;s.ghost=s.ld?{...s,ld:false}:null;say(live());sync()});
+$('ld').onclick=()=>{script=null;s.ld=!s.ld;s.ghost=s.ld?{...s,ld:false}:null;say(live());sync()};
 for(const id of['R','C','L']){let was=null;
-  $(id).addEventListener('input',()=>{script=null;if(!was)was={R:s.R,C:s.C,L:s.L};s.ghost=was;s[id]=+$(id).value/(id==='R'?1000:1);if(s.chal)$('csay').textContent=wireUp.judge();else say(moved(id));sync()});
+  $(id).addEventListener('input',()=>{script=null;if(!was)was={R:s.R,C:s.C,L:s.L,ld:s.ld};s.ghost=was;s[id]=+$(id).value/(id==='R'?1000:1);if(s.chal)$('csay').textContent=wireUp.judge();else say(moved(id));sync()});
   $(id).addEventListener('change',()=>was=null)}
 const center=corner;
 function sync(){vals();$('nB').innerHTML=`Cutoff ${fF(corner())} <small>passes below it</small>`}
 function live(){
   const x=kHz(s.lf)/corner(),c=s.m==='RC';
+  if(s.ld)return c?`The load and R form a divider, so slow waves lose ${(-db(pass())).toFixed(1)} dB. C now sees R in parallel with the load, so the cutoff rises to ${fF(corner())}.`:`At low frequency the inductor is a wire, so the gain stays at 0 dB. The inductor now sees R in parallel with the load, so the cutoff drops to ${fF(corner())}.`;
   return x<.12?(c?'Slow wave: the capacitor keeps up, so nearly all of the input appears at the output.':'Slow wave: the inductor acts like a wire, so nearly all of the input reaches R.')
     :x<.8?(c?'Getting faster: the capacitor starts to fall behind, so the output shrinks and arrives late.':'Getting faster: the inductor takes a growing share, so the output shrinks and arrives late.')
     :x<=1.25?`At the cutoff, ${fF(corner())}: the output is 0.71 of the input and 45° late.`
     :x<9?'Past the cutoff: the output keeps shrinking.':(c?'Fast wave: the capacitor barely moves. The output is small and nearly 90° late.':'Fast wave: the inductor blocks nearly everything. The output is small and nearly 90° late.');
 }
 const moved=()=>`The cutoff is now ${fF(corner())}. The dashed curves show the previous values.`;
-const FC=Math.log10(1e6/(2*PI)),base=()=>{s.m='RC';s.R=s.C=s.L=1;s.ghost=null;s.lf=4};
+const FC=Math.log10(1e6/(2*PI)),base=()=>{s.m='RC';s.R=s.C=s.L=1;s.ghost=null;s.ld=false;s.lf=4};
 wireUp({done:'Your turn: move the sliders, or drag along the Bode plot.',
   demo:()=>[
     {say:'A slow 1 kHz wave passes whole. The gain is 0 dB.',d:4.5,set:()=>{base();s.lf=3}},
@@ -328,8 +337,8 @@ function marks(){
   const c=corner(),e=c>400;
   bode($('bode'),{H,ghost:s.ghost&&!s.chal?f=>H(f,s.ghost):null,gm:[-60,6],gt:[-60,-40,-20,0],pm:PM,pt:PT,
     under(m){if(s.chal){for(const[f,t,u,l,ty]of BLOCKS){const x=m.x(f);m.o.push(`<rect x="${x-15}" y="${m.g.Y(t)}" width="30" height="${m.g.Y(u)-m.g.Y(t)}" fill="var(--hb)"/>`);m.text(x,ty<0?m.g.Y(-60)-8:m.g.Y(6)+17,l)}}else m.shade(...PASS(c))},
-    over({g,p,x,text,vline}){vline(c);g.dot(lgf(c),-3.01,'var(--ink)',5);p.dot(lgf(c),PM[0]<0?-45:45,'var(--ink)',5);if(s.chal)return;
-      text(x(c)+(e?-7:7),g.Y(-56),'f<tspan dy="3" font-size="11">c</tspan><tspan dy="-3"> '+fF(c)+'</tspan>',e?'end':'start');text(x(c)+SIDE*10,g.Y(-3)+(SIDE>0?2:2),'−3 dB',SIDE>0?'start':'end');text(x(c)+10,p.Y(PM[0]<0?-45:45)-4,PM[0]<0?'−45°':'45°','start');text((x(Math.max(1,PASS(c)[0]))+x(Math.min(10000,PASS(c)[1])))/2,g.Y(-20)-6,'passes')}});
+    over({g,p,x,text,vline}){const y0=db(pass());vline(c);g.dot(lgf(c),y0-3.01,'var(--ink)',5);p.dot(lgf(c),PM[0]<0?-45:45,'var(--ink)',5);if(s.chal)return;
+      text(x(c)+(e?-7:7),g.Y(-56),'f<tspan dy="3" font-size="11">c</tspan><tspan dy="-3"> '+fF(c)+'</tspan>',e?'end':'start');text(x(c)+SIDE*(s.ld?16:10),g.Y(y0-3)+2,s.ld?'3 dB lower':'−3 dB',SIDE>0?'start':'end');text(x(c)+10,p.Y(PM[0]<0?-45:45)-4,PM[0]<0?'−45°':'45°','start');text((x(Math.max(1,PASS(c)[0]))+x(Math.min(10000,PASS(c)[1])))/2,g.Y(-20)-6,'passes')}});
 }
 
 /* ---------- loop: draws only when something changed ---------- */

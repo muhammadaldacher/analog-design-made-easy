@@ -78,12 +78,12 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
   <p id="cap" aria-live="polite"></p>
   <section class="row"><h2>DC: one direction</h2>
     <div class="bench"><div class="stage" id="stA" role="img" aria-label="Schematic: a battery and a resistor. Charge flows steadily one way around the loop. An arrow shows the voltage across the resistor."></div>
-      <div class="scope"><div class="live" id="nA"></div><svg class="plot" id="plA" role="img" aria-label="DC voltage and heat against time"></svg></div></div>
+      <div class="scope"><div class="live" id="nA"></div><svg class="plot" id="plA" role="img" aria-label="DC voltage and heating power against time"></svg></div></div>
     <div class="ctl"><div class="acts"><button id="play">Pause</button></div>    <label for="D">DC voltage <output id="oD"></output><input id="D" type="range" min="0" max="2" step="0.05" value="1"></label>
 </div></section>
   <section class="row"><h2>AC: back and forth</h2>
     <div class="bench"><div class="stage" id="stB" role="img" aria-label="Schematic: a sine source and a resistor. Charge swings back and forth. The voltage arrow on the resistor grows, shrinks and flips."></div>
-      <div class="scope"><div class="live" id="nB"></div><svg class="plot" id="plB" role="img" aria-label="AC voltage and heat against time"></svg></div></div>
+      <div class="scope"><div class="live" id="nB"></div><svg class="plot" id="plB" role="img" aria-label="AC voltage and heating power against time"></svg></div></div>
     <div class="ctl">    <label for="P">AC peak <output id="oP"></output><input id="P" type="range" min="0" max="2" step="0.01" value="1"></label>
     <label for="F">Frequency <output id="oF"></output><input id="F" type="range" min="20" max="100" step="10" value="50"></label>
 </div></section>
@@ -103,7 +103,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
     <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
   <section><h2>Watch</h2><p>A short captioned run: compare the flow, change the frequency, then match the heat.</p>
     <button id="watch">Watch the demonstration</button></section>
-  <section><h2>Challenge</h2><p>The battery stays at 1 V. Set the AC peak so that both resistors make the same average heat.</p>
+  <section><h2>Challenge</h2><p>The battery stays at 1 V. Set the AC peak so that both resistors get the same average power.</p>
     <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
 </div></div>
 
@@ -118,8 +118,8 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 @container (max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div class="band why"><div class="in"><details id="why"><summary>Where does the √2 come from?</summary><div class="wg">
-  <div><p>Heat depends on voltage squared, so it is positive in both halves of the wave. Current flowing backward warms the resistor just as well as current flowing forward.</p><p style="margin-top:12px">Squaring a sine gives a hump that swings between 0 and the peak squared, evenly around the middle. So on average, a sine makes half the heat of a battery at its peak voltage.</p><p style="margin-top:12px">The rms value answers one question: which steady voltage would make the same heat? It is the square <b>r</b>oot of the <b>m</b>ean of the <b>s</b>quare. A meter on its AC range reads rms.</p></div>
-  <div class="m">Heat at any moment: p = <span class="v">v</span><sup>2</sup> / R<br>Average of sin² = <b>1</b>/<b>2</b><br>Average heat: P = <span class="v">V<sub>p</sub></span><sup>2</sup> / (<b>2</b>R)<br>Same heat as DC: <span class="v">V<sub>rms</sub></span><sup>2</sup> / R<br>So <span class="v">V<sub>rms</sub></span> = <span class="v">V<sub>p</sub></span> / √<b>2</b> ≈ <b>0.71</b> <span class="v">V<sub>p</sub></span><br>Period: T = <b>1</b> / f</div>
+  <div><p>Heat depends on voltage squared, so it is positive in both halves of the wave. Current flowing backward warms the resistor just as well as current flowing forward.</p><p style="margin-top:12px">Squaring a sine gives a hump that swings between 0 and the peak squared, evenly around the middle. So on average, a sine makes half the heat of a battery at its peak voltage.</p><p style="margin-top:12px">The rms value answers one question: which steady voltage would make the same heat? It is the square <b>r</b>oot of the <b>m</b>ean of the <b>s</b>quare. A <b>true-rms</b> meter reads it for any wave shape. A basic meter on its AC range is right only for a sine wave, and many meters leave out the DC part.</p></div>
+  <div class="m">Power at any moment: p = <span class="v">v</span><sup>2</sup> / R<br>Average of sin² = <b>1</b>/<b>2</b><br>Average power: P = <span class="v">V<sub>p</sub></span><sup>2</sup> / (<b>2</b>R)<br>Same power as DC: <span class="v">V<sub>rms</sub></span><sup>2</sup> / R<br>So <span class="v">V<sub>rms</sub></span> = <span class="v">V<sub>p</sub></span> / √<b>2</b> ≈ <b>0.71</b> <span class="v">V<sub>p</sub></span><br>Period: T = <b>1</b> / f</div>
 </div></details></div></div>
 
 <div class="band"><div class="in last">
@@ -219,7 +219,7 @@ s.run=!still;if(still)s.t=5;
 const ac=t=>s.P*Math.sin(2*PI*s.F*t/1000), pa=()=>s.D**2, pb=()=>s.P**2/2;
 function sync(){
   $('oD').textContent=f2(s.D)+' V';$('oP').textContent=f2(s.P)+' V';$('oF').textContent=Math.round(s.F)+' Hz';for(const k of['D','P','F'])$(k).value=s[k];$('D').disabled=s.chal;
-  $('nA').innerHTML=`Average heat ${f2(pa())} mW`;$('nB').innerHTML=`Average heat ${f2(pb())} mW <small>V<sub>rms</sub> = ${f2(s.P/Math.SQRT2)} V</small>`;common();
+  $('nA').innerHTML=`Average power ${f2(pa())} mW`;$('nB').innerHTML=`Average power ${f2(pb())} mW <small>V<sub>rms</sub> = ${f2(s.P/Math.SQRT2)} V</small>`;common();
 }
 function live(){
   const d=pa()-pb();
@@ -233,14 +233,14 @@ wireUp({done:'Your turn: move the sliders and compare the two resistors.',
   demo:()=>[
     {say:'A battery above, a sine source below. The battery\'s charge circulates. The AC charge only swings.',d:6.5,set:base},
     {say:'At 50 Hz, the sine repeats every 20 ms. Lower the frequency to 20 Hz, and each swing is longer and slower.',d:6.5,to:{F:20}},
-    {say:'Look at the heat. The AC resistor pulses, and it cools each time the wave crosses zero.',d:6.5,to:{F:50}},
-    {say:'Raise the peak to 1.41 V. Now the average heat matches 1 V of DC. That is 1 V rms.',d:7,to:{P:1.41}}],
+    {say:'Look at the heating power. On AC it comes in pulses, and it stops for an instant each time the wave crosses zero.',d:6.5,to:{F:50}},
+    {say:'Raise the peak to 1.41 V. Now the average power matches 1 V of DC. That is 1 V rms.',d:7,to:{P:1.41}}],
   predict:n=>({steps:[
-    {say:'Same resistor, and the sine reaches the same 1 V. Compare the heat plots.',d:5.5,set:base},
-    {say:'DC heats at 1 mW all the time. AC only touches 1 mW at its peaks.',d:5.5}],
+    {say:'Same resistor, and the sine reaches the same 1 V. Compare the power plots.',d:5.5,set:base},
+    {say:'DC delivers 1 mW all the time. AC only touches 1 mW at its peaks.',d:5.5}],
     end:'DC makes 1.00 mW and AC averages 0.50 mW.',
-    verdict:(n===0?'Right. ':'Not quite: the DC one gets hotter. ')+'The sine spends most of its time below its peak, so on average it makes exactly half the heat.'}),
-  challenge(){base();return 'Raise the AC peak until both average heats read 1.00 mW.'},
+    verdict:(n===0?'Right. ':'Not quite: the DC one gets hotter. ')+'The sine spends most of its time below its peak, so on average it delivers exactly half the power.'}),
+  challenge(){base();return 'Raise the AC peak until both average powers read 1.00 mW.'},
   judge(){return Math.abs(pb()-1)<.012?`Solved: a ${f2(s.P)} V peak is 1.00 V rms, so it heats like 1 V of DC.`:`AC makes ${f2(pb())} mW${pb()<1?', too little':', too much'}. You need 1.00 mW.`}});
 for(const id of['D','P','F'])$(id).addEventListener('input',()=>{script=null;s[id]=+$(id).value;if(s.chal)$('csay').textContent=wireUp.judge();else say(live());sync()});
 /* ---------- drawing ---------- */
@@ -258,7 +258,7 @@ function circuit(B,v,off,p,dc){
 function plot(el,f,avg,note){
   const W=el.clientWidth,H=el.clientHeight,o=[],h=(H-28-52-24)/2;if(!W)return;
   const a=chart(o,{x0:36,x1:W-12,y0:28,y1:28+h,xm:[0,T],ym:[-2,2],xt:[0,25,50,75,100],yt:[-2,-1,0,1,2],xl:' ms',title:'Voltage (V)',note});
-  const b=chart(o,{x0:36,x1:W-12,y0:28+h+54,y1:H-24,xm:[0,T],ym:[0,4],xt:[0,25,50,75,100],yt:[0,2,4],xl:' ms',title:'Heat (mW)',c:'var(--ink)',note:'dashed: average'});
+  const b=chart(o,{x0:36,x1:W-12,y0:28+h+54,y1:H-24,xm:[0,T],ym:[0,4],xt:[0,25,50,75,100],yt:[0,2,4],xl:' ms',title:'Heating power (mW)',c:'var(--ink)',note:'dashed: average'});
   a.line(f,0,T,V2,200);a.line(f,0,s.t,V4,200);a.dot(s.t,f(s.t),'var(--v)');
   const p=t=>f(t)**2;o.push(`<path d="M${b.X(0)} ${b.Y(0)}`+Array.from({length:201},(_,k)=>`L${b.X(k*T/200).toFixed(1)} ${b.Y(p(k*T/200)).toFixed(1)}`).join('')+`L${b.X(T)} ${b.Y(0)}Z" fill="var(--field)" opacity=".7"/>`);
   b.line(p,0,T,'stroke="var(--ink)" stroke-width="2.5"',200);b.line(()=>avg,0,T,'stroke="var(--ink)" stroke-width="2" '+DASH);b.dot(s.t,p(s.t),'var(--ink)');

@@ -267,6 +267,8 @@ const K=()=>200*s.W,vg=()=>VDD*s.R/(200+s.R),vo=(g=vg())=>g-VT;
 const vout=g=>solve(d=>idm(K(),g,d,0)-(VDD-d)/s.L*1000,0,VDD);
 const op=()=>{const o=vo(),i=K()/2*o*o,h=VDD-i*s.L/1000,sat=h>=o,d=sat?h:vout(vg());return{o,i,h,d,sat,id:sat?i:(VDD-d)/s.L*1000,gm:2*i/o,ro:1000/LAM/i}};
 const gain=(q=op())=>q.sat?q.gm*par(s.L,q.ro*1)/1000:-der(vout,vg());
+/* output wave: the DC level plus the signal, scaled to the gain with ro */
+const vsig=(g,q)=>q.sat?q.d+(vout(g)-q.d)*gain(q)/(q.gm*s.L/1000):vout(g);
 const nm=t=>s.num?` <b class="n">= ${t}</b>`:'',BAD='<b class="bad">The check in step 1 failed: the transistor is in triode, so these equations do not hold.</b>';
 const LI=(...a)=>a.map(x=>`<div>${x}</div>`).join('');
 function eqs(q){const Vd=vS('V','DD'),gs=vS('V','GS'),ov=vS('V','OV'),ds=vS('V','DS'),I=iS('I','D'),gm=sub('g','m'),ro=sub('r','o'),RD=sub('R','D');
@@ -301,7 +303,7 @@ const up=(B,x,y)=>{for(const[w,d]of[[.42,.28],[.27,.42],[.12,.56]])B.path([[x-w,
 const sine=(B,x,y,on)=>{if(on)B.sine(x,y);else B.o+=`<circle cx="${x}" cy="${y}" r=".52" fill="#eceeef" stroke="#a9b0b5" stroke-width=".09"/>`};
 const varr=(B,x,y,f,c=RED,h=.5)=>{const k=Math.max(-1,Math.min(1,f));if(Math.abs(k)>.04)B.arrow(u=>[x,y-u*2*h],k,c)};
 const BD=board($('stage'));
-function full(b,k,q){const ac=k==='ac',dc=k==='dc'||k==='par',X=1.1,Yg=.35,G=-1.5,w=Math.sin(s.ph),g=ac?0:vg(),o=ac?0:k==='all'?vout(g+AIN*w):q.d,c=v=>q8(v),hi=ac?0:1,gn=gain(q);
+function full(b,k,q){const ac=k==='ac',dc=k==='dc'||k==='par',X=1.1,Yg=.35,G=-1.5,w=Math.sin(s.ph),g=ac?0:vg(),o=ac?0:k==='all'?vsig(g+AIN*w,q):q.d,c=v=>q8(v),hi=ac?0:1,gn=gain(q);
   if(ac){hl(b,G,-2.6,1.2,.95);hl(b,X,-2.6,1.2,.95);hl(b,-2.62,Yg,.95,.8);up(b,G,-2.3);up(b,X,-2.3);b.tag('dd','V<sub>DD</sub> → ground',X+.65,-2.62,'v',0)}
   else{b.path([[G-.5,-2.6],[X+.5,-2.6]],tint(1),.12);for(const x of[G,X])b.wire([[x,-2.6],[x,-2.3]],1);b.tag('dd','V<sub>DD</sub>',(G+X)/2,-2.6,'v')}
   b.part(zig([G,-2.3],[G,-.7]),hi,c(g));b.wire([[G,-.7],[G,Yg]],c(g));b.part(zig([G,Yg+.3],[G,1.9]),c(g),0);b.wire([[G,Yg],[G,Yg+.3]],c(g));b.ground(G,1.9);
@@ -322,7 +324,7 @@ function model(b,q){const w=Math.sin(s.ph),T=-1.2,Z=1.7,g=gain(q),S=-4,r=(x,n,l)
   b.tag('vi','v<sub>in</sub>',S,-.72,'v');b.tag('gs','v<sub>gs</sub>',-.95,-.85+.02,'v');b.tag('cs','g<sub>m</sub>v<sub>gs</sub>',.35,1.2,'i');b.tag('vo','v<sub>out</sub>',4.1,-1.65,'v')}
 function plot(q){const el=$('plot'),W=el.clientWidth,H=el.clientHeight,o=[];if(!W)return;const box={x0:58,x1:W-14,y0:34,y1:H-46},u=s.ph/2/PI%2,V=n=>ts('V',n),g=gain(q),lab=(x,y,t,c,a='start')=>o.push(`<text x="${x}" y="${y}" text-anchor="${a}" style="fill:${c};font-weight:700">${t}</text>`);
   if(s.k==='all'){const c=chart(o,{...box,xm:[0,2],ym:[0,VDD],xt:[],yt:V01,title:`<tspan style="fill:var(--p)">${V('G')} </tspan><tspan dx="12">${V('OUT')}</tspan>`,note:'dashed: DC level'});
-    c.line(()=>vg(),0,2,SOFT,2);c.line(()=>q.d,0,2,SOFT,2);const G=t=>vg()+AIN*Math.sin(2*PI*t);c.line(G,0,2,PU2);c.line(t=>vout(G(t)),0,2,V4);c.dot(u,G(u),'var(--p)');c.dot(u,vout(G(u)),'var(--v)');xlab(o,(44+W)/2,H-10,'Time')}
+    c.line(()=>vg(),0,2,SOFT,2);c.line(()=>q.d,0,2,SOFT,2);const G=t=>vg()+AIN*Math.sin(2*PI*t);c.line(G,0,2,PU2);c.line(t=>vsig(G(t),q),0,2,V4);c.dot(u,G(u),'var(--p)');c.dot(u,vsig(G(u),q),'var(--v)');xlab(o,(44+W)/2,H-10,'Time')}
   else if(s.k==='dc'){const c=chart(o,{...box,xm:[0,VDD],ym:[0,400],xt:V01,yt:[0],title:ts('I','D')+' and the load line',c:'var(--i)'});
     o.push(`<rect x="${box.x0}" y="${box.y0}" width="${c.X(q.o)-box.x0}" height="${box.y1-box.y0}" fill="var(--v)" opacity=".1"/>`);const top=VDD-400*s.L/1000;c.line(d=>(VDD-d)/s.L*1000,Math.max(0,top),VDD,SOFT,2);if(idm(K(),vg(),1.8,0)<=400)c.line(d=>idm(K(),vg(),d,0),0,VDD,I4);else c.line(d=>Math.min(400,idm(K(),vg(),d,0)),0,VDD,I4);
     c.dot(q.d,q.id,'var(--v)',8);if(q.o>.12)lab(c.X(q.o/2),box.y0+16,'triode','var(--v)','middle');{const R=q.d>1.2;lab(c.X(q.d)+(R?-11:11),c.Y(q.id)-11,'DC point','var(--ink)',R?'end':'start')};xlab(o,(44+W)/2,H-10,V('DS'))}
