@@ -106,7 +106,7 @@ label[hidden]{display:none!important}label:has(input:disabled){opacity:.5}
     <label for="f">Clock frequency f<sub>out</sub> (GHz) <output id="of"></output><input id="f" type="range" min="0.5" max="5" step="0.1" value="1"></label>
     <div class="acts"><button id="play" class="q">Pause</button></div>
   </div>
-  <div class="par"><ul><li>Model parameters</li><li>L = L<sub>0</sub> / (1 + (f / f<sub>b</sub>)²)</li><li>no spurs, no noise floor</li></ul><p>This lesson needs real numbers, because jitter specs have them. The spread of the edges is drawn 10 times larger than it is, and 40 cycles are drawn on top of each other. The value shown is the absolute RMS jitter.</p></div>
+  <div class="par"><ul><li>Model parameters</li><li>L = L<sub>0</sub> / (1 + (f / f<sub>b</sub>)²)</li><li>no spurs, no noise floor</li></ul><p>f<sub>b</sub> is the corner where the noise is 3 dB down. In a real PLL it is close to the −3 dB bandwidth of the loop. This lesson needs real numbers, because jitter specs have them. The spread of the edges is drawn 10 times larger than it is, and 40 cycles are drawn on top of each other. The value shown is the absolute RMS jitter.</p></div>
 </div></section>
 
 <style>
@@ -143,7 +143,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 </div></details></div></div>
 
 <div class="band"><div class="in last">
-  <section><h2>Remember the conversion</h2><table class="duo"><thead><tr><th>Change</th><th>Jitter</th></tr></thead><tbody><tr><th>Noise level + 6 dB</th><td>2 ×</td></tr><tr><th>Bandwidth 4 ×</th><td>2 ×</td></tr><tr><th>Same phase noise, clock 2 × faster</th><td>1/2 ×</td></tr></tbody></table></section>
+  <section><h2>Remember the conversion</h2><table class="duo"><thead><tr><th>Change</th><th>Jitter</th></tr></thead><tbody><tr><th>Noise level + 6 dB</th><td>2 ×</td></tr><tr><th>Bandwidth 4 ×</th><td>2 ×</td></tr><tr><th>Same phase noise, clock 2 × faster</th><td>1/2 ×</td></tr><tr><th>Same clock, multiplied by 2</th><td>Same: the phase noise rises by 6 dB</td></tr></tbody></table></section>
   <section><h2>Where you'll meet it again</h2><ul><li><a href="../which-noise-gets-through/" style="color:inherit">Which noise gets through</a>, next: where this noise comes from.</li><li><a href="../../serdes/clock-recovery/" style="color:inherit">Clock recovery</a>: a receiver has to live with the jitter of its clock.</li><li>ADCs: clock jitter limits the resolution for fast input signals.</li></ul>
   <p style="margin-top:14px;font-weight:600"><a data-next href="../which-noise-gets-through/" style="color:inherit">Next lesson: Which noise gets through</a></p></section>
 </div></div>
@@ -316,12 +316,12 @@ function tim(id,rows,{a,b,t=b,gut=70,xl='Time',marks=[],spans=[],xt=[]}){const e
       o.push(`<path d="M${x0} ${y0}H${x1}" stroke="var(--line)"/><path d="${d}" fill="none" stroke="${r.c}" stroke-width="3" stroke-linejoin="round"/><text x="${x0-10}" y="${lb}" text-anchor="end" style="fill:${r.c};font-weight:700">${r.n}</text>`)}});
   for(const[v,l]of xt)o.push(`<text x="${X(v)}" y="${H-26}" text-anchor="middle">${l}</text>`);
   if(t<b)o.push(`<path d="M${X(t)} 8V${H-bt}" stroke="var(--soft)" stroke-dasharray="3 4"/>`);xlab(o,(x0+x1)/2,H-6,xl);el.innerHTML=o.join('');return{X,B}}
-/* simple x-y plot: lines [[f, style, from, to]...], dots [[x, y, color]...] */
-function xy(id,{xm,ym,xt=[],yt=[],title,note='',xl,lines=[],dots=[],v=[],band=[],c='var(--ink)',n=240,yl=50,extra}){const el=$(id),W=el.clientWidth,H=el.clientHeight,o=[];if(!W)return;const bt=xt.length?48:30;
+/* simple x-y plot (cut: a line stops where it leaves the plot): lines [[f, style, from, to]...], dots [[x, y, color]...] */
+function xy(id,{xm,ym,xt=[],yt=[],title,note='',xl,lines=[],dots=[],v=[],band=[],c='var(--ink)',n=240,yl=50,cut,extra}){const el=$(id),W=el.clientWidth,H=el.clientHeight,o=[];if(!W)return;const bt=xt.length?48:30;
   const m0=(xm[0]),C=(()=>{const X=u=>yl+(u-m0)/(xm[1]-m0)*(W-14-yl),Y=u=>H-bt-(u-ym[0])/(ym[1]-ym[0])*(H-bt-28);return{X,Y}})();
   for(const[a,b,col]of band)o.push(`<rect x="${C.X(a)}" y="28" width="${C.X(b)-C.X(a)}" height="${H-bt-28}" fill="${col||'var(--hb)'}"/>`);
   const m=chart(o,{x0:yl,x1:W-14,y0:28,y1:H-bt,xm,ym,xt,yt,title,note,c});for(const[x,col,l]of v)o.push(`<path d="M${m.X(x)} 28V${H-bt}" stroke="${col||'var(--soft)'}" stroke-width="2" stroke-dasharray="4 4"/>`+(l?`<text x="${m.X(x)+6}" y="44" style="fill:${col||'var(--soft)'};font-weight:700">${l}</text>`:''));
-  for(const[f,st,a=xm[0],b=xm[1]]of lines)m.line(u=>clamp(f(u),...ym),a,b,st,n);for(const[x,y,col,r]of dots)m.dot(clamp(x,...xm),clamp(y,...ym),col||'var(--v)',r||7);if(extra)extra(o,m,W,H);xlab(o,(yl+W-14)/2,H-6,xl);el.innerHTML=o.join('')}
+  for(const[f,st,a0=xm[0],b0=xm[1]]of lines){let a=a0,b=b0;if(cut){const I=[];for(let k=0;k<=400;k++){const u=a0+(b0-a0)*k/400,y=f(u);if(y>=ym[0]&&y<=ym[1])I.push(u)}if(!I.length)continue;a=I[0];b=I[I.length-1]}m.line(u=>clamp(f(u),...ym),a,b,st,n)}for(const[x,y,col,r]of dots)m.dot(clamp(x,...xm),clamp(y,...ym),col||'var(--v)',r||7);if(extra)extra(o,m,W,H);xlab(o,(yl+W-14)/2,H-6,xl);el.innerHTML=o.join('')}
 /* ---------- the snapshot's block diagram on the paper. hot: highlighted blocks, up / dn: pulses on now, v: V_ctl from 0 to 1 ---------- */
 const BX={pfd:[-4.2,'PFD'],cp:[-2.4,'Charge','pump'],lf:[-.6,'Loop','filter'],vco:[1.2,'VCO'],ls:[3,'Level','shifter']};
 function loopd(B,{hot=[],up=0,dn=0,v=.5,ref=0,fb=0,out=0,sub={},names=1,lab={},first=0}={}){const y=-1.35,h=.72,w=1.2,wr=(P,c,k=.1)=>B.path(P,c,k),ah=(x,yy,c=INK,d=1)=>B.o+=`<path d="M${x} ${yy}l${-.22*d} -.13v.26z" fill="${c}"/>`,on=(z,c)=>z?c:INK;
@@ -359,7 +359,7 @@ function sync(){put({l:s.l.toFixed(1).replace('-','−'),b:(10**s.b).toFixed(s.b
 function live(){const x=sig();return x<.5?'A very clean clock. The edges are almost one line.':x<4?'The edges spread a little around their ideal position.':x<15?'A lot of jitter. The edges are clearly smeared.':'The edges are smeared over a large part of the period.'}
 const base=()=>Object.assign(s,{l:-100,b:0,f:1});
 wireUp({done:'Your turn: change the noise, the bandwidth and the clock frequency.',
-  demo:()=>[{say:'A clock of 1 GHz. Its edges spread by about 3 ps.',d:6,set:base},{say:'More noise at every offset. The edges smear out.',d:8,to:{l:-90}},{say:'Back to the first level, but with more bandwidth. There is more noise to add up, so the jitter grows too.',d:9,set:base,to:{b:1}},{say:'The same phase noise at a higher clock frequency. The same angle is now a shorter time.',d:9,set:base,to:{f:4}}],
+  demo:()=>[{say:'A clock of 1 GHz. Its edges spread by about 3 ps.',d:6,set:base},{say:'More noise at every offset. The edges smear out.',d:8,to:{l:-90}},{say:'Back to the first level, but with more bandwidth. There is more noise to add up, so the jitter grows too.',d:9,set:base,to:{b:1}},{say:'A faster clock with the same phase noise level. The same angle is now a shorter time.',d:9,set:base,to:{f:4}}],
   predict:n=>({steps:[{say:'A bandwidth of 1 MHz.',d:5,set:base},{say:'Now 4 MHz, with the same noise level.',d:7,to:{b:Math.log10(4)}}],end:'The jitter goes from 2.82 ps to 5.64 ps.',verdict:(n===1?'Right. ':'Not quite: it doubles. ')+'Four times the noise power is twice the RMS value.'}),
   challenge(){base();s.f=2;s.l=-95;return 'Lower the noise, but only as far as you need.'},
   judge(){const x=sig();return x>1.0005?`${fm(x)} ps. Still too much jitter.`:s.l<-103.05?`${fm(x)} ps. A higher noise level is allowed.`:`Solved: ${fm(x)} ps at ${s.l.toFixed(1).replace('-','−')} dBc/Hz.`}});
