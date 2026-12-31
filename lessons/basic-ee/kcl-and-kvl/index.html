@@ -155,8 +155,9 @@ const s={V1:2,V2:1,R3:.5,run:!still,walk:false,w:0,loop:0,chal:false,flat:true};
 const solve=()=>{const vm=(s.V1+s.V2)/(2+1/s.R3);return{vm,i1:s.V1-vm,i2:s.V2-vm,i3:vm/s.R3}};   // i1, i2 into the node; i3 out
 let dirty=true, script=null, caption='';
 const fR=r=>r>=1?r.toFixed(1)+' kΩ':Math.round(r*1000)+' Ω', r2=x=>Math.round(x*100)/100+0, f2=x=>Math.abs(x).toFixed(2), sg=x=>(r2(x)<0?'−':'+')+f2(x);
-/* printed values: round the node voltage once, so that every printed sum closes exactly */
-const shown=()=>{const vm=r2(solve().vm),i1=r2(s.V1-vm),i2=r2(s.V2-vm);return{vm,i1,i2,i3:r2(i1+i2)}};
+/* exact values (tiny float errors removed). Rounding happens only in the printed text: a sum that does not close with two decimals gets a third */
+const r6=x=>Math.round(x*1e6)/1e6+0,shown=()=>{const q=solve();return{vm:r6(q.vm),i1:r6(q.i1),i2:r6(q.i2),i3:r6(q.i3)}};
+const rd=(x,d)=>Math.sign(x)*+Math.abs(x).toFixed(d),closes=(a,t,d)=>Math.abs(a.reduce((q,x)=>q+rd(x,d),0)-rd(t,d))<1e-9,dec=(a,t=0)=>closes(a,t,2)?2:3;
 
 /* ---------- loops: points (x, z, volts), clockwise from the bottom middle; n names what was just crossed ---------- */
 const X0=-3.5,X2=3.5,ZT=-1.8,ZB=2,A1=-2.5,A2=-.9,Z1=-.9,Z2=1.2;
@@ -186,7 +187,8 @@ function nums(){
   const all=[['I1',m.i1],['I2',m.i2],['I3',-m.i3]];
   for(const [id,sign] of[['In',1],['Out',-1]]){
     const a=all.filter(x=>x[1]*sign>0),t=a.reduce((q,x)=>q+x[1]*sign,0);
-    $('t'+id).textContent=(a.length>1?a.map(x=>f2(x[1])).join(' + ')+' = ':'')+f2(t)+' mA';
+    const w=a.map(x=>Math.abs(x[1])),d=dec(w,t);
+    $('t'+id).textContent=(w.length>1?w.map(x=>x.toFixed(d)).join(' + ')+(closes(w,t,d)?' = ':' ≈ '):'')+t.toFixed(d)+' mA';
     $('b'+id).innerHTML=a.map(x=>`<i style="width:${Math.abs(x[1])/IM*100}%">${Math.abs(x[1])<.17?'':x[0]}</i>`).join('');
   }
   dirty=true;
@@ -210,7 +212,7 @@ function live(){
 function walkSay(){
   const n=place().n;if(!n){say(s.w<.02?'Start at 0 V, at the bottom of the circuit.':'Along a wire the voltage stays the same.');return}
   const d=drops().find(x=>x[0]===n)[1],b=n[0]==='V';
-  say(r2(d)===0?`Across ${n}: both ends are level, so nothing changes.`:`${d>0?'Up':'Down'} ${b?'through battery':'through'} ${n}: ${sg(d)} V.`);
+  say(r2(d)===0?`Across ${n}: both ends are at the same voltage, so nothing changes.`:`${d>0?'Up':'Down'} ${b?'through battery':'through'} ${n}: ${sg(d)} V.`);
 }
 function closed(){say('Back at the start, and back at 0 V. The rises and drops cancel.')}
 /* ---------- scripted runs: each step glides values, and may walk a loop ---------- */
@@ -278,7 +280,8 @@ function plot(){
   o+=`<circle cx="${X(p.d)}" cy="${Y(p.v)}" r="8" fill="#fff" stroke="#23262b" stroke-width="2.5"/>`;
   el.innerHTML=o;
   const on=s.w>0&&s.w<1?p.n:'';
-  $('sum').innerHTML=drops().map(([n,d])=>`<span${n===on?' class="now"':''}>${n} <span class="v">${sg(d)}</span></span>`).join('')+'<span>= 0 V</span>';
+  const all=drops(),k=dec(all.map(x=>x[1])),fx=d=>(rd(d,k)<0?'−':'+')+Math.abs(d).toFixed(k);
+  $('sum').innerHTML=all.map(([n,d])=>`<span${n===on?' class="now"':''}>${n} <span class="v">${fx(d)}</span></span>`).join('')+`<span>${closes(all.map(x=>x[1]),0,k)?'=':'≈'} 0 V</span>`;
 }
 let scrub=false;
 const sc=e=>{const r=$('plot').getBoundingClientRect(),want=Math.max(0,Math.min(1,(e.clientX-r.left-geo.L)/geo.w))*geo.len;script=null;s.walk=false;

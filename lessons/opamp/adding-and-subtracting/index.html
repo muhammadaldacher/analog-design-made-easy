@@ -94,7 +94,7 @@ label[hidden]{display:none!important}label:has(input:disabled){opacity:.5}
   <div class="acts pick"><span class="gp">Circuit</span><button class="q" data-g="k" data-k="sum">Summing amplifier</button><button class="q" data-g="k" data-k="avg">Averager</button><button class="q" data-g="k" data-k="diff">Difference amplifier</button><span class="gp">Inputs on</span><button class="q" data-g="on" data-k="both">Both</button><button class="q" data-g="on" data-k="one">V<sub>1</sub> only</button><button class="q" data-g="on" data-k="two">V<sub>2</sub> only</button></div>
   <div class="bench tb">
     <div class="stage" id="stage" role="img" aria-label="Op-amp circuit with two inputs. In the summing amplifier and the averager, both inputs drive the minus input through resistors. In the difference amplifier, one input drives each side."></div>
-    <div class="scope"><div class="live" id="nW"></div><svg class="plot" id="plot" role="img" aria-label="The two inputs, and the output below them"></svg><div class="par"><ul><li>Model parameters</li><li>output limited to ±V<sub>CC</sub></li><li>ideal op-amp</li><li>matched resistor pairs in the difference amplifier</li></ul><p>In the difference amplifier, V<sub>1</sub> carries only the disturbance, and V<sub>2</sub> carries the same disturbance plus the signal. An input that is off is connected to 0.</p></div></div>
+    <div class="scope"><div class="live" id="nW"></div><svg class="plot" id="plot" role="img" aria-label="The two inputs, and the output below them"></svg><div class="par"><ul><li>Model parameters</li><li>output limited to ±V<sub>CC</sub></li><li>ideal op-amp</li><li>resistor pairs in the difference amplifier match, unless you change them</li></ul><p>In the difference amplifier, V<sub>1</sub> carries only the disturbance, and V<sub>2</sub> carries the same disturbance plus the signal. An input that is off is connected to 0.</p></div></div>
   </div>
   <div class="ctl c2">
     <label for="a">R<sub>1</sub> / R<sub>f</sub> <output id="oa"></output><input id="a" type="range" min="0.25" max="2" step="0.05" value="1"></label>
@@ -103,6 +103,7 @@ label[hidden]{display:none!important}label:has(input:disabled){opacity:.5}
     <label for="d">V<sub>2</sub> peak <output id="od"></output><input id="d" type="range" min="0" max="0.9" step="0.02" value="0.3"></label>
     <label for="g">R<sub>f</sub> / R<sub>1</sub> <output id="og"></output><input id="g" type="range" min="1" max="5" step="0.1" value="3"></label>
     <label for="n">Shared disturbance <output id="on"></output><input id="n" type="range" min="0" max="0.5" step="0.01" value="0.3"></label>
+    <label for="m">Upper R<sub>f</sub> too large by <output id="om"></output><input id="m" type="range" min="0" max="0.2" step="0.01" value="0"></label>
     <div class="acts"><button id="play" class="q">Pause</button></div>
   </div>
 </div></section>
@@ -137,7 +138,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 </style>
 <div class="band why"><div class="in"><details id="why"><summary>How does one circuit add and another subtract?</summary><div class="wg">
   <div><h3>Adding: currents meet at a virtual ground</h3><p>V<sub>−</sub> is held at 0, so each input sends its own current through its own resistor. The inputs can't affect each other. All the currents go on through R<sub>f</sub>:</p><p class="m"><span class="i">I<sub>f</sub></span> = <span class="v">V<sub>1</sub></span>/R<sub>1</sub> + <span class="v">V<sub>2</sub></span>/R<sub>2</sub> + …</p><p class="m"><span class="v">V<sub>o</sub></span> = −R<sub>f</sub> <span class="i">I<sub>f</sub></span></p><p>A smaller resistor lets more current in, so its input counts more.</p><h3>Averaging</h3><p>For n inputs, make every input resistor n R<sub>f</sub>. Each input then counts 1/n:</p><p class="m">−<span class="v">V<sub>o</sub></span> = (<span class="v">V<sub>1</sub></span> + <span class="v">V<sub>2</sub></span> + …) / n</p></div>
-  <div><h3>Subtracting: use both sides</h3><p>With V<sub>2</sub> = 0, the circuit is an inverting amplifier:</p><p class="m"><span class="v">V<sub>o1</sub></span> = −(R<sub>f</sub>/R<sub>1</sub>) <span class="v">V<sub>1</sub></span></p><p>With V<sub>1</sub> = 0, it is a non-inverting amplifier that gets a divided-down V<sub>2</sub>:</p><p class="m"><span class="v">V<sub>o2</sub></span> = (<b>1</b> + R<sub>f</sub>/R<sub>1</sub>) · R<sub>f</sub>/(R<sub>1</sub> + R<sub>f</sub>) · <span class="v">V<sub>2</sub></span> = (R<sub>f</sub>/R<sub>1</sub>) <span class="v">V<sub>2</sub></span></p><p>Add the two, and only the difference is left. Anything the inputs share cancels, as long as the two resistor pairs match.</p><h3>Any mix of the two</h3><p>More resistors on the − side give inputs with a minus sign. Resistors on the + side give inputs with a plus sign. The same one-at-a-time method solves them all.</p></div>
+  <div><h3>Subtracting: use both sides</h3><p>With V<sub>2</sub> = 0, the circuit is an inverting amplifier:</p><p class="m"><span class="v">V<sub>o1</sub></span> = −(R<sub>f</sub>/R<sub>1</sub>) <span class="v">V<sub>1</sub></span></p><p>With V<sub>1</sub> = 0, it is a non-inverting amplifier that gets a divided-down V<sub>2</sub>:</p><p class="m"><span class="v">V<sub>o2</sub></span> = (<b>1</b> + R<sub>f</sub>/R<sub>1</sub>) · R<sub>f</sub>/(R<sub>1</sub> + R<sub>f</sub>) · <span class="v">V<sub>2</sub></span> = (R<sub>f</sub>/R<sub>1</sub>) <span class="v">V<sub>2</sub></span></p><p>Add the two, and only the difference is left. Anything the inputs share cancels, as long as the two resistor pairs match. If one resistor is off by a small share δ, a part of the shared voltage comes out:</p><p class="m">about δ · R<sub>f</sub>/(R<sub>1</sub> + R<sub>f</sub>) times the shared voltage</p><h3>The two inputs are not alike</h3><p>With the other input at 0, the source at V<sub>1</sub> sees R<sub>1</sub>, but the source at V<sub>2</sub> sees R<sub>1</sub> + R<sub>f</sub>. The resistance of each source also adds to its R<sub>1</sub> and upsets the match. A buffer in front of each input solves both.</p><h3>Any mix of the two</h3><p>More resistors on the − side give inputs with a minus sign. Resistors on the + side give inputs with a plus sign. The same one-at-a-time method solves them all.</p></div>
 </div></details></div></div>
 
 <div class="band"><div class="in last">
@@ -152,7 +153,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 <script>
 {
 /* ---------- model: voltages in units of V_CC. a, b: R1/Rf and R2/Rf; c, d: averager input peaks; g: Rf/R1; n: shared disturbance ---------- */
-const s={k:'sum',on:'both',a:1,b:1,c:.7,d:.3,g:3,n:.3,ph:Math.PI/2,run:true,chal:false};
+const s={k:'sum',on:'both',a:1,b:1,c:.7,d:.3,g:3,n:.3,m:0,ph:Math.PI/2,run:true,chal:false};
 /* ---------- captions and scripted runs: each step says a line and glides values to new ones ---------- */
 const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches, PI=Math.PI;
 let dirty=true, script=null, caption='';
@@ -269,13 +270,13 @@ const put=o=>{for(const k in o){$(k).value=s[k];$('o'+k).innerHTML=o[k]}};
 function advance(dt){s.ph+=dt*2.2}
 const sq=t=>Math.tanh(12*sin(3*t)),hum=t=>.8*sin(2.5*t+.1)+.2*sin(7.5*t),SIG=.15,on1=()=>s.on!=='two',on2=()=>s.on!=='one';
 const v1=t=>on1()?(s.k==='sum'?.35*sin(t):s.k==='avg'?s.c*sin(t):s.n*hum(t)):0,v2=t=>on2()?(s.k==='sum'?.2*sq(t):s.k==='avg'?s.d*sq(t):s.n*hum(t)+SIG*sin(t)):0;
-const w1=()=>s.k==='sum'?-1/s.a:s.k==='avg'?-.5:-s.g,w2=()=>s.k==='sum'?-1/s.b:s.k==='avg'?-.5:s.g,raw=t=>w1()*v1(t)+w2()*v2(t),vo=t=>clamp(raw(t));
-const F={a:'sum',b:'sum',c:'avg',d:'avg',g:'diff',n:'diff'};
-function sync(){show();put({a:s.a.toFixed(2),b:s.b.toFixed(2),c:'',d:'',g:s.g.toFixed(1),n:''});for(const x in F)$(x).parentNode.hidden=F[x]!==s.k;
-  const w=x=>x.toFixed(2);$('nW').innerHTML=s.k==='sum'?`V<sub>o</sub> = −(${w(1/s.a)} V<sub>1</sub> + ${w(1/s.b)} V<sub>2</sub>)`:s.k==='avg'?'V<sub>o</sub> = −(V<sub>1</sub> + V<sub>2</sub>) / 2':`V<sub>o</sub> = ${s.g.toFixed(1)} (V<sub>2</sub> − V<sub>1</sub>)`;common()}
+const w1=()=>s.k==='sum'?-1/s.a:s.k==='avg'?-.5:-s.g*(1+s.m),w2=()=>s.k==='sum'?-1/s.b:s.k==='avg'?-.5:s.g*(1+s.g*(1+s.m))/(1+s.g),raw=t=>w1()*v1(t)+w2()*v2(t),vo=t=>clamp(raw(t));
+const F={a:'sum',b:'sum',c:'avg',d:'avg',g:'diff',n:'diff',m:'diff'};
+function sync(){show();put({a:s.a.toFixed(2),b:s.b.toFixed(2),c:'',d:'',g:s.g.toFixed(1),n:'',m:Math.round(s.m*100)+'%'});for(const x in F)$(x).parentNode.hidden=F[x]!==s.k;
+  const w=x=>x.toFixed(2);$('nW').innerHTML=s.k==='sum'?`V<sub>o</sub> = −(${w(1/s.a)} V<sub>1</sub> + ${w(1/s.b)} V<sub>2</sub>)`:s.k==='avg'?'V<sub>o</sub> = −(V<sub>1</sub> + V<sub>2</sub>) / 2':s.m>.004?`V<sub>o</sub> = ${w2().toFixed(2)} V<sub>2</sub> − ${(-w1()).toFixed(2)} V<sub>1</sub>`:`V<sub>o</sub> = ${s.g.toFixed(1)} (V<sub>2</sub> − V<sub>1</sub>)`;common()}
 const cut=()=>{for(let t=0;t<2;t+=.01)if(Math.abs(raw(t))>1.001)return true;return false};
-function live(){return cut()?'The output has reached the supply, so part of the result is cut off.':s.on!=='both'?`Only V${s.on==='one'?1:2} is on. This is its share of the output.`:s.k==='sum'?'Each input pushes its own current into the virtual ground, and the currents add.':s.k==='avg'?'Each input counts one half, so the output is their average, upside down.':'The disturbance is on both inputs, so it cancels. Only the signal is left, amplified.'}
-const base=(k='sum',on='both')=>()=>Object.assign(s,{k,on,a:1,b:1,c:.7,d:.3,g:3,n:.3});
+function live(){return cut()?'The output has reached the supply, so part of the result is cut off.':s.on!=='both'?`Only V${s.on==='one'?1:2} is on. This is its share of the output.`:s.k==='sum'?'Each input pushes its own current into the virtual ground, and the currents add.':s.k==='avg'?'Each input counts one half, so the output is their average, upside down.':s.m>.004?'The resistor pairs no longer match, so part of the disturbance gets through.':'The disturbance is on both inputs, so it cancels. Only the signal is left, amplified.'}
+const base=(k='sum',on='both')=>()=>Object.assign(s,{k,on,a:1,b:1,c:.7,d:.3,g:3,n:.3,m:0});
 wireUp({done:'Your turn: switch inputs on and off, and change the weights.',
   demo:()=>[{say:'A summing amplifier with only V1 on. The output is V1 upside down.',d:6,set:base('sum','one')},
     {say:'Only V2 on.',d:5,set:base('sum','two')},
@@ -284,12 +285,13 @@ wireUp({done:'Your turn: switch inputs on and off, and change the weights.',
     {say:'The averager: two equal input resistors, each twice Rf.',d:6.5,set:base('avg')},
     {say:'The difference amplifier. The same disturbance is on both inputs, and it cancels.',d:7,set:base('diff')},
     {say:'Make the disturbance larger. The output does not change.',d:7,to:{n:.5}},
+    {say:'Now one resistor is 10% off. Part of the disturbance gets through.',d:7,to:{m:.1}},
     {say:'Turn V2 off, and the disturbance has nothing to cancel it.',d:6,set:base('diff','one')}],
   predict:n=>({steps:[{say:'Equal resistors: both inputs count the same.',d:5,set:base()},{say:'Cut R2 to half of R1.',d:6.5,to:{b:.5}}],end:'V2 now sends in twice the current per volt, so its steps are twice as tall in the output.',
     verdict:(n===1?'Right. ':'Not quite: V2 counts twice as much. ')+'Each weight is Rf divided by that input\'s resistor. A smaller resistor means a larger weight.'}),
   challenge(){base()();return 'Set the two resistor ratios. The line above the plot shows the result.'},
   judge(){if(s.k!=='sum')return 'Go back to the summing amplifier for this one.';const x=1/s.a,y=1/s.b,a=Math.abs(x-.5)<.005,b=Math.abs(y-2)<.005;return a&&b?'Solved: R<sub>1</sub> = 2 R<sub>f</sub> and R<sub>2</sub> = ½ R<sub>f</sub>.':`V<sub>1</sub> counts ${x.toFixed(2)}${a?', right':x>.5?', too much':', too little'}. V<sub>2</sub> counts ${y.toFixed(2)}${b?', right':y>2?', too much':', too little'}.`}});
-bind('a','b','c','d','g','n');
+bind('a','b','c','d','g','n','m');
 /* ---------- drawing ---------- */
 const BD=board($('stage'),3.3);
 function draw(){const B=BD,t=now(),a=v1(t),b=v2(t),o=vo(t),D=s.k==='diff',y=.1,n1=on1()?'V<sub>1</sub>':'V<sub>1</sub> = 0',n2=on2()?'V<sub>2</sub>':'V<sub>2</sub> = 0',r=s.k==='avg'?'2 R<sub>f</sub>':0;

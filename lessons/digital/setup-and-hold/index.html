@@ -41,7 +41,7 @@ button:disabled{opacity:.5;cursor:default}
 <header class="band top"><div class="in">
   <div class="head">
     <div><h1>Setup and hold</h1><p>A flip-flop needs a moment to read its input. The data must be still for the setup time before the clock edge, and for the hold time after it. That limits how fast a chip can run.</p></div>
-    <div class="eq m">Setup: T ≥ <span style="color:var(--i)">t<sub>cq</sub></span> + <span style="color:var(--p)">t<sub>logic</sub></span> + <span style="color:var(--g)">t<sub>su</sub></span><br>Hold: <span style="color:var(--i)">t<sub>cq</sub></span> + <span style="color:var(--p)">t<sub>logic</sub></span> ≥ <span style="color:var(--g)">t<sub>h</sub></span></div>
+    <div class="eq m">Setup: T ≥ <span style="color:var(--i)">t<sub>cq</sub></span> + <span style="color:var(--p)">t<sub>logic</sub></span> + <span style="color:var(--g)">t<sub>su</sub></span><br>Hold: <span style="color:var(--i)">t<sub>cq</sub></span> + <span style="color:var(--p)">t<sub>logic</sub></span> ≥ <span style="color:var(--g)">t<sub>h</sub></span><br><span style="font-size:.75em">Setup: the longest t<sub>cq</sub> and t<sub>logic</sub>. Hold: the shortest.</span></div>
   </div>
 </div></header>
 
@@ -89,10 +89,11 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
     <div class="stage" id="stage" role="img" aria-label="Two flip-flops with a block of logic between them, sharing one clock. The new bit travels from the first to the second. The second one is highlighted, because setup and hold are checked there. Arrows mark the clock-to-Q delay, the logic delay, and the setup or hold time."></div>
     <div class="scope"><div class="live" id="nW"></div><svg class="plot" id="plot" role="img" aria-label="Timing diagram: the clock at each flip-flop, and the data at the second one, with the setup and hold windows shaded and an arrow for each delay"></svg></div>
   </div>
-  <div class="ctl c3">
+  <div class="ctl">
     <div class="acts"><button id="play" class="q">Pause</button></div>
     <label for="T">Clock period T <output id="oT"></output><input id="T" type="range" min="300" max="1000" step="10" value="800"></label>
-    <label for="L">Logic delay <output id="oL"></output><input id="L" type="range" min="0" max="800" step="10" value="500"></label>
+    <label for="L">Longest path <output id="oL"></output><input id="L" type="range" min="0" max="800" step="10" value="500"></label>
+    <label for="M">Shortest path <output id="oM"></output><input id="M" type="range" min="0" max="800" step="10" value="200"></label>
     <label for="K">Clock skew <output id="oK"></output><input id="K" type="range" min="0" max="150" step="5" value="0"></label>
   </div>
 </div></section>
@@ -111,7 +112,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
     <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
   <section><h2>Watch</h2><p>A short captioned run: a clock with time to spare, one that is too fast, and a hold problem.</p>
     <button id="watch">Watch the demonstration</button></section>
-  <section><h2>Challenge</h2><p>The logic takes 500 ps, with no skew. Find the fastest clock that still works.</p>
+  <section><h2>Challenge</h2><p>The longest path takes 500 ps, with no skew. Find the fastest clock that still works.</p>
     <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
 </div></div>
 
@@ -127,14 +128,14 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 </style>
 <div class="band why"><div class="in"><details id="why"><summary>What do these windows mean inside the flip-flop?</summary><div class="wg">
   <div><h3>Setup and hold</h3><p>At the edge, the first latch opens its input switch to shut D out. The bit must already have gone all the way around its loop: that is the setup time. And it must stay until the switch is fully open: that is the hold time.</p><h3>Metastability</h3><p>Break the window and the loop can be left half way between 0 and 1. It then takes a random time to fall to one side. This is the risk with any signal that is not tied to your clock, so designers pass it through two flip-flops in a row first.</p></div>
-  <div><h3>Skew helps one and hurts the other</h3><p>If the clock reaches the second flip-flop later, the data has more time, but the old bit must also stay longer:</p><p class="m">T + t<sub>skew</sub> ≥ t<sub>cq</sub> + t<sub>logic</sub> + t<sub>su</sub></p><p class="m">t<sub>cq</sub> + t<sub>logic</sub> ≥ t<sub>h</sub> + t<sub>skew</sub></p><h3>How each one is fixed</h3><table class="duo"><thead><tr><th>Problem</th><th>Fix</th></tr></thead><tbody><tr><th>Setup</th><td>Slower clock, faster or shorter logic</td></tr><tr><th>Hold</th><td>Add delay to the path, or cut the skew</td></tr></tbody></table><p>T is not in the hold equation. A chip with a hold problem fails at every clock speed.</p></div>
+  <div><h3>Skew helps one and hurts the other</h3><p>If the clock reaches the second flip-flop later, the data has more time, but the old bit must also stay longer:</p><p class="m">T + t<sub>skew</sub> ≥ t<sub>cq</sub> + t<sub>logic</sub> + t<sub>su</sub></p><p class="m">t<sub>cq</sub> + t<sub>logic</sub> ≥ t<sub>h</sub> + t<sub>skew</sub></p><p>The delays differ from path to path, and with temperature and supply. So the first line takes the longest t<sub>cq</sub> and t<sub>logic</sub>, and the second line takes the shortest.</p><h3>How each one is fixed</h3><table class="duo"><thead><tr><th>Problem</th><th>Fix</th></tr></thead><tbody><tr><th>Setup</th><td>Slower clock, faster or shorter logic</td></tr><tr><th>Hold</th><td>Add delay to the path, or cut the skew</td></tr></tbody></table><p>T is not in the hold equation. A chip with a hold problem fails at every clock speed.</p></div>
 </div></details></div></div>
 
 <div class="band"><div class="in last">
-  <section><h2>Remember the two checks</h2><table class="duo"><thead><tr><th></th><th>Setup</th><th>Hold</th></tr></thead><tbody><tr><th>Asks</th><td>Is the new data early enough?</td><td>Does the old data stay long enough?</td></tr><tr><th>Checked at</th><td>The next edge</td><td>The same edge</td></tr><tr><th>Worst path</th><td>The longest</td><td>The shortest</td></tr><tr><th>Slower clock</th><td>Helps</td><td>Does nothing</td></tr></tbody></table><p style="margin-top:12px">The longest path sets the clock: f<sub>max</sub> = 1 / (t<sub>cq</sub> + t<sub>logic</sub> + t<sub>su</sub>).</p></section>
+  <section><h2>Remember the two checks</h2><table class="duo"><thead><tr><th></th><th>Setup</th><th>Hold</th></tr></thead><tbody><tr><th>Asks</th><td>Is the new data early enough?</td><td>Does the old data stay long enough?</td></tr><tr><th>Checked at</th><td>The next edge</td><td>The same edge</td></tr><tr><th>Worst case</th><td>Longest t<sub>cq</sub> and t<sub>logic</sub></td><td>Shortest t<sub>cq</sub> and t<sub>logic</sub></td></tr><tr><th>Slower clock</th><td>Helps</td><td>Does nothing</td></tr></tbody></table><p style="margin-top:12px">The longest path sets the clock: f<sub>max</sub> = 1 / (t<sub>cq</sub> + t<sub>logic</sub> + t<sub>su</sub>).</p></section>
   <section><h2>Where you'll meet it again</h2><ul><li>Counters, next: a flip-flop that feeds itself has the same limits.</li><li>Delay: the logic delay is a sum of 0.69 RC terms.</li><li>SerDes: clock recovery puts the edge in the middle of the bit, far from both limits.</li><li><a href="../../pll/jitter-and-phase-noise/" style="color:inherit">PLLs</a>: clock jitter takes time away from the setup check.</li></ul>
   <p style="margin-top:14px;font-weight:600"><a data-next href="../counters/" style="color:inherit">Next lesson: Counters</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: t<sub>cq</sub> = 60 ps from the clock edge to a new output, t<sub>su</sub> = 40 ps and t<sub>h</sub> = 30 ps. Skew means the clock reaches the second flip-flop later. The logic is taken as one single path, so its shortest and longest delay are the same.</p></section>
+  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: t<sub>cq</sub> = 60 ps from the clock edge to a new output, t<sub>su</sub> = 40 ps and t<sub>h</sub> = 30 ps. Skew means the clock reaches the second flip-flop later. The logic has many paths. Only its longest and its shortest one matter. Here t<sub>cq</sub> always has the same value.</p></section>
 </div></div>
 </main>
 </div>
@@ -143,7 +144,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 <script>
 {
 /* ---------- model: all times in ps ---------- */
-const s={k:'su',T:800,L:500,K:0,u:0,run:true,chal:false};
+const s={k:'su',T:800,L:500,M:200,K:0,u:0,run:true,chal:false};
 /* ---------- captions and scripted runs: each step says a line and glides values to new ones ---------- */
 const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches, PI=Math.PI;
 let dirty=true, script=null, caption='';
@@ -286,25 +287,25 @@ function waves(el,rows,{a,b,t=b,xt=[],xl='Time',more,over,gut=74}={}){
   for(const v of xt)o.push(`<text x="${X(v)}" y="${h-28}" text-anchor="${v===xt[xt.length-1]?'end':'middle'}">${v}</text>`);xlab(o,(x0+x1)/2,h-7,xl);
   if(over)o.push(over(X,Y));
   if(t<b)o.push(`<path d="M${X(t)} 8V${h-bot}" stroke="var(--soft)" stroke-dasharray="3 4"/>`);el.innerHTML=o.join('')}
-const CQ=60,SU=40,TH=30, arr=()=>CQ+s.L, su=()=>s.T+s.K-SU-arr(), ho=()=>arr()-TH-s.K, isS=()=>s.k==='su', ok=x=>x>=-.5, P=x=>Math.round(x)+' ps';
+const CQ=60,SU=40,TH=30, isS=()=>s.k==='su', LG=()=>isS()?s.L:s.M, arr=()=>CQ+LG(), su=()=>s.T+s.K-SU-CQ-s.L, ho=()=>CQ+s.M-TH-s.K, ok=x=>x>=-.5, P=x=>Math.round(x)+' ps';
 const fM=()=>1000/Math.max(1,CQ+s.L+SU-s.K), G=f=>f.toFixed(2)+' GHz', span=()=>isS()?1200:300;
 const word=(x,a,b)=>ok(x)?`<b>OK</b>, ${P(Math.max(0,x))} to spare`:`<b style="color:var(--v)">Fails</b> by ${P(-x)}`;
-function sync(){show();for(const k of['T','L','K'])$(k).value=s[k];$('oT').textContent=P(s.T);$('oL').textContent=P(s.L);$('oK').textContent=P(s.K);$('L').disabled=$('K').disabled=s.chal;
+function sync(){show();for(const k of['T','L','M','K'])$(k).value=s[k];$('oM').textContent=P(s.M);$('oT').textContent=P(s.T);$('oL').textContent=P(s.L);$('oK').textContent=P(s.K);$('L').disabled=$('M').disabled=$('K').disabled=s.chal;
   $('nW').innerHTML=`Setup: ${word(su())}<br>Hold: ${word(ho())} <small>clock ${G(1000/s.T)}</small>`;common()}
 function live(){return isS()?ok(su())?`The new bit arrives ${P(arr())} after the edge, in time for the next one.`:'The new bit arrives too late. The second flip-flop may catch the old value, or neither.':ok(ho())?'The old bit is still there when the hold window ends.':'The new bit arrives before the hold window ends and spoils the old one. A slower clock will not help.'}
 function advance(dt){s.u+=dt/7;if(s.u>=1.12)s.u=0}
-const set=(k,T,L,K)=>()=>{Object.assign(s,{k,T,L,K});if(!still)s.u=0};
+const set=(k,T,L,K,M=200)=>()=>{Object.assign(s,{k,T,L,K,M});if(!still)s.u=0};
 wireUp({done:'Your turn: change the clock, the logic and the skew.',
   demo:()=>[{say:'An edge launches a new bit. It passes through the logic and arrives well before the next edge.',d:7,set:set('su',800,500,0)},
     {say:'Speed up the clock. At 500 ps the next edge comes before the bit is ready: a setup failure.',d:7,set:set('su',800,500,0),to:{T:500}},
-    {say:'Now almost no logic, and a clock that reaches the second flip-flop late. The time axis is zoomed in.',d:7,set:set('ho',800,20,0),to:{K:100}},
+    {say:'Now the shortest path, with almost no logic, and a clock that reaches the second flip-flop late. The time axis is zoomed in.',d:7,set:set('ho',800,500,0,20),to:{K:100}},
     {say:'The new bit gets there before the second flip-flop has read the old one: a hold failure.',d:5.5,set:()=>{}},
-    {say:'More delay in the path fixes it.',d:5.5,to:{L:100}}],
-  predict:n=>({steps:[{say:'A hold failure: the new bit arrives 50 ps too soon.',d:4,set:set('ho',500,20,100)},{say:'Slow the clock down to half the speed.',d:5,to:{T:1000}}],end:'It still fails by the same 50 ps.',
+    {say:'More delay in the shortest path fixes it.',d:5.5,to:{M:100}}],
+  predict:n=>({steps:[{say:'A hold failure: the new bit arrives 50 ps too soon.',d:4,set:set('ho',500,300,100,20)},{say:'Slow the clock down to half the speed.',d:5,to:{T:1000}}],end:'It still fails by the same 50 ps.',
     verdict:(n===1?'Right. ':'Not quite: no. ')+'Hold compares two events at the same clock edge, so the period does not matter. The path needs more delay.'}),
   challenge(){set('su',800,500,0)();return 'Shorten the clock period as far as setup allows.'},
   judge(){const x=su();return !ok(x)?`Setup fails by ${P(-x)}. Slow down a little.`:x>5?`It works at ${G(1000/s.T)}, with ${P(x)} to spare.`:`Solved: T = ${P(s.T)}, so f = ${G(1000/s.T)}. That is 60 + 500 + 40.`}});
-bind({sl:{T:'T',L:'L',K:'K'},k:()=>{if(still)s.u=.5}});
+$('L').addEventListener('input',()=>s.M=Math.min(s.M,+$('L').value));$('M').addEventListener('input',()=>s.L=Math.max(s.L,+$('M').value));bind({sl:{T:'T',L:'L',M:'M',K:'K'},k:()=>{if(still)s.u=.5}});
 /* ---------- drawing ---------- */
 const BD=board($('stage'));
 function draw(){
@@ -314,15 +315,15 @@ function draw(){
   B.wire([[-4.3,2.2],[3.2,2.2]],c1);B.wire([[-3.2,2.2],[-3.2,.6]],c1);B.wire([[3.2,2.2],[3.2,.6]],c2);B.node(-3.2,2.2,c1,.11);
   if(s.K){box(B,-.75,1.8,.75,2.6);txt(B,0,2.2,'skew',.38)}
   for(const x of[-3.2,3.2]){box(B,x-.8,-1.9,x+.8,.6,x>0?'#bfe6d3':'#fff',1);txt(B,x,-1.5,x>0?'FF 2':'FF 1',.36,x>0?'#0b6b4a':INK,700);B.path([[x-.25,.6],[x,.3],[x+.25,.6]],INK,.08);txt(B,x-.45,y,'D',.42);txt(B,x+.45,y,'Q',.42)}
-  box(B,-1.2,-1.7,1.2,.3);txt(B,0,y,'logic',.5);
+  box(B,-1.2,-1.7,1.2,.3);txt(B,0,y-.55,isS()?'longest':'shortest',.42);txt(B,0,y+.55,'path',.42);
   /* the new bit on its way through */
-  const w=t<CQ?-3.2+.8*t/CQ:t<a?-2.4+4.8*(t-CQ)/Math.max(1,s.L):2.4;B.o+=`<circle cx="${w}" cy="${y}" r=".24" fill="${RED}" stroke="#fff" stroke-width=".07"/>`;
+  const w=t<CQ?-3.2+.8*t/CQ:t<a?-2.4+4.8*(t-CQ)/Math.max(1,LG()):2.4;B.o+=`<circle cx="${w}" cy="${y}" r=".24" fill="${RED}" stroke="#fff" stroke-width=".07"/>`;
   B.tag('c','CLK',-4.2,1.75);/* one arrow for each delay in the equation: clock to Q, through the logic, and D against the clock (setup: D first, hold: clock first) */
   const PU='#7a3fb0',GR='#0b6b4a',nm=(a,b,c)=>`<span style="color:${c}">t<sub>${a}</sub>${nw?'':' '+P(b)}</span>`;
   const way=(P,C,Q,c)=>{const f=u=>[0,1].map(k=>(1-u)*(1-u)*P[k]+2*u*(1-u)*C[k]+u*u*Q[k]),dx=Q[0]-C[0],dy=Q[1]-C[1],l=Math.hypot(dx,dy),e=[Q[0]-dx/l*.3,Q[1]-dy/l*.3],n=[-dy/l*.17,dx/l*.17];
     B.path([...Array.from({length:14},(_,k)=>f(k/16)),e],c,.1);B.o+=`<path d="M${Q}L${e[0]+n[0]} ${e[1]+n[1]}L${e[0]-n[0]} ${e[1]-n[1]}Z" fill="${c}"/>`};
   const ck=x=>[x,.42],dp=x=>[x,-.36];way(ck(-3.02),[-2.2,.42],dp(-2.14),BLU);way([-1.2,-2.02],[0,-2.02],[1.2,-2.02],PU);if(isS())way(dp(2.14),[2.2,.42],ck(3.02),GR);else way(ck(3.02),[2.2,.42],dp(2.14),GR);
-  B.tag('q',nm('cq',CQ,BLU),-2.3,1,'',0,.5);B.tag('l',nm('logic',s.L,PU),0,-2.55);B.tag('w',isS()?nm('su',SU,GR):nm('h',TH,GR),2.3,1,'',1,.5);B.tag('d',nw?(d?'new':'old'):d?'new bit is here':'still the old bit',nw?1.8:3.25,y-(nw?.5:2.25),d?'v':'',.5,.5);B.tag('m',`<span style="color:${GR}">${(isS()?'setup':'hold')+(nw?' here':' checked here')}</span>`,3.2,-2.32);if(caught===.5)B.tag('e','uncertain',3.9,1.5);
+  B.tag('q',nm('cq',CQ,BLU),-2.3,1,'',0,.5);B.tag('l',nm('logic',LG(),PU),0,-2.55);B.tag('w',isS()?nm('su',SU,GR):nm('h',TH,GR),2.3,1,'',1,.5);B.tag('d',nw?(d?'new':'old'):d?'new bit is here':'still the old bit',nw?1.8:3.25,y-(nw?.5:2.25),d?'v':'',.5,.5);B.tag('m',`<span style="color:${GR}">${(isS()?'setup':'hold')+(nw?' here':' checked here')}</span>`,3.2,-2.32);if(caught===.5)B.tag('e','uncertain',3.9,1.5);
   if(s.K)B.tag('k','+'+P(s.K),0,3);B.show();
   const E=span(),K=s.K,T=s.T,clk=o=>{const g=[[-1,0]];for(let k=0;k*T+o<E;k++){g.push([k*T+o,1]);g.push([k*T+o+T/2,0])}return g},xt=isS()?[0,400,800,1200]:[0,100,200,300];
   waves($('plot'),[...isS()?[{gap:1}]:[],{n:'CLK 1',seg:clk(0)},{n:'Q at 1',c:'var(--v)',seg:[[-1,0],[CQ,1]]},{n:'D at 2',c:'var(--v)',seg:[[-1,0],[a,1]]},{n:'CLK 2',seg:clk(K)}],{a:isS()?0:0,b:E,xt,xl:'Time (ps)',gut:64,

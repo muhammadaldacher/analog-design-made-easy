@@ -75,7 +75,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
   <p id="cap" aria-live="polite"></p>
   <div class="bench">
     <div id="stage" tabindex="0" role="img" aria-label="Cross-section of an NMOS transistor: a gate sits on thin oxide between two n-type regions, the source and the drain, in p-type silicon. The channel appears under the gate as the gate voltage rises. In the 3D view, the arrow keys turn it."></div>
-    <div class="scope"><svg id="plot" role="img" aria-label="Drain current against gate voltage, and against drain voltage"></svg><div class="par"><ul><li>Model parameters</li><li>V<sub>TH</sub> = 0.4 V</li><li>V<sub>DD</sub> = 1 V</li><li>µC<sub>ox</sub> W/L = 2 mA/V²</li></ul><p>Ideal long-channel NMOS, body tied to source. The current below threshold and the slight rise after pinch-off are left out. The layers are not to scale.</p></div></div>
+    <div class="scope"><svg id="plot" role="img" aria-label="Drain current against gate voltage, and against drain voltage"></svg><div class="par"><ul><li>Model parameters</li><li>V<sub>TH</sub> = 0.4 V</li><li>V<sub>DD</sub> = 1 V</li><li>µC<sub>ox</sub> W/L = 2 mA/V²</li></ul><p>Ideal long-channel NMOS, body tied to source. The current below threshold and the slight rise after pinch-off are left out. The layers are not to scale.</p><p>One transistor alone needs little room, so V<sub>DD</sub> is 1 V here. The amplifier lessons stack several parts between V<sub>DD</sub> and 0, so they use 1.8 V.</p></div></div>
   </div>
   <div class="ctl">
     <div class="acts"><button id="play"></button><button id="view" class="q"></button></div>
@@ -190,7 +190,7 @@ $('opts').onclick=e=>{
 function endChal(){if(s.chal){s.chal=false;$('csay').textContent='';$('chal').textContent='Start the challenge'}}
 function judge(){
   const o=Math.round((s.g-VT)*100);
-  $('csay').textContent=o<=0?'No channel yet. Raise the gate past the threshold.':o<30?'Pinched off, but you can go higher.':o>30?`Here the channel reaches all the way to the drain. Come back down.`:'Solved: the overdrive now equals the drain voltage. Amplifier designers call the spare drain voltage headroom.';
+  $('csay').textContent=o<=0?'No channel yet. Raise the gate past the threshold.':o<30?'Pinched off, but you can go higher.':o>30?`Here the channel reaches all the way to the drain. Come back down.`:'Solved: the overdrive now equals the drain voltage, the exact edge of pinch-off. There is no drain voltage to spare.';
 }
 $('chal').onclick=()=>{script=null;if(s.chal)endChal();else{s.chal=true;s.g=.5;s.d=.3;$('chal').textContent='End the challenge';judge();see()}say(live());sync()};
 for(const[id,k]of[['G','g'],['D','d']])$(id).addEventListener('input',()=>{script=null;s[k]=+$(id).value;if(s.chal)judge();say(live());sync()});

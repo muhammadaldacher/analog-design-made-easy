@@ -41,7 +41,7 @@ button:disabled{opacity:.5;cursor:default}
 <header class="band top"><div class="in">
   <div class="head">
     <div><h1>RLC step response</h1><p>With an inductor and a capacitor together, energy can slosh back and forth between them, so the output can overshoot and ring.</p></div>
-    <div class="eq m">ω<sub>0</sub> = <b>1</b> / √(L C)<br>ζ = (R / <b>2</b>) √(C / L)</div>
+    <div class="eq m">R, L and C in series:<br>ω<sub>0</sub> = <b>1</b> / √(L C)<br>ζ = (R / <b>2</b>) √(C / L)</div>
   </div>
 </div></header>
 
@@ -110,12 +110,12 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 .left div{grid-template-columns:100px minmax(0,1fr)}
 </style>
 <div class="band why"><div class="in"><details id="why"><summary>Why does it overshoot?</summary><div class="wg">
-  <div><p>When the capacitor reaches 1 V, current is still flowing in the inductor, and an inductor's current can't jump to zero. It keeps pushing charge in, so the output climbs past 1 V. Then the capacitor pushes back, and the swing repeats.</p><p style="margin-top:12px">Energy moves between the capacitor and the inductor's field. Each trip through R turns some into heat, so the swings shrink. A larger R loses it faster.</p><p style="margin-top:12px">With only one storage part, as in RC or RL, there is nowhere to slosh to, so there is no ringing.</p></div>
-  <div class="m">Natural frequency: ω<sub>0</sub> = <b>1</b> / √(L C)<br>Damping: ζ = (R / <b>2</b>) √(C / L)<br>ζ &lt; <b>1</b>: it rings<br>ζ = <b>1</b>: fastest with no overshoot, R = <b>2</b> √(L / C)<br>ζ &gt; <b>1</b>: slow and smooth</div>
+  <div><p>When the capacitor reaches 1 V, current is still flowing in the inductor, and an inductor's current can't jump to zero. It keeps pushing charge in, so the output climbs past 1 V. Then the capacitor pushes back, and the swing repeats.</p><p style="margin-top:12px">Energy moves between the capacitor and the inductor's field. Each trip through R turns some into heat, so the swings shrink. A larger R loses it faster.</p><p style="margin-top:12px">With only one storage part, as in RC or RL, there is nowhere to slosh to, so there is no ringing.</p><p style="margin-top:12px"><b>These formulas are for a series circuit.</b> With R, L and C all in parallel, as in amplifier loads and LC oscillators, a larger R takes less current and wastes less energy. There a larger R means <b>less</b> damping.</p></div>
+  <div class="m">Natural frequency: ω<sub>0</sub> = <b>1</b> / √(L C)<br>Damping: ζ = (R / <b>2</b>) √(C / L)<br>Quality factor: Q = <b>1</b> / (<b>2</b>ζ)<br>ζ &lt; <b>1</b>: it rings, at ω<sub>0</sub> √(<b>1</b> − ζ<sup>2</sup>), a little below ω<sub>0</sub><br>ζ = <b>1</b>: fastest with no overshoot, R = <b>2</b> √(L / C)<br>ζ &gt; <b>1</b>: slow and smooth<br>All in parallel: ζ = (<b>1</b> / (<b>2</b>R)) √(L / C)</div>
 </div></details></div></div>
 
 <div class="band"><div class="in last">
-  <section><h2>Remember the overshoot</h2><div class="bars left"><div><span class="m">ζ = <b>0.2</b></span><i style="width:53%">53%</i></div><div><span class="m">ζ = <b>0.5</b></span><i style="width:16%;min-width:64px">16%</i></div><div><span class="m">ζ = <b>0.7</b></span><i style="width:5%;min-width:52px">5%</i></div></div><p style="margin-top:12px">ζ near 0.7 is a common target: quick, with barely any overshoot.</p></section>
+  <section><h2>Remember the overshoot</h2><div class="bars left"><div><span class="m">ζ = <b>0.2</b></span><i style="width:53%">53%</i></div><div><span class="m">ζ = <b>0.5</b></span><i style="width:16%;min-width:64px">16%</i></div><div><span class="m">ζ = <b>0.7</b></span><i style="width:5%;min-width:52px">5%</i></div></div><p style="margin-top:12px">ζ near 0.7 is a common target: quick, with barely any overshoot. Q is then also about 0.7. A high Q means a long ring, which oscillators want.</p></section>
   <section><h2>Where you'll meet it again</h2><ul><li>Feedback amplifiers: too little phase margin rings just like a low ζ.</li><li>Supplies and bond wires: package inductance rings with on-chip capacitance.</li><li>SerDes: inductive peaking uses a touch of this to sharpen edges.</li></ul>
   <p style="margin-top:14px;font-weight:600"><a data-next href="../dc-and-ac/" style="color:inherit">Next lesson: DC vs. AC</a></p>
   <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal 1 V step, R, L and C, starting empty. The output is the voltage across C. Dots show conventional current. Arrows grow and shrink with the voltage and current. Time is slowed about 400,000 times.</p></section>
@@ -142,14 +142,14 @@ function rlc(t,p=s){
 const over=(p=s)=>{const z=zeta(p);return z>=1?0:Math.exp(-Math.PI*z/Math.sqrt(1-z*z))};
 const reach=(x,p=s)=>{for(let t=0;t<200;t+=.005)if(rlc(t,p).v>=x)return t;return Infinity};
 let dirty=true, script=null, caption='';
-const fR=r=>r>=.9995?+r.toFixed(2)+' kΩ':Math.round(r*1000)+' Ω', f1=x=>x.toFixed(1), pct=x=>x<.0005?'no overshoot':x<.01?'under 1% overshoot':Math.round(x*100)+'% overshoot';
+const fR=r=>r>=.9995?+r.toFixed(2)+' kΩ':Math.round(r*1000)+' Ω', f1=x=>x.toFixed(1), pct=x=>!x?'no overshoot':x<.001?'under 0.1% overshoot':x<.01?'under 1% overshoot':Math.round(x*100)+'% overshoot';
 
 function say(x){if(x!==caption){caption=x;$('cap').textContent=x}}
 function nums(){
   $('oR').textContent=fR(s.R);$('oL').textContent=f1(s.L)+' mH';$('oC').textContent=f1(s.C)+' nF';
   $('R').value=Math.round(s.R*1000);$('L').value=s.L;$('C').value=s.C;
   const z=zeta();
-  $('nB').innerHTML=`<span class="m">ζ</span> = ${z.toFixed(2)} <small>${z<.995?'rings, ':z<1.005?'critically damped, ':'overdamped, '}${pct(over())}</small>`;
+  $('nB').innerHTML=`<span class="m">ζ</span> = ${z.toFixed(2)}, <span class="m">Q</span> = ${(1/(2*z)).toFixed(2)} <small>${z<.995?(over()<.001?'barely rings, ':'rings, '):z<1.005?'critically damped, ':'overdamped, '}${pct(over())}</small>`;
   dirty=true;
 }
 function sync(){
@@ -207,7 +207,7 @@ $('opts').onclick=e=>{
   play([
     {say:'First, the original: it overshoots by 53% and rings.',a:0,b:T,d:5.5,set:base},
     {say:`Now your change: ${pick[0]}. The dashed line is the original.`,a:0,b:T,d:7,set:()=>{s.ghost={R:.4,L:1,C:1};Object.assign(s,pick[1])}}
-  ],{end:()=>{say(n===1?'No overshoot at all. The energy is lost as fast as it arrives.':`It rings more, with ${pct(over())}.`);
+  ],{end:()=>{say(n===1?'No overshoot at all. R takes out enough energy that nothing is left to carry the output past 1 V.':`It rings more, with ${pct(over())}.`);
     $('psay').textContent=n===1?'Right. At 2 kΩ, ζ is exactly 1: the fastest step with no overshoot.':n===0?'Not this one: less resistance loses less energy per swing, so it rings longer. A larger R stops it.':'Not this one: a larger L carries on harder, so ζ falls. A larger R stops it.'}});
 };
 function endChal(){if(s.chal){s.chal=false;$('csay').textContent='';$('chal').textContent='Start the challenge'}}

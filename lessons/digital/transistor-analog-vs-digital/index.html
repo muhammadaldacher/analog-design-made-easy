@@ -92,7 +92,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
     <section><h2>Digital <small>tiny R<sub>on</sub>, very big R, so I<sub>D</sub> ≈ 0</small></h2><div class="stage" id="sD" role="img" aria-label="An NMOS above a PMOS with the same input bit and a very big pull resistor, each with arrows for its voltages. The current is almost zero. Beside each one is what it acts like: a closed or an open switch."></div></section>
   </div>
   <div class="ctl c2">
-    <div class="acts"><button class="q" data-b="G" data-n="Digital gate">Digital gate = 1</button><button id="play" class="q">Pause</button></div>
+    <div class="acts"><span class="gp pk" hidden>Switch</span><button class="q pk" data-k="n" hidden>NMOS</button><button class="q pk" data-k="p" hidden>PMOS</button><button class="q" data-b="G" data-n="Digital gate">Digital gate = 1</button><button id="play" class="q">Pause</button></div>
   </div>
 </div></section>
 
@@ -110,7 +110,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
     <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
   <section><h2>Watch</h2><p>A short captioned run: the current source on the left, then the switches on the right.</p>
     <button id="watch">Watch the demonstration</button></section>
-  <section><h2>Challenge</h2><p>Close the PMOS switch, so that it connects its output to the supply.</p>
+  <section><h2>Challenge</h2><p>One of the two switches can connect its output to 0 V. Pick the switch and the gate bit that do it.</p>
     <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
 </div></div>
 
@@ -142,7 +142,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 <script>
 {
 /* ---------- model: V belongs to the analog pair, G to the digital pair, whose Ron is taken as 0 and pull resistor as infinite ---------- */
-const s={V:.7,G:1,ph:0,run:true,chal:false};
+const s={k:'',V:.7,G:1,ph:0,run:true,chal:false};
 /* ---------- captions and scripted runs: each step says a line and glides values to new ones ---------- */
 const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches, PI=Math.PI;
 let dirty=true, script=null, caption='';
@@ -287,7 +287,7 @@ function waves(el,rows,{a,b,t=b,xt=[],xl='Time',more,over,gut=74}={}){
   if(t<b)o.push(`<path d="M${X(t)} 8V${h-bot}" stroke="var(--soft)" stroke-dasharray="3 4"/>`);el.innerHTML=o.join('')}
 const WIG=.05, VD=.8, KA=UN*10, LAM=.08, IA=g=>idm(KA,g,VD,LAM);
 const dI=()=>(IA(s.V+WIG)-IA(s.V-WIG))/2;
-function sync(){show();common()}
+function sync(){show();document.querySelectorAll('.pk').forEach(e=>e.hidden=!s.chal);common()}
 function live(){return `Analog: a small sine on the gate gives a sine in the current. Digital: a ${s.G} closes the ${s.G?'NMOS and opens the PMOS':'PMOS and opens the NMOS'}.`}
 function advance(dt){s.ph+=dt*2.6;every(dt,2.4,()=>s.G^=1)}
 const base=()=>Object.assign(s,{V:.7,G:1});
@@ -299,8 +299,8 @@ wireUp({done:'Your turn: flip the digital gate.',
     {say:'The pull resistor is very big, so almost no current flows either way. The voltage always ends at one rail or the other.',d:6}],
   predict:n=>({steps:[{say:'The gate is 1. The NMOS is a short, so its drain sits at 0 V.',d:3.5,set:base},{say:'Now the gate goes to 0 and the switch opens.',d:4,set:()=>s.G=0}],end:'The NMOS is open, and its drain-to-source voltage is the full supply.',
     verdict:(n===2?'Right. ':'Not quite: it goes to the full supply. ')+'With the switch open, no current flows. Nothing drops across the pull-up resistor, so the drain rises all the way.'}),
-  challenge(){base();s.run=false;return 'The PMOS is open now. Which gate bit closes it?'},
-  judge(){return s.G?'With a 1, the gate is at the same voltage as the source, so the PMOS stays open.':'Solved: with a 0, the full supply is between source and gate. The PMOS closes and the NMOS opens.'}});
+  challenge(){base();s.G=0;s.k='';s.run=false;return 'Use the buttons under the bench. A resistor does not count: the switch itself must be closed.'},
+  judge(){return !s.k?'Pick NMOS or PMOS first.':s.k==='p'?s.G?'The PMOS is open. Its output is at 0 V, but only the resistor pulls it there.':'The PMOS is closed, but it connects its output to the supply, not to 0 V.':s.G?'Solved: with a 1, the NMOS closes and connects its output straight to 0 V.':'Right switch, but with a 0 the NMOS is open, and the resistor pulls its output up.'}});
 bind({sl:{}});
 /* ---------- drawing: two sheets, NMOS above PMOS. On each row the transistor is on the left and what it acts like on the right ---------- */
 const HH=4.6, SA=board($('sA'),HH), SD=board($('sD'),HH), x=-1.75, X=3, YN=-2.25, YP=2, FH=.85;

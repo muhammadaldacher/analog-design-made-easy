@@ -61,6 +61,7 @@ button:disabled{opacity:.5;cursor:default}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
 .ctl label{display:block;font-weight:600}.ctl output{float:right;font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);display:block;cursor:pointer}
+.gen{font-size:21px;margin-top:12px}.gen b{font-weight:600}
 .tau{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 @container (max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.acts{grid-column:1/-1}.scope svg{min-height:300px}}
 </style>
@@ -77,6 +78,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
     <label for="L">Inductor L <output id="oL"></output><input id="L" type="range" min="0.5" max="2" step="0.1" value="1"></label>
     <div class="tau"><span class="m">τ</span> = <span id="oT"></span></div>
   </div>
+  <p class="gen m" id="gen"></p>
 </div></section>
 
 <style>
@@ -110,7 +112,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 </style>
 <div class="band why"><div class="in"><details id="why"><summary>Why does it slow down?</summary><div class="wg">
   <div><p>The inductor only gets what's left: the supply minus the voltage across R. As the current climbs, R takes more of the supply, so less is left to push the inductor, so the current climbs more slowly.</p><p style="margin-top:12px">Doubling L halves the climb rate at every current, so it takes twice as long. Doubling R halves the final current, but the climb starts at the same rate, so it gets there in half the time.</p></div>
-  <div class="m">Resistor: <span class="v">V<sub>R</sub></span> = <span class="i">I<sub>L</sub></span> R<br>Inductor: <span class="v">V<sub>L</sub></span> = L · d<span class="i">I<sub>L</sub></span>/dt<br>They share the supply: L · d<span class="i">I<sub>L</sub></span>/dt = <span class="v">V</span> − <span class="i">I<sub>L</sub></span> R<br>Start from <b>0</b>: <span class="i">I<sub>L</sub></span> = (<span class="v">V</span> / R) (<b>1</b> − e<sup>−t R/L</sup>)</div>
+  <div class="m">Resistor: <span class="v">V<sub>R</sub></span> = <span class="i">I<sub>L</sub></span> R<br>Inductor: <span class="v">V<sub>L</sub></span> = L · d<span class="i">I<sub>L</sub></span>/dt<br>They share the supply: L · d<span class="i">I<sub>L</sub></span>/dt = <span class="v">V</span> − <span class="i">I<sub>L</sub></span> R<br>Start from <b>0</b>: <span class="i">I<sub>L</sub></span> = (<span class="v">V</span> / R) (<b>1</b> − e<sup>−t R/L</sup>)<br>From any start:<br><span class="i">I<sub>L</sub></span> = final + (start − final) e<sup>−t R/L</sup></div>
 </div></details></div></div>
 
 <div class="band"><div class="in last">
@@ -219,6 +221,7 @@ function plot(){
   const iM=Math.max(1/s.R,s.ghost?1/s.ghost.R:0)>1.001?2:1, y1=i=>top+h-i/iM*h, b=top+h+gap;
   const neg=!s.on, y2=neg?v=>b-v*h:v=>b+h-v*h;
   const path=(f,a,z)=>{let d='';for(let k=0;k<=120;k++){const t=a+(z-a)*k/120;d+=(k?'L':'M')+X(t).toFixed(1)+' '+f(t).toFixed(1)}return d};
+  $('gen').innerHTML=`<span class="i">I<sub>L</sub></span> = final + (start − final) e<sup>−t/τ</sup> = <b>${((s.on?1:0)/s.R).toFixed(2)}</b> + (<b>${(s.v0/s.R).toFixed(2)}</b> − <b>${((s.on?1:0)/s.R).toFixed(2)}</b>) e<sup>−t/τ</sup> = <b class="i">${(iAt(s.t)).toFixed(2)} mA</b>`;
   const tau=s.L/s.R,v=lAt(s.t),i=iAt(s.t),ln=(x1,ya,x2,yb,c,e='')=>`<path d="M${x1} ${ya}L${x2} ${yb}" stroke="${c}" fill="none" ${e}/>`;
   let o='';
   for(const g of[0,iM/2,iM])o+=ln(L,y1(g),W-Rr,y1(g),'var(--line)')+`<text x="${L-7}" y="${y1(g)+5}" text-anchor="end">${g}</text>`;

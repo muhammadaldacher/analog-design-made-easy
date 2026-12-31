@@ -127,14 +127,14 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 </style>
 <div class="band why"><div class="in"><details id="why"><summary>Where does C V² come from?</summary><div class="wg">
   <div><h3>One full cycle</h3><p>To charge the load, the supply delivers the charge Q = C V<sub>DD</sub> at the voltage V<sub>DD</sub>:</p><p class="m">E = Q <span class="v">V<sub>DD</sub></span> = C <span class="v">V<sub>DD</sub></span><sup>2</sup></p><p>Half of it turns into heat in the PMOS. The other half is stored, and becomes heat in the NMOS when the output falls. The size of the transistors does not change this.</p><h3>From energy to power</h3><p>α is the share of the capacitance that charges in each clock cycle. Multiply by the cycles per second to get α C V² f.</p></div>
-  <div><h3>Why not just lower the supply</h3><p>Power falls with the square of the voltage, but the transistors get weaker and the gates slower. So a chip runs each block at the lowest supply that still meets its clock.</p><h3>Leakage</h3><p>A transistor that is off still passes a tiny current. A billion of them add up. A lower threshold makes gates faster, but the leakage grows about ten times for each 0.1 V.</p><h3>Ways to save power</h3><table class="duo"><thead><tr><th>Method</th><th>What it lowers</th></tr></thead><tbody><tr><th>Stop the clock of an idle block</th><td>α</td></tr><tr><th>Lower supply</th><td>V<sub>DD</sub>, squared</td></tr><tr><th>Switch the supply off</th><td>Leakage</td></tr></tbody></table></div>
+  <div><h3>Why not just lower the supply</h3><p>Power falls with the square of the voltage, but the transistors get weaker and the gates slower. So a chip runs each block at the lowest supply that still meets its clock. The red area in the plot marks the voltages that are too low.</p><h3>Short-circuit current</h3><p>While the input passes through the middle, both transistors are on for a moment, and a little current runs straight from the supply to ground. With steep edges it is a small part of the total.</p><h3>Leakage</h3><p>A transistor that is off still passes a tiny current. A billion of them add up. A lower threshold makes gates faster, but the leakage grows about ten times for each 0.1 V.</p><h3>Ways to save power</h3><table class="duo"><thead><tr><th>Method</th><th>What it lowers</th></tr></thead><tbody><tr><th>Stop the clock of an idle block</th><td>α</td></tr><tr><th>Lower supply</th><td>V<sub>DD</sub>, squared</td></tr><tr><th>Switch the supply off</th><td>Leakage</td></tr></tbody></table></div>
 </div></details></div></div>
 
 <div class="band"><div class="in last">
   <section><h2>Remember what each one does</h2><table class="duo"><thead><tr><th>Double the</th><th>Switching power</th></tr></thead><tbody><tr><th>Supply V<sub>DD</sub></th><td>4 ×</td></tr><tr><th>Clock f</th><td>2 ×</td></tr><tr><th>Capacitance C</th><td>2 ×</td></tr><tr><th>Activity α</th><td>2 ×</td></tr></tbody></table><p style="margin-top:12px">Leakage does not depend on the clock. It is there even when nothing switches.</p></section>
   <section><h2>Where you'll meet it again</h2><ul><li>Clocked circuits, next: the clock itself switches every cycle, so its α is 1.</li><li>LDOs: they make the low, steady supply that digital blocks need.</li><li>SerDes: links are compared by energy per bit, in pJ.</li><li><a href="../../basic-ee/power-and-energy/" style="color:inherit">Power and energy</a>: P = VI, and energy is power over time.</li></ul>
   <p style="margin-top:14px;font-weight:600"><a data-next href="../latches-and-flip-flops/" style="color:inherit">Next lesson: Latches and flip-flops</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: a block with 1 nF of total capacitance and 10 mA of leakage, which is held constant here; in a real chip it also falls with the supply. The brief current while both transistors are on is left out.</p></section>
+  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: a block with 1 nF of total capacitance and 10 mA of leakage, which is held constant here; in a real chip it also falls with the supply. The gates reach 7 GHz at 1 V, and get slower as the supply comes closer to the 0.4 V threshold. The brief current while both transistors are on is left out.</p></section>
 </div></div>
 </main>
 </div>
@@ -286,11 +286,11 @@ function waves(el,rows,{a,b,t=b,xt=[],xl='Time',more,over,gut=74}={}){
   for(const v of xt)o.push(`<text x="${X(v)}" y="${h-28}" text-anchor="${v===xt[xt.length-1]?'end':'middle'}">${v}</text>`);xlab(o,(x0+x1)/2,h-7,xl);
   if(over)o.push(over(X,Y));
   if(t<b)o.push(`<path d="M${X(t)} 8V${h-bot}" stroke="var(--soft)" stroke-dasharray="3 4"/>`);el.innerHTML=o.join('')}
-const IL=10, pd=(v=s.V)=>s.A*v*v*s.F*1000, pl=(v=s.V)=>IL*v, tot=()=>pd()+pl(), mW=p=>p>=999.5?(p/1000).toFixed(2)+' W':(p<9.95?p.toFixed(1):Math.round(p))+' mW';
+const IL=10, pd=(v=s.V)=>s.A*v*v*s.F*1000, pl=(v=s.V)=>IL*v, tot=()=>pd()+pl(), fm=(v=s.V)=>19.4*(v-.4)**2/v, vm=(f=s.F)=>{const c=f/19.4,b=.8+c;return(b+Math.sqrt(b*b-.64))/2}, slow=()=>s.F>fm()+.005, mW=p=>p>=999.5?(p/1000).toFixed(2)+' W':(p<9.95?p.toFixed(1):Math.round(p))+' mW';
 /* the drawing: input low for the first half of u, high for the second */
 const vo=()=>s.u<.5?1-Math.exp(-s.u/.07):Math.exp(-(s.u-.5)/.07);
 function sync(){show();for(const[i,k]of[['V','V'],['F','F'],['A','A']])$(i).value=s[k];$('oV').textContent=f2(s.V)+' V';$('oF').textContent=f2(s.F)+' GHz';$('oA').textContent=f2(s.A);$('F').disabled=$('A').disabled=s.chal;
-  $('nW').innerHTML=`Total ${mW(tot())} <small>switching ${mW(pd())}, leakage ${mW(pl())}</small>`;common()}
+  $('nW').innerHTML=`Total ${mW(tot())} <small>switching ${mW(pd())}, leakage ${mW(pl())}<br>${slow()?`<b style="color:var(--v)">Too slow:</b> at ${f2(s.V)} V the gates reach only ${f2(fm())} GHz`:`highest clock at ${f2(s.V)} V: ${fm().toFixed(1)} GHz`}</small>`;common()}
 function live(){return s.k==='leak'?`Leakage: ${mW(pl())}, all the time, even with the clock stopped.`:`Each full charge of the 1 nF would take ${f2(s.V*s.V)} nJ. With α = ${f2(s.A)}, that is ${mW(pd())} at ${f2(s.F)} GHz.`}
 function advance(dt){s.u+=dt*.12*(1+s.F*.8);if(s.u>=1)s.u-=1}
 const b0=()=>Object.assign(s,{k:'dyn',V:1,F:1,A:.1});
@@ -298,10 +298,10 @@ wireUp({done:'Your turn: find the cheapest way to cut the power.',
   demo:()=>[{say:'The output rises. The supply fills the capacitor, and half of that energy already turns into heat.',d:5,set:()=>{b0();s.u=still?.05:0}},{say:'The output falls. The stored half turns into heat too, and nothing comes from the supply.',d:4,set:()=>s.u=still?.55:.5},
     {say:'Double the clock: twice as many charges per second, and twice the switching power.',d:5,to:{F:2}},{say:'Now lower the supply from 1 V to 0.7 V. The switching power halves.',d:5.5,to:{V:.7}},
     {say:'Leakage runs all the time, straight through transistors that should be off.',d:5,set:()=>{b0();s.k='leak'}}],
-  predict:n=>({steps:[{say:'1 V: 100 mW of switching power.',d:3.5,set:()=>{b0()}},{say:'Now lower the supply to 0.5 V.',d:5,to:{V:.5}}],end:'Half the voltage: 25 mW, a quarter of the switching power.',
+  predict:n=>({steps:[{say:'1 V and a slow clock: 30 mW of switching power.',d:3.5,set:()=>{b0();s.F=.3}},{say:'Now lower the supply to 0.5 V.',d:5,to:{V:.5}}],end:'Half the voltage: 7.5 mW, a quarter of the switching power.',
     verdict:(n===1?'Right. ':'Not quite: a quarter. ')+'The charge on the capacitor halves, and so does the voltage it comes from. Half times half is a quarter.'}),
   challenge(){b0();s.F=2;return 'Bring the total to 100 mW or just under, using only the supply.'},
-  judge(){const t=tot();return t>100?`${mW(t)} is too much. Lower the supply.`:t<96?`${mW(t)} is below the target, but the gates are slower than they need to be.`:`Solved: ${f2(s.V)} V gives ${mW(t)}. The supply went down ${Math.round((1-s.V)*100)}%, and the switching power ${Math.round((1-s.V*s.V)*100)}%.`}});
+  judge(){const t=tot();return slow()?`${mW(t)}, but the gates are too slow for 2 GHz at ${f2(s.V)} V. Raise the supply a little.`:t>100?`${mW(t)} is too much. Lower the supply.`:t<96?`${mW(t)} is below the target, but the gates are slower than they need to be.`:`Solved: ${f2(s.V)} V gives ${mW(t)}. The supply went down ${Math.round((1-s.V)*100)}%, and the switching power ${Math.round((1-s.V*s.V)*100)}%.`}});
 bind({sl:{V:'V',F:'F',A:'A'}});
 /* ---------- drawing ---------- */
 const BD=board($('stage'));
@@ -317,10 +317,11 @@ function draw(){
   const el=$('plot'),W=el.clientWidth,H=el.clientHeight,q=[];if(!W)return;
   const mx=Math.max(pd(1.2)+pl(1.2),tot()),p=10**Math.floor(Math.log10(mx)),top=[1,2,5,10].map(k=>k*p).find(k=>k>=mx),a=chart(q,{x0:56,x1:W-14,y0:28,y1:H-46,xm:[.5,1.2],ym:[0,top],xt:[.6,.8,1,1.2],yt:[0,top/2,top],title:'Power (mW)',c:'var(--ink)'});
   q.push(`<text x="${(42+W)/2}" y="${H-4}" text-anchor="middle" style="fill:var(--v);font-weight:700">Supply voltage (V)</text>`);
+  {const l=a.X(.5),r=a.X(Math.max(.5,vm()));if(r-l>2)q.push(`<rect x="${l}" y="28" width="${r-l}" height="${H-74}" fill="var(--v)" opacity=".13"/><path d="M${r} 28V${H-46}" stroke="var(--v)" stroke-width="1.5"/>`)}
   const area=(f,g,col,op)=>{let d='';for(let k=0;k<=60;k++){const v=.5+.7*k/60;d+=(k?'L':'M')+a.X(v)+' '+a.Y(f(v))}for(let k=60;k>=0;k--){const v=.5+.7*k/60;d+='L'+a.X(v)+' '+a.Y(g(v))}q.push(`<path d="${d}Z" fill="${col}" opacity="${op}"/>`)};
   area(v=>pl(v),()=>0,'var(--p)',L?.75:.45);area(v=>pl(v)+pd(v),v=>pl(v),'var(--hb)',L?.5:1);a.line(v=>pl(v)+pd(v),.5,1.2,'stroke="var(--ink)" stroke-width="3.5"');
   q.push(`<path d="M${a.X(s.V)} ${a.Y(0)}V${a.Y(tot())}" stroke="var(--v)" stroke-width="2" stroke-dasharray="3 4"/>`);a.dot(s.V,tot(),'var(--v)',8);
-  q.push(`<rect x="70" y="36" width="14" height="14" fill="var(--hb)"/><text x="92" y="48">switching</text><rect x="70" y="58" width="14" height="14" fill="var(--p)" opacity=".7"/><text x="92" y="70">leakage</text>`);el.innerHTML=q.join('');
+  q.push(`<rect x="70" y="36" width="14" height="14" fill="var(--hb)"/><text x="92" y="48">switching</text><rect x="70" y="58" width="14" height="14" fill="var(--p)" opacity=".7"/><text x="92" y="70">leakage</text><rect x="70" y="80" width="14" height="14" fill="var(--v)" opacity=".3"/><text x="92" y="92">too slow for this clock</text>`);el.innerHTML=q.join('');
 }
 
 /* ---------- loop: draws only when something changed ---------- */

@@ -93,6 +93,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
     <section class="card"><h2>How to find the equivalent</h2><ol class="steps">
       <li><b>V<sub>th</sub>: remove the load and read the output</b><output class="v" id="nV"></output><span>The divider, 2 V · R2 / (R1 + R2)</span></li>
       <li><b>R<sub>th</sub>: replace the battery with a wire and look back in</b><output id="nR"></output><span>R1 in parallel with R2</span></li>
+      <li><b>R<sub>th</sub> with a test source: push 1 V in, read the current, divide</b><output id="nT"></output><span id="nTs"></span></li>
       <li><b>Output with this load</b><output class="v" id="nO"></output><span id="nS"></span></li></ol></section>
   </div>
 </div></section>
@@ -127,8 +128,8 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 .left div{grid-template-columns:100px minmax(0,1fr)}
 </style>
 <div class="band why"><div class="in"><details id="why"><summary>Why is one battery and one resistor enough?</summary><div class="wg">
-  <div><p>Every part inside is linear, so each extra milliamp the load takes lowers the output by the same amount. Plot output voltage against load current and you get a straight line.</p><p style="margin-top:12px">A straight line needs only two numbers: where it starts, V<sub>th</sub>, and how steeply it falls, R<sub>th</sub>. Any two circuits with the same line look identical to the load.</p><p style="margin-top:12px">Identical outside does not mean identical inside. With no load, the real circuit still burns power in R1 and R2, and the equivalent burns none.</p></div>
-  <div class="m">No load: <span class="v">V<sub>th</sub></span> = <span class="v">V</span> · R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>)<br>Battery off: R<sub>th</sub> = R<sub>1</sub> R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>)<br>Output shorted: <span class="i">I<sub>sc</sub></span> = <span class="v">V<sub>th</sub></span> / R<sub>th</sub><br>So R<sub>th</sub> = <span class="v">V<sub>th</sub></span> / <span class="i">I<sub>sc</sub></span></div>
+  <div><p>Every part inside is linear, so each extra milliamp the load takes lowers the output by the same amount. Plot output voltage against load current and you get a straight line.</p><p style="margin-top:12px">A straight line needs only two numbers: where it starts, V<sub>th</sub>, and how steeply it falls, R<sub>th</sub>. Any two circuits with the same line look identical to the load.</p><p style="margin-top:12px">Identical outside does not mean identical inside. With no load, the real circuit still burns power in R1 and R2, and the equivalent burns none.</p><p style="margin-top:12px"><b>With a transistor inside</b>, turning the sources off is not enough. A transistor's current follows a voltage in the circuit, so it stays on and changes what you see. Keep it in, apply a test voltage V<sub>T</sub> to the output, find the current I<sub>T</sub> that flows in, and divide. The amplifier lessons find every output resistance this way.</p></div>
+  <div class="m">No load: <span class="v">V<sub>th</sub></span> = <span class="v">V</span> · R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>)<br>Battery off: R<sub>th</sub> = R<sub>1</sub> R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>)<br>Output shorted: <span class="i">I<sub>sc</sub></span> = <span class="v">V<sub>th</sub></span> / R<sub>th</sub><br>So R<sub>th</sub> = <span class="v">V<sub>th</sub></span> / <span class="i">I<sub>sc</sub></span><br>Test source: R<sub>th</sub> = <span class="v">V<sub>T</sub></span> / <span class="i">I<sub>T</sub></span></div>
 </div></details></div></div>
 
 <div class="band"><div class="in last">
@@ -161,7 +162,7 @@ function say(x){if(x!==caption){caption=x;$('cap').textContent=x}}
 function nums(){
   const m=solve();
   for(const [o,k] of[['o1','R1'],['o2','R2'],['oL','RL']]){$(o).textContent=fR(s[k]);$(k).value=Math.round(s[k]*1000)}
-  $('nV').textContent=fV(m.vth);$('nR').textContent=fR(m.rth);$('nO').textContent=fV(m.vo);
+  $('nV').textContent=fV(m.vth);$('nR').textContent=fR(m.rth);$('nT').textContent=fR(m.rth);$('nTs').textContent=`With the battery off, 1 V drives ${fI(1/s.R1)} through R1 and ${fI(1/s.R2)} through R2`;$('nO').textContent=fV(m.vo);
   $('nS').textContent=s.on?`${pc(m)}% lower than Vth. The load is ${+(s.RL/m.rth).toFixed(1)} times Rth and takes ${fI(m.il)}.`:'No load, so no current and no sag.';
   dirty=true;
 }
