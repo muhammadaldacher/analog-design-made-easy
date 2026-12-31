@@ -73,7 +73,29 @@ After all modules: **Summary slides**, the key equations and plots as a PDF ([re
 
 After all modules: **Summary slides**, the key equations and circuits as a PDF ([ready](../lessons/analog/summary/))
 
-Two-stage op-amps, compensation, noise and mismatch are left out for now.
+Two-stage op-amps and compensation are in OpAmp Design. Noise and mismatch are left out for now.
+
+## OpAmp Design
+
+**Using an ideal op-amp**
+
+1. **The ideal op-amp**: Huge gain, two rules ([ready](../lessons/opamp/ideal-op-amp/))
+2. **Inverting and non-inverting amplifiers**: Two resistors set the gain ([ready](../lessons/opamp/inverting-and-non-inverting/))
+3. **The buffer**: Gain of 1, and no loading ([ready](../lessons/opamp/buffer/))
+4. **Adding and subtracting**: One input at a time, then add ([ready](../lessons/opamp/adding-and-subtracting/))
+5. **Integrator and differentiator**: Swap a resistor for a capacitor ([ready](../lessons/opamp/integrator-and-differentiator/))
+
+**Designing a two-stage op-amp**
+
+6. **From ideal to real: the specs**: Seven numbers that describe a real op-amp ([ready](../lessons/opamp/op-amp-specs/))
+7. **The two-stage op-amp**: Two gains multiply, one current must match ([ready](../lessons/opamp/two-stage-op-amp/))
+8. **Why it rings: phase margin**: Feedback that comes back too late ([ready](../lessons/opamp/phase-margin/))
+9. **Miller compensation**: One capacitor pushes the poles apart ([ready](../lessons/opamp/miller-compensation/))
+10. **The zero and the nulling resistor**: Close the shortcut through the capacitor ([ready](../lessons/opamp/nulling-resistor/))
+11. **Slew rate, input range and swing**: Limits of current and voltage ([ready](../lessons/opamp/slew-rate-and-swing/))
+12. **Design it step by step**: From a spec sheet to every W/L ([ready](../lessons/opamp/design-a-two-stage-op-amp/))
+
+After all modules: **Summary slides**, the key equations and circuits as a PDF ([ready](../lessons/opamp/summary/))
 
 ## Digital Circuits Basics
 

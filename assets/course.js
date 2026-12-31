@@ -53,6 +53,23 @@ const TOPICS=[
       ['op-amp-and-feedback','Op-amp and feedback','High gain plus feedback makes precise gain']]],
     ['Summary',[
       ['summary','Summary slides','Key equations and circuits, with a PDF']]]]},
+  {dir:'opamp',name:'OpAmp Design',text:'Use an op-amp as an ideal block, then design a real one from its specs.',modules:[
+    ['Using an ideal op-amp',[
+      ['ideal-op-amp','The ideal op-amp','Huge gain, two rules'],
+      ['inverting-and-non-inverting','Inverting and non-inverting amplifiers','Two resistors set the gain'],
+      ['buffer','The buffer','Gain of 1, and no loading'],
+      ['adding-and-subtracting','Adding and subtracting','One input at a time, then add'],
+      ['integrator-and-differentiator','Integrator and differentiator','Swap a resistor for a capacitor']]],
+    ['Designing a two-stage op-amp',[
+      ['op-amp-specs','From ideal to real: the specs','Seven numbers that describe a real op-amp'],
+      ['two-stage-op-amp','The two-stage op-amp','Two gains multiply, one current must match'],
+      ['phase-margin','Why it rings: phase margin','Feedback that comes back too late'],
+      ['miller-compensation','Miller compensation','One capacitor pushes the poles apart'],
+      ['nulling-resistor','The zero and the nulling resistor','Close the shortcut through the capacitor'],
+      ['slew-rate-and-swing','Slew rate, input range and swing','Limits of current and voltage'],
+      ['design-a-two-stage-op-amp','Design it step by step','From a spec sheet to every W/L']]],
+    ['Summary',[
+      ['summary','Summary slides','Key equations and circuits, with a PDF']]]]},
   {dir:'digital',name:'Digital Circuits Basics',text:'Transistors as switches: from logic gates to clocked circuits that remember and count.',modules:[
     ['Logic',[
       ['logic-gates','Bits and logic gates','Every input has one answer: the truth table'],
