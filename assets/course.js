@@ -76,6 +76,37 @@ const TOPICS=[
       ['finding-psrr','Finding the PSRR','How much supply noise gets through']]],
     ['Summary',[
       ['summary','Summary slides','Key equations and circuits, with a PDF']]]]},
+  {dir:'pll',name:'PLL Design',text:'Turn a slow, clean clock into a fast one: the whole loop first, then every block.',modules:[
+    ['The PLL as a system',[
+      ['what-a-pll-does','What a PLL does','A fast clock that follows a slow, clean one'],
+      ['how-the-loop-locks','How the loop locks','One correction per reference cycle'],
+      ['loop-in-phase','The loop in phase','What gets through, and what is corrected'],
+      ['stability-and-damping','Stability and damping','One resistor stops the ringing']]],
+    ['Phase-frequency detector',[
+      ['phase-frequency-detector','The phase-frequency detector','Which clock is early, and by how much'],
+      ['dead-zone','The dead zone','Pulses too short to do anything']]],
+    ['Charge pump',[
+      ['charge-pump','The charge pump','Pulse width becomes a step of voltage'],
+      ['mismatch-and-leakage','Mismatch and leakage','Static phase error and spurs'],
+      ['better-charge-pump','A better charge pump','One amplifier removes the kick']]],
+    ['Loop filter',[
+      ['what-r-c1-c2-do','What R, C1 and C2 do','Remember, react, smooth'],
+      ['choosing-r-c1-c2','Choosing R, C1 and C2','Place the zero and the pole']]],
+    ['Voltage-controlled oscillator',[
+      ['ring-oscillator','The ring oscillator','An edge that chases itself'],
+      ['tuning-and-kvco','Tuning and VCO gain','A voltage sets the speed'],
+      ['lc-oscillator','The LC oscillator','A coil, a capacitor and a push']]],
+    ['Level shifter',[
+      ['level-shifter','From small swing to full swing','From small swing to both supplies']]],
+    ['Feedback divider',[
+      ['integer-divider','The integer divider','Count N edges, and never miss one'],
+      ['fractional-n','Fractional-N','Between two integers, on average']]],
+    ['The complete PLL',[
+      ['jitter-and-phase-noise','Jitter and phase noise','One error, seen in time and in frequency'],
+      ['which-noise-gets-through','Which noise gets through','One bandwidth gives the lowest jitter'],
+      ['design-a-pll','Design a PLL step by step','From a spec sheet to all six values']]],
+    ['Summary',[
+      ['summary','Summary slides','Key equations and circuits, with a PDF']]]]},
   {dir:'digital',name:'Digital Circuits Basics',text:'Transistors as switches: from logic gates to clocked circuits that remember and count.',modules:[
     ['Logic',[
       ['logic-gates','Bits and logic gates','Every input has one answer: the truth table'],

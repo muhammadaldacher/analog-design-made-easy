@@ -105,6 +105,54 @@ Feedback, two-stage op-amps and compensation are in OpAmp Design. Noise and mism
 
 After all modules: **Summary slides**, the key equations and circuits as a PDF ([ready](../lessons/opamp/summary/))
 
+## PLL Design
+
+**The PLL as a system**
+
+1. **What a PLL does**: A fast clock that follows a slow, clean one ([ready](../lessons/pll/what-a-pll-does/))
+2. **How the loop locks**: One correction per reference cycle ([ready](../lessons/pll/how-the-loop-locks/))
+3. **The loop in phase**: What gets through, and what is corrected ([ready](../lessons/pll/loop-in-phase/))
+4. **Stability and damping**: One resistor stops the ringing ([ready](../lessons/pll/stability-and-damping/))
+
+**Phase-frequency detector**
+
+5. **The phase-frequency detector**: Which clock is early, and by how much ([ready](../lessons/pll/phase-frequency-detector/))
+6. **The dead zone**: Pulses too short to do anything ([ready](../lessons/pll/dead-zone/))
+
+**Charge pump**
+
+7. **The charge pump**: Pulse width becomes a step of voltage ([ready](../lessons/pll/charge-pump/))
+8. **Mismatch and leakage**: Static phase error and spurs ([ready](../lessons/pll/mismatch-and-leakage/))
+9. **A better charge pump**: One amplifier removes the kick ([ready](../lessons/pll/better-charge-pump/))
+
+**Loop filter**
+
+10. **What R, C1 and C2 do**: Remember, react, smooth ([ready](../lessons/pll/what-r-c1-c2-do/))
+11. **Choosing R, C1 and C2**: Place the zero and the pole ([ready](../lessons/pll/choosing-r-c1-c2/))
+
+**Voltage-controlled oscillator**
+
+12. **The ring oscillator**: An edge that chases itself ([ready](../lessons/pll/ring-oscillator/))
+13. **Tuning and VCO gain**: A voltage sets the speed ([ready](../lessons/pll/tuning-and-kvco/))
+14. **The LC oscillator**: A coil, a capacitor and a push ([ready](../lessons/pll/lc-oscillator/))
+
+**Level shifter**
+
+15. **From small swing to full swing**: From small swing to both supplies ([ready](../lessons/pll/level-shifter/))
+
+**Feedback divider**
+
+16. **The integer divider**: Count N edges, and never miss one ([ready](../lessons/pll/integer-divider/))
+17. **Fractional-N**: Between two integers, on average ([ready](../lessons/pll/fractional-n/))
+
+**The complete PLL**
+
+18. **Jitter and phase noise**: One error, seen in time and in frequency ([ready](../lessons/pll/jitter-and-phase-noise/))
+19. **Which noise gets through**: One bandwidth gives the lowest jitter ([ready](../lessons/pll/which-noise-gets-through/))
+20. **Design a PLL step by step**: From a spec sheet to all six values ([ready](../lessons/pll/design-a-pll/))
+
+After all modules: **Summary slides**, the key equations and circuits as a PDF ([ready](../lessons/pll/summary/))
+
 ## Digital Circuits Basics
 
 **Logic**
