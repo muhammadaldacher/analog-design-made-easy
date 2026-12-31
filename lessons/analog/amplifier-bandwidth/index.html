@@ -40,7 +40,7 @@ button:disabled{opacity:.5;cursor:default}
 <header class="band top"><div class="in">
   <div class="head">
     <div><h1>Amplifier bandwidth</h1><p>An amplifier has to charge the capacitance at its output. The large resistance that gives it gain also makes that charging slow.</p></div>
-    <div class="eq m">gain = g<sub>m</sub> R<sub>D</sub>, &nbsp;f<sub>c</sub> = <b>1</b> / (<b>2</b>π R<sub>D</sub> C<sub>L</sub>)<br>gain × f<sub>c</sub> = g<sub>m</sub> / (<b>2</b>π C<sub>L</sub>)</div>
+    <div class="eq m">gain = g<sub>m</sub> R<sub>D</sub>, &nbsp;f<sub>c</sub> = <b>1</b> / (<b>2</b>π R<sub>D</sub> C<sub>L</sub>)<br>GB = gain × f<sub>c</sub> = g<sub>m</sub> / (<b>2</b>π C<sub>L</sub>)</div>
   </div>
 </div></header>
 
@@ -93,7 +93,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
 <section class="band lab" aria-label="Amplifier bandwidth bench"><div class="in">
   <p id="cap" aria-live="polite"></p>
   <div class="pair">
-    <section class="card"><h2>Against frequency</h2><div class="live" id="nA"></div><svg class="plot" id="pA" role="img" aria-label="Gain against frequency, with the bandwidth and the unity-gain frequency marked"></svg></section>
+    <section class="card"><h2>Against frequency</h2><div class="live" id="nA"></div><svg class="plot" id="pA" role="img" aria-label="Gain in dB against frequency, with the bandwidth and the unity-gain frequency marked"></svg></section>
     <section class="card"><h2>Against time</h2><div class="live" id="nB"></div><svg class="plot" id="pB" role="img" aria-label="Output against time after a small input step"></svg></section>
     <div class="par"><ul><li>Model parameters</li><li>input step 10 mV</li></ul><p>Common source stage with one pole, at its output. r<sub>o</sub> and the transistor’s own capacitances are left out, so C<sub>L</sub> stands for everything at the output. The minus sign of the gain is not shown.</p></div>
   </div>
@@ -119,7 +119,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--btn);displa
     <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
   <section><h2>Watch</h2><p>A short captioned run: trade gain for speed, then buy more of both.</p>
     <button id="watch">Watch the demonstration</button></section>
-  <section><h2>Challenge</h2><p>Clear the marked box: a gain of at least 10 over enough bandwidth. Use at most twice the starting g<sub>m</sub>.</p>
+  <section><h2>Challenge</h2><p>Clear the marked box: a gain of at least 20 dB over enough bandwidth. Use at most twice the starting g<sub>m</sub>.</p>
     <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
 </div></div>
 
@@ -136,13 +136,13 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 </style>
 <div class="band why"><div class="in"><details id="why"><summary>Why is the product fixed?</summary><div class="wg">
   <div><p>At first, all of the signal current g<sub>m</sub>v<sub>in</sub> goes into the capacitor, and none into R<sub>D</sub>. So the output starts moving at a rate set only by g<sub>m</sub> and C<sub>L</sub>.</p><p style=margin-top:12px>R<sub>D</sub> only decides where the output stops. A larger R<sub>D</sub> lets it climb further, which is more gain, but it takes longer to get there, which is less bandwidth.</p><p style=margin-top:12px>At high frequency the capacitor takes nearly all the current, so curves with different R<sub>D</sub> all meet on the same slope. To move that slope you need more g<sub>m</sub> or less C<sub>L</sub>.</p></div>
-  <div class="m">Low frequency: A<sub>0</sub> = g<sub>m</sub> R<sub>D</sub><br>Corner: f<sub>c</sub> = <b>1</b> / (<b>2</b>π R<sub>D</sub> C<sub>L</sub>)<br>High frequency: |A| = g<sub>m</sub> / (<b>2</b>π f C<sub>L</sub>)<br>|A| = <b>1</b> at f<sub>u</sub> = g<sub>m</sub> / (<b>2</b>π C<sub>L</sub>)</div>
+  <div class="m">Low frequency: A<sub>0</sub> = g<sub>m</sub> R<sub>D</sub><br>Corner: f<sub>c</sub> = <b>1</b> / (<b>2</b>π R<sub>D</sub> C<sub>L</sub>)<br>High frequency: |A| = g<sub>m</sub> / (<b>2</b>π f C<sub>L</sub>)<br>|A| = <b>1</b> (<b>0</b> dB) at GB = g<sub>m</sub> / (<b>2</b>π C<sub>L</sub>)</div>
 </div></details></div></div>
 
 <div class="band"><div class="in last">
-  <section><h2>Remember what each knob does</h2><table class="duo"><thead><tr><th>Double</th><th>Gain</th><th>Bandwidth</th><th>Product</th></tr></thead><tbody><tr><th>R<sub>D</sub></th><td>× 2</td><td>÷ 2</td><td><b>same</b></td></tr><tr><th>g<sub>m</sub></th><td>× 2</td><td>same</td><td><b>× 2</b></td></tr><tr><th>C<sub>L</sub></th><td>same</td><td>÷ 2</td><td><b>÷ 2</b></td></tr></tbody></table><p style="margin-top:12px">More g<sub>m</sub> usually costs more current. That is the real price of speed.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Op-amp data sheets quote this product as GBW, or unity-gain frequency.</li><li>Feedback trades gain for bandwidth on purpose, as the next lesson shows.</li><li>High-speed receivers use small R<sub>D</sub> and several low-gain stages.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../op-amp-and-feedback/" style="color:inherit">Next lesson: Op-amp and feedback</a></p></section>
+  <section><h2>Remember what each knob does</h2><table class="duo"><thead><tr><th>Double</th><th>Gain</th><th>Bandwidth</th><th>Product GB</th></tr></thead><tbody><tr><th>R<sub>D</sub></th><td>× 2 (+6 dB)</td><td>÷ 2</td><td><b>same</b></td></tr><tr><th>g<sub>m</sub></th><td>× 2 (+6 dB)</td><td>same</td><td><b>× 2</b></td></tr><tr><th>C<sub>L</sub></th><td>same</td><td>÷ 2</td><td><b>÷ 2</b></td></tr></tbody></table><p style="margin-top:12px">More g<sub>m</sub> usually costs more current. That is the real price of speed.</p></section>
+  <section><h2>Where you'll meet it again</h2><ul><li><a href="../../opamp/op-amp-specs/" style="color:inherit">Op-amp specs</a>: the product is called GB, GBW or unity-gain frequency.</li><li><a href="../../opamp/miller-compensation/" style="color:inherit">Miller compensation</a> sets the GB of a two-stage op-amp with one capacitor.</li><li>High-speed receivers use small R<sub>D</sub> and several low-gain stages.</li></ul>
+  <p style="margin-top:14px;font-weight:600"><a data-next href="../summary/" style="color:inherit">Next: Summary slides</a></p></section>
 </div></div>
 </main>
 </div>
@@ -221,27 +221,27 @@ function frame(now){
 function start(){wire();const ro=new ResizeObserver(()=>dirty=true);document.querySelectorAll('.plot').forEach(e=>ro.observe(e));say(K.live());sync();requestAnimationFrame(frame)}
 const s={g:1,r:10,c:1,ph:PI/2,run:!still,chal:false,old:null};
 /* mS, kohm, pF: f in MHz, time in ns */
-const A0=(p=s)=>p.g*p.r,fc=(p=s)=>1000/(2*PI*p.r*p.c),fu=(p=s)=>p.g*1000/(2*PI*p.c),mag=(f,p=s)=>A0(p)/Math.hypot(1,f/fc(p)),f2=f=>f>=999.5?(f/1000).toFixed(2)+' GHz':f>=99.5?Math.round(f)+' MHz':f.toFixed(1)+' MHz',N=x=>x<9.95?x.toFixed(1):Math.round(x);
+const A0=(p=s)=>p.g*p.r,fc=(p=s)=>1000/(2*PI*p.r*p.c),fu=(p=s)=>p.g*1000/(2*PI*p.c),mag=(f,p=s)=>A0(p)/Math.hypot(1,f/fc(p)),f2=f=>f>=999.5?(f/1000).toFixed(2)+' GHz':f>=99.5?Math.round(f)+' MHz':f.toFixed(1)+' MHz',N=x=>x<9.95?x.toFixed(1):Math.round(x),dB=x=>(20*Math.log10(x)).toFixed(1).replace(/\.0$/,'').replace('-','−')+' dB';
 const K={rate:.22,sliders:[{id:'G',k:'g',f:x=>x.toFixed(2)+' ×'},{id:'R',k:'r',f:x=>(x/10).toFixed(2)+' ×'},{id:'C',k:'c',f:x=>x.toFixed(2)+' ×'}],
   live(){const a=A0();return a<1.5?'Very fast, but there is almost no gain left.':fc()<8?'High gain, but slow: the output takes a long time to charge C<sub>L</sub>.':a>=10&&fc()>=50?'Both high gain and high speed. That took plenty of g<sub>m</sub> for this C<sub>L</sub>.':'Change R<sub>D</sub>: the corner slides along the same slope, and the product stays fixed.'},
-  nums(){$('nA').innerHTML=`Gain = g<sub>m</sub> R<sub>D</sub> = ${N(A0())} <small>f<sub>c</sub> = f<sub>u</sub> / ${N(A0())}</small>`;$('nB').innerHTML=`Settles to ${N(A0())} × the step <small>τ = R<sub>D</sub> C<sub>L</sub></small>`},
+  nums(){$('nA').innerHTML=`Gain = g<sub>m</sub> R<sub>D</sub> = ${N(A0())} = ${dB(A0())} <small>f<sub>c</sub> = GB / ${N(A0())}</small>`;$('nB').innerHTML=`Settles to ${N(A0())} × the step <small>τ = R<sub>D</sub> C<sub>L</sub></small>`},
   plots(){
-    const c=chart('pA');if(c.ok){const p=c.panel(28,c.H-80,{x:[0,4],y:[-1,2.15],xt:[],yt:[[-1,.1],[0,1],[1,10],[2,100]],title:'Gain',xl:'Frequency (log scale)',note:s.old?'dashed: before':''}),L=Math.log10,l=L(fc()),u=L(fu());
+    const c=chart('pA');if(c.ok){const p=c.panel(28,c.H-80,{x:[0,4],y:[-1,2.15],xt:[],yt:[[-1,'−20'],[0,'0'],[1,'20'],[2,'40']],title:'Gain (dB)',xl:'Frequency (log scale)',note:s.old?'dashed: before':''}),L=Math.log10,l=L(fc()),u=L(fu());
       if(s.old)p.curve(x=>L(mag(10**x,s.old)),DASH);
       if(s.chal){p.box(0,-1,L(50),L(10/Math.SQRT2),'fill="var(--field)" opacity=".55"');p.text(.06,-.5,'clear this box',INKT)}
       p.curve(x=>L(mag(10**x)),undefined,0,4,160);p.seg(l,-1,l,L(A0()/Math.SQRT2),'stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 4"');p.dot(l,L(A0()/Math.SQRT2),'v',8);p.dot(u,0,'i',8);
-      p.text(l+(l>2.4?-.07:.07),-.85,'f<tspan font-size="11" dy="3">c</tspan>',`text-anchor="${l>2.4?'end':'start'}" ${INKT}`);p.text(u+(u>2?-.1:.1),u>2?-.28:.14,'gain of 1 at f<tspan font-size="11" dy="3">u</tspan>',`text-anchor="${u>2?'end':'start'}" style="fill:var(--i);font-weight:600"`);c.done()}
+      p.text(l+(l>2.4?-.07:.07),-.85,'f<tspan font-size="11" dy="3">c</tspan>',`text-anchor="${l>2.4?'end':'start'}" ${INKT}`);p.text(u+(u>2?-.1:.1),u>2?-.28:.14,'0 dB at GB',`text-anchor="${u>2?'end':'start'}" style="fill:var(--i);font-weight:600"`);c.done()}
     const d=chart('pB');if(!d.ok)return;const M=450,T=60,y=(t,p=s)=>A0(p)*10*(1-Math.exp(-t/p.r/p.c)),q=d.panel(28,d.H-80,{x:[0,T],y:[0,M],xt:[],yt:[0,10,20,30,40].map(v=>[v*10,v]),title:'Output / input step',xl:'Time',note:'thin: starting slope'});
     q.seg(0,0,Math.min(T,M/(s.g*10/s.c)),Math.min(M,T*s.g*10/s.c),'stroke="var(--i)" stroke-width="2"');if(s.old)q.curve(t=>y(t,s.old),DASH);q.curve(t=>y(t));const t=(s.ph/2/PI%1)*T;q.dot(t,y(t));d.done();
   },
-  demo:[{say:'A gain of 10, up to the corner f<sub>c</sub>. Beyond that, the capacitor takes the current and the gain falls.',d:6.5,set:{g:1,r:10,c:1,old:null},show:'pA'},
-    {say:'Cut R<sub>D</sub> by five. The gain falls to 2, but the bandwidth is five times larger.',d:8,set:{old:{g:1,r:10,c:1}},to:{r:2}},
+  demo:[{say:'A gain of 10, which is 20 dB, up to the corner f<sub>c</sub>. Beyond that, the capacitor takes the current and the gain falls.',d:6.5,set:{g:1,r:10,c:1,old:null},show:'pA'},
+    {say:'Cut R<sub>D</sub> by five. The gain falls to 2, which is 6 dB, but the bandwidth is five times larger.',d:8,set:{old:{g:1,r:10,c:1}},to:{r:2}},
     {say:'In time, both start with the same slope. The low-gain one just stops sooner.',d:7,show:'pB'},
     {say:'To move the slope itself, raise g<sub>m</sub>. Now the gain grows at the same bandwidth.',d:8,set:{old:{g:1,r:2,c:1}},to:{g:3},show:'pA'},
     {say:'Or cut C<sub>L</sub>. The bandwidth grows at the same gain.',d:7,set:{old:{g:3,r:2,c:1}},to:{c:.4}}],
   demoEnd:'Your turn: change one knob at a time and watch the blue dot.',
-  predict:{right:1,steps:[{say:'A gain of 5. Note the corner.',d:4,set:{g:1,r:5,c:1,old:null},show:'pA'},{say:'Doubling R<sub>D</sub>. The dashed line is the original.',d:7,set:{old:{g:1,r:5,c:1}},to:{r:10}}],after:'The top moved up, the corner moved in, and the slope stayed put.',why:'Gain doubles and bandwidth halves. Their product, g<sub>m</sub>/(2πC<sub>L</sub>), has no R<sub>D</sub> in it.'},
-  chal:{set:{g:1,r:10,c:.5,old:null},lock:['C'],say:'Use g<sub>m</sub> and R<sub>D</sub>. The load is held still.',judge(){const a=A0()>=9.995,b=fc()>=49.95,c=s.g<=2.001;return a&&b&&c?`Solved: gain ${N(A0())} and enough bandwidth, with ${s.g.toFixed(2)} × g<sub>m</sub>. R<sub>D</sub> comes from the bandwidth, then g<sub>m</sub> from the gain.`:`Gain ${N(A0())}${a?', enough':', too low'}. Bandwidth ${b?'wide enough':'too small'}.${c?'':' g<sub>m</sub> is over the limit.'}`}}};
+  predict:{right:1,steps:[{say:'A gain of 5. Note the corner.',d:4,set:{g:1,r:5,c:1,old:null},show:'pA'},{say:'Doubling R<sub>D</sub>. The dashed line is the original.',d:7,set:{old:{g:1,r:5,c:1}},to:{r:10}}],after:'The top moved up, the corner moved in, and the slope stayed put.',why:'Gain doubles, which is 6 dB more, and bandwidth halves. Their product GB = g<sub>m</sub>/(2πC<sub>L</sub>) has no R<sub>D</sub> in it.'},
+  chal:{set:{g:1,r:10,c:.5,old:null},lock:['C'],say:'Use g<sub>m</sub> and R<sub>D</sub>. The load is held still.',judge(){const a=A0()>=9.995,b=fc()>=49.95,c=s.g<=2.001;return a&&b&&c?`Solved: ${dB(A0())} of gain and enough bandwidth, with ${s.g.toFixed(2)} × g<sub>m</sub>. R<sub>D</sub> comes from the bandwidth, then g<sub>m</sub> from the gain.`:`Gain ${dB(A0())}${a?', enough':', too low'}. Bandwidth ${b?'wide enough':'too small'}.${c?'':' g<sub>m</sub> is over the limit.'}`}}};
 for(const q of K.sliders)$(q.id).addEventListener('input',()=>{s.old=null});
 
 start();

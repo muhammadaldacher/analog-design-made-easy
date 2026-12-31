@@ -32,7 +32,7 @@ const TOPICS=[
       ['band-pass-filter','Band-pass filter','Only a band in the middle passes']]],
     ['Summary',[
       ['summary','Summary slides','Key equations and plots, with a PDF']]]]},
-  {dir:'analog',name:'Analog Circuits Basics',text:'From one transistor to an op-amp with feedback.',modules:[
+  {dir:'analog',name:'Analog Circuits Basics',text:'From one transistor to a simple op-amp.',modules:[
     ['The transistor',[
       ['mosfet','The MOSFET','Gate voltage controls a channel'],
       ['modes-and-iv-curves','Modes and I-V curves','Cutoff, triode, saturation and the square law'],
@@ -41,16 +41,17 @@ const TOPICS=[
       ['common-source','Common source','Voltage gain, inverted'],
       ['common-drain','Common drain','Follows the input, drives loads'],
       ['common-gate','Common gate','Low input resistance, passes current'],
-      ['choosing-a-stage','Choosing between the three','Rin, Rout, Gm and gain in one table']]],
+      ['choosing-a-stage','Choosing between the three','Rin, Rout, Gm and gain in one table'],
+      ['solving-an-amplifier','Solving an amplifier: DC, then AC','Operating point, gm and ro, then gain']]],
     ['Current sources and loads',[
       ['current-mirrors','Current sources and mirrors','Copy a current'],
       ['active-loads','Active Loads','Four loads for a common source, compared'],
       ['cascode','Cascode','Stack two transistors to hold the current still']]],
     ['Building an op-amp',[
       ['differential-pair','Differential pair','Amplify the difference, reject the common'],
+      ['common-mode-gain-and-cmrr','Common-mode gain and CMRR','How well the pair rejects what both inputs share'],
       ['five-transistor-op-amp','A simple op-amp','Pair, mirror and tail: five transistors'],
-      ['amplifier-bandwidth','Amplifier bandwidth','Gain trades against speed'],
-      ['op-amp-and-feedback','Op-amp and feedback','High gain plus feedback makes precise gain']]],
+      ['amplifier-bandwidth','Amplifier bandwidth','Gain trades against speed']]],
     ['Summary',[
       ['summary','Summary slides','Key equations and circuits, with a PDF']]]]},
   {dir:'opamp',name:'OpAmp Design',text:'Use an op-amp as an ideal block, then design a real one from its specs.',modules:[
@@ -59,7 +60,8 @@ const TOPICS=[
       ['inverting-and-non-inverting','Inverting and non-inverting amplifiers','Two resistors set the gain'],
       ['buffer','The buffer','Gain of 1, and no loading'],
       ['adding-and-subtracting','Adding and subtracting','One input at a time, then add'],
-      ['integrator-and-differentiator','Integrator and differentiator','Swap a resistor for a capacitor']]],
+      ['integrator-and-differentiator','Integrator and differentiator','Swap a resistor for a capacitor'],
+      ['finite-gain-and-loop-gain','Finite gain and loop gain','The gain left over corrects the error']]],
     ['Designing a two-stage op-amp',[
       ['op-amp-specs','From ideal to real: the specs','Seven numbers that describe a real op-amp'],
       ['two-stage-op-amp','The two-stage op-amp','Two gains multiply, one current must match'],
@@ -68,6 +70,10 @@ const TOPICS=[
       ['nulling-resistor','The zero and the nulling resistor','Close the shortcut through the capacitor'],
       ['slew-rate-and-swing','Slew rate, input range and swing','Limits of current and voltage'],
       ['design-a-two-stage-op-amp','Design it step by step','From a spec sheet to every W/L']]],
+    ['Finding offset, CMRR and PSRR',[
+      ['offset-voltage','Offset voltage','A small input error, and how to read it'],
+      ['finding-cmrr','Finding the CMRR','One test circuit, and the equation behind it'],
+      ['finding-psrr','Finding the PSRR','How much supply noise gets through']]],
     ['Summary',[
       ['summary','Summary slides','Key equations and circuits, with a PDF']]]]},
   {dir:'digital',name:'Digital Circuits Basics',text:'Transistors as switches: from logic gates to clocked circuits that remember and count.',modules:[

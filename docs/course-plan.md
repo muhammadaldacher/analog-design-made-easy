@@ -57,23 +57,24 @@ After all modules: **Summary slides**, the key equations and plots as a PDF ([re
 5. **Common drain**: Follows the input, drives loads ([ready](../lessons/analog/common-drain/))
 6. **Common gate**: Low input resistance, passes current ([ready](../lessons/analog/common-gate/))
 7. **Choosing between the three**: Rin, Rout, Gm and gain in one table, simple or accurate ([ready](../lessons/analog/choosing-a-stage/))
+8. **Solving an amplifier: DC, then AC**: Operating point, gm and ro, then gain ([ready](../lessons/analog/solving-an-amplifier/))
 
 **Current sources and loads**
 
-8. **Current sources and mirrors**: Copy a current ([ready](../lessons/analog/current-mirrors/))
-9. **Active Loads**: Four loads for a common source, compared ([ready](../lessons/analog/active-loads/))
-10. **Cascode**: Stack two transistors to hold the current still ([ready](../lessons/analog/cascode/))
+9. **Current sources and mirrors**: Copy a current ([ready](../lessons/analog/current-mirrors/))
+10. **Active Loads**: Four loads for a common source, compared ([ready](../lessons/analog/active-loads/))
+11. **Cascode**: Stack two transistors to hold the current still ([ready](../lessons/analog/cascode/))
 
 **Building an op-amp**
 
-11. **Differential pair**: Amplify the difference, reject the common ([ready](../lessons/analog/differential-pair/))
-12. **A simple op-amp**: Pair, mirror and tail: five transistors ([ready](../lessons/analog/five-transistor-op-amp/))
-13. **Amplifier bandwidth**: Gain trades against speed ([ready](../lessons/analog/amplifier-bandwidth/))
-14. **Op-amp and feedback**: High gain plus feedback makes precise gain ([ready](../lessons/analog/op-amp-and-feedback/))
+12. **Differential pair**: Amplify the difference, reject the common ([ready](../lessons/analog/differential-pair/))
+13. **Common-mode gain and CMRR**: How well the pair rejects what both inputs share ([ready](../lessons/analog/common-mode-gain-and-cmrr/))
+14. **A simple op-amp**: Pair, mirror and tail: five transistors ([ready](../lessons/analog/five-transistor-op-amp/))
+15. **Amplifier bandwidth**: Gain trades against speed ([ready](../lessons/analog/amplifier-bandwidth/))
 
 After all modules: **Summary slides**, the key equations and circuits as a PDF ([ready](../lessons/analog/summary/))
 
-Two-stage op-amps and compensation are in OpAmp Design. Noise and mismatch are left out for now.
+Feedback, two-stage op-amps and compensation are in OpAmp Design. Noise and mismatch are left out for now.
 
 ## OpAmp Design
 
@@ -84,16 +85,23 @@ Two-stage op-amps and compensation are in OpAmp Design. Noise and mismatch are l
 3. **The buffer**: Gain of 1, and no loading ([ready](../lessons/opamp/buffer/))
 4. **Adding and subtracting**: One input at a time, then add ([ready](../lessons/opamp/adding-and-subtracting/))
 5. **Integrator and differentiator**: Swap a resistor for a capacitor ([ready](../lessons/opamp/integrator-and-differentiator/))
+6. **Finite gain and loop gain**: The gain left over corrects the error ([ready](../lessons/opamp/finite-gain-and-loop-gain/))
 
 **Designing a two-stage op-amp**
 
-6. **From ideal to real: the specs**: Seven numbers that describe a real op-amp ([ready](../lessons/opamp/op-amp-specs/))
-7. **The two-stage op-amp**: Two gains multiply, one current must match ([ready](../lessons/opamp/two-stage-op-amp/))
-8. **Why it rings: phase margin**: Feedback that comes back too late ([ready](../lessons/opamp/phase-margin/))
-9. **Miller compensation**: One capacitor pushes the poles apart ([ready](../lessons/opamp/miller-compensation/))
-10. **The zero and the nulling resistor**: Close the shortcut through the capacitor ([ready](../lessons/opamp/nulling-resistor/))
-11. **Slew rate, input range and swing**: Limits of current and voltage ([ready](../lessons/opamp/slew-rate-and-swing/))
-12. **Design it step by step**: From a spec sheet to every W/L ([ready](../lessons/opamp/design-a-two-stage-op-amp/))
+7. **From ideal to real: the specs**: Seven numbers that describe a real op-amp ([ready](../lessons/opamp/op-amp-specs/))
+8. **The two-stage op-amp**: Two gains multiply, one current must match ([ready](../lessons/opamp/two-stage-op-amp/))
+9. **Why it rings: phase margin**: Feedback that comes back too late ([ready](../lessons/opamp/phase-margin/))
+10. **Miller compensation**: One capacitor pushes the poles apart ([ready](../lessons/opamp/miller-compensation/))
+11. **The zero and the nulling resistor**: Close the shortcut through the capacitor ([ready](../lessons/opamp/nulling-resistor/))
+12. **Slew rate, input range and swing**: Limits of current and voltage ([ready](../lessons/opamp/slew-rate-and-swing/))
+13. **Design it step by step**: From a spec sheet to every W/L ([ready](../lessons/opamp/design-a-two-stage-op-amp/))
+
+**Finding offset, CMRR and PSRR**
+
+14. **Offset voltage**: A small input error, and how to read it ([ready](../lessons/opamp/offset-voltage/))
+15. **Finding the CMRR**: One test circuit, and the equation behind it ([ready](../lessons/opamp/finding-cmrr/))
+16. **Finding the PSRR**: How much supply noise gets through ([ready](../lessons/opamp/finding-psrr/))
 
 After all modules: **Summary slides**, the key equations and circuits as a PDF ([ready](../lessons/opamp/summary/))
 
