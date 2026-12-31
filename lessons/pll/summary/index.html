@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PLL Design summary | Analog Design Made Easy</title>
+<meta name="description" content="The key PLL equations, circuits and plots on 23 slides, with a PDF to download.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="../../../assets/course.css">
+<style>
+/* Course-wide code: red = voltage (height), blue = current (flow) */
+:root{color-scheme:light dark;--field:light-dark(#ffcf24,#14323b);--bg:light-dark(#fff,#0c1d23);--ink:light-dark(#23262b,#eef3f2);--soft:light-dark(#565b63,#a9bcc0);--line:light-dark(#d5d7da,#2c4a53);--v:light-dark(#c8102e,#ff7f8a);--i:light-dark(#1252d6,#84b2ff);--btn:light-dark(#23262b,#ffcf24);--btnink:light-dark(#fff,#23262b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:clamp(34px,5cqi,50px);line-height:1.05;font-weight:700}h2{font-size:25px;line-height:1.15;font-weight:700}
+.band{padding:clamp(20px,3cqi,44px) max(4cqi,16px)}.in{max-width:1240px;margin:auto}
+.m{font-family:"STIX Two Text",Georgia,serif;font-style:italic}.m sub,.m b{font-style:normal;font-weight:400}sub,sup{font-size:.68em;line-height:0}
+.v{color:var(--v)}.i{color:var(--i)}
+button{font:600 16px/1.2 Barlow,'Segoe UI',sans-serif;min-height:44px;padding:10px 18px;border-radius:6px;border:2px solid var(--btn);background:var(--btn);color:var(--btnink);cursor:pointer}
+button.q{background:transparent;color:var(--ink);border-color:currentColor}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--i);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="c-bar"><a href="../../../">All topics</a></div>
+<div id="c-shell">
+<nav id="c-side" aria-label="Lessons"></nav>
+<script src="../../../assets/course.js"></script>
+<div class="page" id="page">
+
+<style>
+.top{background:var(--field);min-height:calc(100vh - var(--bar))}
+.head{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-content:space-between}
+.head p{font-size:19px;margin-top:6px}
+.get{display:inline-flex;align-items:center;min-height:52px;padding:10px 24px;border-radius:6px;background:var(--btn);color:var(--btnink);font-weight:600;font-size:19px;text-decoration:none}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 14px}
+.jump button{background:transparent;color:var(--ink);border-color:currentColor;padding:8px 14px}
+.jump [aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+/* as large as fits on the screen under the buttons */
+.show{width:min(100%,max(480px,(100vh - 390px)*1.778));margin:auto}
+.show img{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:8px;background:#fff}
+.step{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;font-weight:600}
+@container (max-width:760px){.jump{gap:6px}.jump button{padding:8px 10px;font-size:15px}}
+</style>
+<main>
+<section class="band top"><div class="in">
+  <div class="head">
+    <div><h1>PLL Design summary</h1><p>The key equations, circuits and plots on 23 slides.</p></div>
+    <a class="get" href="pll-design-summary.pdf" download>Download the PDF</a>
+  </div>
+  <div class="jump" id="jump" role="group" aria-label="Jump to a module"></div>
+  <div class="show">
+    <img id="slide" src="slides/01.webp" width="1600" height="900" alt="Slide 1: PLL Design summary">
+    <div class="step"><button id="back">Previous slide</button><span id="count" aria-live="polite">1 of 23</span><button id="fwd">Next slide</button></div>
+  </div>
+  <p style="margin-top:26px;font-weight:600"><a data-next href="../../digital/logic-gates/" style="color:inherit">Next course: Digital Circuits Basics</a></p>
+</div></section>
+</main>
+<script>
+{
+/* Slide titles are the alt text; JUMP is each module's first slide */
+const TITLES=["PLL Design summary", "What a PLL does", "How the loop locks", "The loop in phase", "Stability and damping", "The phase-frequency detector", "The dead zone", "The charge pump", "Mismatch and leakage", "A better charge pump", "What R, C1 and C2 do", "Choosing R, C1 and C2", "The ring oscillator", "Tuning and VCO gain", "The LC oscillator", "From small swing to full swing", "The integer divider", "Fractional-N", "Jitter and phase noise", "Which noise gets through", "Design a PLL step by step", "A finished design", "All on one page"];
+const JUMP=[["The PLL as a system", 2], ["Phase-frequency detector", 6], ["Charge pump", 8], ["Loop filter", 11], ["VCO", 13], ["Level shifter", 16], ["Feedback divider", 17], ["The complete PLL", 19], ["All on one page", 23]];
+const $=id=>document.getElementById(id),file=n=>`slides/${String(n).padStart(2,'0')}.webp`;
+let at=1;
+const show=n=>{at=Math.max(1,Math.min(TITLES.length,n));
+  $('slide').src=file(at);$('slide').alt=`Slide ${at}: ${TITLES[at-1]}`;$('count').textContent=`${at} of ${TITLES.length}`;
+  $('back').disabled=at===1;$('fwd').disabled=at===TITLES.length;
+  const cur=JUMP.findLastIndex(([,s])=>s<=at);[...$('jump').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===cur));
+  if(at<TITLES.length)new Image().src=file(at+1)};
+$('jump').innerHTML=JUMP.map(([name,s])=>`<button data-s="${s}">${name}</button>`).join('');
+$('jump').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.s)};
+$('back').onclick=()=>show(at-1);$('fwd').onclick=()=>show(at+1);
+addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight')show(at+1);if(e.key==='ArrowLeft')show(at-1)});
+show(1);
+}
+</script>
+</div>
+</div>
+</body>
+</html>
