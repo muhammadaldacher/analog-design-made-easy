@@ -41,7 +41,7 @@ button:disabled{opacity:.5;cursor:default}
 <header class="band top"><div class="in">
   <div class="head">
     <div><h1>A better charge pump</h1><p>When a switch opens, the current source has nowhere to go, and its node drifts to a supply. The next pulse then starts with a kick. One amplifier prevents that.</p></div>
-    <div class="eq m">charge = C<sub>p</sub> (V<sub>node</sub> − V<sub>ctl</sub>)<br>kick = net charge / (C<sub>2</sub> + <b>2</b> C<sub>p</sub>)<br>amplifier: V<sub>node</sub> = V<sub>ctl</sub></div>
+    <div class="eq"><div class="eqs"><div><span>Charge from one node</span><span class="m">C<sub>p</sub> (V<sub>node</sub> − V<sub>ctl</sub>)</span></div><div><span>Kick</span><span class="m">net charge / (C<sub>2</sub> + <b>2</b> C<sub>p</sub>)</span></div><div><span>With the amplifier</span><span class="m">V<sub>node</sub> = V<sub>ctl</sub></span></div></div></div>
   </div>
 </div></header>
 
@@ -95,6 +95,8 @@ label[hidden]{display:none!important}label:has(input:disabled){opacity:.5}
 .fr{display:inline-flex;white-space:nowrap;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 .15em}.fr>span+span{border-top:2px solid currentColor}
 .quad .scope{margin-top:0!important;height:100%;display:flex;flex-direction:column}.quad section{display:flex;flex-direction:column}.quad section .scope{flex:1}.twin.quad .plot{flex:1;height:auto;min-height:190px!important;width:100%}.twin.quad .plot.tall{min-height:330px!important}
 @container (max-width:700px){.twin.quad .plot.tall{min-height:300px!important}}
+.head{align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}.eqs{--eq:light-dark(#0f3fd0,#a9c8ff);display:grid;gap:10px}.eqs>div{display:grid;grid-template-columns:7.3em minmax(0,1fr);gap:14px;align-items:center}.eqs>div>span:first-child,.eqs .rem,.jobs{font-style:normal;font-size:17px;line-height:1.3}.eqs .m,.why p.m{color:light-dark(#0f3fd0,#a9c8ff)}.eqs .tf,.why p.tf{color:light-dark(#a30d2a,#ffb3a8)}.eqs .rem{margin:0}.jobs{margin:0;padding-left:1.5em;line-height:1.6}.eqs .m{line-height:1.35;white-space:nowrap}.eqs>div .m{font-size:clamp(19px,1.85cqi,22px)}.head .eq{padding-top:10px}
+@container (max-width:700px){.head{grid-template-columns:minmax(0,1fr)}.eqs>div{grid-template-columns:minmax(0,1fr);gap:2px}.head .eq{padding-top:0}}
 </style>
 <main>
 <section class="band lab" aria-label="Circuit bench"><div class="in">
@@ -281,9 +283,9 @@ const pick=(o,f)=>{const u=Math.max(0,Math.min(1,f))*(o.length-1),k=Math.floor(u
 const GR=[[0,0],[15,8],[30,42],[45,90],[60,100]],grn=d=>{if(d<=0)return 0;for(let k=1;k<5;k++)if(d<=GR[k][0]){const[a,b]=GR[k-1],[c,e]=GR[k];return b+(e-b)*(d-a)/(c-a)}return 100},pmc=d=>`color-mix(in oklab,var(--g) ${grn(d).toFixed(0)}%,var(--p))`;
 const PURP='var(--p)',dB=x=>20*Math.log10(x);
 function bode(id,{lo,hi,h,ghost,marks=[],c,ym=[-40,90],yt=[[0,'0'],[40,'40'],[80,'80']],only}){const el=$(id),W=el.clientWidth,Hh=el.clientHeight,o=[];if(!W)return;const x0=50,x1=W-14,L=[Math.log10(lo),Math.log10(hi)],g=[],mx=marks.filter(k=>k[0]>=lo&&k[0]<=hi).map(k=>x0+(Math.log10(k[0])-L[0])/(L[1]-L[0])*(x1-x0)).sort((a,b)=>a-b),bm=mx.some((x,k)=>k&&x-mx[k-1]<34)?62:44,a=only?Hh-28-44:(Hh-28-46-bm)*.55,y2=28+a+46;for(let k=Math.ceil(L[0]);k<=L[1];k++)g.push(k);
-  const vg=(C,t,b)=>g.forEach(k=>o.push(`<path d="M${C.X(k)} ${t}V${b}" stroke="var(--line)" opacity=".6"/>`)),cl=(v,m)=>Math.max(m[0],Math.min(m[1],v)),stop=(f,m)=>{let e=L[1];for(let k=0;k<=200;k++){const u=L[0]+(L[1]-L[0])*k/200;if(f(u)<m){e=u;break}}return[L[0],e]},gn=f=>u=>dB(f(10**u)[0]),phs=f=>u=>f(10**u)[1],dl=(c,f,m,st)=>c.line(u=>cl(f(u),m),...stop(f,m[0]),st,240),m=chart(o,{x0,x1,y0:28,y1:28+a,xm:L,ym,xt:[],yt,title:'Gain (dB)',note:'log frequency'});vg(m,28,28+a);
+  const vg=(C,t,b)=>g.forEach(k=>o.push(`<path d="M${C.X(k)} ${t}V${b}" stroke="var(--line)" opacity=".6"/>`)),cl=(v,m)=>Math.max(m[0],Math.min(m[1],v)),stop=(f,m)=>{let e=L[1];for(let k=0;k<=200;k++){const u=L[0]+(L[1]-L[0])*k/200;if(f(u)<m){e=u;break}}return[L[0],e]},gn=f=>u=>dB(f(10**u)[0]),phs=f=>u=>f(10**u)[1],dl=(c,f,m,st)=>c.line(u=>cl(f(u),m),...stop(f,m[0]),st,240),m=chart(o,{x0,x1,y0:28,y1:28+a,xm:L,ym,xt:[],yt,title:'|LG(s)| (dB)',note:'log frequency'});vg(m,28,28+a);
   if(ghost)dl(m,gn(ghost),ym,SD);dl(m,gn(h),ym,V4);let n;const pr=[-225,0];
-  if(!only){n=chart(o,{x0,x1,y0:y2,y1:Hh-bm,xm:L,ym:pr,xt:[],yt:[[0,'0°'],[-90,'−90°'],[-180,'−180°']],title:'Phase'});vg(n,y2,Hh-bm);if(ghost)dl(n,phs(ghost),pr,SD);dl(n,phs(h),pr,V4)}
+  if(!only){n=chart(o,{x0,x1,y0:y2,y1:Hh-bm,xm:L,ym:pr,xt:[],yt:[[0,'0°'],[-90,'−90°'],[-180,'−180°']],title:'Phase of LG(s)'});vg(n,y2,Hh-bm);if(ghost)dl(n,phs(ghost),pr,SD);dl(n,phs(h),pr,V4)}
   const bot=only?28+a:Hh-bm;
   if(c){const u=Math.log10(c.w),X=m.X(u),ph=cl(c.pm-180,pr);o.push(`<path d="M${X} ${m.Y(0)}V${bot}" stroke="${PURP}" stroke-width="2" stroke-dasharray="4 4"/>`);m.dot(u,0,PURP);if(n){const yb=n.Y(-180),yp=n.Y(ph);o.push(`<defs><linearGradient id="pm-${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${yb}" y2="${n.Y(-120)}">${GR.map(([d])=>`<stop offset="${d/60}" style="stop-color:${pmc(d)}"/>`).join('')}</linearGradient></defs><rect x="${X-6}" y="${Math.min(yb,yp)}" width="12" height="${Math.abs(yb-yp)}" rx="2" fill="url(#pm-${id})"/>`);n.dot(u,ph,pmc(c.pm));const r=X>W*.62;o.push(`<text x="${X+(r?-12:12)}" y="${n.Y(-180)+20}" text-anchor="${r?'end':'start'}" style="fill:${pmc(c.pm)};font-weight:700">phase margin ${Math.round(c.pm)}°</text>`)}}
   let last=-99;marks.filter(k=>k[0]>=lo&&k[0]<=hi).sort((p,q)=>p[0]-q[0]).forEach(([w,l,col])=>{const X=m.X(Math.log10(w)),dn=X-last<34;last=X;o.push(`<path d="M${X} ${bot-5}V${bot+5}" stroke="${col||'var(--ink)'}" stroke-width="3"/><text x="${X}" y="${bot+(dn?35:20)}" text-anchor="middle" style="fill:${col||'var(--ink)'};font-weight:700">${l}</text>`)});
