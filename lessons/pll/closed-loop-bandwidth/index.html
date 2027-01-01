@@ -40,7 +40,7 @@ button:disabled{opacity:.5;cursor:default}
 </style>
 <header class="band top"><div class="in">
   <div class="head">
-    <div><h1>Closed loop: bandwidth and peaking</h1><p>The closed-loop transfer function shows which changes reach the output. Two numbers describe it: the loop bandwidth and the gain peaking.</p></div>
+    <div><h1>Closed loop: bandwidth and peaking</h1><p>The closed-loop transfer function shows which changes reach the output. Read two numbers from its Bode plot: the loop bandwidth and the gain peaking.</p></div>
     <div class="eq m">H(s) = <span class="fr"><span>φ<sub>out</sub></span><span>φ<sub>ref</sub></span></span> = <b>N</b> · <span class="fr"><span>LG</span><span><b>1</b> + LG</span></span><br>LG: the open-loop transfer function</div>
   </div>
 </div></header>
@@ -95,22 +95,23 @@ label[hidden]{display:none!important}label:has(input:disabled){opacity:.5}
 .fr{display:inline-flex;white-space:nowrap;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 .15em}.fr>span+span{border-top:2px solid currentColor}
 .quad .scope{margin-top:0!important;height:100%;display:flex;flex-direction:column}.quad section{display:flex;flex-direction:column}.quad section .scope{flex:1}.twin.quad .plot{flex:1;height:auto;min-height:190px!important;width:100%}.twin.quad .plot.tall{min-height:330px!important}
 @container (max-width:700px){.twin.quad .plot.tall{min-height:300px!important}}
+.twin.bod #p1.plot{min-height:450px!important}
 </style>
 <main>
 <section class="band lab" aria-label="Circuit bench"><div class="in">
   <p id="cap" aria-live="polite"></p>
   <div class="acts pick"><span class="gp">Wiggle</span><button class="q" data-g="k" data-k="ref">The reference</button><button class="q" data-g="k" data-k="vco">The VCO</button></div>
   <div class="twin bod">
-    <section><h2>Which changes reach the output</h2><div class="scope"><div class="live" id="n1"></div><svg class="plot tall" id="p1" role="img" aria-label="Size of the two responses against the speed of the wiggle: low-pass from the reference, high-pass from the VCO"></svg></div></section>
-    <section><h2>At one speed</h2><div class="stage" id="s2" role="img" aria-label="Block diagram of the PLL with the gain of each block written under it."></div><div class="scope"><div class="live" id="n2"></div><svg class="plot" id="p2" role="img" aria-label="Phase wiggle going in and phase wiggle coming out, over time"></svg></div></section>
+    <section><h2>Closed loop</h2><div class="scope"><div class="live" id="n1"></div><svg class="plot tall" id="p1" role="img" aria-label="Closed-loop gain and phase against frequency, with the bandwidth, the peaking and the crossover marked"></svg></div></section>
+    <section><h2>At one frequency</h2><div class="stage" id="s2" role="img" aria-label="Block diagram of the PLL with the gain of each block written under it."></div><div class="scope"><div class="live" id="n2"></div><svg class="plot" id="p2" role="img" aria-label="Phase wiggle going in and phase wiggle coming out, over time"></svg></div></section>
   </div>
   <div class="ctl c3">
-    <label for="f">Speed of the wiggle <output id="of"></output><input id="f" type="range" min="-2" max="1.3" step="0.02" value="-1"></label>
+    <label for="f">Wiggle frequency <output id="of"></output><input id="f" type="range" min="-2" max="1.3" step="0.02" value="-1"></label>
     <label for="i">Pump current I<sub>cp</sub> <output id="oi"></output><input id="i" type="range" min="20" max="400" step="5" value="100"></label>
     <label for="r">R<sub>1</sub> (kΩ) <output id="or"></output><input id="r" type="range" min="2" max="15" step="0.1" value="6.5"></label>
     <div class="acts"><button id="play" class="q">Pause</button></div>
   </div>
-  <div class="par"><ul><li>Model parameters</li><li>f<sub>ref</sub> = 30 MHz</li><li>N = 64</li><li>K<sub>vco</sub> = 3.77 Grad/s per V</li><li>C<sub>1</sub> = 100 pF</li><li>C<sub>2</sub> = 10 pF</li></ul><p>The values are from a real 1.9 GHz PLL project. The plot shows H divided by N, so 0 dB means that the output follows exactly. Linear model without the delay of sampling.</p></div>
+  <div class="par"><ul><li>Model parameters</li><li>f<sub>ref</sub> = 30 MHz</li><li>N = 64</li><li>K<sub>vco</sub> = 3.77 Grad/s per V</li><li>C<sub>1</sub> = 100 pF</li><li>C<sub>2</sub> = 10 pF</li></ul><p>The values are from a real 1.9 GHz PLL project. The plot shows H divided by N, so 0 dB means that the output follows exactly. With N = 64, add 36 dB for H itself. Linear model without the delay of sampling.</p></div>
 </div></section>
 
 <style>
@@ -394,6 +395,22 @@ function pulses(i,r,c1,c2,T,P,n=1500){const m=c2?Math.max(1,Math.ceil(T/n/(r*c1*
 const closed=(h,w)=>{const[g,a]=h(w),t=a*PI/180,x=g*Math.cos(t),y=g*Math.sin(t),d=(1+x)**2+y*y;return{H:[(x*(1+x)+y*y)/d,y/d],E:[(1+x)/d,-y/d]}},cmag=c=>Math.hypot(...c);
 const bwpk=(h,wc)=>{let pk=0,wp=0,wb=0;for(let u=-2.5;u<1.5;u+=.002){const w=wc*10**u,a=cmag(closed(h,w).H);if(a>pk){pk=a;wp=w}if(a>=Math.SQRT1_2)wb=w}return{pk:dB(pk),wp,wb}};
 const KVR=2*PI*600,TPI=2*PI,G0=(i=100,N=64)=>i*KVR/(TPI*N),fm=x=>x.toFixed(x<9.95?2:1);
+/* Bode plot, gain over phase, with values in MHz. f: x in MHz -> [gain in dB, phase]. marks on the axis: [MHz, label, color]. deco draws on top */
+function lbode(id,{lo,hi,f,g,ph,marks=[],rows=2,note='',deco}){const el=$(id),W=el.clientWidth,Hh=el.clientHeight,o=[];if(!W)return;const x0=50,x1=W-14,L=[Math.log10(lo),Math.log10(hi)],bm=28+16*rows,bot=Hh-bm,y1=28+(bot-28-46)*.56,y2=y1+46,X=u=>x0+(u-L[0])/(L[1]-L[0])*(x1-x0);
+  for(let k=Math.ceil(L[0]);k<=L[1];k++)o.push(`<path d="M${X(k)} 28V${y1}M${X(k)} ${y2}V${bot}" stroke="var(--line)" opacity=".6"/>`);
+  const M=marks.filter(k=>k[0]>=lo&&k[0]<=hi).sort((a,b)=>a[0]-b[0]);M.forEach(([w,,c])=>o.push(`<path d="M${X(Math.log10(w))} 28V${y1}M${X(Math.log10(w))} ${y2}V${bot}" stroke="${c||PURP}" stroke-width="1.5" stroke-dasharray="3 5" opacity=".7"/>`));
+  const dr=(q,y0,yb,i)=>{const m=chart(o,{x0,x1,y0,y1:yb,xm:L,ym:q.ym,xt:[],yt:q.yt,title:q.title,note:i?note:'log frequency'}),v=u=>f(10**u)[i],I=[];for(let k=0;k<=300;k++){const u=L[0]+(L[1]-L[0])*k/300,y=v(u);if(y>=q.ym[0]&&y<=q.ym[1])I.push(u)}if(I.length)m.line(u=>clamp(v(u),...q.ym),I[0],I[I.length-1],V4,240);return m};
+  const m=dr(g,28,y1,0),n=dr({title:'Phase',...ph},y2,bot,1),T=(x,y,t,c='var(--ink)',a='start')=>o.push(`<text x="${x}" y="${y}" text-anchor="${a}" style="fill:${c};font-weight:700">${t}</text>`);deco({o,m,n,T,W,bot,y1,y2});
+  const end=Array(rows).fill(-99);M.forEach(([w,l,c])=>{const x=X(Math.log10(w));let k=end.findIndex(e=>x-e>66);if(k<0)k=end.indexOf(Math.min(...end));end[k]=x;o.push(`<path d="M${x} ${bot-5}V${bot+5}" stroke="${c||'var(--ink)'}" stroke-width="3"/>`);T(clamp(x,x0+10,x1-24),bot+19+16*k,l+' '+fm(w),c,'middle')});
+  xlab(o,(38+W)/2,Hh-3,'Frequency (MHz)');el.innerHTML=o.join('')}
+const openB=(id,h,c,z,p)=>lbode(id,{lo:.01,hi:50,f:x=>{const[a,b]=h(x);return[dB(a),b]},g:{title:'Gain (dB)',ym:[-60,70],yt:[[0,'0'],[40,'40'],[-40,'−40']]},ph:{ym:[-205,0],yt:[[0,'0°'],[-90,'−90°'],[-180,'−180°']]},marks:[[z,svgsub('f','z'),'var(--v)'],[c.w,svgsub('f','c')],[p,svgsub('f','p3'),'var(--v)']],
+  deco({o,m,n,T,W,bot}){const u=Math.log10(c.w),X=m.X(u),yb=n.Y(-180),yp=n.Y(c.pm-180),r=X>W*.6,a=r?'end':'start',d=r?-10:10;o.push(`<path d="M${X} ${m.Y(0)}V${bot}" stroke="${PURP}" stroke-width="2" stroke-dasharray="4 4"/>`);m.dot(u,0,PURP);T(r?W-16:X+10,m.Y(0)-(r?40:12),`crossover ${fm(c.w)} MHz`,PURP,a);
+    o.push(`<defs><linearGradient id="pm-${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${yb}" y2="${n.Y(-120)}">${GR.map(([d])=>`<stop offset="${d/60}" style="stop-color:${pmc(d)}"/>`).join('')}</linearGradient></defs><rect x="${X-6}" y="${Math.min(yb,yp)}" width="12" height="${Math.abs(yb-yp)}" rx="2" fill="url(#pm-${id})"/>`);n.dot(u,c.pm-180,pmc(c.pm));T(X+d,yp-10,`phase margin ${Math.round(c.pm)}°`,pmc(c.pm),a)}});
+/* closed loop. M: {wb, pk, wp, c} from bwpk. vco: 1 / (1 + LG) in place of H / N. u: log10 of the wiggle frequency */
+const closedB=(id,h,M,{vco=0,u}={})=>{const R=x=>{const c=closed(h,x),[a,b]=vco?c.E:c.H;return[dB(Math.hypot(a,b)),Math.atan2(b,a)*180/PI]};lbode(id,{lo:.01,hi:50,rows:3,f:R,note:u===undefined?'':'green: wiggle',g:{title:vco?'Gain from the VCO (dB)':'Gain H / N (dB)',ym:[-30,15],yt:[[10,'10'],[0,'0'],[-10,'−10'],[-20,'−20']]},ph:vco?{ym:[0,190],yt:[[0,'0°'],[90,'90°'],[180,'180°']]}:{ym:[-190,10],yt:[[0,'0°'],[-90,'−90°'],[-180,'−180°']]},marks:[...(vco?[]:[[M.wp,svgsub('f','peak'),'var(--v)']]),[M.c.w,svgsub('f','c')],[M.wb,svgsub('f','3dB'),PURP]],
+  deco({o,m,n,T,W,bot}){const b=Math.log10(M.wb),X=m.X(b),r=X>W-84,q=R(M.wb);o.push(`<path d="M${X} 28V${bot}" stroke="${PURP}" stroke-width="2" stroke-dasharray="4 4"/>`);T(X+(r?-8:8),42,'bandwidth',PURP,r?'end':'start');T(X+(r?-8:8),58,fm(M.wb)+' MHz',PURP,r?'end':'start');
+    if(!vco){const k=Math.log10(M.wp),y=m.Y(-3);o.push(`<path d="M${m.X(-2)} ${y}H${X}" stroke="${PURP}" stroke-width="1.5" stroke-dasharray="4 4"/><path d="M${m.X(k)} ${m.Y(0)}V${m.Y(Math.min(M.pk,15))}" stroke="var(--v)" stroke-width="3"/>`);T(m.X(-2)+4,y+16,'−3 dB',PURP);m.dot(k,Math.min(M.pk,15),'var(--v)',6);T(m.X(k)-8,r?m.Y(0)+34:m.Y(Math.min(M.pk,11))-9,`peaking ${M.pk.toFixed(1)} dB`,'var(--v)','end');m.dot(b,-3,PURP,6);n.dot(b,q[1],PURP,6);T(n.X(b)+(r?-10:10),n.Y(q[1])-(r?-22:6),`${Math.round(q[1])}°`.replace('-','−'),PURP,r?'end':'start')}
+    if(u!==undefined){const w=R(10**u);m.dot(u,clamp(w[0],-30,15),'var(--g)',8);n.dot(u,w[1],'var(--g)',8)}}})};
 function advance(dt){s.ph+=dt*2.4*clamp(10**((s.f+.3)*.45),.35,3)}
 const LG=f=>lg2(s.i*KVR/(TPI*64)/1000,s.r,.1,.01)(TPI*f),vco=()=>s.k==='vco',R_=(u,v)=>{const c=closed(LG,10**u);return v?c.E:c.H},mag=(u,v)=>Math.hypot(...R_(u,v)),g=()=>mag(s.f,vco()),pc=x=>x<.0995?(x*100).toFixed(1)+'%':Math.round(x*100)+'%';
 let key,M;const me=()=>{const k=s.i+'/'+s.r;if(k!==key){key=k;const c=cross(LG);M={...bwpk(LG,c.w),c}}return M},mh=x=>x.toFixed(x<.0995?3:2)+' MHz',mn=x=>x.toFixed(1).replace('-','−');
@@ -411,8 +428,7 @@ const BD=board($('s2'),2.95);
 function draw(){const B=BD,v=vco(),h=R_(s.f,v),i=x=>Math.sin(x),o=x=>h[0]*Math.sin(x)+h[1]*Math.cos(x),x=s.ph,m=me();
   sysd(B,{bl:[['cp','PFD,','pump'],['lf','Filter'],['vco','VCO']],names:0,div:'÷ 64',hot:v?['vco']:['cp'],v:.5,sub:{cp:['I<sub>cp</sub>/2π','i'],lf:['Z<sub>LF</sub>(s)',''],vco:['K<sub>vco</sub>/s','v']}});
   B.tag('a',v?'VCO wiggle':'reference wiggle',v?4.75:-4.75,-2.55,'',v?1:0);if(!v)B.tag('o','ClkOut',4.75,-2.55,'',1);const X=v?3.2:-4.55;arr(B,[X,-2+.25*i(x)-.12],[X,-2+.25*i(x)+.12],0,BLU);B.show();
-  xy('p1',{cut:1,xm:[-2,1.3],ym:[-50,12],xt:[[-2,'0.01'],[-1,'0.1'],[0,'1'],[1,'10']],yt:[[0,'0'],[-20,'−20'],[-40,'−40']],title:'Response (dB)',xl:'Speed of the wiggle (MHz)',lines:[[u=>dB(mag(u,!v)),SD],[u=>dB(mag(u,v)),v?PU:GN]],v:[[Math.log10(m.wb),'var(--soft)',svgsub('f','3dB')]],dots:[...(v?[]:[[Math.log10(m.wp),m.pk,'var(--v)',6]]),[s.f,dB(g()),v?'var(--p)':'var(--g)',8]],
-    extra:(o,c,W,Hh)=>{o.push(`<text x="${c.X(-1.97)}" y="${Hh-60}" style="fill:${v?'var(--p)':'var(--soft)'};font-weight:700">from the VCO</text><text x="${W-16}" y="${Hh-60}" text-anchor="end" style="fill:${v?'var(--soft)':'var(--g)'};font-weight:700">from the reference</text>`);if(!v)o.push(`<text x="${c.X(Math.log10(m.wp))-10}" y="${c.Y(m.pk)-7}" text-anchor="end" style="fill:var(--v);font-weight:700">peak</text>`)}});
+  closedB('p1',LG,m,{vco:v,u:s.f});
   xy('p2',{xm:[0,4*PI],ym:[-1.6,1.6],yt:[[0,'0']],title:'Phase',note:'dashed: wiggle in',xl:'Time',lines:[[u=>i(u+x),SD],[u=>o(u+x),v?PU:GN]],dots:[[0,o(x),v?'var(--p)':'var(--g)']]})}
 
 /* ---------- loop: draws only when something changed ---------- */

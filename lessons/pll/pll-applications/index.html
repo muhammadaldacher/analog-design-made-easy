@@ -40,8 +40,8 @@ button:disabled{opacity:.5;cursor:default}
 </style>
 <header class="band top"><div class="in">
   <div class="head">
-    <div><h1>PLL applications</h1><p>Almost every chip has a phase-locked loop (PLL). It makes a clock that stays in step with another signal. That one idea does four different jobs.</p></div>
-    <div class="eq m">multiply &nbsp; align<br>recover &nbsp; clean</div>
+    <div><h1>PLL applications</h1><p>Almost every chip has a phase-locked loop (PLL). It makes a clock that stays in step with another signal. That one idea does four different jobs:</p></div>
+    <div class="eq m"><ol class="jobs"><li>Multiply a clock</li><li>Cancel the skew of a clock tree</li><li>Recover a clock from data</li><li>Clean a noisy clock</li></ol></div>
   </div>
 </div></header>
 
@@ -95,11 +95,12 @@ label[hidden]{display:none!important}label:has(input:disabled){opacity:.5}
 .fr{display:inline-flex;white-space:nowrap;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 .15em}.fr>span+span{border-top:2px solid currentColor}
 .quad .scope{margin-top:0!important;height:100%;display:flex;flex-direction:column}.quad section{display:flex;flex-direction:column}.quad section .scope{flex:1}.twin.quad .plot{flex:1;height:auto;min-height:190px!important;width:100%}.twin.quad .plot.tall{min-height:330px!important}
 @container (max-width:700px){.twin.quad .plot.tall{min-height:300px!important}}
+.jobs{margin:0;padding-left:1.5em;font-family:inherit;font-style:normal;line-height:1.55}.jobs li{padding-left:.2em;white-space:nowrap}
 </style>
 <main>
 <section class="band lab" aria-label="Circuit bench"><div class="in">
   <p id="cap" aria-live="polite"></p>
-  <div class="acts pick"><span class="gp">Job</span><button class="q" data-g="k" data-k="mul">Multiply a clock</button><button class="q" data-g="k" data-k="skew">Cancel skew</button><button class="q" data-g="k" data-k="rec">Recover a clock</button><button class="q" data-g="k" data-k="cln">Clean a clock</button><span class="gp">PLL</span><button class="q" data-g="p" data-k="on">With</button><button class="q" data-g="p" data-k="off">Without</button></div>
+  <div class="acts pick"><span class="gp">Job</span><button class="q" data-g="k" data-k="mul">1. Multiply a clock</button><button class="q" data-g="k" data-k="skew">2. Cancel skew</button><button class="q" data-g="k" data-k="rec">3. Recover a clock</button><button class="q" data-g="k" data-k="cln">4. Clean a clock</button><span class="gp">PLL</span><button class="q" data-g="p" data-k="on">With</button><button class="q" data-g="p" data-k="off">Without</button></div>
   <div class="bench tb">
     <div class="stage" id="stage" role="img" aria-label="The PLL in its surroundings for the chosen job."></div>
     <div class="scope"><div class="live" id="nW"></div><svg class="plot" id="plot" role="img" aria-label="Signals over time for the chosen job"></svg><div class="par"><ul><li>Model parameters</li><li>an ideal PLL that is already locked</li></ul><p>Times are relative. The delays, clock errors and jitter are drawn much larger than in real chips.</p></div></div>
@@ -142,13 +143,13 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 @container (max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div class="band why"><div class="in"><details id="why"><summary>What do the four jobs have in common?</summary><div class="wg">
-  <div><h3>One clock follows another</h3><p>In each job an oscillator on the chip must stay in step with a signal from outside. The PLL compares the two again and again, and corrects the oscillator. The next lesson shows how.</p><h3>Multiply a clock</h3><p>A crystal is accurate, but it gives only tens of MHz. A processor needs GHz. The PLL runs a fast oscillator and keeps exactly N of its cycles in each cycle of the crystal.</p><h3>Cancel skew</h3><p>A clock must pass many buffers to reach thousands of flip-flops, so it arrives late. The delay is called skew. The PLL compares the clock <b>after</b> the buffers with the input clock, and starts its own clock earlier by the same amount.</p></div>
-  <div><h3>Recover a clock from data</h3><p>A serial link often sends data without a clock. The receiver finds the clock in the data edges: a PLL locks to them and then samples each bit in its middle. Without it, even an error of 0.01% slips by a whole bit after 10 000 bits.</p><h3>Clean a clock</h3><p>A PLL follows slow changes and ignores fast ones. So the fast jitter of a noisy reference is averaged away. How much is removed depends on the speed of the loop.</p></div>
+  <div><h3>One clock follows another</h3><p>In each job an oscillator on the chip must stay in step with a signal from outside. The PLL compares the two again and again, and corrects the oscillator. The next lesson shows how.</p><h3>1. Multiply a clock</h3><p>A crystal is accurate, but it gives only tens of MHz. A processor needs GHz. The PLL runs a fast oscillator and keeps exactly N of its cycles in each cycle of the crystal.</p><h3>2. Cancel skew</h3><p>A clock must pass many buffers to reach thousands of flip-flops, so it arrives late. The delay is called skew. The PLL compares the clock <b>after</b> the buffers with the input clock, and starts its own clock earlier by the same amount.</p></div>
+  <div><h3>3. Recover a clock from data</h3><p>A serial link often sends data without a clock. The receiver finds the clock in the data edges: a PLL locks to them and then samples each bit in its middle. Without it, even an error of 0.01% slips by a whole bit after 10 000 bits.</p><h3>4. Clean a clock</h3><p>A PLL follows slow changes and ignores fast ones. So the fast jitter of a noisy reference is averaged away. How much is removed depends on the speed of the loop.</p></div>
 </div></details></div></div>
 
 <div class="band"><div class="in last">
-  <section><h2>Remember the four jobs</h2><table class="duo"><thead><tr><th>Job</th><th>What the PLL compares</th><th>Example</th></tr></thead><tbody><tr><th>Multiply</th><td>Output divided by N, and the crystal</td><td>1.9 GHz from 30 MHz</td></tr><tr><th>Cancel skew</th><td>Clock at the flip-flops, and the input</td><td>Memory interface</td></tr><tr><th>Recover</th><td>Its clock, and the data edges</td><td>Serial link receiver</td></tr><tr><th>Clean</th><td>Its clock, and the noisy clock</td><td>Clock for an ADC</td></tr></tbody></table></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>What a PLL is, next: what is inside the box.</li><li><a href="../../serdes/clock-recovery/" style="color:inherit">Clock recovery</a>: the third job, in detail.</li><li><a href="../../digital/setup-and-hold/" style="color:inherit">Setup and hold</a>: why skew hurts.</li></ul>
+  <section><h2>Remember the four jobs</h2><table class="duo"><thead><tr><th>Job</th><th>What the PLL compares</th><th>Example</th></tr></thead><tbody><tr><th>1. Multiply</th><td>Output divided by N, and the crystal</td><td>1.9 GHz from 30 MHz</td></tr><tr><th>2. Cancel skew</th><td>Clock at the flip-flops, and the input</td><td>Memory interface</td></tr><tr><th>3. Recover</th><td>Its clock, and the data edges</td><td>Serial link receiver</td></tr><tr><th>4. Clean</th><td>Its clock, and the noisy clock</td><td>Clock for an ADC</td></tr></tbody></table></section>
+  <section><h2>Where you'll meet it again</h2><ul><li>What a PLL is, next: what is inside the box.</li><li><a href="../../serdes/clock-recovery/" style="color:inherit">Clock recovery</a>: job 3, in detail.</li><li><a href="../../digital/setup-and-hold/" style="color:inherit">Setup and hold</a>: why skew hurts.</li></ul>
   <p style="margin-top:14px;font-weight:600"><a data-next href="../what-a-pll-does/" style="color:inherit">Next lesson: What a PLL is</a></p></section>
 </div></div>
 </main>
