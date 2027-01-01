@@ -9,7 +9,7 @@ Short interactive lessons for EE undergraduates and new grads. Each lesson cover
 - Basic EE: 19 lessons and a [summary PDF](lessons/basic-ee/summary/basic-ee-summary.pdf)
 - Analog Circuits Basics: 15 lessons and a [summary PDF](lessons/analog/summary/analog-circuits-summary.pdf)
 - OpAmp Design: 16 lessons and a [summary PDF](lessons/opamp/summary/opamp-design-summary.pdf)
-- PLL Design: 20 lessons and a [summary PDF](lessons/pll/summary/pll-design-summary.pdf)
+- PLL Design: 29 lessons and a [summary PDF](lessons/pll/summary/pll-design-summary.pdf)
 - Digital Circuits Basics: 12 lessons and a [summary PDF](lessons/digital/summary/digital-circuits-summary.pdf)
 - Transmission Lines: 7 lessons and a [summary PDF](lessons/transmission-lines/summary/transmission-lines-summary.pdf)
 - Wireline (SerDes) Systems: 9 lessons

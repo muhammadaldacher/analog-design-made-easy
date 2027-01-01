@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What a PLL does | Analog Design Made Easy</title>
-<meta name="description" content="Interactive lesson: how a phase-locked loop makes a fast clock that stays locked to a slow, clean reference clock.">
+<title>What a PLL is | Analog Design Made Easy</title>
+<meta name="description" content="Interactive lesson: a PLL is a feedback loop on the phase of a clock. It makes a fast oscillator follow a slow, clean reference.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="../../../assets/course.css">
 <style>
@@ -40,8 +40,8 @@ button:disabled{opacity:.5;cursor:default}
 </style>
 <header class="band top"><div class="in">
   <div class="head">
-    <div><h1>What a PLL does</h1><p>A crystal gives a clean clock, but a slow one. An on-chip oscillator is fast, but drifts. A phase-locked loop (PLL) makes the fast one follow the clean one.</p></div>
-    <div class="eq m">f<sub>out</sub> = <b>N</b> · f<sub>ref</sub><br>phase = running total of frequency</div>
+    <div><h1>What a PLL is</h1><p>A PLL is a feedback loop, like the one around an op-amp. Its signal is not a voltage but the <b>phase</b> of a clock.</p></div>
+    <div class="eq m">phase = running total of frequency<br>locked: &nbsp;f<sub>out</sub> = <b>N</b> · f<sub>ref</sub></div>
   </div>
 </div></header>
 
@@ -92,13 +92,16 @@ label[hidden]{display:none!important}label:has(input:disabled){opacity:.5}
 .map{margin:2px 0 8px}.map svg{display:block;width:100%;height:auto}.map .mw{max-width:1000px;margin:auto}.map .ms{display:none;max-width:460px;margin:auto}
 @container (max-width:700px){.map .mw{display:none}.map .ms{display:block}}
 .plots .scope{margin-top:0!important}.twin.plots .plot.tall{flex:none;height:clamp(330px,34cqi,430px);width:100%;min-height:0!important}
+.fr{display:inline-flex;white-space:nowrap;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 .15em}.fr>span+span{border-top:2px solid currentColor}
+.quad .scope{margin-top:0!important;height:100%;display:flex;flex-direction:column}.quad section{display:flex;flex-direction:column}.quad section .scope{flex:1}.twin.quad .plot{flex:1;height:auto;min-height:190px!important;width:100%}.twin.quad .plot.tall{min-height:330px!important}
+@container (max-width:700px){.twin.quad .plot.tall{min-height:300px!important}}
 </style>
 <main>
 <section class="band lab" aria-label="Circuit bench"><div class="in">
   <p id="cap" aria-live="polite"></p>
   <div class="acts pick"><span class="gp">Loop</span><button class="q" data-g="k" data-k="on">Closed</button><button class="q" data-g="k" data-k="off">Open</button></div>
   <div class="bench tb">
-    <div class="stage" id="stage" role="img" aria-label="Block diagram of a PLL. RefClk and FbClk enter a phase-frequency detector, then a charge pump, a loop filter, a VCO and a level shifter give ClkOut. A divider by N makes FbClk from ClkOut."></div>
+    <div class="stage" id="stage" role="img" aria-label="Block diagram of a PLL. RefClk and FbClk enter a phase detector, then a loop filter and a VCO give ClkOut. A divider by N makes FbClk from ClkOut."></div>
     <div class="scope"><div class="live" id="nW"></div><svg class="plot" id="plot" role="img" aria-label="RefClk, FbClk and ClkOut over time, and the phase difference between RefClk and FbClk"></svg><div class="par"><ul><li>Model parameters</li><li>ideal clocks</li><li>the loop is already locked when closed</li></ul><p>Frequencies are in units of the nominal reference. The open-loop VCO runs at 4 units plus its drift.</p></div></div>
   </div>
   <div class="ctl c3">
@@ -138,14 +141,14 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 @container (max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div class="band why"><div class="in"><details id="why"><summary>Why compare phase, and not frequency?</summary><div class="wg">
-  <div><h3>Phase is the running total of frequency</h3><p>A clock that is slightly fast gains a little phase in every cycle. The gain adds up: after many cycles even a tiny frequency error is a large phase error.</p><p class="m">φ(t) = <b>2</b>π ∫ f dt</p><h3>So a steady phase means an exact frequency</h3><p>If the phase difference stays constant, both clocks made the same number of cycles. Their average frequencies are equal, with no error at all. A loop that only compared frequency could match the average speed. But errors from the past would leave the edges out of line, and nothing would pull them back.</p></div>
-  <div><h3>Where the factor N comes from</h3><p>The divider passes one edge out of every N. The loop makes the divided clock, FbClk, equal to the reference. ClkOut then has to run N times as fast.</p><p class="m">f<sub>Fb</sub> = f<sub>out</sub> / <b>N</b> = f<sub>ref</sub></p><h3>What the blocks do</h3><p>The detector finds which clock is early. The charge pump and the loop filter turn that into a control voltage. The voltage moves the VCO, the voltage-controlled oscillator. The level shifter restores a full swing. Each block has its own module in this topic.</p></div>
+  <div><h3>Phase is the running total of frequency</h3><p>A clock that is slightly fast gains a little phase in every cycle. The gain adds up: after many cycles even a tiny frequency error is a large phase error.</p><p class="m">φ(t) = ∫ ω dt, &nbsp;ω = <b>2</b>π f</p><h3>So a steady phase means an exact frequency</h3><p>If the phase difference stays constant, both clocks made the same number of cycles. Their average frequencies are equal, with no error at all. A loop that only compared frequency could match the average speed. But errors from the past would leave the edges out of line, and nothing would pull them back.</p></div>
+  <div><h3>Three blocks and a divider</h3><table class="duo"><thead><tr><th>Block</th><th>What it does</th></tr></thead><tbody><tr><th>Phase detector</th><td>Compares the edges of RefClk and FbClk</td></tr><tr><th>Loop filter</th><td>Averages the result into the control voltage V<sub>ctl</sub></td></tr><tr><th>VCO</th><td>An oscillator whose frequency follows V<sub>ctl</sub></td></tr><tr><th>Divider</th><td>Passes one edge out of every N</td></tr></tbody></table><h3>Where the factor N comes from</h3><p>The loop makes the divided clock, FbClk, equal to the reference. ClkOut then has to run N times as fast.</p><p class="m">f<sub>Fb</sub> = f<sub>out</sub> / <b>N</b> = f<sub>ref</sub></p><p>The next lessons leave the divider out, so N = 1 and ClkOut itself goes back to the detector. Lesson 11 puts it back.</p></div>
 </div></details></div></div>
 
 <div class="band"><div class="in last">
-  <section><h2>Remember where PLLs are used</h2><table class="duo"><thead><tr><th>Job</th><th>Example</th></tr></thead><tbody><tr><th>Multiply a clock</th><td>A 1 GHz processor clock from a 100 MHz crystal</td></tr><tr><th>Recover a clock</th><td>Find the clock inside a serial data stream</td></tr><tr><th>Clean a clock</th><td>Pass slow changes and remove fast jitter</td></tr><tr><th>Align a clock</th><td>Cancel the delay of a clock tree</td></tr></tbody></table></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>How the loop locks, next: one trip around this diagram, cycle by cycle.</li><li><a href="../../serdes/clock-recovery/" style="color:inherit">Clock recovery</a>: the same loop, locked to data instead of a clock.</li><li><a href="../../digital/counters/" style="color:inherit">Counters</a>: the divider is a counter.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../how-the-loop-locks/" style="color:inherit">Next lesson: How the loop locks</a></p></section>
+  <section><h2>Remember the two types</h2><table class="duo"><thead><tr><th>Type</th><th>What is inside</th><th>Modules</th></tr></thead><tbody><tr><th>Type I</th><td>One integrator: the VCO</td><td>Module 2</td></tr><tr><th>Type II</th><td>Two integrators: the VCO and a capacitor with a charge pump</td><td>Module 3</td></tr></tbody></table><p style="margin-top:12px">The <b>type</b> counts the integrators in the loop. The <b>order</b> counts all of its poles.</p></section>
+  <section><h2>Where you'll meet it again</h2><ul><li>Phase locking, next: the simplest loop that works.</li><li><a href="../../serdes/clock-recovery/" style="color:inherit">Clock recovery</a>: the same loop, locked to data instead of a clock.</li><li><a href="../../digital/counters/" style="color:inherit">Counters</a>: the divider is a counter.</li><li><a href="../../opamp/finite-gain-and-loop-gain/" style="color:inherit">Finite gain and loop gain</a>: feedback on a voltage.</li></ul>
+  <p style="margin-top:14px;font-weight:600"><a data-next href="../phase-locking/" style="color:inherit">Next lesson: Phase locking</a></p></section>
 </div></div>
 </main>
 </div>
@@ -275,11 +278,11 @@ const pick=(o,f)=>{const u=Math.max(0,Math.min(1,f))*(o.length-1),k=Math.floor(u
 /* phase margin color: purple near 0, strong green at 45 degrees, full green from 60 up */
 const GR=[[0,0],[15,8],[30,42],[45,90],[60,100]],grn=d=>{if(d<=0)return 0;for(let k=1;k<5;k++)if(d<=GR[k][0]){const[a,b]=GR[k-1],[c,e]=GR[k];return b+(e-b)*(d-a)/(c-a)}return 100},pmc=d=>`color-mix(in oklab,var(--g) ${grn(d).toFixed(0)}%,var(--p))`;
 const PURP='var(--p)',dB=x=>20*Math.log10(x);
-function bode(id,{lo,hi,h,ghost,marks=[],c,ym=[-40,90],yt=[[0,'0'],[40,'40'],[80,'80']],only}){const el=$(id),W=el.clientWidth,Hh=el.clientHeight,o=[];if(!W)return;const x0=50,x1=W-14,L=[Math.log10(lo),Math.log10(hi)],a=only?Hh-28-44:(Hh-28-46-44)*.55,y2=28+a+46,g=[];for(let k=Math.ceil(L[0]);k<=L[1];k++)g.push(k);
+function bode(id,{lo,hi,h,ghost,marks=[],c,ym=[-40,90],yt=[[0,'0'],[40,'40'],[80,'80']],only}){const el=$(id),W=el.clientWidth,Hh=el.clientHeight,o=[];if(!W)return;const x0=50,x1=W-14,L=[Math.log10(lo),Math.log10(hi)],g=[],mx=marks.filter(k=>k[0]>=lo&&k[0]<=hi).map(k=>x0+(Math.log10(k[0])-L[0])/(L[1]-L[0])*(x1-x0)).sort((a,b)=>a-b),bm=mx.some((x,k)=>k&&x-mx[k-1]<34)?62:44,a=only?Hh-28-44:(Hh-28-46-bm)*.55,y2=28+a+46;for(let k=Math.ceil(L[0]);k<=L[1];k++)g.push(k);
   const vg=(C,t,b)=>g.forEach(k=>o.push(`<path d="M${C.X(k)} ${t}V${b}" stroke="var(--line)" opacity=".6"/>`)),cl=(v,m)=>Math.max(m[0],Math.min(m[1],v)),stop=(f,m)=>{let e=L[1];for(let k=0;k<=200;k++){const u=L[0]+(L[1]-L[0])*k/200;if(f(u)<m){e=u;break}}return[L[0],e]},gn=f=>u=>dB(f(10**u)[0]),phs=f=>u=>f(10**u)[1],dl=(c,f,m,st)=>c.line(u=>cl(f(u),m),...stop(f,m[0]),st,240),m=chart(o,{x0,x1,y0:28,y1:28+a,xm:L,ym,xt:[],yt,title:'Gain (dB)',note:'log frequency'});vg(m,28,28+a);
   if(ghost)dl(m,gn(ghost),ym,SD);dl(m,gn(h),ym,V4);let n;const pr=[-225,0];
-  if(!only){n=chart(o,{x0,x1,y0:y2,y1:Hh-44,xm:L,ym:pr,xt:[],yt:[[0,'0°'],[-90,'−90°'],[-180,'−180°']],title:'Phase'});vg(n,y2,Hh-44);if(ghost)dl(n,phs(ghost),pr,SD);dl(n,phs(h),pr,V4)}
-  const bot=only?28+a:Hh-44;
+  if(!only){n=chart(o,{x0,x1,y0:y2,y1:Hh-bm,xm:L,ym:pr,xt:[],yt:[[0,'0°'],[-90,'−90°'],[-180,'−180°']],title:'Phase'});vg(n,y2,Hh-bm);if(ghost)dl(n,phs(ghost),pr,SD);dl(n,phs(h),pr,V4)}
+  const bot=only?28+a:Hh-bm;
   if(c){const u=Math.log10(c.w),X=m.X(u),ph=cl(c.pm-180,pr);o.push(`<path d="M${X} ${m.Y(0)}V${bot}" stroke="${PURP}" stroke-width="2" stroke-dasharray="4 4"/>`);m.dot(u,0,PURP);if(n){const yb=n.Y(-180),yp=n.Y(ph);o.push(`<defs><linearGradient id="pm-${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${yb}" y2="${n.Y(-120)}">${GR.map(([d])=>`<stop offset="${d/60}" style="stop-color:${pmc(d)}"/>`).join('')}</linearGradient></defs><rect x="${X-6}" y="${Math.min(yb,yp)}" width="12" height="${Math.abs(yb-yp)}" rx="2" fill="url(#pm-${id})"/>`);n.dot(u,ph,pmc(c.pm));const r=X>W*.62;o.push(`<text x="${X+(r?-12:12)}" y="${n.Y(-180)+20}" text-anchor="${r?'end':'start'}" style="fill:${pmc(c.pm)};font-weight:700">phase margin ${Math.round(c.pm)}°</text>`)}}
   let last=-99;marks.filter(k=>k[0]>=lo&&k[0]<=hi).sort((p,q)=>p[0]-q[0]).forEach(([w,l,col])=>{const X=m.X(Math.log10(w)),dn=X-last<34;last=X;o.push(`<path d="M${X} ${bot-5}V${bot+5}" stroke="${col||'var(--ink)'}" stroke-width="3"/><text x="${X}" y="${bot+(dn?35:20)}" text-anchor="middle" style="fill:${col||'var(--ink)'};font-weight:700">${l}</text>`)});
   xlab(o,(38+W)/2,Hh-3,'Frequency');el.innerHTML=o.join('')}
@@ -337,7 +340,7 @@ const ov=(i,w)=>Math.sqrt(2*i/w);
 function filt(B,{v=.5,vc=.5,i=0,r=1,c2=0,hl=''}={}){const y=-1.5;B.wire([[-3.2,y],[3.9,y]],v);
   B.wire([[-3.2,y],[-3.2,-.55]],v);B.disc(-3.2,0);B.ground(-3.2,.52);arr(B,[-3.2,.35],[-3.2,-.35],i>=0?1:-1,BLU);if(Math.abs(i)>.02){arr(B,i>0?[-2.3,y-.45]:[-1,y-.45],i>0?[-1,y-.45]:[-2.3,y-.45],Math.max(.5,Math.abs(i)),BLU)}
   if(r)res(B,[0,y],[0,.35],v,vc);else B.wire([[0,y],[0,.35]],v);cap(B,0,.35,1.75,vc);B.ground(0,1.75);if(c2){B.wire([[2.2,y],[2.2,.35]],v);cap(B,2.2,.35,1.75,v);B.ground(2.2,1.75);B.node(2.2,y,v,.12);B.tag('c2','C<sub>2</sub>',2.95,1.05,'',0)}
-  B.node(0,y,v,.12);pin(B,3.9,y,v);if(r)B.tag('r','R',.5,-.5,'',0);B.tag('c1','C<sub>1</sub>',.72,1.05,'',0);B.tag('vc','V<sub>ctl</sub>',3.9,y-.65,'v');B.tag('ic','I<sub>cp</sub>',-3.95,0,'i',1)}
+  B.node(0,y,v,.12);pin(B,3.9,y,v);if(r)B.tag('r','R<sub>1</sub>',.5,-.5,'',0);B.tag('c1','C<sub>1</sub>',.72,1.05,'',0);B.tag('vc','V<sub>ctl</sub>',3.9,y-.65,'v');B.tag('ic','I<sub>cp</sub>',-3.95,0,'i',1)}
 /* the detector: two flip-flops and a reset gate, with an optional delay block in the reset path */
 function pfd(B,{ref=0,fb=0,up=0,dn=0,rst=0,delay=1,hot=''}={}){const a=-1.75,b=1.75,X=-2.1,W=1.7;
   for(const[y,ck,Q,c]of[[a,ref,up,UPc],[b,fb,dn,DNc]]){B.wire([[-4.3,y+.35],[X,y+.35]],ck);B.wire([[X-.7,y-.35],[X,y-.35]],1);box(B,X,y-.75,X+W,y+.75,Q?YEL:'#fff');txt(B,X+.28,y-.35,'D',.36);txt(B,X+W-.28,y-.35,'Q',.36);B.path([[X,y+.17],[X+.26,y+.35],[X,y+.53]],INK,.07);B.path([[X+W,y-.35],[4.2,y-.35]],Q?c:INK,Q?.17:.11);pin(B,4.2,y-.35,Q);txt(B,X-1.05,y-.35,'1',.42)}
@@ -352,6 +355,43 @@ function pump(B,{up=0,dn=0,v=.5,iu=1,id=1,leak=0,cl=1,x=-1.2,out=1,lab=['I<sub>c
   if(out){B.wire([[x,0],[cl?3.6:x+1.9,0]],v)}if(cl){cap(B,1.9,0,1.6,v);B.node(1.9,0,v,.12);B.ground(1.9,1.6);B.tag('C','C<sub>1</sub>',2.55,.85,'',0);pin(B,3.6,0,v);B.tag('vc','V<sub>ctl</sub>',3.6,-.6,'v')}
   if(leak){B.wire([[.5,0],[.5,.45]],v);B.o+=`<circle cx=".5" cy=".95" r=".42" fill="#ffcf24" stroke="${INK}" stroke-width=".08"/>`;B.arrow(k=>[.5,.95+k*.5],1,BLU);B.path([[.5,1.37],[.5,1.6]],INK);B.ground(.5,1.6);B.node(.5,0,v,.1);B.tag('il','I<sub>leak</sub>',.55,2.5,'i')}
   B.tag('iu',lab[0],x-.75,-1.95,'i',1);B.tag('id',lab[1],x-.75,1.95,'i',1);B.tag('u',un,x-.75,-.75,'',1);B.tag('d',dnn,x-.75,.75,'',1);B.tag('vdd','V<sub>DD</sub>',x+.6,-2.75,'v',0)}
+/* ---------- parts of the system-level lessons ---------- */
+const sbs=(a,b,z=.42)=>`${a}<tspan dy="${z*.28}" font-size="${z*.68}">${b}</tspan><tspan dy="${-z*.28}">&#8203;</tspan>`,hd=(B,x,y,c=INK,d=1)=>B.o+=`<path d="M${x} ${y}l${-.22*d} -.13v.26z" fill="${c}"/>`,hv=(B,x,y,c=INK,d=1)=>B.o+=`<path d="M${x} ${y}l-.13 ${-.22*d}h.26z" fill="${c}"/>`;
+const plus=(B,x,y)=>{B.o+=`<circle cx="${x}" cy="${y}" r=".3" fill="#fff" stroke="${INK}" stroke-width=".08"/>`;txt(B,x-.45,y-.32,'+',.4);txt(B,x-.3,y+.58,'−',.45)};
+/* the loop as blocks. bl: [[key, line 1, line 2]...], ud: two wires UP and DN after block 0, div: text of the divider */
+function sysd(B,{bl,hot=[],ref=0,out=0,fb=out,v=.5,up=0,dn=0,ud=0,div='',cut=0,y=-1.25,yb=1.45,names=1,sub={},first=0}={}){const n=bl.length,w=n>3?1.45:1.7,g=(8.1-n*w)/(n-1),X=k=>-4.05+k*(w+g),wr=(P,c,k=.1)=>B.path(P,c,k);
+  wr([[-4.85,y-.32],[-4.15,y-.32]],tint(ref));hd(B,-4.05,y-.32);
+  for(let k=0;k<n-1;k++){const a=X(k)+w,b=X(k+1);if(ud&&!k){for(const[d,o,c]of[[-.32,up,UPc],[.32,dn,DNc]]){wr([[a,y+d],[b-.1,y+d]],o?c:INK,o?.17:.1);hd(B,b,y+d,o?c:INK)}}else{wr([[a,y],[b-.1,y]],k===n-2?tint(v):INK);hd(B,b,y)}}
+  const e=X(n-1)+w;wr([[e,y],[4.85,y]],tint(out));B.node(4.45,y,out,.1);if(div){wr([[4.45,y],[4.45,yb],[.95,yb]],tint(out));hd(B,.85,yb,INK,-1);wr([[-.85,yb],[-4.6,yb],[-4.6,y+.32],[-4.15,y+.32]],tint(fb));box(B,-.85,yb-.5,.85,yb+.5,hot.includes('div')?YEL:'#fff');txt(B,0,yb,div,.46)}else wr([[4.45,y],[4.45,yb],[-4.6,yb],[-4.6,y+.32],[-4.15,y+.32]],tint(out));hd(B,-4.05,y+.32);
+  bl.forEach(([k,a,b],i)=>{const x=X(i);box(B,x,y-.72,x+w,y+.72,hot.includes(k)?YEL:'#fff');txt(B,x+w/2,b?y-.2:y,a,b?.34:.42);if(b)txt(B,x+w/2,y+.2,b,.34);if(sub[k])B.tag('s'+k,sub[k][0],x+w/2,y+1.1,sub[k][1]||'')});
+  if(cut){B.o+=`<path d="M-.4 ${yb-.4}l.8 .8m0 -.8l-.8 .8" stroke="#c8102e" stroke-width=".16"/>`}
+  if(names){B.tag('ref','RefClk',-4.8,y-1.15,'',0);B.tag('out','ClkOut',4.8,y-1.15,'',1);if(div)B.tag('fb','FbClk',-2.9,yb+.42);B.tag('vc','V<sub>ctl</sub>',X(n-1)-g/2,y-1.15,'v');if(ud){B.tag('up',first?'UP (GoFaster)':'UP',X(1)-g/2,y-1.15,'',first?.3:.5);B.tag('dn',first?'DN (GoSlower)':'DN',X(1)-g/2,y+1.15)}}}
+/* ---------- Type I: an XOR gate, a low-pass filter and a VCO ---------- */
+function type1(B,{ref=0,out=0,x=0,v=.5,hot=''}={}){const y=-1;
+  B.wire([[-4.85,y-.3],[-3.45,y-.3]],ref);B.wire([[4.2,y],[4.2,2.2],[-4.3,2.2],[-4.3,y+.3],[-3.45,y+.3]],out);sym(B,'XOR',-2.9,y,1);B.wire([[-2.28,y],[-1.7,y]],x);res(B,[-1.7,y],[.1,y],x,v);B.wire([[.1,y],[1.5,y]],v);B.node(.1,y,v,.12);cap(B,.1,y,1,v);B.ground(.1,1);
+  box(B,1.6,y-.65,3.3,y+.65,hot==='vco'?YEL:'#fff');txt(B,2.45,y,'VCO',.46);hd(B,1.6,y);B.wire([[3.3,y],[4.85,y]],out);B.node(4.2,y,out,.1);
+  B.tag('ref','RefClk',-4.8,y-.95,'',0);B.tag('out','ClkOut',4.8,y-.75,'',1);B.tag('pd','XOR detector',-2.75,y+1.1);B.tag('r','R<sub>1</sub>',-.8,y-.7);B.tag('c','C<sub>1</sub>',.75,y+1.1,'',0);B.tag('vc','V<sub>ctl</sub>',.85,y-.7,'v')}
+/* XOR loop, real waveforms. Time in reference periods, v from 0 to 1 = V_DD. f = f0 + k v, tau = R1 C1, fr(t): reference, d0: start phase difference in cycles */
+function xsim({f0=1,k=.1,tau=2,fr=()=>1,T=60,d0=.25,v0=.5,n=100}={}){const h=1/n,N=Math.round(T*n),V=[],F=[],X=[],P=[],Q=[];let a=1+d0,b=1,v=v0;for(let j=0;j<=N;j++){const x=(a%1<.5)!==(b%1<.5)?1:0,f=f0+k*v;V.push(v);F.push(f);X.push(x);P.push(a);Q.push(b);v+=h*(x-v)/tau;a+=h*fr(j*h);b+=h*f}return{V,F,X,P,Q,n,T}}
+const runs=(P,n)=>{const o=[[-1e9,0]];let p=-1;P.forEach((a,j)=>{const x=a%1<.5?1:0;if(x!==p){o.push([j/n,x]);p=x}});return o},bits=(X,n)=>{const o=[[-1e9,0]];let p=-1;X.forEach((x,j)=>{if(x!==p){o.push([j/n,x]);p=x}});return o};
+/* Type I loop, averaged: K = K_PD K_vco, L = w_LPF. Frequency step d at t = 0: output frequency w and phase difference e */
+function lin1({K=1,L=2,d=1,T=20,n=1000}={}){const m=10,h=T/n/m,W=[0],E=[0];let e=0,v=0;for(let j=1;j<=n;j++){for(let i=0;i<m;i++){v+=h*L*(K*e-v);e+=h*(d-v)}W.push(v);E.push(e)}return{W,E}}
+const lg1=(K,L)=>w=>[K/w/Math.hypot(1,w/L),-90-Math.atan(w/L)*180/PI];
+/* block diagram of phase: bl [[text, tag class]...], texts may hold SVG */
+function phased(B,bl,{y=-.9,yb=1.35,i=['φ','ref'],o=['φ','out'],div='',hot=-1,w=1.75}={}){const n=bl.length,x0=-3.25,g=(7.35-n*w)/n,X=k=>x0+g+k*(w+g);B.path([[-4.7,y],[-4,y]],INK,.1);hd(B,-3.85,y);plus(B,-3.55,y);B.path([[-3.25,y],[X(0)-.1,y]],INK,.1);hd(B,X(0),y);
+  for(let k=0;k<n;k++){const a=X(k)+w,b=k<n-1?X(k+1):4.75;B.path([[a,y],[b-.1,y]],INK,.1);if(k<n-1)hd(B,b,y);box(B,X(k),y-.72,X(k)+w,y+.72,k===hot?YEL:'#fff');const t=bl[k];if(Array.isArray(t)){txt(B,X(k)+w/2,y-.3,t[0],.38);B.path([[X(k)+.18,y],[X(k)+w-.18,y]],INK,.05);txt(B,X(k)+w/2,y+.33,t[1],.38)}else txt(B,X(k)+w/2,y,t,.42)}
+  B.node(4.42,y,0,.1);if(div){B.path([[4.42,y],[4.42,yb],[1.05,yb]],INK,.1);hd(B,.95,yb,INK,-1);box(B,-.6,yb-.5,.95,yb+.5,hot==='div'?YEL:'#fff');txt(B,.18,yb,div,.42);B.path([[-.6,yb],[-3.55,yb],[-3.55,y+.4]],INK,.1)}else B.path([[4.42,y],[4.42,yb],[-3.55,yb],[-3.55,y+.4]],INK,.1);hv(B,-3.55,y+.3,INK,-1);
+  B.tag('pi',`${i[0]}<sub>${i[1]}</sub>`,-4.75,y-.75,'',0);B.tag('po',`${o[0]}<sub>${o[1]}</sub>`,4.75,y-.75,'',1)}
+/* ---------- Type II: loop filter R1 + C1 (and C2). g = Icp Kvco / (2 pi N) ---------- */
+const ZP=(r,c1,c2=0)=>({z:r*c1>0?1/(r*c1):1e9,p:c2&&r?(c1+c2)/(r*c1*c2):1e9,C:c1+c2});
+const lg2=(g,r,c1,c2=0)=>{const{z,p,C}=ZP(r,c1,c2);return w=>[g/C*Math.hypot(1,w/z)/(w*w)/Math.hypot(1,w/p),-180+(Math.atan(w/z)-Math.atan(w/p))*180/PI]};
+/* phase step at 5% of the window: output o, control voltage V, voltage on C1 Q, pump current I */
+function step2(g,r,c1,c2=0,T=24,n=1200){const{p}=ZP(r,c1,c2),m=Math.max(8,Math.ceil(c2?T/n*p*3:0)),h=T/n/m;let q=0,v=0,y=0;const o=[0],V=[0],Q=[0],I=[0];for(let j=1;j<=n;j++){let e=0;for(let i=0;i<m;i++){e=(j>n*.05?1:0)-y;if(c2){const a=(v-q)/r;q+=h*a/c1;v+=h*(g*e-a)/c2}else{q+=h*g*e/c1;v=q+r*g*e}y+=h*v}o.push(y);V.push(v);Q.push(q);I.push(e)}return{o,V,Q,I}}
+/* pump pulses [on, off] of size i into the filter, from v = q = 0 */
+function pulses(i,r,c1,c2,T,P,n=1500){const m=c2?Math.max(1,Math.ceil(T/n/(r*c1*c2/(c1+c2))*6)):1,h=T/n/m;let q=0,v=0;const V=[],Q=[];for(let j=0;j<=n;j++){const on=t=>P.some(([a,b])=>t>=a&&t<b)?i:0,t=j*T/n;if(c2){V.push(v);Q.push(q);for(let x=0;x<m;x++){const a=(v-q)/r;v+=h*(on(t+x*h)-a)/c2;q+=h*a/c1}}else{V.push(q+r*on(t));Q.push(q);q+=h*on(t)/c1}}return{V,Q}}
+/* closed loop from a loop gain h(w): H and 1 - H as [size, phase] */
+const closed=(h,w)=>{const[g,a]=h(w),t=a*PI/180,x=g*Math.cos(t),y=g*Math.sin(t),d=(1+x)**2+y*y;return{H:[(x*(1+x)+y*y)/d,y/d],E:[(1+x)/d,-y/d]}},cmag=c=>Math.hypot(...c);
+const bwpk=(h,wc)=>{let pk=0,wp=0,wb=0;for(let u=-2.5;u<1.5;u+=.002){const w=wc*10**u,a=cmag(closed(h,w).H);if(a>pk){pk=a;wp=w}if(a>=Math.SQRT1_2)wb=w}return{pk:dB(pk),wp,wb}};
 function advance(dt){s.t+=dt*.9;if(s.t>400)s.t=4}
 const on=()=>s.k==='on',fo=()=>on()?s.N*s.f:4*(1+s.e),fb=()=>fo()/s.N,err=t=>(fb()-s.f)*t;
 function sync(){show();put({N:s.N,f:s.f.toFixed(2),e:sgn(s.e*100,0)+'%'});$('e').parentNode.hidden=on();$('nW').innerHTML=on()?`f<sub>out</sub> = ${s.N} × ${s.f.toFixed(2)} = ${(s.N*s.f).toFixed(2)}<small>locked: the edges of RefClk and FbClk line up</small>`:`f<sub>Fb</sub> = ${fb().toFixed(3)}, f<sub>ref</sub> = ${s.f.toFixed(2)}<small>${Math.abs(fb()-s.f)<1e-6?'equal by luck: nothing keeps them equal':'not locked: the phase difference keeps changing'}</small>`;common()}
@@ -361,14 +401,13 @@ wireUp({done:'Your turn: change N and the reference, or open the loop.',
   demo:()=>[{say:'The VCO on its own runs 5% too fast. FbClk slides ahead of RefClk.',d:8,set:base('off')},{say:'Close the loop. The edges line up and stay there.',d:7,set:base('on')},{say:'A larger N. FbClk still matches RefClk, so ClkOut has to run faster.',d:7,to:{N:8}},{say:'Speed up the reference, and ClkOut follows.',d:7,to:{f:1.5}}],
   predict:n=>({steps:[{say:'The loop is open and the VCO is 5% fast.',d:9,set:base('off')}],end:'After 20 cycles the difference is one full cycle, and it keeps growing.',verdict:(n===1?'Right. ':'Not quite: it keeps growing. ')+'Phase adds up the frequency error, cycle after cycle.'}),
   challenge(){base('on')();return 'Set N and the reference so that ClkOut runs at 6 units.'},
-  judge(){const f=s.N*s.f;return !on()?'Close the loop first.':Math.abs(f-6)>1e-6?`f<sub>out</sub> = ${f.toFixed(2)}. You need 6.`:s.N>4?`6 units with N = ${s.N}. A smaller N works too.`:'Solved: 4 × 1.5 = 6. A smaller N also lets less reference noise through, as the last module shows.'}});
+  judge(){const f=s.N*s.f;return !on()?'Close the loop first.':Math.abs(f-6)>1e-6?`f<sub>out</sub> = ${f.toFixed(2)}. You need 6.`:s.N>4?`6 units with N = ${s.N}. A smaller N works too.`:'Solved: 4 × 1.5 = 6. A smaller N also lets less reference noise through, as a later module shows.'}});
 bind('N','f','e');s.N=4;
 /* ---------- drawing ---------- */
 const BD=board($('stage'),3.1);
-function draw(){const N=Math.round(s.N),t=s.t,a=t-4,hi=(f,x)=>((x%1)+1)%1<.5?1:0,B=BD;
-  loopd(B,{ref:hi(0,s.f*t),fb:hi(0,fb()*t),out:hi(0,fo()*t),v:on()?.25+.09*s.N*s.f/1.5:.5+s.e,hot:['vco'],lab:{div:'÷ '+N},names:0});
-  B.tag('ref','RefClk',-4.75,-2.5,'',0);B.tag('fb','FbClk',-2.9,1.5);B.tag('out','ClkOut',4.75,-2.5,'',1);B.tag('vc','V<sub>ctl</sub>',.9,-2.5,'v');
-  if(!on()){B.o+='<path d="M.5 -1.75l.8 .8m0 -.8l-.8 .8" stroke="#c8102e" stroke-width=".16"/>';B.tag('cut','loop open',.9,-.25,'v')}B.show();
+function draw(){const N=Math.round(s.N),t=s.t,a=t-4,hi=x=>((x%1)+1)%1<.5?1:0,B=BD;
+  sysd(B,{bl:[['pd','Phase','detector'],['lf','Loop','filter'],['vco','VCO']],hot:['vco'],ref:hi(s.f*t),fb:hi(fb()*t),out:hi(fo()*t),v:on()?.25+.09*s.N*s.f/1.5:.5+s.e,div:'÷ '+N});
+  if(!on()){B.o+='<path d="M1.1 -1.65l.8 .8m0 -.8l-.8 .8" stroke="#c8102e" stroke-width=".16"/>';B.tag('cut','loop open',1.5,-.05,'v')}B.show();
   const e=x=>{const v=err(x)*360;return((v+180)%360+360)%360-180};
   tim('plot',[{n:'RefClk',c:CREF,seg:ideal(s.f,0,a,t)},{n:'FbClk',c:CFB,seg:ideal(fb(),0,a,t)},{n:'ClkOut',c:'var(--v)',seg:ideal(fo(),0,a,t)},{n:'Phase of FbClk − RefClk',c:CFB,w:1.7,f:on()?()=>0:e,ym:[-190,190],yt:[[-180,'−180°'],[0,'0°'],[180,'180°']],dot:1}],{a,b:t,t})}
 
