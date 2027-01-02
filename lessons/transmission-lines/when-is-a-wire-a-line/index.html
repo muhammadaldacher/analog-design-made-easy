@@ -134,11 +134,10 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
       <tr><th>Example</th><td>1 ns: over 2.5 cm</td><td>1 GHz: over 1.5 cm</td></tr></tbody></table></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember these lengths</h2><table class="duo"><thead><tr><th>Rise time</th><th>The edge is</th><th>Line if longer than</th></tr></thead><tbody><tr><th>10 ns</th><td>150 cm</td><td>25 cm</td></tr><tr><th>1 ns</th><td>15 cm</td><td>2.5 cm</td></tr><tr><th>100 ps</th><td>1.5 cm</td><td>2.5 mm</td></tr></tbody></table><p style="margin-top:12px">It is the rise time that counts, not the clock frequency. A slow clock with fast edges still needs transmission lines.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Characteristic impedance, next: what the source sees while the edge is still traveling.</li><li>Reflections: what happens when the edge reaches the end.</li><li>Circuit boards: clock and memory traces are drawn as 50 Ω lines.</li><li>SerDes: a bit can be so short that several travel along the wire at once.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../characteristic-impedance/" style="color:inherit">Next lesson: Characteristic impedance</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: a loss-free wire at 15 cm/ns, with straight edges. Both ends are matched, so nothing bounces back; the Reflections module covers what happens when they are not. Time is slowed about a billion times.</p></section>
+  <p class="nx"><a data-next href="../characteristic-impedance/" style="color:inherit">Next lesson: Characteristic impedance</a></p>
+  <p class="nt">Model: a loss-free wire at 15 cm/ns, with straight edges. Both ends are matched, so nothing bounces back; the Reflections module covers what happens when they are not. Time is slowed about a billion times.</p>
 </div></div>
 </main>
 </div>

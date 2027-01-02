@@ -138,11 +138,10 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div class="m">Thevenin: <span class="v">V</span> = <span class="v">V<sub>th</sub></span> − <span class="i">I</span> R<br>Divide by R: <span class="i">I</span> = <span class="v">V<sub>th</sub></span>/R − <span class="v">V</span>/R<br>Norton: <span class="i">I</span> = <span class="i">I<sub>N</sub></span> − <span class="v">V</span>/R<br>Load's share: <span class="i">I</span> = <span class="i">I<sub>N</sub></span> · R / (R + R<sub>L</sub>)</div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember which one to reach for</h2><ul><li><b>To pass on a voltage</b>, keep R<sub>th</sub> much smaller than the load. Think Thevenin.</li><li><b>To pass on a current</b>, keep R<sub>N</sub> much larger than the load. Think Norton.</li><li>To convert, use Ohm's law: V<sub>th</sub> = I<sub>N</sub> R. The resistor never changes.</li></ul></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Transistors: in saturation, a MOSFET is a Norton source. Its current is set by the gate, with r<sub>o</sub> beside it.</li><li>Amplifier gain: that current into r<sub>o</sub> in parallel with the load gives the output voltage.</li><li>Current mirrors: a larger r<sub>o</sub> makes a better copy.</li></ul>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal sources, wires and resistors. Dots show conventional current. The shaded area on each board is the source, seen from the load.</p>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../rc-step-response/" style="color:inherit">Next lesson: RC step response</a></p></section>
+  <p class="nx"><a data-next href="../rc-step-response/" style="color:inherit">Next lesson: RC step response</a></p>
+  <p class="nt">Model: ideal sources, wires and resistors. Dots show conventional current. The shaded area on each board is the source, seen from the load.</p>
 </div></div>
 </main>
 </div>

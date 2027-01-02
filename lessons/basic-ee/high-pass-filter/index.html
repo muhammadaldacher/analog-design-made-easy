@@ -125,11 +125,10 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div class="m">Divider: H = R / (R + Z<sub>C</sub>)<br>H = j <b>2</b>π f R C / (<b>1</b> + j <b>2</b>π f R C)<br>Gain: (f / f<sub>c</sub>) / √(<b>1</b> + (f / f<sub>c</sub>)<sup><b>2</b></sup>)<br>Phase: <b>90</b>° − arctan(f / f<sub>c</sub>)<br>Low-pass and high-pass outputs always add up to the input</div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember the high-pass</h2><table class="duo"><thead><tr><th>Frequency</th><th>Gain</th><th>Phase</th></tr></thead><tbody><tr><th>DC</th><td>0</td><td>Blocked</td></tr><tr><th>f<sub>c</sub> / 10</th><td>0.10, −20 dB</td><td>84°</td></tr><tr><th>f<sub>c</sub></th><td>0.71, −3 dB</td><td>45°</td></tr><tr><th>10 f<sub>c</sub></th><td>1.00, 0 dB</td><td>6°</td></tr></tbody></table><p style="margin-top:12px">Below the cutoff the gain climbs 20 dB per decade. The cutoff formula is the same as for the low-pass.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Band-pass filter, next: block both ends and keep the middle.</li><li>AC coupling: a series capacitor removes the DC level and keeps the signal.</li><li>SerDes: a CTLE holds low frequencies back so that high ones stand out.</li><li>Audio: a small series capacitor keeps low notes out of a tweeter.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../band-pass-filter/" style="color:inherit">Next lesson: Band-pass filter</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal 1 V peak sine source and ideal parts, long after switch-on. The red arrow is the output voltage at each moment. Motion is slowed far more at high frequency than at low, so every wave can be followed, and the swing of the dots is exaggerated.</p></section>
+  <p class="nx"><a data-next href="../band-pass-filter/" style="color:inherit">Next lesson: Band-pass filter</a></p>
+  <p class="nt">Model: ideal 1 V peak sine source and ideal parts, long after switch-on. The red arrow is the output voltage at each moment. Motion is slowed far more at high frequency than at low, so every wave can be followed, and the swing of the dots is exaggerated.</p>
 </div></div>
 </main>
 </div>

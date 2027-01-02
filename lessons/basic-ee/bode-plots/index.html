@@ -124,11 +124,10 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div class="m">Voltage: <b>20</b> log<sub>10</sub>(V<sub>out</sub> / V<sub>in</sub>)<br>Power: <b>10</b> log<sub>10</sub>(P<sub>out</sub> / P<sub>in</sub>)<br>This circuit: H = A / (<b>1</b> + j f / f<sub>c</sub>)<br>Gain: |H| = A / √(<b>1</b> + (f / f<sub>c</sub>)<sup><b>2</b></sup>)<br>At f = f<sub>c</sub>: |H| = A / √<b>2</b>, which is −<b>3</b> dB<br>Far above: |H| ≈ A f<sub>c</sub> / f, so −<b>20</b> dB per decade<br>Phase: −arctan(f / f<sub>c</sub>), so −<b>45</b>° at f<sub>c</sub></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember these decibels</h2><table class="duo"><thead><tr><th>Gain</th><th>Output / input</th><th></th></tr></thead><tbody><tr><th>20 dB</th><td>10</td><td>Ten times larger</td></tr><tr><th>6 dB</th><td>2</td><td>Double</td></tr><tr><th>0 dB</th><td>1</td><td>Unchanged</td></tr><tr><th>−3 dB</th><td>0.71</td><td>Half the power</td></tr><tr><th>−20 dB</th><td>0.1</td><td>A tenth</td></tr></tbody></table><p style="margin-top:12px">Negative dB means the output is smaller than the input. It does not mean the output is negative.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Low-pass, high-pass and band-pass filters, next: each has its own Bode shape.</li><li>Amplifier bandwidth: gain and cutoff trade against each other.</li><li>Op-amps and feedback: the phase at high frequency decides whether a loop is stable.</li><li>SerDes: a channel is described by its loss in dB at one frequency.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../low-pass-filter/" style="color:inherit">Next lesson: Low-pass filter</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: a circuit with one cutoff, driven by a 1 V peak sine, long after switch-on. Motion is slowed far more at high frequency than at low, so every wave can be followed.</p></section>
+  <p class="nx"><a data-next href="../low-pass-filter/" style="color:inherit">Next lesson: Low-pass filter</a></p>
+  <p class="nt">Model: a circuit with one cutoff, driven by a 1 V peak sine, long after switch-on. Motion is slowed far more at high frequency than at low, so every wave can be followed.</p>
 </div></div>
 </main>
 </div>

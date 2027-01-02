@@ -124,11 +124,10 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div class="m">Skin depth: δ = √(ρ / (π f μ))<br>Copper at <b>1</b> GHz: δ ≈ <b>2</b> μm<br>Skin loss per meter: <b>8.7</b> R / (<b>2</b> Z<sub>0</sub>) dB<br>with R = ρ / (width × δ)<br>Dielectric loss per meter: <b>8.7</b> π f tan δ / v dB<br>Voltage left: <b>10</b><sup>−dB/<b>20</b></sup></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember how it scales</h2><table class="duo"><thead><tr><th></th><th>Skin effect</th><th>Dielectric loss</th></tr></thead><tbody><tr><th>Grows with</th><td>√f</td><td>f</td></tr><tr><th>4 × the frequency</th><td>2 × the dB</td><td>4 × the dB</td></tr><tr><th>2 × the length</th><td>2 × the dB</td><td>2 × the dB</td></tr><tr><th>To reduce it</th><td>Wider trace</td><td>Better board material</td></tr></tbody></table><p style="margin-top:12px">Loss in dB adds along the wire. −6 dB is half the voltage, and −20 dB is a tenth.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>S-parameters, next: this curve is called S21.</li><li><a href="../../serdes/lossy-channel/" style="color:inherit">The lossy channel</a>: what this does to fast bits.</li><li><a href="../../serdes/tx-ffe/" style="color:inherit">Equalizers</a>: circuits that undo the tilt of this curve.</li><li>RF: the cable between an antenna and its receiver is kept short.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../s-parameters/" style="color:inherit">Next lesson: S-parameters</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: a matched 50 Ω copper trace, 0.3 mm wide and 35 μm thick, on a board with ε<sub>r</sub> = 4. Surface roughness and loss in the ground plane are left out, so real traces lose more. The wavelength on the drawing is not to scale. The skin depth is, against the thickness of the trace.</p></section>
+  <p class="nx"><a data-next href="../s-parameters/" style="color:inherit">Next lesson: S-parameters</a></p>
+  <p class="nt">Model: a matched 50 Ω copper trace, 0.3 mm wide and 35 μm thick, on a board with ε<sub>r</sub> = 4. Surface roughness and loss in the ground plane are left out, so real traces lose more. The wavelength on the drawing is not to scale. The skin depth is, against the thickness of the trace.</p>
 </div></div>
 </main>
 </div>

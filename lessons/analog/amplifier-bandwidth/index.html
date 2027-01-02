@@ -139,10 +139,9 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div class="m">Low frequency: A<sub>0</sub> = g<sub>m</sub> R<sub>D</sub><br>Corner: f<sub>c</sub> = <b>1</b> / (<b>2</b>π R<sub>D</sub> C<sub>L</sub>)<br>High frequency: |A| = g<sub>m</sub> / (<b>2</b>π f C<sub>L</sub>)<br>|A| = <b>1</b> (<b>0</b> dB) at GB = g<sub>m</sub> / (<b>2</b>π C<sub>L</sub>), if A<sub>0</sub> is much larger than <b>1</b></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember what each knob does</h2><table class="duo"><thead><tr><th>Double</th><th>Gain</th><th>Bandwidth</th><th>Product GB</th></tr></thead><tbody><tr><th>R<sub>D</sub></th><td>× 2 (+6 dB)</td><td>÷ 2</td><td><b>same</b></td></tr><tr><th>g<sub>m</sub></th><td>× 2 (+6 dB)</td><td>same</td><td><b>× 2</b></td></tr><tr><th>C<sub>L</sub></th><td>same</td><td>÷ 2</td><td><b>÷ 2</b></td></tr></tbody></table><p style="margin-top:12px">More g<sub>m</sub> usually costs more current. That is the real price of speed.</p><p style="margin-top:12px"><b>The simple op-amp</b> follows the same rule. Its output resistance r<sub>o2</sub> ∥ r<sub>o4</sub> takes the place of R<sub>D</sub>, so its gain is much higher and its f<sub>c</sub> much lower. The product is still <span class="m">GB = g<sub>m1</sub> / (<b>2</b>π C<sub>L</sub>)</span>.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li><a href="../../opamp/op-amp-specs/" style="color:inherit">Op-amp specs</a>: the product is called GB, GBW or unity-gain frequency.</li><li><a href="../../opamp/miller-compensation/" style="color:inherit">Miller compensation</a> sets the GB of a two-stage op-amp with one capacitor.</li><li>High-speed receivers use small R<sub>D</sub> and several low-gain stages.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../summary/" style="color:inherit">Next: Summary slides</a></p></section>
+  <p class="nx"><a data-next href="../summary/" style="color:inherit">Next: Summary slides</a></p>
 </div></div>
 </main>
 </div>

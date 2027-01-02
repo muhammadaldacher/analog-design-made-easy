@@ -130,11 +130,10 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div class="m">Wave sent: V<sub>1</sub> = V<sub>S</sub> Z<sub>0</sub> / (Z<sub>0</sub> + R<sub>S</sub>)<br>Each round trip: × Γ<sub>S</sub> Γ<sub>L</sub><br>Either Γ = <b>0</b>: the bouncing stops<br>Final: V<sub>S</sub> R<sub>L</sub> / (R<sub>L</sub> + R<sub>S</sub>)<br>Steady current: V<sub>S</sub> / (R<sub>L</sub> + R<sub>S</sub>)<br>Series resistor: Z<sub>0</sub> − R<sub>driver</sub></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember three choices</h2><table class="duo"><thead><tr><th>Match</th><th>Good for</th><th>Cost</th></tr></thead><tbody><tr><th>Load</th><td>Many receivers on one wire</td><td>Steady current</td></tr><tr><th>Source</th><td>One driver, one receiver, low power</td><td>Half voltage along the way</td></tr><tr><th>Both</th><td>The fastest links</td><td>Half the voltage at the load</td></tr></tbody></table><p style="margin-top:12px">Put the resistor right at the end it matches. A long stub after it is another transmission line.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li><a href="../../serdes/the-whole-link/" style="color:inherit">SerDes links</a> match both ends, with 50 Ω built into the chips and trimmed to stay accurate.</li><li>A <a href="../../analog/common-gate/" style="color:inherit">common gate</a> stage with 1/g<sub>m</sub> = 50 Ω can terminate a line.</li><li>Memory chips switch their termination on only when they need it, to save power.</li><li>Connectors and vias are small mismatches, so they reflect a little too.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../line-loss/" style="color:inherit">Next lesson: Loss</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: a 1 V step into a loss-free 50 Ω wire with resistive ends. One trip is the time to travel the wire once, about 3 ns for 50 cm of board trace. The red trace shows the voltage along the wire; in the 3D view, height does. The current dots are left out here, because the current differs along the wire.</p></section>
+  <p class="nx"><a data-next href="../line-loss/" style="color:inherit">Next lesson: Loss</a></p>
+  <p class="nt">Model: a 1 V step into a loss-free 50 Ω wire with resistive ends. One trip is the time to travel the wire once, about 3 ns for 50 cm of board trace. The red trace shows the voltage along the wire; in the 3D view, height does. The current dots are left out here, because the current differs along the wire.</p>
 </div></div>
 </main>
 </div>

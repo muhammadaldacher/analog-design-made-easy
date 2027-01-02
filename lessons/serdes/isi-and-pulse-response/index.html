@@ -128,11 +128,10 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div class="m">received = ½ (b<sub>0</sub>h<sub>0</sub> + b<sub>1</sub>h<sub>1</sub> + b<sub>2</sub>h<sub>2</sub> + ...)<br>each b is +<b>1</b> or −<b>1</b><br>h<sub>0</sub>: main cursor<br>h<sub>1</sub>, h<sub>2</sub>, ...: postcursors<br>A bit sent later can leak in too:<br>that is a precursor, h<sub>−1</sub></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember who fixes what</h2><table class="duo"><thead><tr><th>Block</th><th>What it does to the pulse</th></tr></thead><tbody><tr><th>Tx FFE</th><td>Sends a small opposite pulse one bit later, to cancel h<sub>1</sub></td></tr><tr><th>Rx CTLE</th><td>Sharpens the whole pulse and shortens its tail</td></tr><tr><th>Rx DFE</th><td>Subtracts h<sub>1</sub>, h<sub>2</sub>, ... using bits already decided</td></tr></tbody></table></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>All three equalizers in this course are ways to shrink h<sub>1</sub>, h<sub>2</sub> and the rest.</li><li>Link simulators work from this same pulse response.</li><li>The RC step response lesson has the same slow tail, for the same reason.</li><li>Echoes make ISI too. <a href="../../transmission-lines/termination/" style="color:inherit">Termination</a>, in Transmission Lines, shows how to stop them.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../tx-ffe/" style="color:inherit">Next lesson: Tx FFE</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: 1 V peak-to-peak bits through a skin-effect channel. Loss is quoted at half the bit rate. The worst case adds up 47 bits of tail, so it is harsher than the 127-bit pattern used for the eye diagrams. In this channel the precursor is small.</p></section>
+  <p class="nx"><a data-next href="../tx-ffe/" style="color:inherit">Next lesson: Tx FFE</a></p>
+  <p class="nt">Model: 1 V peak-to-peak bits through a skin-effect channel. Loss is quoted at half the bit rate. The worst case adds up 47 bits of tail, so it is harsher than the 127-bit pattern used for the eye diagrams. In this channel the precursor is small.</p>
 </div></div>
 </main>
 </div>

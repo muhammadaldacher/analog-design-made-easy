@@ -138,10 +138,9 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div class="m">I<sub>REF</sub> = ½ µC<sub>ox</sub> (W<sub>1</sub>/L) V<sub>OV</sub>²<br>I<sub>OUT</sub> = ½ µC<sub>ox</sub> (W<sub>2</sub>/L) V<sub>OV</sub>²<br>Divide: I<sub>OUT</sub> / I<sub>REF</sub> = W<sub>2</sub> / W<sub>1</sub><br>With λ: I<sub>OUT</sub> / ideal = (<b>1</b> + λV<sub>OUT</sub>) / (<b>1</b> + λV<sub>GS</sub>)<br>So the copy is exact at V<sub>OUT</sub> = V<sub>GS</sub><br>Output resistance: r<sub>o</sub> ≈ <b>1</b> / (λ I<sub>OUT</sub>)<br>Lowest output voltage: V<sub>OV</sub></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember the two limits</h2><table class="duo"><thead><tr><th>Ideal current source</th><th>Mirror output</th></tr></thead><tbody><tr><td>Same current at any voltage</td><td>Rises slightly with voltage, by V / r<sub>o</sub></td></tr><tr><td>Works down to 0</td><td>Works down to <b>V<sub>OV</sub></b></td></tr></tbody></table><p style="margin-top:12px">A small overdrive leaves more room for the output. A long transistor has a smaller λ, so a larger r<sub>o</sub>.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>One reference current on a chip is mirrored to every amplifier that needs bias.</li><li>A mirror makes the tail current of the differential pair.</li><li>Turned upside down with PMOS transistors, a mirror replaces the load resistor. That is the next lesson.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../active-loads/" style="color:inherit">Next lesson: Active Loads</a></p></section>
+  <p class="nx"><a data-next href="../active-loads/" style="color:inherit">Next lesson: Active Loads</a></p>
 </div></div>
 </main>
 </div>

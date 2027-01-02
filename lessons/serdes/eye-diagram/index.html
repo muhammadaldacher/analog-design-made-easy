@@ -129,11 +129,10 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div class="m">One bit period: <b>1</b> UI<br>Height: lowest <b>1</b> minus highest <b>0</b><br>Width: how early or late you can sample<br>Errors ≈ <b>1</b> in <b>10</b><sup>12</sup> when<br>height / <b>2</b> = <b>7</b> σ</div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember how to read an eye</h2><table class="duo"><thead><tr><th>You see</th><th>It means</th></tr></thead><tbody><tr><td>Tall opening</td><td>Room for noise</td></tr><tr><td>Wide opening</td><td>Room for timing error</td></tr><tr><td>Several separate lines</td><td>Earlier bits leak into this one</td></tr><tr><td>Thick, fuzzy lines</td><td>Noise</td></tr></tbody></table><p style="margin-top:12px">Sample at the center, where the eye is tallest.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Oscilloscopes and link simulators draw this same picture.</li><li>Link standards state the smallest eye a receiver must accept.</li><li>Every equalizer in this course is judged by how far it opens the eye.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../lossy-channel/" style="color:inherit">Next lesson: The lossy channel</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: 1 V peak-to-peak bits in a repeating 127-bit pattern that contains every run of up to 7 equal bits, through a channel with skin-effect loss. Loss is quoted at half the bit rate. Noise is Gaussian, drawn about 5σ wide.</p></section>
+  <p class="nx"><a data-next href="../lossy-channel/" style="color:inherit">Next lesson: The lossy channel</a></p>
+  <p class="nt">Model: 1 V peak-to-peak bits in a repeating 127-bit pattern that contains every run of up to 7 equal bits, through a channel with skin-effect loss. Loss is quoted at half the bit rate. Noise is Gaussian, drawn about 5σ wide.</p>
 </div></div>
 </main>
 </div>

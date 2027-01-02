@@ -135,10 +135,9 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div><h3>In dB it is a distance</h3><p>Multiplying by β is the same as dividing by 1/β, so in dB the two gains subtract:</p><p class="m">A<sub>d</sub>β (dB) = A<sub>d</sub> (dB) − <b>1</b>/β (dB)</p><p>What you don't use as gain is left over to correct errors. Asking for less gain leaves more of it.</p><h3>Why this is a good trade</h3><p>A<sub>d</sub> changes with temperature, supply and from chip to chip. A ratio of two resistors on the same chip is very accurate. Feedback gives up gain that is not exact to get one that is.</p><h3>Gain also costs speed</h3><p>With feedback, the bandwidth is about</p><p class="m">β × GB</p><p>GB is the frequency where A<sub>d</sub> has fallen to 1. A gain of 10 leaves about a tenth of it.</p><h3>The inverting amplifier too</h3><p>With its input at 0, it is the same circuit. It has the same β, so it has the same loop gain and the same error.</p></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember the error</h2><table class="duo"><thead><tr><th>Loop gain A<sub>d</sub>β</th><th>In dB</th><th>Output is low by</th></tr></thead><tbody><tr><th>10</th><td>20 dB</td><td>9%</td></tr><tr><th>100</th><td>40 dB</td><td>1%</td></tr><tr><th>1000</th><td>60 dB</td><td>0.1%</td></tr><tr><th>10,000</th><td>80 dB</td><td>0.01%</td></tr></tbody></table></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>One way to get this much gain is two stages: see <a href="../two-stage-op-amp/" style="color:inherit">The two-stage op-amp</a>.</li><li><a href="../phase-margin/" style="color:inherit">Phase margin</a> is read where the loop gain has dropped to 0 dB.</li><li>Voltage regulators hold their output with the same loop.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../op-amp-specs/" style="color:inherit">Next lesson: From ideal to real</a></p></section>
+  <p class="nx"><a data-next href="../op-amp-specs/" style="color:inherit">Next lesson: From ideal to real</a></p>
 </div></div>
 </main>
 </div>

@@ -126,15 +126,14 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div class="m">Charge: Q = C <span class="v">V</span>, and <span class="i">I</span> = dQ/dt<br>So <span class="i">I</span> = C · d<span class="v">V</span>/dt<br>Flux: Φ = L <span class="i">I</span>, and <span class="v">V</span> = dΦ/dt<br>So <span class="v">V</span> = L · d<span class="i">I</span>/dt<br>Energy: ½ C <span class="v">V</span><sup><b>2</b></sup> and ½ L <span class="i">I</span><sup><b>2</b></sup></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember the mirror</h2><table class="duo"><thead><tr><th></th><th>Capacitor</th><th>Inductor</th></tr></thead><tbody>
     <tr><th>Can't jump</th><td class="v">Voltage</td><td class="i">Current</td></tr>
     <tr><th>Can jump</th><td class="i">Current</td><td class="v">Voltage</td></tr>
     <tr><th>At first, when empty</th><td>Acts like a wire</td><td>Acts like an open</td></tr>
     <tr><th>Once settled</th><td>Acts like an open</td><td>Acts like a wire</td></tr></tbody></table></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>RC step response: a resistor feeds the capacitor, so the straight ramp bends into a curve.</li><li>Amplifiers: every node has some capacitance, and charging it takes time.</li><li>SerDes: pad capacitance slows the edges, and small on-chip inductors help win speed back.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../kcl-and-kvl/" style="color:inherit">Next lesson: KCL and KVL</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal parts and sources. Real inductors have some resistance, so their current does fade. Each source switches off when its part reaches 0 or full scale. Time is slowed about 1.5 million times.</p></section>
+  <p class="nx"><a data-next href="../kcl-and-kvl/" style="color:inherit">Next lesson: KCL and KVL</a></p>
+  <p class="nt">Model: ideal parts and sources. Real inductors have some resistance, so their current does fade. Each source switches off when its part reaches 0 or full scale. Time is slowed about 1.5 million times.</p>
 </div></div>
 </main>
 </div>

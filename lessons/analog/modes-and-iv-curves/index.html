@@ -132,12 +132,11 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 .last{grid-template-columns:repeat(2,minmax(0,1fr))}
 @container (max-width:820px){.rem,.last{grid-template-columns:minmax(0,1fr)}}
 </style>
-<div class="band"><div class="in">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in">
   <h2>Remember three modes</h2><div class="rem" id="rem"></div>
   <div class="last">
-  <section><h2>Where you'll meet it again</h2><ul><li>Amplifiers sit in saturation, where the gate controls the current and the drain barely matters.</li><li>Current mirrors copy a current by sharing one V<sub>GS</sub>.</li><li>Switches and tunable resistors, such as on-chip terminations, use triode.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../small-signal/" style="color:inherit">Next lesson: Small signal</a></p></section>
   <section><h2>Good to know</h2><p style="margin-top:14px">Saturation means the opposite in a bipolar transistor. There it is the low-voltage region that amplifiers avoid.</p></section>
+  <p class="nx"><a data-next href="../small-signal/" style="color:inherit">Next lesson: Small signal</a></p>
   </div>
 </div></div>
 </main>

@@ -127,11 +127,10 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div><h3>How to size them</h3><p>Two transistors in series have twice the resistance. To make up for it, each one must be twice as wide:</p><table class="duo"><thead><tr><th>Same drive as the inverter</th><th>NAND</th><th>NOR</th></tr></thead><tbody><tr><th>PMOS width</th><td>1</td><td>2</td></tr><tr><th>NMOS width</th><td>2</td><td>1</td></tr><tr><th>Width on each input</th><td>3</td><td>3</td></tr></tbody></table><h3>NAND or NOR</h3><p>With a PMOS and NMOS of equal strength, the two gates are equally good. In a process where the PMOS is weaker, the NOR suffers more because it stacks the PMOS, so designers prefer the NAND.</p></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember the networks</h2><table class="duo"><thead><tr><th></th><th>NAND</th><th>NOR</th></tr></thead><tbody><tr><th>NMOS, pull-down</th><td>Series</td><td>Parallel</td></tr><tr><th>PMOS, pull-up</th><td>Parallel</td><td>Series</td></tr><tr><th>Output is 0 if</th><td>A and B are 1</td><td>A or B is 1</td></tr></tbody></table><p style="margin-top:12px">Every gate with N inputs built this way needs 2N transistors.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Transmission gates, next: switches in the signal path itself.</li><li>Latches: two NOR or two NAND gates in a loop also make one.</li><li>Flash memory: NOR flash and NAND flash are named after these gates.</li><li><a href="../../pll/phase-frequency-detector/" style="color:inherit">PLLs</a>: the reset of a phase detector is a NAND or an AND.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../transmission-gates/" style="color:inherit">Next lesson: Transmission gates</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: transistors as ideal switches. The width table assumes that the PMOS and NMOS are equally strong for the same width.</p></section>
+  <p class="nx"><a data-next href="../transmission-gates/" style="color:inherit">Next lesson: Transmission gates</a></p>
+  <p class="nt">Model: transistors as ideal switches. The width table assumes that the PMOS and NMOS are equally strong for the same width.</p>
 </div></div>
 </main>
 </div>

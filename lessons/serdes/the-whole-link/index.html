@@ -131,11 +131,10 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div class="m"><b>16</b> lanes × <b>625</b> Mb/s = <b>10</b> Gb/s<br>UI = <b>1</b> / <b>10</b> Gb/s = <b>100</b> ps<br>Fastest pattern, <b>1010</b>...:<br>f = bit rate / <b>2</b> = <b>5</b> GHz</div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember the six blocks</h2><table class="duo"><tbody><tr><th>Serializer</th><td>Many slow lanes to one fast stream</td></tr><tr><th>Transmitter</th><td>Drives the wire, and can pre-shape the bits</td></tr><tr><th>Channel</th><td>Weakens and smears them</td></tr><tr><th>Equalizer</th><td>Undoes most of the smearing</td></tr><tr><th>Sampler</th><td>Decides 1 or 0, at a time set by the recovered clock</td></tr><tr><th>Deserializer</th><td>One fast stream back to slow lanes</td></tr></tbody></table></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>PCI Express, USB, Ethernet and HDMI are all serial links like this one.</li><li>The next lessons take one block at a time, from the bits to the full link.</li><li>The wire itself has its own topic: <a href="../../transmission-lines/when-is-a-wire-a-line/" style="color:inherit">Transmission Lines</a>.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../eye-diagram/" style="color:inherit">Next lesson: Bits and the eye diagram</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: the wire loses 4 dB at half the bit rate when the bit rate is 1 Gb/s, and more as the square root of the rate. The equalizer is a simple high-frequency boost. The delay through the wire is not drawn, so the bits line up. Real links also encode the data before sending it.</p></section>
+  <p class="nx"><a data-next href="../eye-diagram/" style="color:inherit">Next lesson: Bits and the eye diagram</a></p>
+  <p class="nt">Model: the wire loses 4 dB at half the bit rate when the bit rate is 1 Gb/s, and more as the square root of the rate. The equalizer is a simple high-frequency boost. The delay through the wire is not drawn, so the bits line up. Real links also encode the data before sending it.</p>
 </div></div>
 </main>
 </div>

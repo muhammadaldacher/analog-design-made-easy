@@ -114,11 +114,10 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div class="m">Resistor: <span class="i">I<sub>C</sub></span> = (<span class="v">V</span> − <span class="v">V<sub>C</sub></span>) / R<br>Capacitor: <span class="i">I<sub>C</sub></span> = C · d<span class="v">V<sub>C</sub></span>/dt<br>Set them equal: d<span class="v">V<sub>C</sub></span>/dt = (<span class="v">V</span> − <span class="v">V<sub>C</sub></span>) / RC<br>Start from <b>0</b>: <span class="v">V<sub>C</sub></span> = <span class="v">V</span> (<b>1</b> − e<sup>−t/RC</sup>)<br>From any start:<br><span class="v">V<sub>C</sub></span> = final + (start − final) e<sup>−t/RC</sup></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember how far it gets</h2><div class="bars"><div><span>1 <span class="m">τ</span></span><i style="width:63%">63%</i></div><div><span>2.3 <span class="m">τ</span></span><i style="width:90%">90%</i></div><div><span>4.6 <span class="m">τ</span></span><i style="width:99%">99%</i></div></div><p style="margin-top:14px"><b>Rise time</b>, from 10% to 90%, is 2.2 τ. In the frequency lessons this same circuit is a low-pass filter with bandwidth 1 / (2π τ), so <b>rise time ≈ 0.35 / bandwidth</b>.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Amplifier bandwidth: an output resistance charging a load capacitance.</li><li>SerDes channels: slow edges that smear one bit into the next.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../rl-step-response/" style="color:inherit">Next lesson: RL step response</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal 1 V source, switch, R and C. Dots show conventional current. Arrows grow and shrink with the voltage and current. Time is slowed about 1.6 million times.</p></section>
+  <p class="nx"><a data-next href="../rl-step-response/" style="color:inherit">Next lesson: RL step response</a></p>
+  <p class="nt">Model: ideal 1 V source, switch, R and C. Dots show conventional current. Arrows grow and shrink with the voltage and current. Time is slowed about 1.6 million times.</p>
 </div></div>
 </main>
 </div>

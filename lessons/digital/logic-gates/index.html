@@ -127,11 +127,10 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div><h3>NAND can build everything</h3><table class="duo"><thead><tr><th>To get</th><th>Use NAND like this</th></tr></thead><tbody><tr><th>NOT</th><td>Tie both inputs together</td></tr><tr><th>AND</th><td>NAND, then NOT</td></tr><tr><th>OR</th><td>NOT on both inputs, then NAND</td></tr></tbody></table><h3>Moving the bar (De Morgan)</h3><p class="m"><span class="ov">A · B</span> = <span class="ov">A</span> + <span class="ov">B</span></p><p class="m"><span class="ov">A + B</span> = <span class="ov">A</span> · <span class="ov">B</span></p></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember the gates</h2><table class="duo"><thead><tr><th>Gate</th><th>The output is 1 when</th></tr></thead><tbody><tr><th>AND</th><td>every input is 1</td></tr><tr><th>OR</th><td>at least one input is 1</td></tr><tr><th>XOR</th><td>the inputs differ</td></tr><tr><th>NAND, NOR</th><td>AND, OR would give 0</td></tr><tr><th>NOT</th><td>the input is 0</td></tr></tbody></table></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Combinational logic, next: gates wired together to choose and to add.</li><li>NAND and NOR: the gates that CMOS builds most easily.</li><li>SerDes: XOR gates compare two bits, which is how a receiver counts errors.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../combinational-logic/" style="color:inherit">Next lesson: Combinational logic</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal gates with no delay. The Delay lesson adds the time that a real gate needs.</p></section>
+  <p class="nx"><a data-next href="../combinational-logic/" style="color:inherit">Next lesson: Combinational logic</a></p>
+  <p class="nt">Model: ideal gates with no delay. The Delay lesson adds the time that a real gate needs.</p>
 </div></div>
 </main>
 </div>
