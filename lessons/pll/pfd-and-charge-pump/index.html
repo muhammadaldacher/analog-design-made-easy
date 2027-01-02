@@ -146,10 +146,9 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div><h3>No static phase error</h3><p>The capacitor holds V<sub>ctl</sub> with no input at all. So in lock the detector has nothing to do, and the edges line up. This capacitor is the second integrator of the loop, which makes it <b>Type II</b>.</p><h3>Cycle slips</h3><p>When the start is far off, ClkOut can fall a whole cycle behind. The detector then loses count of one edge, and its pulse starts again from a short one. That is a cycle slip. The loop still moves in the right direction, only more slowly.</p><h3>How long does it take?</h3><p>Two limits decide. Settling to within 1% takes about 5 / ω<sub>n</sub> at ζ = 1. Far from the target the pump is on only about half of the time, so the voltage on C<sub>1</sub> cannot move faster than I<sub>cp</sub> / (2 C<sub>1</sub>). The lock time is roughly the larger of the two:</p><p class="m">t<sub>lock</sub> ≈ max( <b>5</b> / ω<sub>n</sub>, <b>2</b> C<sub>1</sub> ΔV<sub>ctl</sub> / I<sub>cp</sub> )</p></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<div class="band"><style>.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx{margin:0;font-weight:600}</style><div class="in last">
   <section><h2>Remember the signals</h2><table class="duo"><thead><tr><th>Situation</th><th>Detector</th><th>Control voltage</th></tr></thead><tbody><tr><th>ClkOut late or slow</th><td>UP pulses</td><td>Rises</td></tr><tr><th>ClkOut early or fast</th><td>DN pulses</td><td>Falls</td></tr><tr><th>Locked</th><td>Two very short, equal pulses</td><td>Stays level</td></tr></tbody></table></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Loop filter: C1 alone, next: what the pulses do to one capacitor.</li><li><a href="../phase-frequency-detector/" style="color:inherit">The phase-frequency detector</a>: the circuit that makes UP and DN.</li><li><a href="../charge-pump/" style="color:inherit">The charge pump</a>: the circuit that makes the current.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../loop-filter-c1/" style="color:inherit">Next lesson: Loop filter: C1 alone</a></p></section>
+  <p class="nx"><a data-next href="../loop-filter-c1/" style="color:inherit">Next lesson: Loop filter: C1 alone</a></p>
 </div></div>
 </main>
 </div>

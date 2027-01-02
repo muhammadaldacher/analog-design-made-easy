@@ -149,10 +149,9 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div><h3>Gain peaking</h3><p>Just below the bandwidth, H is a little larger than N: φ<sub>out</sub> / N swings more than φ<sub>in</sub>. The zero in the loop filter causes it, so a Type II loop always has some. Less phase margin makes it worse.</p><h3>Why peaking hurts</h3><p>If several PLLs follow each other, every one adds its peak at the same speed, and the jitter there grows from stage to stage. Standards for such links allow as little as 0.1 dB.</p><h3>How to lower it</h3><p>Move the zero further below the unity-gain frequency: more C<sub>1</sub>, or more R<sub>1</sub>. Too much R<sub>1</sub> brings the unity-gain frequency close to the third pole, and the peak comes back.</p><h3>Bandwidth is a compromise</h3><p>A fast loop cleans the VCO. A slow loop cleans the reference. <a href="../which-noise-gets-through/" style="color:inherit">Which noise gets through</a> finds the best point between them.</p></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<div class="band"><style>.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx{margin:0;font-weight:600}</style><div class="in last">
   <section><h2>Remember the two filters</h2><table class="duo"><thead><tr><th>Source</th><th>Seen at the output as</th><th>Corrected by</th></tr></thead><tbody><tr><th>Reference, φ<sub>in</sub></th><td>Low-pass, H(s)</td><td>A slower loop</td></tr><tr><th>VCO, φ<sub>in,vco</sub></th><td>High-pass, H<sub>vco</sub>(s)</td><td>A faster loop</td></tr></tbody></table></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Design your 1.9 GHz loop, next: all numbers together.</li><li><a href="../../opamp/finite-gain-and-loop-gain/" style="color:inherit">Finite gain and loop gain</a>: the same LG / (1 + LG) around an op-amp.</li><li><a href="../../basic-ee/band-pass-filter/" style="color:inherit">Band-pass filter</a>: another response with a peak.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../design-the-loop/" style="color:inherit">Next lesson: Design your 1.9 GHz loop</a></p></section>
+  <p class="nx"><a data-next href="../design-the-loop/" style="color:inherit">Next lesson: Design your 1.9 GHz loop</a></p>
 </div></div>
 </main>
 </div>

@@ -148,10 +148,9 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div><h3>The price: a third pole</h3><p>C<sub>2</sub> adds a pole above the zero. It delays the correction and takes phase margin:</p><p class="m">PM = arctan( ω<sub>ugb</sub> / ω<sub>z</sub> ) − arctan( ω<sub>ugb</sub> / ω<sub>p3</sub> )</p><p>The loop is now of third order, and still Type II: it has two integrators and one more pole.</p><h3>How large?</h3><p>A usual choice is C<sub>2</sub> ≈ 0.1 C<sub>1</sub>, with ζ from 0.8 to 1. C<sub>2</sub> is then large enough for the ripple, and the pole is about 11 times above the zero. The formulas for ω<sub>n</sub> and ζ still hold approximately.</p></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<div class="band"><style>.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx{margin:0;font-weight:600}</style><div class="in last">
   <section><h2>Remember the three parts</h2><table class="duo"><thead><tr><th>Part</th><th>Job</th><th>Too large</th></tr></thead><tbody><tr><th>C<sub>1</sub></th><td>Holds the frequency</td><td>Slow, and a lot of area</td></tr><tr><th>R<sub>1</sub></th><td>Corrects the phase, adds the zero</td><td>More ripple and more noise</td></tr><tr><th>C<sub>2</sub></th><td>Smooths the ripple, adds the third pole</td><td>Less phase margin</td></tr></tbody></table></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Add the divider, next: the last missing block.</li><li><a href="../what-r-c1-c2-do/" style="color:inherit">What R1, C1 and C2 do</a>: one pulse in slow motion.</li><li><a href="../mismatch-and-leakage/" style="color:inherit">Mismatch and leakage</a>: from ripple to spurs.</li><li><a href="../../opamp/miller-compensation/" style="color:inherit">Miller compensation</a>: placing poles in an op-amp.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../add-the-divider/" style="color:inherit">Next lesson: Add the divider</a></p></section>
+  <p class="nx"><a data-next href="../add-the-divider/" style="color:inherit">Next lesson: Add the divider</a></p>
 </div></div>
 </main>
 </div>

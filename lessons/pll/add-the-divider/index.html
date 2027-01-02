@@ -147,10 +147,9 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div><h3>What makes up for it</h3><p>Only the product I<sub>cp</sub> K<sub>vco</sub> / N matters. Twice the N needs twice the pump current, and the loop is the same again. Or use a larger R<sub>1</sub> with smaller capacitors.</p><h3>Small N is better</h3><p>With a fast reference, N is small. The loop can then be faster, because the loop bandwidth f<sub>3dB</sub> must stay at or below f<sub>ref</sub> / 10. Noise of the reference and the pump grows with N on its way to the output. But a fast, clean reference is not always there.</p><h3>Too little N can also cost margin</h3><p>With the same filter and a small N, the unity-gain frequency moves up toward the third pole. The filter must always fit the loop gain.</p></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<div class="band"><style>.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx{margin:0;font-weight:600}</style><div class="in last">
   <section><h2>Remember the effect of N</h2><table class="duo"><thead><tr><th>N goes up 4 times</th><th>Change</th></tr></thead><tbody><tr><th>Output frequency</th><td>4 times higher, or the reference 4 times slower</td></tr><tr><th>Loop gain</th><td>4 times lower</td></tr><tr><th>ω<sub>n</sub> and ζ</th><td>Half</td></tr><tr><th>To get them back</th><td>4 times the I<sub>cp</sub>, so more power</td></tr></tbody></table></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Open loop: phase margin, next: place the zero and the pole around the unity-gain frequency.</li><li><a href="../integer-divider/" style="color:inherit">The integer divider</a>: the circuit.</li><li><a href="../which-noise-gets-through/" style="color:inherit">Which noise gets through</a>: noise and N.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../open-loop-phase-margin/" style="color:inherit">Next lesson: Open loop: phase margin</a></p></section>
+  <p class="nx"><a data-next href="../open-loop-phase-margin/" style="color:inherit">Next lesson: Open loop: phase margin</a></p>
 </div></div>
 </main>
 </div>

@@ -147,10 +147,9 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div><h3>The capacitor remembers</h3><p>Between pulses both switches are open, and C<sub>1</sub> holds its voltage. The correction of every cycle is added to all the earlier ones. In other words, the pump and the capacitor form an integrator.</p><h3>So the phase error ends at zero</h3><p>If any phase error is left, V<sub>ctl</sub> keeps moving. It only stops when the average pulse difference is zero. With an ideal pump, the static phase error is therefore zero.</p><h3>Where it stops working</h3><p>Each current source is a transistor that needs some voltage across it to stay in saturation. Close to V<sub>DD</sub> or 0 one of the currents collapses. The usable range of V<sub>ctl</sub> lies between.</p></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<div class="band"><style>.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx{margin:0;font-weight:600}</style><div class="in last">
   <section><h2>Remember the pump</h2><table class="duo"><thead><tr><th>Pulse</th><th>Switch</th><th>Control voltage</th></tr></thead><tbody><tr><th>UP</th><td>Current from V<sub>DD</sub> into C<sub>1</sub></td><td>Rises</td></tr><tr><th>DN</th><td>Current from C<sub>1</sub> to ground</td><td>Falls</td></tr><tr><th>Both or none</th><td>No net current</td><td>Holds</td></tr></tbody></table></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Mismatch and leakage, next: when the two currents are not equal.</li><li><a href="../../analog/current-mirrors/" style="color:inherit">Current sources and mirrors</a>: how the two sources are built.</li><li><a href="../what-r-c1-c2-do/" style="color:inherit">What R, C1 and C2 do</a>: the filter this current flows into.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../mismatch-and-leakage/" style="color:inherit">Next lesson: Mismatch and leakage</a></p></section>
+  <p class="nx"><a data-next href="../mismatch-and-leakage/" style="color:inherit">Next lesson: Mismatch and leakage</a></p>
 </div></div>
 </main>
 </div>

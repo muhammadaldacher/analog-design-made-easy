@@ -150,10 +150,9 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div><h3>AC-coupled: throw away the level</h3><p>The capacitor passes the edges and blocks the average level of the VCO. The resistor connects the output of the inverter to its input, so the inverter sits exactly at its own trip point, where its gain is highest. Its own offset cancels.</p><h3>The price</h3><p>The capacitor and the resistor form a high-pass filter. A slow clock does not get through. The parasitic capacitance at the inverter input also takes away a part of the swing.</p><h3>A typical result</h3><p>Both reach about 50% ± 3% with random mismatch. Two copies with swapped inputs, tied together by weak inverters, average the error out. If an exact 50% matters, run the VCO at twice the frequency and divide by 2.</p></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<div class="band"><style>.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx{margin:0;font-weight:600}</style><div class="in last">
   <section><h2>Remember the two circuits</h2><table class="duo"><thead><tr><th></th><th>DC-coupled</th><th>AC-coupled</th></tr></thead><tbody><tr><th>Lowest frequency</th><td>None</td><td>Set by R and C</td></tr><tr><th>Depends on the VCO level</th><td>Yes</td><td>No</td></tr><tr><th>Extra parts</th><td>None</td><td>Capacitors and large resistors</td></tr><tr><th>Fails when</th><td>Swing below mismatch</td><td>Clock too slow</td></tr></tbody></table></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>The integer divider, next: the first circuit that needs this full swing.</li><li><a href="../../analog/differential-pair/" style="color:inherit">Differential pair</a>: the input of the DC-coupled circuit.</li><li><a href="../../digital/cmos-inverter/" style="color:inherit">The CMOS inverter</a>: the trip point and the gain around it.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../integer-divider/" style="color:inherit">Next lesson: The integer divider</a></p></section>
+  <p class="nx"><a data-next href="../integer-divider/" style="color:inherit">Next lesson: The integer divider</a></p>
 </div></div>
 </main>
 </div>

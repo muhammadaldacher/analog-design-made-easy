@@ -146,10 +146,9 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div><h3>So there must be a phase error</h3><p>The only source of V<sub>ctl</sub> is the detector, and it gives a voltage only while the clocks are apart. Put the two equations together:</p><p class="m">Δφ = Δω / (K<sub>PD</sub> K<sub>vco</sub>)</p><p>With a perfect alignment the detector would give 0 V, and the VCO would fall back to its slowest speed.</p><h3>But the frequencies are exactly equal</h3><p>A constant Δφ means that both clocks make the same number of cycles. If the frequencies differed at all, Δφ would keep growing. That is what "phase locked" means.</p></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<div class="band"><style>.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx{margin:0;font-weight:600}</style><div class="in last">
   <section><h2>Remember phase lock</h2><table class="duo"><thead><tr><th>Quantity</th><th>In lock</th></tr></thead><tbody><tr><th>Frequency error</th><td>Exactly zero</td></tr><tr><th>Phase error</th><td>Constant, but not zero</td></tr><tr><th>To make it smaller</th><td>More loop gain K<sub>PD</sub> K<sub>vco</sub></td></tr></tbody></table></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Response to a frequency step, next: how the loop gets to this state.</li><li><a href="../../digital/logic-gates/" style="color:inherit">Logic gates</a>: the XOR gate.</li><li><a href="../../basic-ee/rc-step-response/" style="color:inherit">RC step response</a>: the filter.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../frequency-step/" style="color:inherit">Next lesson: Response to a frequency step</a></p></section>
+  <p class="nx"><a data-next href="../frequency-step/" style="color:inherit">Next lesson: Response to a frequency step</a></p>
 </div></div>
 </main>
 </div>

@@ -146,10 +146,9 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div><h3>Different frequencies</h3><p>If FbClk is slower, RefClk edges come more often. The circuit then spends its time between "UP" and "neither", and never sends a long DN. The average output points the right way however large the frequency error is.</p><h3>What a simple XOR would miss</h3><p>An XOR gate also measures phase, but with two different frequencies its average is zero. A loop with an XOR can get stuck, or lock to a harmonic of the reference, such as twice its frequency.</p><h3>The range</h3><p>The average grows in a straight line from −1 to 1, over a full cycle in each direction. Beyond that a cycle slips, and the count starts again.</p></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<div class="band"><style>.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx{margin:0;font-weight:600}</style><div class="in last">
   <section><h2>Remember the three states</h2><table class="duo"><thead><tr><th>First edge</th><th>Output</th><th>Meaning</th></tr></thead><tbody><tr><th>RefClk</th><td>UP = 1</td><td>FbClk is late: go faster</td></tr><tr><th>FbClk</th><td>DN = 1</td><td>FbClk is early: go slower</td></tr><tr><th>Both seen</th><td>Reset</td><td>Wait for the next edge</td></tr></tbody></table></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>The dead zone, next: what the delay in the reset path is for.</li><li><a href="../../digital/latches-and-flip-flops/" style="color:inherit">Latches and flip-flops</a>: the parts of this circuit.</li><li><a href="../pfd-and-charge-pump/" style="color:inherit">PFD and charge pump</a> shows these pulses at work.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../dead-zone/" style="color:inherit">Next lesson: The dead zone</a></p></section>
+  <p class="nx"><a data-next href="../dead-zone/" style="color:inherit">Next lesson: The dead zone</a></p>
 </div></div>
 </main>
 </div>

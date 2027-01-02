@@ -147,10 +147,9 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div><h3>Three kinds of jitter</h3><table class="duo"><thead><tr><th>Name</th><th>What it compares</th><th>Who cares</th></tr></thead><tbody><tr><th>Absolute (or tracking)</th><td>Each edge with an ideal clock</td><td>ADCs, radios, serial links</td></tr><tr><th>Period</th><td>Each period with the average period</td><td>Digital timing (setup)</td></tr><tr><th>Cycle-to-cycle</th><td>Two neighboring periods</td><td>Some digital specs</td></tr></tbody></table><p>One clock has very different numbers for these. A slow drift moves two neighboring edges by almost the same amount, so it nearly cancels in the period. It counts in full in the absolute jitter.</p><h3>RMS and peak-to-peak</h3><p>Random jitter has a bell shape and no hard limit, so its peak-to-peak value depends on how long you wait. For one error in 10<sup>12</sup> edges, count about 14 σ<sub>t</sub> from the earliest to the latest edge.</p></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<div class="band"><style>.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx{margin:0;font-weight:600}</style><div class="in last">
   <section><h2>Remember the conversion</h2><table class="duo"><thead><tr><th>Change</th><th>Jitter</th></tr></thead><tbody><tr><th>Noise level + 6 dB</th><td>2 ×</td></tr><tr><th>Bandwidth 4 ×</th><td>2 ×</td></tr><tr><th>Same phase noise, clock 2 × faster</th><td>1/2 ×</td></tr><tr><th>Same clock, multiplied by 2</th><td>Same: the phase noise rises by 6 dB</td></tr></tbody></table></section>
-  <section><h2>Where you'll meet it again</h2><ul><li><a href="../which-noise-gets-through/" style="color:inherit">Which noise gets through</a>, next: where this noise comes from.</li><li><a href="../../serdes/clock-recovery/" style="color:inherit">Clock recovery</a>: a receiver has to live with the jitter of its clock.</li><li>ADCs: clock jitter limits the resolution for fast input signals.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../which-noise-gets-through/" style="color:inherit">Next lesson: Which noise gets through</a></p></section>
+  <p class="nx"><a data-next href="../which-noise-gets-through/" style="color:inherit">Next lesson: Which noise gets through</a></p>
 </div></div>
 </main>
 </div>
