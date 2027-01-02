@@ -97,7 +97,7 @@ label[hidden]{display:none!important}label:has(input:disabled){opacity:.5}
 @container (max-width:700px){.twin.quad .plot.tall{min-height:300px!important}}
 .head{align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}.eqs{--eq:light-dark(#0f3fd0,#a9c8ff);display:grid;gap:10px}.eqs>div{display:grid;grid-template-columns:7.3em minmax(0,1fr);gap:14px;align-items:center}.eqs>div>span:first-child,.eqs .rem,.jobs{font-style:normal;font-size:17px;line-height:1.3}.eqs .m,.why p.m{color:light-dark(#0f3fd0,#a9c8ff)}.eqs .tf,.why p.tf{color:light-dark(#a30d2a,#ffb3a8)}.eqs .rem{margin:0}.jobs{margin:0;padding-left:1.5em;line-height:1.6}.eqs .m{line-height:1.35;white-space:nowrap}.eqs>div .m{font-size:clamp(19px,1.85cqi,22px)}.head .eq{padding-top:10px}
 @container (max-width:700px){.head{grid-template-columns:minmax(0,1fr)}.eqs>div{grid-template-columns:minmax(0,1fr);gap:2px}.head .eq{padding-top:0}}
-.pz{margin-left:auto;min-width:104px;display:inline-flex;align-items:center;justify-content:center;gap:8px}.pz::before{content:"";width:12px;height:13px;border:solid currentColor;border-width:0 4px;box-sizing:border-box}.pz.go::before{border:0;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}</style>
+.pz{margin-left:auto;min-width:104px;display:inline-flex;align-items:center;justify-content:center;gap:8px}.pz::before{content:"";width:12px;height:13px;border:solid currentColor;border-width:0 4px;box-sizing:border-box}.pz.go::before{border:0;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}.twin #p1,.twin #p2{height:290px}</style>
 <main>
 <section class="band lab" aria-label="Circuit bench"><div class="in">
   <p id="cap" aria-live="polite"></p>
@@ -105,7 +105,7 @@ label[hidden]{display:none!important}label:has(input:disabled){opacity:.5}
   <div class="acts pick"><span class="gp">FbClk</span><button class="q" data-g="k" data-k="same">Same frequency</button><button class="q" data-g="k" data-k="slow">Too slow</button><button class="q" data-g="k" data-k="fast">Too fast</button><button class="btn pz" id="pz" type="button">Pause</button></div>
   <div class="twin">
     <section><h2>The circuit</h2><div class="stage" id="s1" role="img" aria-label="Two flip-flops with their D inputs tied high. RefClk clocks the upper one, which gives UP. FbClk clocks the lower one, which gives DN. An AND gate resets both."></div>
-      <div class="scope"><div class="live" id="n1"></div><svg class="plot" id="p1" role="img" aria-label="RefClk, FbClk, UP and DN over time"></svg></div></section>
+      <div class="scope"><div class="live" id="n1"></div><svg class="plot" id="p1" role="img" aria-label="RefClk, FbClk, UP, DN and the control voltage over time"></svg></div></section>
     <section><h2>Its three states</h2><div class="stage" id="s2" role="img" aria-label="State diagram: DN on, both off, UP on. Edges of the two clocks move the detector from state to state."></div>
       <div class="scope"><div class="live" id="n2"></div><svg class="plot" id="p2" role="img" aria-label="Average of UP minus DN against the phase difference from minus 4 pi to 4 pi"></svg></div></section>
   </div>
@@ -113,7 +113,7 @@ label[hidden]{display:none!important}label:has(input:disabled){opacity:.5}
     <label for="d">FbClk delay Δt / T<sub>ref</sub> <output id="od"></output><input id="d" type="range" min="-0.95" max="0.95" step="0.01" value="0.2"></label>
     <div class="acts"><button id="play" class="q">Pause</button></div>
   </div>
-  <div class="par"><ul><li>Model parameters</li><li>reset delay 0.04 T<sub>ref</sub></li><li>ideal flip-flops</li></ul><p>D is tied to 1 at both flip-flops. "Too slow" and "too fast" are 15% off. The delay slider sets Δt when the frequencies are equal.</p></div>
+  <div class="par"><ul><li>Model parameters</li><li>reset delay 0.04 T<sub>ref</sub></li><li>ideal flip-flops</li></ul><p>D is tied to 1 at both flip-flops. "Too slow" and "too fast" are 15% off. The delay slider sets Δt when the frequencies are equal. V<sub>ctl</sub> is drawn as the average of each cycle: above 0 means go faster. In the full loop, the charge pump and the loop filter add up these pulses, and that is the next module.</p></div>
 </div></section>
 
 <style>
@@ -403,7 +403,7 @@ const bwpk=(h,wc)=>{let pk=0,wp=0,wb=0;for(let u=-2.5;u<1.5;u+=.002){const w=wc*
 const FQ={same:1,slow:.85,fast:1.15},same=()=>s.k==='same';function advance(dt){s.t+=dt*.55;if(s.t>59)s.t=4}
 /* pulses for both clocks running freely */
 let key,R;function sol(){const k=s.k+s.d;if(k===key)return R;key=k;const f=FQ[s.k],U=[],D=[],re=[],fe=[],ev=[];for(let n=1;n<62;n++)ev.push([n,0]);for(let n=1;n<74;n++){const t=n/f+(same()?s.d:0);if(t<62)ev.push([t,1])}ev.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);let u=0,d=0,r=1e9,u0,d0;for(const[t,w]of ev){if(r<=t){U.push([u0,r]);D.push([d0,r]);u=d=0;r=1e9}(w?fe:re).push(t);if(w){if(!d){d=1;d0=t}}else if(!u){u=1;u0=t}if(u&&d&&r>1e8)r=t+.04}return R={U,D,re,fe}}
-const mean=()=>{const r=sol(),L=(P)=>P.reduce((q,[a,b])=>q+Math.max(0,Math.min(b,44)-Math.max(a,4)),0);return(L(r.U)-L(r.D))/40},dz=()=>{if(same())return s.d;const f=FQ[s.k];let x=s.t*(1-f)%2;return x};
+const mean=()=>{const r=sol(),L=(P)=>P.reduce((q,[a,b])=>q+Math.max(0,Math.min(b,44)-Math.max(a,4)),0);return(L(r.U)-L(r.D))/40},dz=(t=s.t)=>same()?s.d:t*(1-FQ[s.k])%2;
 const saw=u=>u>=0?u-Math.floor(u+1e-9):u+Math.floor(-u+1e-9);
 function sync(){show();put({d:sgn(s.d)});$('d').disabled=!same();const q=Math.abs(s.d)<.005;$('n1').innerHTML=same()?`${q?'UP and DN are equal':`${s.d>0?'UP':'DN'} is ${pct(Math.abs(s.d))} of a cycle longer`}`:s.k==='slow'?'UP is on again and again':'DN is on again and again';$('n2').innerHTML=`Average of UP − DN = ${q&&same()?'0':sgn(same()?s.d:mean())}<small>${same()?q?'the loop rests here':s.d>0?'go faster':'go slower':s.k==='slow'?'always positive: go faster':'always negative: go slower'}</small>`;common()}
 function live(){return s.k==='slow'?'FbClk is slow. UP grows, slips a cycle and grows again. The detector never asks for less speed.':s.k==='fast'?'FbClk is fast. DN pulses again and again, and the detector never asks for more speed.':s.d>.005?'FbClk is late. UP is on from the RefClk edge to the FbClk edge.':s.d<-.005?'FbClk is early. DN is on from the FbClk edge to the RefClk edge.':'The edges line up. Both outputs give the same short pulse.'}
@@ -424,7 +424,7 @@ function states(B,at){const C={dn:[-3.3,-.35],no:[0,-.35],up:[3.3,-.35],rs:[0,2.
   B.tag('a','RefClk ↑',1.65,-1.05);B.tag('b','FbClk ↑',-1.65,-1.05);B.tag('c','FbClk ↑',2.95,1.95,'',0);B.tag('d','RefClk ↑',-2.95,1.95,'',1);B.tag('e','RefClk ↑',2.15,-2.5,'',1);B.tag('f','FbClk ↑',-2.15,-2.5,'',0);B.show()}
 function draw(){const r=sol(),t=s.t,on=L=>L.some(([a,b])=>a<=t&&t<b)?1:0,ck=L=>{const e=L.filter(x=>x<=t).pop();return e!==undefined&&t-e<.45?1:0},up=on(r.U),dn=on(r.D);
   pfd(B1,{ref:ck(r.re),fb:ck(r.fe),up,dn,rst:up&&dn,delay:1});B1.show();states(B2,up&&dn?'rs':up?'up':dn?'dn':'no');
-  tim('p1',[{n:'RefClk',c:CREF,seg:clk(r.re)},{n:'FbClk',c:CFB,seg:clk(r.fe)},{n:'UP',c:CUP,seg:pulse(r.U)},{n:'DN',c:CDN,seg:pulse(r.D)}],{a:t-3.6,b:t,t,marks:r.re.filter(x=>x>t-3.6&&x<t)});
+  tim('p1',[{n:'RefClk',c:CREF,seg:clk(r.re)},{n:'FbClk',c:CFB,seg:clk(r.fe)},{n:'UP',c:CUP,seg:pulse(r.U)},{n:'DN',c:CDN,seg:pulse(r.D)},{n:svgsub('V','ctl')+' (average of UP − DN)',c:'var(--v)',w:2.5,ym:[-1,1.3],yt:[[-1,'−1'],[0,'0'],[1,'+1']],f:u=>saw(dz(u)),dot:1}],{a:t-3.6,b:t,t,marks:r.re.filter(x=>x>t-3.6&&x<t)});
   const x=dz(),T=[];for(const k of[0,1])T.push([u=>u-k,GN,k,k+.999],[u=>u+k,GN,-k-.999,-k]);
   xy('p2',{xm:[-2,2],ym:[-1.1,1.1],xt:[[-2,'−4π'],[-1,'−2π'],[0,'0'],[1,'2π'],[2,'4π']],yt:[[-1,'−1'],[0,'0'],[1,'+1']],title:'Average of UP − DN',xl:'Phase difference Δφ',c:'var(--g)',n:20,lines:T,dots:[[x,saw(x),'var(--g)',8]],extra:(o,m)=>{for(const k of[1,2,-1,-2])o.push(`<path d="M${m.X(k)} ${m.Y(0)}V${m.Y(Math.sign(k))}" stroke="var(--g)" stroke-width="2" stroke-dasharray="4 4"/>`)}})}
 
