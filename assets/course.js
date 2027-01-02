@@ -97,7 +97,6 @@ const TOPICS=[
     ['Phase detector',[
       ['xor-detector','The XOR detector','One gate, and why it is not enough'],
       ['phase-frequency-detector','The phase-frequency detector','Which clock is early, and by how much'],
-      ['inside-the-pfd','Inside the PFD','Flip-flops, or eight NOR gates'],
       ['dead-zone','Reset delay: dead zone and top speed','Not too short, and not too long']]],
     ['Charge pump',[
       ['charge-pump','The charge pump','Pulse width becomes a step of voltage'],

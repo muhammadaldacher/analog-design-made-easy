@@ -166,10 +166,13 @@ const s={k:'short',r:.3,d:.6,t:60,run:true,chal:false},TP=8;
 const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches, PI=Math.PI;
 let dirty=true, script=null, caption='';
 function say(x){if(x!==caption){caption=x;$('cap').textContent=x}}
-function play(steps,opt={}){script={steps,n:0,p:0,...opt};s.run=!still;enter();sync()}
+/* pages with a Pause button beside the views (#pz): it also holds a captioned run */
+let held=false;const PZ=$('pz');
+function play(steps,opt={}){held=false;script={steps,n:0,p:0,...opt};s.run=!still;enter();sync()}
 function enter(){const k=script.steps[script.n];if(k.set)k.set();script.from={...s};say(k.say);sync()}
 function stop(){script=null;say(live());sync()}
 function stepScript(dt){
+  if(held)return;
   const k=script.steps[script.n];script.p=Math.min(1,script.p+dt/k.d);
   const g=still?1:Math.min(1,script.p*k.d/Math.min(2.5,k.d)),e=g*g*(3-2*g);
   if(k.to){for(const x in k.to)s[x]=script.from[x]+(k.to[x]-script.from[x])*e;sync()}
@@ -180,7 +183,8 @@ function endChal(){if(s.chal){s.chal=false;$('csay').textContent='';$('chal').te
 /* demo(): steps; predict(n): steps and verdict; challenge(): sets the start values and returns the caption; judge(): text */
 function wireUp({demo,done,predict,challenge,judge}){
   wireUp.judge=judge;
-  $('play').onclick=()=>{if(script)stop();else{s.run=!s.run;if(s.run&&s.restart)s.restart()}sync()};
+  if(PZ)PZ.onclick=()=>$('play').click();
+  $('play').onclick=()=>{if(script&&PZ)held=!held;else if(script)stop();else{s.run=!s.run;if(s.run&&s.restart)s.restart()}sync()};
   $('watch').onclick=()=>{if(script&&script.demo){stop();return}endChal();play(demo(),{demo:true,end:()=>say(done)});toBench(true)};
   $('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=[...$('opts').children].indexOf(b);
     [...$('opts').children].forEach(x=>x.setAttribute('aria-pressed',x===b));endChal();$('psay').textContent='Testing your answer on the bench.';toBench(true);
@@ -188,7 +192,7 @@ function wireUp({demo,done,predict,challenge,judge}){
   $('chal').onclick=()=>{script=null;if(s.chal){endChal();say(live());sync();return}
     s.chal=true;$('chal').textContent='End the challenge';say(challenge());$('csay').innerHTML=judge();sync();toBench(false)};
 }
-const common=()=>{$('play').textContent=script?'Stop':s.run?'Pause':'Play';$('watch').textContent=script&&script.demo?'Stop the demonstration':'Watch the demonstration';dirty=true};
+const common=()=>{if(!script)held=false;const go=script?!held:s.run;$('play').textContent=script&&!PZ?'Stop':go?'Pause':'Play';if(PZ){PZ.textContent=go?'Pause':'Play';PZ.classList.toggle('go',!go)}$('watch').textContent=script&&script.demo?'Stop the demonstration':'Watch the demonstration';dirty=true};
 
 /* ---------- flat schematic on grid paper, 9.6 by 6.3 units; dark wire is 0 V, red wire is high ---------- */
 const tint=v=>{const k=Math.max(0,Math.min(1,v)),c=(a,b)=>Math.round(a+(b-a)*k);return `rgb(${c(35,211)},${c(38,18)},${c(43,47)})`};
@@ -430,7 +434,7 @@ let last=0;
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000||0);last=now;
   if(script)stepScript(dt);
-  if(s.run){advance(dt);dirty=true}
+  if(s.run&&!held){advance(dt);dirty=true}
   if(dirty){dirty=false;draw()}
   requestAnimationFrame(frame);
 }
