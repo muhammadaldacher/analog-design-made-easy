@@ -93,7 +93,7 @@ const TOPICS=[
       ['add-the-divider','Add the divider','N multiplies the clock and divides the gain'],
       ['open-loop-phase-margin','Open loop: phase margin','Put the unity-gain frequency between zero and pole'],
       ['closed-loop-bandwidth','Closed loop: bandwidth and peaking','What gets through, and what is corrected'],
-      ['design-the-loop','Design your 1.9 GHz loop','R1, C1 and C2 from a spec sheet']]],
+      ['design-the-loop','Design your 1.9 GHz loop','From a short table to every loop value']]],
     ['Phase-frequency detector',[
       ['phase-frequency-detector','The phase-frequency detector','Which clock is early, and by how much'],
       ['dead-zone','The dead zone','Pulses too short to do anything']]],

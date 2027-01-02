@@ -110,7 +110,7 @@ label[hidden]{display:none!important}label:has(input:disabled){opacity:.5}
     <label for="L">Filter corner ω<sub>LPF</sub> <output id="oL"></output><input id="L" type="range" min="0.25" max="4" step="0.05" value="1"></label>
     <div class="acts"><button id="play" class="q">Pause</button></div>
   </div>
-  <div class="par"><ul><li>Model parameters</li><li>linear model</li><li>averaged detector output</li><li>N = 1</li></ul><p>This model uses only the average of the XOR output, so the plot shows ringing but never ripple. Frequencies are relative: a loop gain of 1 means a unity-gain frequency near 1. The model holds while the loop is much slower than the clocks: a unity-gain frequency of at most 1/10 of the reference frequency.</p></div>
+  <div class="par"><ul><li>Model parameters</li><li>linear model</li><li>averaged detector output</li><li>N = 1</li></ul><p>This model uses only the average of the XOR output, so the plot shows ringing but never ripple. Frequencies are relative: a loop gain of 1 means a unity-gain frequency near 1. The model holds while the loop is much slower than the clocks: a loop bandwidth of at most 1/10 of the reference frequency.</p></div>
 </div></section>
 
 <style>
