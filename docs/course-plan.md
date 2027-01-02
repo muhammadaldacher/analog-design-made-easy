@@ -138,34 +138,35 @@ After all modules: **Summary slides**, the key equations and circuits as a PDF (
 
 **Charge pump**
 
-18. **The charge pump**: Pulse width becomes a step of voltage ([ready](../lessons/pll/charge-pump/))
-19. **Mismatch and leakage**: Static phase error and spurs ([ready](../lessons/pll/mismatch-and-leakage/))
-20. **A better charge pump**: One amplifier removes the kick ([ready](../lessons/pll/better-charge-pump/))
+18. **The simple charge pump**: Pulse width becomes a step of voltage ([ready](../lessons/pll/charge-pump/))
+19. **Mismatch and leakage**: Static phase error, spurs and matched currents ([ready](../lessons/pll/mismatch-and-leakage/))
+20. **What the switches do to V_ctl**: Three small kicks and two fixes ([ready](../lessons/pll/charge-pump-switches/))
+21. **The bootstrapped charge pump**: One op-amp removes the kick ([ready](../lessons/pll/better-charge-pump/))
 
 **Loop filter**
 
-21. **What R1, C1 and C2 do**: Remember, react, smooth ([ready](../lessons/pll/what-r-c1-c2-do/))
+22. **What R1, C1 and C2 do**: Remember, react, smooth ([ready](../lessons/pll/what-r-c1-c2-do/))
 
 **Voltage-controlled oscillator**
 
-22. **The ring oscillator**: An edge that chases itself ([ready](../lessons/pll/ring-oscillator/))
-23. **Tuning and VCO gain**: A voltage sets the speed ([ready](../lessons/pll/tuning-and-kvco/))
-24. **The LC oscillator**: A coil, a capacitor and a push ([ready](../lessons/pll/lc-oscillator/))
+23. **The ring oscillator**: An edge that chases itself ([ready](../lessons/pll/ring-oscillator/))
+24. **Tuning and VCO gain**: A voltage sets the speed ([ready](../lessons/pll/tuning-and-kvco/))
+25. **The LC oscillator**: A coil, a capacitor and a push ([ready](../lessons/pll/lc-oscillator/))
 
 **Level shifter**
 
-25. **From small swing to full swing**: From small swing to both supplies ([ready](../lessons/pll/level-shifter/))
+26. **From small swing to full swing**: From small swing to both supplies ([ready](../lessons/pll/level-shifter/))
 
 **Feedback divider**
 
-26. **The integer divider**: Count N edges, and never miss one ([ready](../lessons/pll/integer-divider/))
-27. **Fractional-N**: Between two integers, on average ([ready](../lessons/pll/fractional-n/))
+27. **The integer divider**: Count N edges, and never miss one ([ready](../lessons/pll/integer-divider/))
+28. **Fractional-N**: Between two integers, on average ([ready](../lessons/pll/fractional-n/))
 
 **The complete PLL**
 
-28. **Jitter and phase noise**: One error, seen in time and in frequency ([ready](../lessons/pll/jitter-and-phase-noise/))
-29. **Which noise gets through**: One bandwidth gives the lowest jitter ([ready](../lessons/pll/which-noise-gets-through/))
-30. **Design a PLL step by step**: From a spec sheet to all six values ([ready](../lessons/pll/design-a-pll/))
+29. **Jitter and phase noise**: One error, seen in time and in frequency ([ready](../lessons/pll/jitter-and-phase-noise/))
+30. **Which noise gets through**: One bandwidth gives the lowest jitter ([ready](../lessons/pll/which-noise-gets-through/))
+31. **Design a PLL step by step**: From a spec sheet to all six values ([ready](../lessons/pll/design-a-pll/))
 
 After all modules: **Summary slides**, the key equations and circuits as a PDF ([ready](../lessons/pll/summary/))
 
