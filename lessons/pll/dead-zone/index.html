@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The dead zone | Analog Design Made Easy</title>
-<meta name="description" content="Interactive lesson: why very short detector pulses do nothing, and how a delay in the reset path fixes it.">
+<title>Reset delay: dead zone and top speed | Analog Design Made Easy</title>
+<meta name="description" content="Interactive lesson: a reset pulse that is too short gives a dead zone, and one that is too long hides clock edges and limits the top speed of the detector.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="../../../assets/course.css">
 <style>
@@ -40,8 +40,8 @@ button:disabled{opacity:.5;cursor:default}
 </style>
 <header class="band top"><div class="in">
   <div class="head">
-    <div><h1>The dead zone</h1><p>A switch needs time to turn on. If the detector sends pulses shorter than that, the pump never reacts, and small phase errors go unnoticed.</p><p style="margin-top:10px">A preview of the pump: UP closes a switch that sends current into the loop filter. DN closes one that takes current out.</p></div>
-    <div class="eq"><div class="eqs"><div><span>Shortest pulse</span><span class="m">T<sub>reset</sub></span></div><div><span>No dead zone</span><span class="m">T<sub>reset</sub> ≥ t<sub>on</sub></span></div></div></div>
+    <div><h1>Reset delay: dead zone and top speed</h1><p>The reset keeps UP and DN on together for a short time. Too short, and the charge pump never reacts to small errors. Too long, and the detector misses clock edges.</p></div>
+    <div class="eq"><div class="eqs"><div><span>No dead zone</span><span class="m">T<sub>reset</sub> ≥ t<sub>on</sub></span></div><div><span>Top speed</span><span class="m">f<sub>ref</sub> &lt; <span class="fr"><span><b>1</b></span><span><b>2</b> T<sub>reset</sub></span></span></span></div></div></div>
   </div>
 </div></header>
 
@@ -102,16 +102,19 @@ label[hidden]{display:none!important}label:has(input:disabled){opacity:.5}
 <section class="band lab" aria-label="Circuit bench"><div class="in">
   <p id="cap" aria-live="polite"></p>
   <div class="map" role="img" aria-label="PLL block diagram with this module's block highlighted: phase-frequency detector"><svg class="mw" viewBox="0 0 1000 84"><path d="M30 16H70" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M70 16l-7 -4v8z" fill="var(--ink)"/><path d="M212 16H244M212 30H244" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M244 16l-7 -4v8z" fill="var(--ink)"/><path d="M244 30l-7 -4v8z" fill="var(--ink)"/><path d="M386 23H418" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M418 23l-7 -4v8z" fill="var(--ink)"/><path d="M560 23H592" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M592 23l-7 -4v8z" fill="var(--ink)"/><path d="M734 23H766" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M766 23l-7 -4v8z" fill="var(--ink)"/><path d="M908 23H956M928 23V66H564.0M414.0 66H54V30H70" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M564.0 66l7 -4v8z" fill="var(--ink)"/><path d="M70 30l-7 -4v8z" fill="var(--ink)"/><rect x="70" y="8" width="142" height="30" rx="5" fill="var(--btn)" stroke="var(--ink)" stroke-width="2"/><text x="141.0" y="28" text-anchor="middle" font-size="14" font-weight="600" fill="var(--btnink)">Phase-freq detector</text><rect x="244" y="8" width="142" height="30" rx="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="315.0" y="28" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">Charge pump</text><rect x="418" y="8" width="142" height="30" rx="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="489.0" y="28" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">Loop filter</text><rect x="592" y="8" width="142" height="30" rx="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="663.0" y="28" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">VCO</text><rect x="766" y="8" width="142" height="30" rx="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="837.0" y="28" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">Level shifter</text><rect x="414.0" y="51" width="150" height="30" rx="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="489.0" y="71" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">Feedback divider</text></svg><svg class="ms" viewBox="0 0 372 84"><path d="M2 16H20" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M20 16l-7 -4v8z" fill="var(--ink)"/><path d="M70 16H88M70 30H88" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M88 16l-7 -4v8z" fill="var(--ink)"/><path d="M88 30l-7 -4v8z" fill="var(--ink)"/><path d="M138 23H156" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M156 23l-7 -4v8z" fill="var(--ink)"/><path d="M206 23H224" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M224 23l-7 -4v8z" fill="var(--ink)"/><path d="M274 23H292" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M292 23l-7 -4v8z" fill="var(--ink)"/><path d="M342 23H360M350 23V66H211.0M151.0 66H11V30H20" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M211.0 66l7 -4v8z" fill="var(--ink)"/><path d="M20 30l-7 -4v8z" fill="var(--ink)"/><rect x="20" y="8" width="50" height="30" rx="5" fill="var(--btn)" stroke="var(--ink)" stroke-width="2"/><text x="45.0" y="28" text-anchor="middle" font-size="15" font-weight="600" fill="var(--btnink)">PFD</text><rect x="88" y="8" width="50" height="30" rx="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="113.0" y="28" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ink)">CP</text><rect x="156" y="8" width="50" height="30" rx="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="181.0" y="28" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ink)">LF</text><rect x="224" y="8" width="50" height="30" rx="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="249.0" y="28" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ink)">VCO</text><rect x="292" y="8" width="50" height="30" rx="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="317.0" y="28" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ink)">LS</text><rect x="151.0" y="51" width="60" height="30" rx="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="181.0" y="71" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ink)">÷ N</text></svg></div>
-  <div class="acts pick"><span class="gp">Reset delay</span><button class="q" data-g="k" data-k="no">None</button><button class="q" data-g="k" data-k="yes">With delay</button></div>
-  <div class="bench tb">
-    <div class="stage" id="stage" role="img" aria-label="The phase-frequency detector with the delay in its reset path highlighted."></div>
-    <div class="scope"><div class="live" id="nW"></div><svg class="plot" id="plot" role="img" aria-label="Switch currents during one pulse, and charge per cycle against phase error"></svg><div class="par"><ul><li>Model parameters</li><li>switch current rises in t<sub>on</sub></li><li>equal pump currents</li></ul><p>Times are relative to t<sub>on</sub>, the time a switch needs to turn on. A pulse shorter than that delivers nothing in this simple model.</p></div></div>
+  <div class="acts pick"><span class="gp">Reset delay</span><button class="q" data-g="k" data-k="short">Too short</button><button class="q" data-g="k" data-k="ok">Just enough</button><button class="q" data-g="k" data-k="long">Too long</button></div>
+  <div class="twin quad">
+    <section><h2>The reset path</h2><div class="stage" id="s1" role="img" aria-label="The phase-frequency detector with the delay in its reset path highlighted"></div></section>
+    <section><h2>The pulses</h2><div class="scope"><div class="live" id="n1"></div><svg class="plot" id="p1" role="img" aria-label="RefClk, FbClk, UP, DN and the current of the charge pump over time"></svg></div></section>
+    <section><h2>Close to zero: the dead zone</h2><div class="scope"><div class="live" id="n2"></div><svg class="plot tall" id="p2" role="img" aria-label="Charge per cycle against a small phase error"></svg></div></section>
+    <section><h2>The whole range: missed edges</h2><div class="scope"><div class="live" id="n3"></div><svg class="plot tall" id="p3" role="img" aria-label="Average of UP minus DN against the phase difference, with and without reset delay"></svg></div></section>
   </div>
   <div class="ctl c2">
-    <label for="r">Delay T<sub>reset</sub> / t<sub>on</sub> <output id="or"></output><input id="r" type="range" min="0" max="2.5" step="0.05" value="1.5"></label>
-    <label for="d">Phase error Δt / t<sub>on</sub> <output id="od"></output><input id="d" type="range" min="-3" max="3" step="0.05" value="0.5"></label>
+    <label for="r">Reset delay T<sub>reset</sub> / t<sub>on</sub> <output id="or"></output><input id="r" type="range" min="0" max="5" step="0.05" value="0.3"></label>
+    <label for="d">Phase error Δt / t<sub>on</sub> <output id="od"></output><input id="d" type="range" min="-7.6" max="7.6" step="0.1" value="0.6"></label>
     <div class="acts"><button id="play" class="q">Pause</button></div>
   </div>
+  <div class="par"><ul><li>Model parameters</li><li>T<sub>ref</sub> = 8 t<sub>on</sub></li><li>equal pump currents</li></ul><p>Times are relative to t<sub>on</sub>, the time a switch needs to turn on. A pulse loses its first t<sub>on</sub>, and a shorter one delivers nothing. T<sub>ref</sub> is much shorter here than in a real PLL, so that both limits fit on the page. The plot on the right leaves the dead zone out.</p></div>
 </div></section>
 
 <style>
@@ -123,12 +126,12 @@ label[hidden]{display:none!important}label:has(input:disabled){opacity:.5}
 @container (max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
 </style>
 <div class="band"><div class="in three">
-  <section><h2>Predict</h2><p>There is no reset delay, and FbClk is only slightly late. What does the charge pump do?</p>
+  <section><h2>Predict</h2><p>The reset delay is almost zero, and FbClk is only slightly late. What does the charge pump do?</p>
     <div class="opts" id="opts"><button class="q" aria-pressed="false">It corrects the small error</button><button class="q" aria-pressed="false">Nothing</button><button class="q" aria-pressed="false">It overreacts</button></div>
     <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
-  <section><h2>Watch</h2><p>A short captioned run: a flat spot in the charge curve, then a delay that removes it.</p>
+  <section><h2>Watch</h2><p>A short captioned run: too short, just enough, then too long.</p>
     <button id="watch">Watch the demonstration</button></section>
-  <section><h2>Challenge</h2><p>Remove the flat spot with the shortest delay that works.</p>
+  <section><h2>Challenge</h2><p>Remove the dead zone, and keep a top speed of at least 3.5 times f<sub>ref</sub>.</p>
     <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
 </div></div>
 
@@ -142,13 +145,13 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 .last{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 56px}.last ul{margin:14px 0 0;padding-left:20px}.last li{margin-bottom:8px}
 @container (max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
 </style>
-<div class="band why"><div class="in"><details id="why"><summary>What goes wrong inside a dead zone?</summary><div class="wg">
-  <div><h3>The loop is blind there</h3><p>Inside the flat spot the pump delivers no charge, so nothing corrects the VCO. Its phase drifts freely from one edge of the zone to the other. The result is jitter as wide as the zone.</p><h3>The fix: keep both switches on briefly</h3><p>With a delay in the reset path, UP and DN are both on for T<sub>reset</sub> in every cycle, even in perfect lock. The switches are then fully on. The two currents cancel, and only the <b>difference</b> in pulse width reaches the filter.</p></div>
-  <div><h3>Why not a very long delay?</h3><p>While both switches are on, the noise of both current sources reaches the filter. Any mismatch between them does too, as the next module shows. A long reset also hides edges at high reference frequencies. The delay should be just long enough.</p><h3>In real circuits</h3><p>The delay is often a few inverters in the reset path. In modern processes the pulse can be well below 100 ps.</p></div>
+<div class="band why"><div class="in"><details id="why"><summary>Where do the two limits come from?</summary><div class="wg">
+  <div><h3>Too short: the loop is blind</h3><p>A switch of the charge pump needs the time t<sub>on</sub> to turn on. The pump is the next module: UP sends current into the loop filter, and DN takes current out. A pulse shorter than t<sub>on</sub> moves no charge.</p><p>Inside the dead zone nothing corrects the VCO. Its phase drifts from one edge of the zone to the other, and that is jitter.</p><h3>The fix</h3><p>With a longer reset, both switches turn on fully in every cycle, even in perfect lock. The two currents cancel, and only the <b>difference</b> in width reaches the filter.</p></div>
+  <div><h3>Too long: a missed edge</h3><p>During the reset the flip-flops cannot react. If FbClk is almost a full cycle late, the next RefClk edge falls into the reset and is lost. The detector then sees FbClk first and sends DN. That is the wrong direction.</p><h3>The top speed</h3><p>This happens for the last part T<sub>reset</sub> / T<sub>ref</sub> of every cycle. When FbClk is too slow, the phase runs through the whole range, and the average is</p><p class="m">average = ½ − T<sub>reset</sub> / T<sub>ref</sub></p><p>It reaches zero when T<sub>reset</sub> is half of T<sub>ref</sub>. Then the detector no longer finds the frequency:</p><p class="m">f<sub>ref, max</sub> = <span class="fr"><span><b>1</b></span><span><b>2</b> T<sub>reset</sub></span></span></p><h3>Just long enough</h3><p>A long reset costs more than speed. While both switches are on, their noise and any mismatch reach the filter. So choose the shortest delay that removes the dead zone in every corner. In modern processes that is well below 100 ps, and a few inverters in the reset path are enough.</p></div>
 </div></details></div></div>
 
 <div class="band"><style>.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx{margin:0;font-weight:600}</style><div class="in last">
-  <section><h2>Remember the trade</h2><table class="duo"><thead><tr><th>Reset delay</th><th>Result</th></tr></thead><tbody><tr><th>Too short</th><td>Dead zone: drift and jitter</td></tr><tr><th>Just enough</th><td>A straight line through zero</td></tr><tr><th>Too long</th><td>More noise, more effect of mismatch</td></tr></tbody></table></section>
+  <section><h2>Remember the trade</h2><table class="duo"><thead><tr><th>Reset delay</th><th>Result</th></tr></thead><tbody><tr><th>Too short</th><td>Dead zone: drift and jitter</td></tr><tr><th>Just enough</th><td>A straight line through zero</td></tr><tr><th>Too long</th><td>Missed edges, lower top speed, more noise</td></tr></tbody></table></section>
   <p class="nx"><a data-next href="../charge-pump/" style="color:inherit">Next lesson: The charge pump</a></p>
 </div></div>
 </main>
@@ -157,16 +160,19 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 
 <script>
 {
-/* ---------- model: times in units of the switch turn-on time. A pulse of width w delivers max(0, w - 1) ---------- */
-const s={k:'yes',r:1.5,d:.5,ph:0,run:true,chal:false};
+/* ---------- model: times in units of the switch turn-on time, reference period TP ---------- */
+const s={k:'short',r:.3,d:.6,t:60,run:true,chal:false},TP=8;
 /* ---------- captions and scripted runs: each step says a line and glides values to new ones ---------- */
 const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches, PI=Math.PI;
 let dirty=true, script=null, caption='';
 function say(x){if(x!==caption){caption=x;$('cap').textContent=x}}
-function play(steps,opt={}){script={steps,n:0,p:0,...opt};s.run=!still;enter();sync()}
+/* pages with a Pause button beside the views (#pz): it also holds a captioned run */
+let held=false;const PZ=$('pz');
+function play(steps,opt={}){held=false;script={steps,n:0,p:0,...opt};s.run=!still;enter();sync()}
 function enter(){const k=script.steps[script.n];if(k.set)k.set();script.from={...s};say(k.say);sync()}
 function stop(){script=null;say(live());sync()}
 function stepScript(dt){
+  if(held)return;
   const k=script.steps[script.n];script.p=Math.min(1,script.p+dt/k.d);
   const g=still?1:Math.min(1,script.p*k.d/Math.min(2.5,k.d)),e=g*g*(3-2*g);
   if(k.to){for(const x in k.to)s[x]=script.from[x]+(k.to[x]-script.from[x])*e;sync()}
@@ -177,7 +183,8 @@ function endChal(){if(s.chal){s.chal=false;$('csay').textContent='';$('chal').te
 /* demo(): steps; predict(n): steps and verdict; challenge(): sets the start values and returns the caption; judge(): text */
 function wireUp({demo,done,predict,challenge,judge}){
   wireUp.judge=judge;
-  $('play').onclick=()=>{if(script)stop();else{s.run=!s.run;if(s.run&&s.restart)s.restart()}sync()};
+  if(PZ)PZ.onclick=()=>$('play').click();
+  $('play').onclick=()=>{if(script&&PZ)held=!held;else if(script)stop();else{s.run=!s.run;if(s.run&&s.restart)s.restart()}sync()};
   $('watch').onclick=()=>{if(script&&script.demo){stop();return}endChal();play(demo(),{demo:true,end:()=>say(done)});toBench(true)};
   $('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=[...$('opts').children].indexOf(b);
     [...$('opts').children].forEach(x=>x.setAttribute('aria-pressed',x===b));endChal();$('psay').textContent='Testing your answer on the bench.';toBench(true);
@@ -185,7 +192,7 @@ function wireUp({demo,done,predict,challenge,judge}){
   $('chal').onclick=()=>{script=null;if(s.chal){endChal();say(live());sync();return}
     s.chal=true;$('chal').textContent='End the challenge';say(challenge());$('csay').innerHTML=judge();sync();toBench(false)};
 }
-const common=()=>{$('play').textContent=script?'Stop':s.run?'Pause':'Play';$('watch').textContent=script&&script.demo?'Stop the demonstration':'Watch the demonstration';dirty=true};
+const common=()=>{if(!script)held=false;const go=script?!held:s.run;$('play').textContent=script&&!PZ?'Stop':go?'Pause':'Play';if(PZ){PZ.textContent=go?'Pause':'Play';PZ.classList.toggle('go',!go)}$('watch').textContent=script&&script.demo?'Stop the demonstration':'Watch the demonstration';dirty=true};
 
 /* ---------- flat schematic on grid paper, 9.6 by 6.3 units; dark wire is 0 V, red wire is high ---------- */
 const tint=v=>{const k=Math.max(0,Math.min(1,v)),c=(a,b)=>Math.round(a+(b-a)*k);return `rgb(${c(35,211)},${c(38,18)},${c(43,47)})`};
@@ -237,7 +244,7 @@ function chart(o,{x0,x1,y0,y1,xm,ym,xt,yt,xl='',title,c='var(--v)',note=''}){
 const V4='stroke="var(--v)" stroke-width="4"',V2='stroke="var(--v)" stroke-width="2" opacity=".35"',I4='stroke="var(--i)" stroke-width="4"',I2='stroke="var(--i)" stroke-width="2" opacity=".35"',DASH='stroke-dasharray="6 5"';
 const f1=x=>x.toFixed(1),f2=x=>(Math.abs(x)<.005?0:x).toFixed(2).replace('-','−');
 
-s.run=!still;if(still)s.ph=.45;
+s.run=!still;if(still)s.t=61;
 /* ---------- parts shared by the PLL lessons. Voltages on the paper run from 0 (dark) to 1 = V_DD (red) ---------- */
 const INK='#23262b',RED='#c8102e',BLU='#1252d6',YEL='#ffcf24',clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),q=v=>Math.abs(v);
 const mid=(p,r,f)=>[p[0]+(r[0]-p[0])*f,p[1]+(r[1]-p[1])*f];
@@ -343,8 +350,8 @@ function filt(B,{v=.5,vc=.5,i=0,r=1,c2=0,hl=''}={}){const y=-1.5;B.wire([[-3.2,y
   if(r)res(B,[0,y],[0,.35],v,vc);else B.wire([[0,y],[0,.35]],v);cap(B,0,.35,1.75,vc);B.ground(0,1.75);if(c2){B.wire([[2.2,y],[2.2,.35]],v);cap(B,2.2,.35,1.75,v);B.ground(2.2,1.75);B.node(2.2,y,v,.12);B.tag('c2','C<sub>2</sub>',2.95,1.05,'',0)}
   B.node(0,y,v,.12);pin(B,3.9,y,v);if(r)B.tag('r','R<sub>1</sub>',.5,-.5,'',0);B.tag('c1','C<sub>1</sub>',.72,1.05,'',0);B.tag('vc','V<sub>ctl</sub>',3.9,y-.65,'v');B.tag('ic','I<sub>cp</sub>',-3.95,0,'i',1)}
 /* the detector: two flip-flops and a reset gate, with an optional delay block in the reset path */
-function pfd(B,{ref=0,fb=0,up=0,dn=0,rst=0,delay=1,hot=''}={}){const a=-1.75,b=1.75,X=-2.1,W=1.7;
-  for(const[y,ck,Q,c]of[[a,ref,up,UPc],[b,fb,dn,DNc]]){B.wire([[-4.3,y+.35],[X,y+.35]],ck);B.wire([[X-.7,y-.35],[X,y-.35]],1);box(B,X,y-.75,X+W,y+.75,Q?YEL:'#fff');txt(B,X+.28,y-.35,'D',.36);txt(B,X+W-.28,y-.35,'Q',.36);B.path([[X,y+.17],[X+.26,y+.35],[X,y+.53]],INK,.07);B.path([[X+W,y-.35],[4.2,y-.35]],Q?c:INK,Q?.17:.11);pin(B,4.2,y-.35,Q);txt(B,X-1.05,y-.35,'1',.42)}
+function pfd(B,{ref=0,fb=0,up=0,dn=0,rst=0,delay=1,hot='',one='1'}={}){const a=-1.75,b=1.75,X=-2.1,W=1.7;
+  for(const[y,ck,Q,c]of[[a,ref,up,UPc],[b,fb,dn,DNc]]){B.wire([[-4.3,y+.35],[X,y+.35]],ck);B.wire([[X-.7,y-.35],[X,y-.35]],1);box(B,X,y-.75,X+W,y+.75,Q?YEL:'#fff');txt(B,X+.28,y-.35,'D',.36);txt(B,X+W-.28,y-.35,'Q',.36);B.path([[X,y+.17],[X+.26,y+.35],[X,y+.53]],INK,.07);B.path([[X+W,y-.35],[4.2,y-.35]],Q?c:INK,Q?.17:.11);pin(B,4.2,y-.35,Q);txt(B,X-1.05,y-.35,one,.42)}
   const y=0;B.path([[3,a-.35],[3,-.3],[2.5,-.3]],up?UPc:INK,.11);B.path([[3,b-.35],[3,.3],[2.5,.3]],dn?DNc:INK,.11);B.node(3,a-.35,0,.1);B.node(3,b-.35,0,.1);
   B.o+=`<g transform="translate(2 0) scale(-1 1)"><path d="${SHAPE.AND}" fill="${up&&dn?YEL:'#fff'}" stroke="${INK}" stroke-width=".09"/></g>`;
   if(delay){B.wire([[1.4,0],[1.05,0]],up&&dn?1:0);box(B,-.25,-.42,1.05,.42,hot==='delay'?YEL:'#fff');txt(B,.4,0,'delay',.36);B.wire([[-.25,0],[-1.25,0]],rst)}else B.wire([[1.4,0],[-1.25,0]],rst);
@@ -356,33 +363,78 @@ function pump(B,{up=0,dn=0,v=.5,iu=1,id=1,leak=0,cl=1,x=-1.2,out=1,lab=['I<sub>c
   if(out){B.wire([[x,0],[cl?3.6:x+1.9,0]],v)}if(cl){cap(B,1.9,0,1.6,v);B.node(1.9,0,v,.12);B.ground(1.9,1.6);B.tag('C','C<sub>1</sub>',2.55,.85,'',0);pin(B,3.6,0,v);B.tag('vc','V<sub>ctl</sub>',3.6,-.6,'v')}
   if(leak){B.wire([[.5,0],[.5,.45]],v);B.o+=`<circle cx=".5" cy=".95" r=".42" fill="#ffcf24" stroke="${INK}" stroke-width=".08"/>`;B.arrow(k=>[.5,.95+k*.5],1,BLU);B.path([[.5,1.37],[.5,1.6]],INK);B.ground(.5,1.6);B.node(.5,0,v,.1);B.tag('il','I<sub>leak</sub>',.55,2.5,'i')}
   B.tag('iu',lab[0],x-.75,-1.95,'i',1);B.tag('id',lab[1],x-.75,1.95,'i',1);B.tag('u',un,x-.75,-.75,'',1);B.tag('d',dnn,x-.75,.75,'',1);B.tag('vdd','V<sub>DD</sub>',x+.6,-2.75,'v',0)}
-function advance(dt){s.ph=(s.ph+dt*.22)%1}
-const Tr=()=>s.k==='no'?0:s.r,g=w=>Math.max(0,w-1),Q=(d,r=Tr())=>g(r+Math.max(0,d))-g(r+Math.max(0,-d)),flat=()=>Math.max(0,1-Tr());
-function sync(){show();put({r:s.r.toFixed(2),d:sgn(s.d)});$('r').disabled=s.k==='no';$('nW').innerHTML=`${Math.abs(Q(s.d))<1e-9&&Math.abs(s.d)>.01?'No charge: the error goes unnoticed':`Net charge ${sgn(Q(s.d))}`}<small>${flat()>.001?`dead zone: ±${flat().toFixed(2)} t<sub>on</sub>`:'no dead zone'}</small>`;common()}
-function live(){const f=flat();return f>.001?(Math.abs(s.d)<=f?'Dead zone. The pulse is too short to turn the switch on.':'The error is large enough to get through, but part of the pulse is lost.'):Tr()>1.6?'No dead zone, but both currents flow longer than necessary.':'No dead zone. Even the smallest error moves some charge.'}
-const base=(k='yes',r=1.5,d=.5)=>()=>Object.assign(s,{k,r,d});
+/* ---------- parts of the system-level lessons ---------- */
+const sbs=(a,b,z=.42)=>`${a}<tspan dy="${z*.28}" font-size="${z*.68}">${b}</tspan><tspan dy="${-z*.28}">&#8203;</tspan>`,hd=(B,x,y,c=INK,d=1)=>B.o+=`<path d="M${x} ${y}l${-.22*d} -.13v.26z" fill="${c}"/>`,hv=(B,x,y,c=INK,d=1)=>B.o+=`<path d="M${x} ${y}l-.13 ${-.22*d}h.26z" fill="${c}"/>`;
+const plus=(B,x,y)=>{B.o+=`<circle cx="${x}" cy="${y}" r=".3" fill="#fff" stroke="${INK}" stroke-width=".08"/>`;txt(B,x-.45,y-.32,'+',.4);txt(B,x-.3,y+.58,'−',.45)};
+/* the loop as blocks. bl: [[key, line 1, line 2]...], ud: two wires UP and DN after block 0, div: text of the divider */
+function sysd(B,{bl,hot=[],ref=0,out=0,fb=out,v=.5,up=0,dn=0,ud=0,div='',cut=0,y=-1.25,yb=1.45,names=1,sub={},first=0}={}){const n=bl.length,w=n>3?1.45:1.7,g=(8.1-n*w)/(n-1),X=k=>-4.05+k*(w+g),wr=(P,c,k=.1)=>B.path(P,c,k);
+  wr([[-4.85,y-.32],[-4.15,y-.32]],tint(ref));hd(B,-4.05,y-.32);
+  for(let k=0;k<n-1;k++){const a=X(k)+w,b=X(k+1);if(ud&&!k){for(const[d,o,c]of[[-.32,up,UPc],[.32,dn,DNc]]){wr([[a,y+d],[b-.1,y+d]],o?c:INK,o?.17:.1);hd(B,b,y+d,o?c:INK)}}else{wr([[a,y],[b-.1,y]],k===n-2?tint(v):INK);hd(B,b,y)}}
+  const e=X(n-1)+w;wr([[e,y],[4.85,y]],tint(out));B.node(4.45,y,out,.1);if(div){wr([[4.45,y],[4.45,yb],[.95,yb]],tint(out));hd(B,.85,yb,INK,-1);wr([[-.85,yb],[-4.6,yb],[-4.6,y+.32],[-4.15,y+.32]],tint(fb));box(B,-.85,yb-.5,.85,yb+.5,hot.includes('div')?YEL:'#fff');txt(B,0,yb,div,.46)}else wr([[4.45,y],[4.45,yb],[-4.6,yb],[-4.6,y+.32],[-4.15,y+.32]],tint(out));hd(B,-4.05,y+.32);
+  bl.forEach(([k,a,b],i)=>{const x=X(i);box(B,x,y-.72,x+w,y+.72,hot.includes(k)?YEL:'#fff');txt(B,x+w/2,b?y-.2:y,a,b?.34:.42);if(b)txt(B,x+w/2,y+.2,b,.34);if(sub[k])B.tag('s'+k,sub[k][0],x+w/2,y+1.1,sub[k][1]||'')});
+  if(cut){B.o+=`<path d="M-.4 ${yb-.4}l.8 .8m0 -.8l-.8 .8" stroke="#c8102e" stroke-width=".16"/>`}
+  if(names){B.tag('ref','RefClk',-4.8,y-1.15,'',0);B.tag('out','ClkOut',4.8,y-1.15,'',1);if(div)B.tag('fb','FbClk',-2.9,yb+.42);B.tag('vc','V<sub>ctl</sub>',X(n-1)-g/2,y-1.15,'v');if(ud){B.tag('up',first?'UP (GoFaster)':'UP',X(1)-g/2,y-1.15,'',first?.3:.5);B.tag('dn',first?'DN (GoSlower)':'DN',X(1)-g/2,y+1.15)}}}
+/* ---------- Type I: an XOR gate, a low-pass filter and a VCO ---------- */
+function type1(B,{ref=0,out=0,x=0,v=.5,hot=''}={}){const y=-1;
+  B.wire([[-4.85,y-.3],[-3.45,y-.3]],ref);B.wire([[4.2,y],[4.2,2.2],[-4.3,2.2],[-4.3,y+.3],[-3.45,y+.3]],out);sym(B,'XOR',-2.9,y,1);B.wire([[-2.28,y],[-1.7,y]],x);res(B,[-1.7,y],[.1,y],x,v);B.wire([[.1,y],[1.5,y]],v);B.node(.1,y,v,.12);cap(B,.1,y,1,v);B.ground(.1,1);
+  box(B,1.6,y-.65,3.3,y+.65,hot==='vco'?YEL:'#fff');txt(B,2.45,y,'VCO',.46);hd(B,1.6,y);B.wire([[3.3,y],[4.85,y]],out);B.node(4.2,y,out,.1);
+  B.tag('ref','RefClk',-4.8,y-.95,'',0);B.tag('out','ClkOut',4.8,y-.75,'',1);B.tag('pd','XOR detector',-2.75,y+1.1);B.tag('r','R<sub>1</sub>',-.8,y-.7);B.tag('c','C<sub>1</sub>',.75,y+1.1,'',0);B.tag('vc','V<sub>ctl</sub>',.85,y-.7,'v')}
+/* XOR loop, real waveforms. Time in reference periods, v from 0 to 1 = V_DD. f = f0 + k v, tau = R1 C1, fr(t): reference, d0: start phase difference in cycles */
+function xsim({f0=1,k=.1,tau=2,fr=()=>1,T=60,d0=.25,v0=.5,n=100}={}){const h=1/n,N=Math.round(T*n),V=[],F=[],X=[],P=[],Q=[];let a=1+d0,b=1,v=v0;for(let j=0;j<=N;j++){const x=(a%1<.5)!==(b%1<.5)?1:0,f=f0+k*v;V.push(v);F.push(f);X.push(x);P.push(a);Q.push(b);v+=h*(x-v)/tau;a+=h*fr(j*h);b+=h*f}return{V,F,X,P,Q,n,T}}
+const runs=(P,n)=>{const o=[[-1e9,0]];let p=-1;P.forEach((a,j)=>{const x=a%1<.5?1:0;if(x!==p){o.push([j/n,x]);p=x}});return o},bits=(X,n)=>{const o=[[-1e9,0]];let p=-1;X.forEach((x,j)=>{if(x!==p){o.push([j/n,x]);p=x}});return o};
+/* Type I loop, averaged: K = K_PD K_vco, L = w_LPF. Frequency step d at t = 0: output frequency w and phase difference e */
+function lin1({K=1,L=2,d=1,T=20,n=1000}={}){const m=10,h=T/n/m,W=[0],E=[0];let e=0,v=0;for(let j=1;j<=n;j++){for(let i=0;i<m;i++){v+=h*L*(K*e-v);e+=h*(d-v)}W.push(v);E.push(e)}return{W,E}}
+const lg1=(K,L)=>w=>[K/w/Math.hypot(1,w/L),-90-Math.atan(w/L)*180/PI];
+/* block diagram of phase: bl [[text, tag class]...], texts may hold SVG */
+function phased(B,bl,{y=-.9,yb=1.35,i=['φ','in'],o=['φ','out'],div='',hot=-1,inj='',w=inj?1.4:1.75}={}){const n=bl.length,x0=-3.25,g=((inj?6.05:7.35)-n*w)/n,X=k=>x0+g+k*(w+g);B.path([[-4.7,y],[-4,y]],INK,.1);hd(B,-3.85,y);plus(B,-3.55,y);B.path([[-3.25,y],[X(0)-.1,y]],INK,.1);hd(B,X(0),y);
+  for(let k=0;k<n;k++){const a=X(k)+w,b=k<n-1?X(k+1):inj?3.1:4.75;B.path([[a,y],[b-.1,y]],INK,.1);if(k<n-1||inj)hd(B,b,y);box(B,X(k),y-.72,X(k)+w,y+.72,k===hot?YEL:'#fff');const t=bl[k];if(Array.isArray(t)){txt(B,X(k)+w/2,y-.3,t[0],.38);B.path([[X(k)+.18,y],[X(k)+w-.18,y]],INK,.05);txt(B,X(k)+w/2,y+.33,t[1],.38)}else txt(B,X(k)+w/2,y,t,.42)}
+  B.node(4.42,y,0,.1);if(div){B.path([[4.42,y],[4.42,yb],[1.05,yb]],INK,.1);hd(B,.95,yb,INK,-1);box(B,-.6,yb-.5,.95,yb+.5,hot==='div'?YEL:'#fff');txt(B,.18,yb,div,.42);B.path([[-.6,yb],[-3.55,yb],[-3.55,y+.4]],INK,.1)}else B.path([[4.42,y],[4.42,yb],[-3.55,yb],[-3.55,y+.4]],INK,.1);hv(B,-3.55,y+.3,INK,-1);
+  if(inj){B.path([[3.4,y],[4.75,y]],INK,.1);B.o+=`<circle cx="3.4" cy="${y}" r=".3" fill="#fff" stroke="${INK}" stroke-width=".08"/>`;txt(B,3.4,y,'+',.44);B.path([[3.4,y-1.5],[3.4,y-.4]],INK,.1);hv(B,3.4,y-.3);B.tag('pj',inj,3.4,y-1.85)}
+  B.tag('pi',`${i[0]}<sub>${i[1]}</sub>`,-4.75,y-.75,'',0);B.tag('po',`${o[0]}<sub>${o[1]}</sub>`,4.75,y-.75,'',1)}
+/* ---------- Type II: loop filter R1 + C1 (and C2). g = Icp Kvco / (2 pi N) ---------- */
+const ZP=(r,c1,c2=0)=>({z:r*c1>0?1/(r*c1):1e9,p:c2&&r?(c1+c2)/(r*c1*c2):1e9,C:c1+c2});
+const lg2=(g,r,c1,c2=0)=>{const{z,p,C}=ZP(r,c1,c2);return w=>[g/C*Math.hypot(1,w/z)/(w*w)/Math.hypot(1,w/p),-180+(Math.atan(w/z)-Math.atan(w/p))*180/PI]};
+/* phase step at 5% of the window: output o, control voltage V, voltage on C1 Q, pump current I */
+function step2(g,r,c1,c2=0,T=24,n=1200){const{p}=ZP(r,c1,c2),m=Math.max(8,Math.ceil(c2?T/n*p*3:0)),h=T/n/m;let q=0,v=0,y=0;const o=[0],V=[0],Q=[0],I=[0];for(let j=1;j<=n;j++){let e=0;for(let i=0;i<m;i++){e=(j>n*.05?1:0)-y;if(c2){const a=(v-q)/r;q+=h*a/c1;v+=h*(g*e-a)/c2}else{q+=h*g*e/c1;v=q+r*g*e}y+=h*v}o.push(y);V.push(v);Q.push(q);I.push(e)}return{o,V,Q,I}}
+/* pump pulses [on, off] of size i into the filter, from v = q = 0 */
+function pulses(i,r,c1,c2,T,P,n=1500){const m=c2?Math.max(1,Math.ceil(T/n/(r*c1*c2/(c1+c2))*6)):1,h=T/n/m;let q=0,v=0;const V=[],Q=[];for(let j=0;j<=n;j++){const on=t=>P.some(([a,b])=>t>=a&&t<b)?i:0,t=j*T/n;if(c2){V.push(v);Q.push(q);for(let x=0;x<m;x++){const a=(v-q)/r;v+=h*(on(t+x*h)-a)/c2;q+=h*a/c1}}else{V.push(q+r*on(t));Q.push(q);q+=h*on(t)/c1}}return{V,Q}}
+/* closed loop from a loop gain h(w): H and 1 - H as [size, phase] */
+const closed=(h,w)=>{const[g,a]=h(w),t=a*PI/180,x=g*Math.cos(t),y=g*Math.sin(t),d=(1+x)**2+y*y;return{H:[(x*(1+x)+y*y)/d,y/d],E:[(1+x)/d,-y/d]}},cmag=c=>Math.hypot(...c);
+const bwpk=(h,wc)=>{let pk=0,wp=0,wb=0;for(let u=-2.5;u<1.5;u+=.002){const w=wc*10**u,a=cmag(closed(h,w).H);if(a>pk){pk=a;wp=w}if(a>=Math.SQRT1_2)wb=w}return{pk:dB(pk),wp,wb}};
+function advance(dt){s.t+=dt*4;if(s.t>160)s.t-=80}
+/* pulses; edges that arrive during the reset are lost */
+let key,R;function sol(){const k=s.r+'/'+s.d;if(k===key)return R;key=k;const ev=[],U=[],D=[],X=[];for(let n=0;n<23;n++)ev.push([n*TP,0],[n*TP+s.d,1]);ev.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);let u=0,d=0,r=1e9,u0,d0;for(const[t,w]of ev){if(r<=t+1e-9){U.push([u0,r]);D.push([d0,r]);u=d=0;r=1e9}if(u&&d)X.push(t);else if(w){if(!d){d=1;d0=t}}else if(!u){u=1;u0=t}if(u&&d&&r>1e8)r=t+s.r}return R={U,D,X}}
+const g=w=>Math.max(0,w-1),Q=(d,r=s.r)=>g(r+Math.max(0,d))-g(r+Math.max(0,-d)),flat=()=>Math.max(0,1-s.r),lim=()=>1-s.r/TP;
+const av=u=>{const a=Math.abs(u),x=a-Math.floor(a+1e-9),l=lim();return Math.sign(u)*(x>l+1e-9?x-1:x)},wrong=()=>Math.abs(s.d)/TP>lim()+1e-9,top_=()=>TP/2/s.r;
+const PRE={short:[.3,.6],ok:[1.2,.6],long:[3,6]};
+function sync(){s.k=s.r<.995?'short':s.r<=2?'ok':'long';show();put({r:s.r.toFixed(2),d:sgn(s.d,1)});const q=Q(s.d),f=flat(),w=wrong(),out=Math.abs(s.d)>3;
+  $('n1').innerHTML=w?'<span class="v">An edge is missed</span><small>the red band marks it</small>':Math.abs(s.d)>.01&&Math.abs(q)<1e-9?'No current flows<small>the error goes unnoticed</small>':Math.abs(s.d)<.01?'UP and DN are equal<small>their currents cancel</small>':`The pump ${s.d>0?'adds':'removes'} charge<small>${s.d>0?'UP':'DN'} is the longer pulse</small>`;
+  $('n2').innerHTML=f>.001?`<span class="v">Dead zone: ±${f.toFixed(2)} t<sub>on</sub></span>`:'No dead zone';
+  $('n3').innerHTML=s.r<.1?'Top speed: far above f<sub>ref</sub>':`Top speed: ${top_().toFixed(1)} f<sub>ref</sub><small>${top_()<=1.0001?'<span class="v">too slow: the loop may never lock</span>':w?'here the detector points the wrong way':`FbClk too slow gives an average of ${sgn(.5-s.r/TP)}`}</small>`;common()}
+function live(){const f=flat();if(f>.001)return Math.abs(s.d)<=f?'Dead zone. The pulse is too short to turn the switch on.':'This error is large enough to get through, but part of the pulse is lost.';if(wrong())return 'The next edge falls into the reset and is lost. The detector now sends the other output: the wrong direction.';return s.r>2?'No dead zone, but a large part of the range already points the wrong way.':'No dead zone, and nearly the whole range is right.'}
+const base=(k='short',o={})=>()=>Object.assign(s,{r:PRE[k][0],d:PRE[k][1]},o);
 wireUp({done:'Your turn: change the delay and the phase error.',
-  demo:()=>[{say:'No reset delay. A small error gives a pulse that is too short, and no current flows.',d:7,set:base('no')},{say:'Only a larger error gets through. The curve has a flat spot around zero.',d:8,to:{d:2.5}},{say:'Now keep both pulses on a little longer. Both switches turn on fully.',d:7,set:base('yes',1.5,.5)},{say:'The two currents cancel, and only the difference is left. The curve is straight.',d:8,to:{d:-2}}],
-  predict:n=>({steps:[{say:'No delay, and a phase error of half the turn-on time.',d:7,set:base('no')}],end:'The switch never turns on, so the charge is zero.',verdict:(n===1?'Right. ':'Not quite: it does nothing. ')+'The pulse ends before the switch has turned on.'}),
-  challenge(){base('yes',.2,.3)();return 'Raise the delay, but only as far as you need.'},
-  judge(){if(s.k==='no')return 'Switch the delay on first.';const f=flat();return f>.001?`A flat spot of ±${f.toFixed(2)} is left.`:s.r>1.101?'No flat spot, but a shorter delay works too.':`Solved: a delay of ${s.r.toFixed(2)} t<sub>on</sub>. A real design adds some margin for slow devices.`}});
-bind('r','d');
+  demo:()=>[{say:'A very short reset. A small error gives a pulse that is too short, and no current flows.',d:8,set:base('short')},{say:'The charge has a flat spot around zero: the dead zone.',d:7,to:{d:-.6}},{say:'A longer reset turns both switches on fully. The flat spot is gone.',d:8,set:base('short'),to:{r:1.2}},{say:'Now far too long. Small errors are fine.',d:7,set:base('long',{d:2})},{say:'But with a large error the next edge falls into the reset. The detector sends DN instead of UP.',d:10,to:{d:6}}],
+  predict:n=>({steps:[{say:'Almost no delay, and a phase error of 0.6 turn-on times.',d:8,set:base('short')}],end:'The switch never turns on, so the charge is zero.',verdict:(n===1?'Right. ':'Not quite: it does nothing. ')+'The pulse ends before the switch has turned on.'}),
+  challenge(){base('short',{r:.5})();return 'Find a delay that meets both limits.'},
+  judge(){const f=flat();return f>.001?`A dead zone of ±${f.toFixed(2)} t<sub>on</sub> is left.`:top_()<3.5?`No dead zone, but the top speed is only ${top_().toFixed(1)} f<sub>ref</sub>.`:`Solved: no dead zone, and a top speed of ${top_().toFixed(1)} f<sub>ref</sub>. A real design adds some margin for slow switches.`}});
+bind('r','d');document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{script=null;base(b.dataset.k)();changed()});
 /* ---------- drawing ---------- */
-const BD=board($('stage'),3.1);
-function draw(){const B=BD,T0=1.2,r=Tr(),u0=T0+Math.max(0,-s.d),d0=T0+Math.max(0,s.d),e=Math.max(u0,d0)+r,t=s.ph*9,on=a=>t>=a&&t<e?1:0;
-  pfd(B,{ref:t>=u0&&t<u0+4?1:0,fb:t>=d0&&t<d0+4?1:0,up:on(u0),dn:on(d0),rst:on(u0)&&on(d0)&&e-t<.3,delay:s.k==='yes',hot:'delay'});B.show();
-  const el=$('plot'),W=el.clientWidth,H=el.clientHeight,o=[];if(!W)return;const h=(H-28-58-46)/2,wid=(a,t)=>t<a||t>=e?0:clamp((t-a-1)*30),m=chart(o,{x0:50,x1:W-14,y0:28,y1:28+h,xm:[0,9],ym:[-1.15,1.15],xt:[],yt:[[0,'0']],title:'Switch currents',note:'pulses dashed',c:'var(--i)'});
-  const sg=(a,y)=>`M${m.X(0)} ${m.Y(0)}H${m.X(a)}V${m.Y(y)}H${m.X(e)}V${m.Y(0)}H${m.X(9)}`;o.push(`<path d="${sg(u0,1)}" fill="none" stroke="var(--g)" stroke-width="2.5" stroke-dasharray="5 4"/><path d="${sg(d0,-1)}" fill="none" stroke="var(--o)" stroke-width="2.5" stroke-dasharray="5 4"/>`);
-  m.line(x=>wid(u0,x),0,9,'stroke="var(--g)" stroke-width="4"',600);m.line(x=>-wid(d0,x),0,9,'stroke="var(--o)" stroke-width="4"',600);o.push(`<text x="${W-16}" y="${m.Y(1)+5}" text-anchor="end" style="fill:var(--g);font-weight:700">UP</text><text x="${W-16}" y="${m.Y(-1)+5}" text-anchor="end" style="fill:var(--o);font-weight:700">DN</text><path d="M${m.X(t)} 28V${28+h}" stroke="var(--soft)" stroke-dasharray="3 4"/>`);xlab(o,(50+W-14)/2,28+h+20,'Time');
-  const c=chart(o,{x0:50,x1:W-14,y0:28+h+58,y1:H-46,xm:[-3,3],ym:[-3.1,3.1],xt:[[0,'0']],yt:[[0,'0']],title:'Charge per cycle',c:'var(--i)'}),f=flat();if(f>.001)o.push(`<rect x="${c.X(-f)}" y="${28+h+58}" width="${c.X(f)-c.X(-f)}" height="${H-46-86-h}" fill="var(--hb)"/>`);
-  c.line(d=>Q(d),-3,3,I4,300);c.dot(s.d,Q(s.d),'var(--i)',8);xlab(o,(50+W-14)/2,H-6,'Phase error Δt');el.innerHTML=o.join('')}
+const BD=board($('s1'),3.1);
+function draw(){const B=BD,r=sol(),t=s.t,W=21,on=L=>L.some(([a,b])=>a<=t&&t<b)?1:0,up=on(r.U),dn=on(r.D),hi=x=>((x%TP)+TP)%TP<TP/2?1:0,sg=(d)=>{const L=[];for(let n=-1;n<23;n++)L.push(n*TP+d);return clk(L)};
+  pfd(B,{ref:hi(t),fb:hi(t-s.d),up,dn,rst:up&&dn,delay:1,hot:'delay'});B.show();
+  const a=t-W,cu=(L,z)=>x=>L.some(([p,q])=>x>=p+1&&x<q)?z:0,iu=cu(r.U.filter(p=>p[1]>a),1),id=cu(r.D.filter(p=>p[1]>a),1);
+  tim('p1',[{n:'RefClk',c:CREF,seg:sg(0)},{n:'FbClk',c:CFB,seg:sg(s.d)},{n:'UP',c:CUP,seg:pulse(r.U)},{n:'DN',c:CDN,seg:pulse(r.D)},{n:'Current',c:'var(--i)',w:1.5,ym:[-1.1,1.1],f:x=>iu(x)-id(x),g:[[()=>0,'stroke="var(--line)" stroke-width="2"']]}],{a,b:t,t,spans:r.X.filter(x=>x>a+.3&&x<t-.3).map(x=>[x-.3,x+.3,'color-mix(in oklab,var(--v) 40%,transparent)'])});
+  const f=flat();xy('p2',{xm:[-3,3],ym:[-3.1,3.1],xt:[[-3,'−3'],[0,'0'],[3,'3']],yt:[[0,'0']],title:'Charge per cycle',xl:'Phase error Δt / turn-on time',c:'var(--i)',n:300,band:f>.001?[[-f,f]]:[],lines:[[d=>Q(d),I4]],dots:Math.abs(s.d)<=3?[[s.d,Q(s.d),'var(--i)',8]]:[]});
+  const l=lim(),L=[];for(const k of[0,1])for(const m of[1,-1]){const S=(x,y)=>m>0?[x,y]:[-y,-x];for(const[p,q]of[[k,k+l],[k+l+.002,k+.998]])if(q>p){const[x,y]=S(p,q);L.push([av,GN,x,y])}}
+  const u=s.d/TP;xy('p3',{xm:[-1.5,1.5],ym:[-1.1,1.1],xt:[[-1,'−2π'],[0,'0'],[1,'2π']],yt:[[-1,'−1'],[0,'0'],[1,'+1']],title:'Average of UP − DN',note:'dashed: no delay',xl:'Phase difference Δφ',c:'var(--g)',n:30,lines:[[x=>x-1,SD,1,1.5],[x=>x,SD,-1,1],[x=>x+1,SD,-1.5,-1],...L.filter(q=>q[2]<1.5&&q[3]>-1.5).map(([a,b,c,d])=>[a,b,Math.max(c,-1.5),Math.min(d,1.5)])],dots:[[u,av(u),wrong()?'var(--v)':'var(--g)',8]],band:s.r>.04?[[l,1,'color-mix(in oklab,var(--v) 18%,transparent)'],[-1,-l,'color-mix(in oklab,var(--v) 18%,transparent)']]:[],extra:(o,m)=>{if(s.r>=1)o.push(`<text x="${m.X(l)-5}" y="${m.Y(-.82)}" text-anchor="end" style="fill:var(--v);font-weight:700">wrong direction</text>`)}})}
 
 /* ---------- loop: draws only when something changed ---------- */
 let last=0;
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000||0);last=now;
   if(script)stepScript(dt);
-  if(s.run){advance(dt);dirty=true}
+  if(s.run&&!held){advance(dt);dirty=true}
   if(dirty){dirty=false;draw()}
   requestAnimationFrame(frame);
 }

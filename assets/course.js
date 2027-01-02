@@ -94,9 +94,10 @@ const TOPICS=[
       ['open-loop-phase-margin','Open loop: phase margin','Put the unity-gain frequency between zero and pole'],
       ['closed-loop-bandwidth','Closed loop: bandwidth and peaking','What gets through, and what is corrected'],
       ['design-the-loop','Design your 1.9 GHz loop','From a short table to every loop value']]],
-    ['Phase-frequency detector',[
+    ['Phase detector',[
+      ['xor-detector','The XOR detector','One gate, and why it is not enough'],
       ['phase-frequency-detector','The phase-frequency detector','Which clock is early, and by how much'],
-      ['dead-zone','The dead zone','Pulses too short to do anything']]],
+      ['dead-zone','Reset delay: dead zone and top speed','Not too short, and not too long']]],
     ['Charge pump',[
       ['charge-pump','The charge pump','Pulse width becomes a step of voltage'],
       ['mismatch-and-leakage','Mismatch and leakage','Static phase error and spurs'],
