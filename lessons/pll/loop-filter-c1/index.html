@@ -402,7 +402,7 @@ function upd(){const{r,c,c2,i}=par_(),k=[r,c,c2,i].join();if(k===key)return;key=
 const os=()=>{upd();return Math.max(0,Math.max(...OUT.o)-1)},pm=()=>{upd();return c_.pm};
 const pen=()=>{upd();const{r,c,c2,i}=par_(),on=P.some(([a,b])=>s.tp>=a&&s.tp<b),y=s.tp/TP,S1=B1;filt(S1,{v:clamp(pick(PS.V,y)/2.4+.08),vc:clamp(pick(PS.Q,y)/2.4+.08),i:on?clamp(i,.3,1):0,r:r>0.01,c2:c2>0});S1.show();
   tim('p1',[{n:'UP',c:CUP,w:.55,seg:pulse(P)},{n:svgsub('V','ctl')+(r>.01?' (dashed: on '+svgsub('C','1')+')':''),c:'var(--v)',w:2.6,f:x=>pick(PS.V,x/TP),g:r>.01?[[x=>pick(PS.Q,x/TP),SD]]:[[x=>x<.25?0:.32*i*PD/c*(x-.25),SD]],ym:[0,YM],yt:[[0,'start']],dot:1}],{a:0,b:TP,t:s.run||script||still?TP:TP,gut:56,marks:[s.tp],xl:'Time (reference cycles)'});
-  const{z,p}=ZP(r,c,c2),mk=[];if(r>.03)mk.push([z,svgsub('ω','z'),'var(--v)']);if(c2)mk.push([p,svgsub('ω','p3'),'var(--v)']);mk.push([c_.w,svgsub('ω','c')]);bode('p2',{lo:.05,hi:60,h:lg2(i,r,c,c2),c:c_,ym:[-50,60],yt:[[0,'0'],[40,'40'],[-40,'−40']],marks:mk,ghost:typeof gho!=='undefined'?gho():undefined});
+  const{z,p}=ZP(r,c,c2),mk=[];if(r>.03)mk.push([z,svgsub('ω','z'),'var(--v)']);if(c2)mk.push([p,svgsub('ω','p3'),'var(--v)']);mk.push([c_.w,svgsub('ω','ugb')]);bode('p2',{lo:.05,hi:60,h:lg2(i,r,c,c2),c:c_,ym:[-50,60],yt:[[0,'0'],[40,'40'],[-40,'−40']],marks:mk,ghost:typeof gho!=='undefined'?gho():undefined});
   trace('p3',{c:OUT.o,vin:t=>t>.05?1:0,u:s.ph*.16%1,ym:[-.05,2.1],yt:[[0,'0'],[1,'1']],title:'Phase of ClkOut',note:'dashed: RefClk'})};
 const B1=board($('s1'),2.95);
 const par_=()=>({r:0,c:s.c,c2:0,i:s.i}),YM=.7,wn=()=>Math.sqrt(s.i/s.c);

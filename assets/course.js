@@ -91,7 +91,7 @@ const TOPICS=[
       ['loop-filter-r1','Loop filter: add R1','One resistor stops the ringing'],
       ['loop-filter-c2','Loop filter: add C2','Less ripple, for some phase margin'],
       ['add-the-divider','Add the divider','N multiplies the clock and divides the gain'],
-      ['open-loop-phase-margin','Open loop: phase margin','Put the crossover between zero and pole'],
+      ['open-loop-phase-margin','Open loop: phase margin','Put the unity-gain frequency between zero and pole'],
       ['closed-loop-bandwidth','Closed loop: bandwidth and peaking','What gets through, and what is corrected'],
       ['design-the-loop','Design your 1.9 GHz loop','R1, C1 and C2 from a spec sheet']]],
     ['Phase-frequency detector',[

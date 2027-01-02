@@ -103,15 +103,15 @@ label[hidden]{display:none!important}label:has(input:disabled){opacity:.5}
   <p id="cap" aria-live="polite"></p>
   <div class="twin bod">
     <section><h2>At the output</h2><div class="scope"><div class="live" id="n1"></div><svg class="plot tall" id="p1" role="img" aria-label="Phase noise at the output against offset frequency: the reference and pump part, the VCO part and the total"></svg></div></section>
-    <section><h2>Where it comes in</h2><div class="stage" id="s2" role="img" aria-label="The PLL block diagram. The block group that adds more jitter now is yellow."></div><div class="scope"><div class="live" id="n2"></div><svg class="plot" id="p2" role="img" aria-label="Total jitter against crossover frequency, with a minimum"></svg></div></section>
+    <section><h2>Where it comes in</h2><div class="stage" id="s2" role="img" aria-label="The PLL block diagram. The block group that adds more jitter now is yellow."></div><div class="scope"><div class="live" id="n2"></div><svg class="plot" id="p2" role="img" aria-label="Total jitter against unity-gain frequency, with a minimum"></svg></div></section>
   </div>
   <div class="ctl c3">
-    <label for="b">Crossover f<sub>c</sub> (MHz) <output id="ob"></output><input id="b" type="range" min="-0.7" max="1.5" step="0.02" value="0.3"></label>
+    <label for="b">Unity-gain frequency f<sub>ugb</sub> (MHz) <output id="ob"></output><input id="b" type="range" min="-0.7" max="1.5" step="0.02" value="0.3"></label>
     <label for="r">Reference and pump noise (dBc/Hz) <output id="or"></output><input id="r" type="range" min="-120" max="-100" step="1" value="-110"></label>
     <label for="v">VCO noise at 1 MHz (dBc/Hz) <output id="ov"></output><input id="v" type="range" min="-110" max="-90" step="1" value="-100"></label>
     <div class="acts"><button id="play" class="q">Pause</button></div>
   </div>
-  <div class="par"><ul><li>Model parameters</li><li>ζ = 1, so f<sub>c</sub> = 2.06 f<sub>n</sub></li><li>f<sub>out</sub> = 1 GHz</li><li>VCO noise falls 20 dB per decade</li></ul><p>The crossover stands for the loop bandwidth here. The reference and pump noise is the value seen at the output, so N² is already included. The RMS jitter is added up over all offsets. Flicker noise, the noise of R<sub>1</sub> and the limit from the reference frequency are left out.</p></div>
+  <div class="par"><ul><li>Model parameters</li><li>ζ = 1, so f<sub>ugb</sub> = 2.06 f<sub>n</sub></li><li>f<sub>out</sub> = 1 GHz</li><li>VCO noise falls 20 dB per decade</li></ul><p>The unity-gain frequency stands for the loop bandwidth here. The reference and pump noise is the value seen at the output, so N² is already included. The RMS jitter is added up over all offsets. Flicker noise, the noise of R<sub>1</sub> and the limit from the reference frequency are left out.</p></div>
 </div></section>
 
 <style>
@@ -144,7 +144,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 </style>
 <div class="band why"><div class="in"><details id="why"><summary>Why is there a best bandwidth?</summary><div class="wg">
   <div><h3>Noise from the input side</h3><p>The detector cannot tell a noisy reference from a wanted change. The loop follows both. So noise from the reference, the detector, the pump and the divider passes up to the loop bandwidth. On the way to the output it grows with N, by 20 log(N) in dB.</p><h3>Noise from the VCO</h3><p>The VCO adds up its own noise, so its phase drifts further and further: slow errors are the largest. The loop sees them and corrects them. Above the loop bandwidth it is too slow, and the VCO noise reaches the output.</p></div>
-  <div><h3>Where the two meet</h3><p>More bandwidth lets in more input noise, and removes more VCO noise. The jitter is lowest when both parts contribute the same amount. That happens when the crossover is close to the frequency where the two noise curves cross.</p><h3>Real choices</h3><table class="duo"><thead><tr><th>Design</th><th>Noisy part</th><th>Bandwidth</th></tr></thead><tbody><tr><th>Ring oscillator, clean reference</th><td>VCO</td><td>Wide</td></tr><tr><th>LC oscillator, noisy reference</th><td>Reference</td><td>Narrow</td></tr><tr><th>Any</th><td></td><td>Crossover below about 1/20 of the reference frequency</td></tr></tbody></table><h3>Noise from the resistor</h3><p>R<sub>1</sub> adds thermal noise to V<sub>ctl</sub>, and K<sub>vco</sub> turns it into frequency noise. A smaller R<sub>1</sub> with more pump current, or a smaller K<sub>vco</sub>, reduces it. The model on this page leaves it out.</p></div>
+  <div><h3>Where the two meet</h3><p>More bandwidth lets in more input noise, and removes more VCO noise. The jitter is lowest when both parts contribute the same amount. That happens when the unity-gain frequency is close to the frequency where the two noise curves cross.</p><h3>Real choices</h3><table class="duo"><thead><tr><th>Design</th><th>Noisy part</th><th>Bandwidth</th></tr></thead><tbody><tr><th>Ring oscillator, clean reference</th><td>VCO</td><td>Wide</td></tr><tr><th>LC oscillator, noisy reference</th><td>Reference</td><td>Narrow</td></tr><tr><th>Any</th><td></td><td>Unity-gain frequency at most 1/10 of the reference frequency</td></tr></tbody></table><h3>Noise from the resistor</h3><p>R<sub>1</sub> adds thermal noise to V<sub>ctl</sub>, and K<sub>vco</sub> turns it into frequency noise. A smaller R<sub>1</sub> with more pump current, or a smaller K<sub>vco</sub>, reduces it. The model on this page leaves it out.</p></div>
 </div></details></div></div>
 
 <div class="band"><div class="in last">
@@ -158,7 +158,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 
 <script>
 {
-/* ---------- model: b log10 of the crossover fc in MHz, fn = fc/2.058, x = f/fn, z = 1. |H|^2 = (1+4x^2)/(1+x^2)^2, |1-H|^2 = x^4/(1+x^2)^2 ---------- */
+/* ---------- model: b log10 of the unity-gain frequency fc in MHz, fn = fc/2.058, x = f/fn, z = 1. |H|^2 = (1+4x^2)/(1+x^2)^2, |1-H|^2 = x^4/(1+x^2)^2 ---------- */
 const s={b:.3,r:-110,v:-100,ph:.6,run:true,chal:false};
 /* ---------- captions and scripted runs: each step says a line and glides values to new ones ---------- */
 const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches, PI=Math.PI;
@@ -366,7 +366,7 @@ function live(){const d=s.b-bo();return d<-.25?'The loop is slow. Most of the ji
 const base=()=>Object.assign(s,{b:.3,r:-110,v:-100});
 wireUp({done:'Your turn: change the two noise levels and find the best bandwidth.',
   demo:()=>[{say:'A narrow loop. It hardly corrects the VCO, so VCO noise dominates.',d:8,set(){base();s.b=-.5}},{say:'A wide loop. The VCO is corrected, but more reference and pump noise gets in.',d:9,to:{b:1.3}},{say:'In between there is a bandwidth with the lowest jitter.',d:7,to:{b:.46}},{say:'A noisier reference moves the best point to a narrower loop.',d:8,to:{r:-102}}],
-  predict:n=>({steps:[{say:'The best bandwidth for the old VCO.',d:5,set(){base();s.b=.46}},{say:'The new VCO is 10 dB noisier.',d:5,to:{v:-90}},{say:'Open the loop up until the jitter is lowest again.',d:7,to:{b:.96}}],end:'The best crossover moved from 2.9 to about 9 MHz.',verdict:(n===0?'Right. ':'Not quite: wider. ')+'A noisy VCO needs a loop that is fast enough to correct it.'}),
+  predict:n=>({steps:[{say:'The best bandwidth for the old VCO.',d:5,set(){base();s.b=.46}},{say:'The new VCO is 10 dB noisier.',d:5,to:{v:-90}},{say:'Open the loop up until the jitter is lowest again.',d:7,to:{b:.96}}],end:'The best unity-gain frequency moved from 2.9 to about 9 MHz.',verdict:(n===0?'Right. ':'Not quite: wider. ')+'A noisy VCO needs a loop that is fast enough to correct it.'}),
   challenge(){base();s.v=-92;s.r=-112;s.b=0;return 'Move the bandwidth and watch the total jitter.'},
   judge(){const j=jt(s.b),m=jt(bo());return j<=1.03*m?`Solved: ${j.toFixed(2)} ps at ${mhz(s.b)} MHz.`:`${j.toFixed(2)} ps. The loop is too ${s.b<bo()?'narrow':'wide'}.`}});
 bind('b','r','v');
@@ -374,9 +374,9 @@ bind('b','r','v');
 const BD=board($('s2'),2.95);
 function draw(){const B=BD,a=jr(s.b),c=jv(s.b),nz=(x,w,col,A)=>{const P=[];for(let k=0;k<=26;k++)P.push([x+w*(k/26-.5),-2.62+A*(Math.sin(k*2.1+s.ph*1.7)+Math.sin(k*3.7-s.ph*2.3)+Math.sin(k*1.13+s.ph))/3]);B.path(P,col,.08)};
   loopd(B,{names:0,v:.5,hot:[...(a>.95*c?['pfd','cp']:[]),...(c>.95*a?['vco']:[])]});nz(-3.1,2.2,'#0b8a3c',clamp(.08+a/12,.08,.38));nz(1.8,1.2,'#7a3fb0',clamp(.08+c/12,.08,.38));B.tag('a','reference and pump noise',-3.1,.05);B.tag('c','VCO noise',1.8,.05);B.show();
-  xy('p1',{cut:1,xm:[-2,2],ym:[-150,-75],xt:[[-2,'0.01'],[-1,'0.1'],[0,'1'],[1,'10'],[2,'100']],yt:[[-140,'−140'],[-120,'−120'],[-100,'−100'],[-80,'−80']],title:'Phase noise (dBc/Hz)',xl:'Offset from the clock (MHz)',yl:58,v:[[s.b,'var(--soft)',svgsub('f','c')]],lines:[[u=>s.v-20*u,'stroke="var(--p)" stroke-width="2" stroke-dasharray="3 5"'],[Lr,GN],[Lv,PU],[u=>add(Lr(u),Lv(u)),'stroke="var(--ink)" stroke-width="2.5"']],
+  xy('p1',{cut:1,xm:[-2,2],ym:[-150,-75],xt:[[-2,'0.01'],[-1,'0.1'],[0,'1'],[1,'10'],[2,'100']],yt:[[-140,'−140'],[-120,'−120'],[-100,'−100'],[-80,'−80']],title:'Phase noise (dBc/Hz)',xl:'Offset from the clock (MHz)',yl:58,v:[[s.b,'var(--soft)',svgsub('f','ugb')]],lines:[[u=>s.v-20*u,'stroke="var(--p)" stroke-width="2" stroke-dasharray="3 5"'],[Lr,GN],[Lv,PU],[u=>add(Lr(u),Lv(u)),'stroke="var(--ink)" stroke-width="2.5"']],
     extra:(o,m,W,H)=>[['reference and pump','var(--g)'],['VCO','var(--p)'],['total','var(--ink)'],['dotted: VCO alone','var(--soft)']].forEach(([t,k],j)=>o.push(`<text x="${W-16}" y="${66+j*20}" text-anchor="end" style="fill:${k};font-weight:700">${t}</text>`))});
-  xy('p2',{xm:[-.7,1.5],ym:[0,10],xt:[[-.69897,'0.2'],[0,'1'],[1,'10']],yt:[[0,'0'],[5,'5'],[10,'10']],title:'Jitter (ps RMS)',xl:'Crossover (MHz)',lines:[[jr,'stroke="var(--g)" stroke-width="2" stroke-dasharray="6 5"'],[jv,'stroke="var(--p)" stroke-width="2" stroke-dasharray="6 5"'],[jt,'stroke="var(--ink)" stroke-width="4"']],dots:[[s.b,jt(s.b),'var(--v)',8]]})}
+  xy('p2',{xm:[-.7,1.5],ym:[0,10],xt:[[-.69897,'0.2'],[0,'1'],[1,'10']],yt:[[0,'0'],[5,'5'],[10,'10']],title:'Jitter (ps RMS)',xl:'Unity-gain frequency (MHz)',lines:[[jr,'stroke="var(--g)" stroke-width="2" stroke-dasharray="6 5"'],[jv,'stroke="var(--p)" stroke-width="2" stroke-dasharray="6 5"'],[jt,'stroke="var(--ink)" stroke-width="4"']],dots:[[s.b,jt(s.b),'var(--v)',8]]})}
 
 /* ---------- loop: draws only when something changed ---------- */
 let last=0;
