@@ -99,9 +99,10 @@ const TOPICS=[
       ['phase-frequency-detector','The phase-frequency detector','Which clock is early, and by how much'],
       ['dead-zone','Reset delay: dead zone and top speed','Not too short, and not too long']]],
     ['Charge pump',[
-      ['charge-pump','The charge pump','Pulse width becomes a step of voltage'],
-      ['mismatch-and-leakage','Mismatch and leakage','Static phase error and spurs'],
-      ['better-charge-pump','A better charge pump','One amplifier removes the kick']]],
+      ['charge-pump','The simple charge pump','Pulse width becomes a step of voltage'],
+      ['mismatch-and-leakage','Mismatch and leakage','Static phase error, spurs and matched currents'],
+      ['charge-pump-switches','What the switches do to V<sub>ctl</sub>','Three small kicks and two fixes'],
+      ['better-charge-pump','The bootstrapped charge pump','One op-amp removes the kick']]],
     ['Loop filter',[
       ['what-r-c1-c2-do','What R1, C1 and C2 do','Remember, react, smooth']]],
     ['Voltage-controlled oscillator',[

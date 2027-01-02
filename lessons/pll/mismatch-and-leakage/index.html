@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mismatch and leakage | Analog Design Made Easy</title>
-<meta name="description" content="Interactive lesson: why a real charge pump leaves a constant phase error and a ripple on the control voltage.">
+<meta name="description" content="Interactive lesson: why a real charge pump leaves a constant phase error and a ripple on the control voltage, and how an op-amp makes the two currents equal.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="../../../assets/course.css">
 <style>
@@ -97,20 +97,21 @@ label[hidden]{display:none!important}label:has(input:disabled){opacity:.5}
 @container (max-width:700px){.twin.quad .plot.tall{min-height:300px!important}}
 .head{align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}.eqs{--eq:light-dark(#0f3fd0,#a9c8ff);display:grid;gap:10px}.eqs>div{display:grid;grid-template-columns:7.3em minmax(0,1fr);gap:14px;align-items:center}.eqs>div>span:first-child,.eqs .rem,.jobs{font-style:normal;font-size:17px;line-height:1.3}.eqs .m,.why p.m{color:light-dark(#0f3fd0,#a9c8ff)}.eqs .tf,.why p.tf{color:light-dark(#a30d2a,#ffb3a8)}.eqs .rem{margin:0}.jobs{margin:0;padding-left:1.5em;line-height:1.6}.eqs .m{line-height:1.35;white-space:nowrap}.eqs>div .m{font-size:clamp(19px,1.85cqi,22px)}.head .eq{padding-top:10px}
 @container (max-width:700px){.head{grid-template-columns:minmax(0,1fr)}.eqs>div{grid-template-columns:minmax(0,1fr);gap:2px}.head .eq{padding-top:0}}
-</style>
+.pz{margin-left:auto;min-width:104px;display:inline-flex;align-items:center;justify-content:center;gap:8px}.pz::before{content:"";width:12px;height:13px;border:solid currentColor;border-width:0 4px;box-sizing:border-box}.pz.go::before{border:0;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}</style>
 <main>
 <section class="band lab" aria-label="Circuit bench"><div class="in">
   <p id="cap" aria-live="polite"></p>
   <div class="map" role="img" aria-label="PLL block diagram with this module's block highlighted: charge pump"><svg class="mw" viewBox="0 0 1000 84"><path d="M30 16H70" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M70 16l-7 -4v8z" fill="var(--ink)"/><path d="M212 16H244M212 30H244" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M244 16l-7 -4v8z" fill="var(--ink)"/><path d="M244 30l-7 -4v8z" fill="var(--ink)"/><path d="M386 23H418" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M418 23l-7 -4v8z" fill="var(--ink)"/><path d="M560 23H592" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M592 23l-7 -4v8z" fill="var(--ink)"/><path d="M734 23H766" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M766 23l-7 -4v8z" fill="var(--ink)"/><path d="M908 23H956M928 23V66H564.0M414.0 66H54V30H70" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M564.0 66l7 -4v8z" fill="var(--ink)"/><path d="M70 30l-7 -4v8z" fill="var(--ink)"/><rect x="70" y="8" width="142" height="30" rx="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="141.0" y="28" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">Phase-freq detector</text><rect x="244" y="8" width="142" height="30" rx="5" fill="var(--btn)" stroke="var(--ink)" stroke-width="2"/><text x="315.0" y="28" text-anchor="middle" font-size="14" font-weight="600" fill="var(--btnink)">Charge pump</text><rect x="418" y="8" width="142" height="30" rx="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="489.0" y="28" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">Loop filter</text><rect x="592" y="8" width="142" height="30" rx="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="663.0" y="28" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">VCO</text><rect x="766" y="8" width="142" height="30" rx="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="837.0" y="28" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">Level shifter</text><rect x="414.0" y="51" width="150" height="30" rx="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="489.0" y="71" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">Feedback divider</text></svg><svg class="ms" viewBox="0 0 372 84"><path d="M2 16H20" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M20 16l-7 -4v8z" fill="var(--ink)"/><path d="M70 16H88M70 30H88" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M88 16l-7 -4v8z" fill="var(--ink)"/><path d="M88 30l-7 -4v8z" fill="var(--ink)"/><path d="M138 23H156" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M156 23l-7 -4v8z" fill="var(--ink)"/><path d="M206 23H224" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M224 23l-7 -4v8z" fill="var(--ink)"/><path d="M274 23H292" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M292 23l-7 -4v8z" fill="var(--ink)"/><path d="M342 23H360M350 23V66H211.0M151.0 66H11V30H20" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M211.0 66l7 -4v8z" fill="var(--ink)"/><path d="M20 30l-7 -4v8z" fill="var(--ink)"/><rect x="20" y="8" width="50" height="30" rx="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="45.0" y="28" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ink)">PFD</text><rect x="88" y="8" width="50" height="30" rx="5" fill="var(--btn)" stroke="var(--ink)" stroke-width="2"/><text x="113.0" y="28" text-anchor="middle" font-size="15" font-weight="600" fill="var(--btnink)">CP</text><rect x="156" y="8" width="50" height="30" rx="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="181.0" y="28" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ink)">LF</text><rect x="224" y="8" width="50" height="30" rx="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="249.0" y="28" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ink)">VCO</text><rect x="292" y="8" width="50" height="30" rx="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="317.0" y="28" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ink)">LS</text><rect x="151.0" y="51" width="60" height="30" rx="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="181.0" y="71" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ink)">÷ N</text></svg></div>
-  <div class="acts pick"><span class="gp">Error</span><button class="q" data-g="k" data-k="m">Mismatch</button><button class="q" data-g="k" data-k="l">Leakage</button><span class="gp">Plot</span><button class="q" data-g="v" data-k="w">Waveforms</button><button class="q" data-g="v" data-k="s">Spectrum</button></div>
+  <div class="acts pick"><span class="gp">Show</span><button class="q" data-g="k" data-k="m">1. Mismatch</button><button class="q" data-g="k" data-k="l">2. Leakage</button><button class="q" data-g="k" data-k="b">3. Matching</button><span class="gp" data-v="v" style="margin-left:12px">Plot</span><button class="q" data-g="v" data-k="w">Waveforms</button><button class="q" data-g="v" data-k="s">Spectrum</button><span class="gp" data-v="c" style="margin-left:12px">PMOS bias</span><button class="q" data-g="c" data-k="mir">Current mirror</button><button class="q" data-g="c" data-k="amp">With an op-amp</button><button class="btn pz" id="pz" type="button">Pause</button></div>
   <div class="bench tb">
-    <div class="stage" id="stage" role="img" aria-label="Charge pump with unequal UP and DN currents, and a leakage current from the control voltage to ground."></div>
-    <div class="scope"><div class="live" id="nW"></div><svg class="plot" id="plot" role="img" aria-label="Clocks, pulses and ripple of the control voltage in lock, or the spectrum of the output clock"></svg><div class="par"><ul><li>Model parameters</li><li>locked loop</li><li>ripple on C<sub>2</sub></li><li>spur for a high K<sub>vco</sub></li></ul><p>The waveforms show one steady state, calculated from charge balance. The spur uses the formula below with K<sub>vco</sub> = 6.9 Grad/s per V (2π · 1.1 GHz/V), I<sub>cp</sub> = 50 µA, C<sub>2</sub> = 1.25 pF and a 100 MHz reference, with the whole current going into C<sub>2</sub>.</p></div></div>
+    <div class="stage" id="stage" role="img" aria-label="Charge pump with unequal UP and DN currents, with a leakage current, or with a replica branch and an op-amp that sets the PMOS bias."></div>
+    <div class="scope"><div class="live" id="nW"></div><svg class="plot" id="plot" role="img" aria-label="Clocks, pulses and ripple of the control voltage in lock, the spectrum of the output clock, or the two currents against the control voltage"></svg><div class="par"><ul><li>Model parameters</li><li>locked loop</li></ul><p><span data-n="m">One steady state, calculated from charge balance. The ripple is on C<sub>2</sub>. The spur uses K<sub>vco</sub> = 6.9 Grad/s per V, I<sub>cp</sub> = 50 µA, C<sub>2</sub> = 1.25 pF and a 100 MHz reference.</span><span data-n="l" hidden>One steady state, calculated from charge balance. The ripple is on C<sub>2</sub>. The spur uses K<sub>vco</sub> = 6.9 Grad/s per V, I<sub>cp</sub> = 50 µA, C<sub>2</sub> = 1.25 pF and a 100 MHz reference.</span><span data-n="b" hidden>V<sub>DD</sub> = 1, V<sub>ov</sub> = 0.15, threshold 0.3, channel-length modulation 0.3 per V (short transistors). The phase error is for a reset pulse of 15% of T<sub>ref</sub>.</span> Based on lecture 5 of ECEN 620 by Sam Palermo, Texas A&amp;M University (Charge Pump Circuits).</p></div></div>
   </div>
   <div class="ctl c3">
-    <label for="r">I<sub>up</sub> / I<sub>dn</sub> <output id="or"></output><input id="r" type="range" min="0.7" max="1.4" step="0.02" value="1.2"></label>
+    <label for="r">I<sub>UP</sub> / I<sub>DN</sub> <output id="or"></output><input id="r" type="range" min="0.7" max="1.4" step="0.02" value="1.2"></label>
     <label for="l">I<sub>leak</sub> / I<sub>cp</sub> <output id="ol"></output><input id="l" type="range" min="0" max="0.1" step="0.002" value="0.04"></label>
     <label for="T">T<sub>reset</sub> / T<sub>ref</sub> <output id="oT"></output><input id="T" type="range" min="0.02" max="0.3" step="0.01" value="0.15"></label>
+    <label for="u">Level of V<sub>ctl</sub> <output id="ou"></output><input id="u" type="range" min="0.05" max="0.95" step="0.01" value="0.3"></label>
     <div class="acts"><button id="play" class="q">Pause</button></div>
   </div>
 </div></section>
@@ -124,10 +125,10 @@ label[hidden]{display:none!important}label:has(input:disabled){opacity:.5}
 @container (max-width:820px){.three{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
 </style>
 <div class="band"><div class="in three">
-  <section><h2>Predict</h2><p>I<sub>up</sub> is larger than I<sub>dn</sub>. The loop is locked. Which clock arrives first?</p>
+  <section><h2>Predict</h2><p>I<sub>UP</sub> is larger than I<sub>DN</sub>. The loop is locked. Which clock arrives first?</p>
     <div class="opts" id="opts"><button class="q" aria-pressed="false">RefClk</button><button class="q" aria-pressed="false">FbClk</button><button class="q" aria-pressed="false">Both at the same time</button></div>
     <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
-  <section><h2>Watch</h2><p>A short captioned run: equal currents, unequal currents, then a leaky node.</p>
+  <section><h2>Watch</h2><p>A short captioned run: unequal currents, a leaky node, then the op-amp.</p>
     <button id="watch">Watch the demonstration</button></section>
   <section><h2>Challenge</h2><p>The mismatch is fixed at 1.20. Bring the phase error down to 1% of T<sub>ref</sub>, with the longest reset pulse that allows it.</p>
     <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
@@ -144,13 +145,13 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 @container (max-width:820px){.wg,.last{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div class="band why"><div class="in"><details id="why"><summary>Why does the loop choose this phase error?</summary><div class="wg">
-  <div><h3>Mismatch</h3><p>The loop is at rest only when the net charge per cycle is zero:</p><p class="m">I<sub>up</sub> · T<sub>up</sub> = I<sub>dn</sub> · T<sub>dn</sub></p><p>If I<sub>up</sub> is stronger, DN must stay on longer. FbClk has to come first, and it does so in every cycle. That is the static phase error. It grows with the reset pulse, because the mismatch acts only while both switches are on.</p><p>The stronger current stays on for the reset pulse alone. The weaker one stays on longer by the ratio of the two currents, and the extra time is the error.</p></div>
-  <div><h3>Leakage</h3><p>Leakage takes charge during the <b>whole</b> cycle, and the pump can only return it during a short pulse. So UP has to be on for a share I<sub>leak</sub>/I<sub>cp</sub> of the cycle. Example: 0.1 µA of leakage with a 10 µA pump and a 10 ns reference costs 100 ps.</p><h3>Reference spurs</h3><p>The charges cancel on average, but not at the same moment. V<sub>ctl</sub> ripples once per reference cycle, and the VCO follows. In the spectrum this appears as two small lines, one f<sub>ref</sub> above and one below the output clock. In time it is jitter.</p><p class="m">spur ≈ <b>20</b> log( K<sub>vco</sub> V<sub>ripple</sub> / (<b>2</b> ω<sub>ref</sub>) ) dBc</p><p>V<sub>ripple</sub> is the peak value of the part of the ripple at f<sub>ref</sub>, and K<sub>vco</sub> is in rad/s per volt. Example: K<sub>vco</sub> = <b>2</b>π · 1 GHz/V and a 100 MHz reference. The 2π cancels, and 1 mV of ripple gives 20 log(0.005) = −46 dBc.</p><h3>What designers do</h3><p>Use long, large, well matched transistors in the sources, keep the reset pulse short, and avoid thin-oxide MOS capacitors that leak through their gates.</p></div>
+  <div><h3>1. Mismatch</h3><p>The loop is at rest only when the net charge per cycle is zero:</p><p class="m">I<sub>UP</sub> · T<sub>UP</sub> = I<sub>DN</sub> · T<sub>DN</sub></p><p>If I<sub>UP</sub> is stronger, DN must stay on longer. So FbClk comes first in every cycle. That is the static phase error.</p><p>The stronger current is on for the reset pulse alone. The weaker one stays on longer by the ratio of the two currents.</p><h3>2. Leakage</h3><p>Leakage takes charge during the <b>whole</b> cycle, and the pump can only return it during a short pulse. So UP is on for an extra share I<sub>leak</sub>/I<sub>cp</sub> of the cycle. Example: 0.1 µA of leakage with a 10 µA pump and a 10 ns reference costs 100 ps.</p></div>
+  <div><h3>Ripple makes reference spurs</h3><p>The charges cancel on average, but not at the same moment. V<sub>ctl</sub> ripples once per reference cycle, and the VCO follows. The spectrum gets two small lines, one f<sub>ref</sub> above and one below the output clock.</p><p class="m">spur ≈ <b>20</b> log( K<sub>vco</sub> V<sub>ripple</sub> / (<b>2</b> ω<sub>ref</sub>) ) dBc</p><p>V<sub>ripple</sub> is the peak value of the ripple at f<sub>ref</sub>. Example: K<sub>vco</sub> = <b>2</b>π · 1 GHz/V and a 100 MHz reference. 1 mV of ripple gives 20 log(0.005) = −46 dBc.</p><h3>Why the currents differ</h3><p>Even in saturation the current grows a little with the voltage across the transistor. A low V<sub>ctl</sub> leaves much voltage for M2 and little for M1, so I<sub>UP</sub> is larger. Long transistors reduce this. A current mirror makes the currents equal at one level only.</p><h3>3. The op-amp finds the right bias</h3><p>The left branch is a copy of the pump with its switches always on. The op-amp moves the gate of the PMOS sources until the middle of the copy is at V<sub>ctl</sub>. Then the copy and the pump have the same voltages everywhere. In the copy both currents are equal, because they have no other way to go. So they are equal in the pump too.</p><p>In a real design the op-amp often senses V<sub>ctl</sub> on C<sub>1</sub>, behind R<sub>1</sub>, where the ripple is smaller.</p></div>
 </div></details></div></div>
 
 <div class="band"><style>.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx{margin:0;font-weight:600}</style><div class="in last">
-  <section><h2>Remember the two errors</h2><table class="duo"><thead><tr><th>Cause</th><th>Static phase error</th><th>Ripple</th></tr></thead><tbody><tr><th>I<sub>up</sub> ≠ I<sub>dn</sub></th><td>Grows with T<sub>reset</sub></td><td>During the pulses</td></tr><tr><th>Leakage</th><td>Grows with T<sub>ref</sub></td><td>All cycle long</td></tr></tbody></table></section>
-  <p class="nx"><a data-next href="../better-charge-pump/" style="color:inherit">Next lesson: A better charge pump</a></p>
+  <section><h2>Remember the two errors</h2><table class="duo"><thead><tr><th>Cause</th><th>Static phase error</th><th>Fix</th></tr></thead><tbody><tr><th>I<sub>UP</sub> ≠ I<sub>DN</sub></th><td>Grows with T<sub>reset</sub></td><td>Long transistors, op-amp bias, short reset pulse</td></tr><tr><th>Leakage</th><td>Grows with T<sub>ref</sub></td><td>No thin-oxide capacitors, larger I<sub>cp</sub></td></tr></tbody></table></section>
+  <p class="nx"><a data-next href="../charge-pump-switches/" style="color:inherit">Next lesson: What the switches do to V<sub>ctl</sub></a></p>
 </div></div>
 </main>
 </div>
@@ -159,15 +160,18 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 <script>
 {
 /* ---------- model: time in reference periods; charge balance over one cycle ---------- */
-const s={k:'m',v:'w',r:1.2,l:.04,T:.15,ph:.4,run:true,chal:false};
+const s={k:'m',v:'w',g:'mir',r:1.2,l:.04,T:.15,u:.3,ph:.4,run:true,chal:false};
 /* ---------- captions and scripted runs: each step says a line and glides values to new ones ---------- */
 const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches, PI=Math.PI;
 let dirty=true, script=null, caption='';
 function say(x){if(x!==caption){caption=x;$('cap').textContent=x}}
-function play(steps,opt={}){script={steps,n:0,p:0,...opt};s.run=!still;enter();sync()}
+/* pages with a Pause button beside the views (#pz): it also holds a captioned run */
+let held=false;const PZ=$('pz');
+function play(steps,opt={}){held=false;script={steps,n:0,p:0,...opt};s.run=!still;enter();sync()}
 function enter(){const k=script.steps[script.n];if(k.set)k.set();script.from={...s};say(k.say);sync()}
 function stop(){script=null;say(live());sync()}
 function stepScript(dt){
+  if(held)return;
   const k=script.steps[script.n];script.p=Math.min(1,script.p+dt/k.d);
   const g=still?1:Math.min(1,script.p*k.d/Math.min(2.5,k.d)),e=g*g*(3-2*g);
   if(k.to){for(const x in k.to)s[x]=script.from[x]+(k.to[x]-script.from[x])*e;sync()}
@@ -178,7 +182,8 @@ function endChal(){if(s.chal){s.chal=false;$('csay').textContent='';$('chal').te
 /* demo(): steps; predict(n): steps and verdict; challenge(): sets the start values and returns the caption; judge(): text */
 function wireUp({demo,done,predict,challenge,judge}){
   wireUp.judge=judge;
-  $('play').onclick=()=>{if(script)stop();else{s.run=!s.run;if(s.run&&s.restart)s.restart()}sync()};
+  if(PZ)PZ.onclick=()=>$('play').click();
+  $('play').onclick=()=>{if(script&&PZ)held=!held;else if(script)stop();else{s.run=!s.run;if(s.run&&s.restart)s.restart()}sync()};
   $('watch').onclick=()=>{if(script&&script.demo){stop();return}endChal();play(demo(),{demo:true,end:()=>say(done)});toBench(true)};
   $('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=[...$('opts').children].indexOf(b);
     [...$('opts').children].forEach(x=>x.setAttribute('aria-pressed',x===b));endChal();$('psay').textContent='Testing your answer on the bench.';toBench(true);
@@ -186,7 +191,7 @@ function wireUp({demo,done,predict,challenge,judge}){
   $('chal').onclick=()=>{script=null;if(s.chal){endChal();say(live());sync();return}
     s.chal=true;$('chal').textContent='End the challenge';say(challenge());$('csay').innerHTML=judge();sync();toBench(false)};
 }
-const common=()=>{$('play').textContent=script?'Stop':s.run?'Pause':'Play';$('watch').textContent=script&&script.demo?'Stop the demonstration':'Watch the demonstration';dirty=true};
+const common=()=>{if(!script)held=false;const go=script?!held:s.run;$('play').textContent=script&&!PZ?'Stop':go?'Pause':'Play';if(PZ){PZ.textContent=go?'Pause':'Play';PZ.classList.toggle('go',!go)}$('watch').textContent=script&&script.demo?'Stop the demonstration':'Watch the demonstration';dirty=true};
 
 /* ---------- flat schematic on grid paper, 9.6 by 6.3 units; dark wire is 0 V, red wire is high ---------- */
 const tint=v=>{const k=Math.max(0,Math.min(1,v)),c=(a,b)=>Math.round(a+(b-a)*k);return `rgb(${c(35,211)},${c(38,18)},${c(43,47)})`};
@@ -344,8 +349,8 @@ function filt(B,{v=.5,vc=.5,i=0,r=1,c2=0,hl=''}={}){const y=-1.5;B.wire([[-3.2,y
   if(r)res(B,[0,y],[0,.35],v,vc);else B.wire([[0,y],[0,.35]],v);cap(B,0,.35,1.75,vc);B.ground(0,1.75);if(c2){B.wire([[2.2,y],[2.2,.35]],v);cap(B,2.2,.35,1.75,v);B.ground(2.2,1.75);B.node(2.2,y,v,.12);B.tag('c2','C<sub>2</sub>',2.95,1.05,'',0)}
   B.node(0,y,v,.12);pin(B,3.9,y,v);if(r)B.tag('r','R<sub>1</sub>',.5,-.5,'',0);B.tag('c1','C<sub>1</sub>',.72,1.05,'',0);B.tag('vc','V<sub>ctl</sub>',3.9,y-.65,'v');B.tag('ic','I<sub>cp</sub>',-3.95,0,'i',1)}
 /* the detector: two flip-flops and a reset gate, with an optional delay block in the reset path */
-function pfd(B,{ref=0,fb=0,up=0,dn=0,rst=0,delay=1,hot=''}={}){const a=-1.75,b=1.75,X=-2.1,W=1.7;
-  for(const[y,ck,Q,c]of[[a,ref,up,UPc],[b,fb,dn,DNc]]){B.wire([[-4.3,y+.35],[X,y+.35]],ck);B.wire([[X-.7,y-.35],[X,y-.35]],1);box(B,X,y-.75,X+W,y+.75,Q?YEL:'#fff');txt(B,X+.28,y-.35,'D',.36);txt(B,X+W-.28,y-.35,'Q',.36);B.path([[X,y+.17],[X+.26,y+.35],[X,y+.53]],INK,.07);B.path([[X+W,y-.35],[4.2,y-.35]],Q?c:INK,Q?.17:.11);pin(B,4.2,y-.35,Q);txt(B,X-1.05,y-.35,'1',.42)}
+function pfd(B,{ref=0,fb=0,up=0,dn=0,rst=0,delay=1,hot='',one='1'}={}){const a=-1.75,b=1.75,X=-2.1,W=1.7;
+  for(const[y,ck,Q,c]of[[a,ref,up,UPc],[b,fb,dn,DNc]]){B.wire([[-4.3,y+.35],[X,y+.35]],ck);B.wire([[X-.7,y-.35],[X,y-.35]],1);box(B,X,y-.75,X+W,y+.75,Q?YEL:'#fff');txt(B,X+.28,y-.35,'D',.36);txt(B,X+W-.28,y-.35,'Q',.36);B.path([[X,y+.17],[X+.26,y+.35],[X,y+.53]],INK,.07);B.path([[X+W,y-.35],[4.2,y-.35]],Q?c:INK,Q?.17:.11);pin(B,4.2,y-.35,Q);txt(B,X-1.05,y-.35,one,.42)}
   const y=0;B.path([[3,a-.35],[3,-.3],[2.5,-.3]],up?UPc:INK,.11);B.path([[3,b-.35],[3,.3],[2.5,.3]],dn?DNc:INK,.11);B.node(3,a-.35,0,.1);B.node(3,b-.35,0,.1);
   B.o+=`<g transform="translate(2 0) scale(-1 1)"><path d="${SHAPE.AND}" fill="${up&&dn?YEL:'#fff'}" stroke="${INK}" stroke-width=".09"/></g>`;
   if(delay){B.wire([[1.4,0],[1.05,0]],up&&dn?1:0);box(B,-.25,-.42,1.05,.42,hot==='delay'?YEL:'#fff');txt(B,.4,0,'delay',.36);B.wire([[-.25,0],[-1.25,0]],rst)}else B.wire([[1.4,0],[-1.25,0]],rst);
@@ -357,24 +362,46 @@ function pump(B,{up=0,dn=0,v=.5,iu=1,id=1,leak=0,cl=1,x=-1.2,out=1,lab=['I<sub>c
   if(out){B.wire([[x,0],[cl?3.6:x+1.9,0]],v)}if(cl){cap(B,1.9,0,1.6,v);B.node(1.9,0,v,.12);B.ground(1.9,1.6);B.tag('C','C<sub>1</sub>',2.55,.85,'',0);pin(B,3.6,0,v);B.tag('vc','V<sub>ctl</sub>',3.6,-.6,'v')}
   if(leak){B.wire([[.5,0],[.5,.45]],v);B.o+=`<circle cx=".5" cy=".95" r=".42" fill="#ffcf24" stroke="${INK}" stroke-width=".08"/>`;B.arrow(k=>[.5,.95+k*.5],1,BLU);B.path([[.5,1.37],[.5,1.6]],INK);B.ground(.5,1.6);B.node(.5,0,v,.1);B.tag('il','I<sub>leak</sub>',.55,2.5,'i')}
   B.tag('iu',lab[0],x-.75,-1.95,'i',1);B.tag('id',lab[1],x-.75,1.95,'i',1);B.tag('u',un,x-.75,-.75,'',1);B.tag('d',dnn,x-.75,.75,'',1);B.tag('vdd','V<sub>DD</sub>',x+.6,-2.75,'v',0)}
+const ovl=t=>`<span style="text-decoration:overline">${t}</span>`,ovs=t=>`<tspan text-decoration="overline">${t}</tspan>`,VC_='V<sub>ctl</sub>';
+/* buttons and notes of one view only */
+const only=(g,on)=>{document.querySelectorAll(`[data-g="${g}"],[data-v="${g}"]`).forEach(e=>e.style.display=on?'':'none')},notes=k=>document.querySelectorAll('[data-n]').forEach(e=>e.hidden=e.dataset.n!==k);
+const row=(id,on)=>$(id).parentNode.hidden=!on;
+/* square-law transistor: current against V_DS / V_ov, 1 in saturation */
+const sat=x=>x>=1?1:x<=0?0:x*(2-x);
+/* one branch of the pump with real transistors: M2, M4, M3, M1 from top to bottom. vu, vl: the two source nodes */
+function mcol(B,x,{v=.5,vu=v,vl=v,up=0,dn=0,bp=.55,bn=.45,lead=1.1,names=1,hp=up,hn=dn}={}){rail(B,x,-3.05);
+  fet(B,x,-2.25,{p:1,g:bp,on:hp,vt:1,vb:vu,h:.62,lead});B.path([[x,-3.05],[x,-2.85]],tint(1));B.wire([[x,-1.65],[x,-1.55]],vu);fet(B,x,-1,{p:1,g:1-up,on:up,vt:vu,vb:v,h:.57,lead});
+  B.wire([[x,-.45],[x,.45]],v);fet(B,x,1,{g:dn,on:dn,vt:v,vb:vl,h:.57,lead});B.wire([[x,1.55],[x,1.65]],vl);fet(B,x,2.25,{g:bn,on:hn,vt:vl,vb:0,h:.62,lead});B.ground(x,2.8);
+  if(names)for(const[n,y]of[['M2',-2.25],['M4',-1],['M3',1],['M1',2.25]])B.tag(n,n,x+.22,y,'',0)}
 function advance(dt){s.ph=(s.ph+dt*.35)%2}
-const mm=()=>s.k==='m',st=()=>{const r=mm()?s.r:1,l=mm()?0:s.l,T=s.T,E0=.5;let tu=T,td=T;if(mm()){if(r>=1)td=T*r;else tu=T/r}else tu=T+l;const e=tu-td,end=E0+T;return{r,l,tu,td,e,end,u0:end-tu,d0:end-td}};
+const mm=()=>s.k!=='l',st=()=>{const r=mm()?s.r:1,l=mm()?0:s.l,T=s.T,E0=.5;let tu=T,td=T;if(mm()){if(r>=1)td=T*r;else tu=T/r}else tu=T+l;const e=tu-td,end=E0+T;return{r,l,tu,td,e,end,u0:end-tu,d0:end-td}};
 /* ripple over one period on C2, starting at the RefClk edge minus half a cycle */
 let key,R;function rip(){const k=[s.k,s.r,s.l,s.T].join();if(k===key)return R;key=k;const q=st(),n=800,v=[0];let x=0;for(let j=0;j<n;j++){const t=(j+.5)/n;x+=((t>=q.u0&&t<q.end?q.r:0)-(t>=q.d0&&t<q.end?1:0)-q.l)/n;v.push(x)}const m=v.reduce((a,b)=>a+b)/v.length;let a=0,b=0;v.forEach((y,j)=>{const w=2*PI*j/n;a+=(y-m)*Math.cos(w)*2/n;b+=(y-m)*Math.sin(w)*2/n});return R={v:v.map(y=>y-m),a:Math.hypot(a,b)}}
 const spur=()=>{const a=rip().a;return a<1e-6?-120:20*Math.log10(a*2.2)};
-function sync(){show();put({r:s.r.toFixed(2),l:(s.l*100).toFixed(1)+'%',T:pct(s.T)});$('r').parentNode.hidden=!mm();$('l').parentNode.hidden=mm();$('r').disabled=s.chal;const e=st().e;$('nW').innerHTML=s.v==='w'?`Static phase error ${(Math.abs(e)*100).toFixed(1)}% of T<sub>ref</sub><small>${Math.abs(e)<5e-4?'the edges line up':e>0?'FbClk arrives late':'FbClk arrives early'}</small>`:`Spurs at ${spur()<-99?'less than −100':Math.round(spur()).toString().replace('-','−')} dBc<small>dB below the output clock</small>`;common()}
-function live(){const e=st().e;return Math.abs(e)<5e-4?'Everything balances, so the edges line up and the voltage hardly moves.':mm()?(e<0?'The UP current is stronger, so DN has to stay on longer. FbClk comes first.':'The DN current is stronger, so UP has to stay on longer. RefClk comes first.'):'Leakage drains the node all the time. UP has to refill it in every cycle.'}
-const base=(k='m',v='w')=>()=>Object.assign(s,{k,v,r:1.2,l:.04,T:.15});
-wireUp({done:'Your turn: change the errors and the reset pulse.',
-  demo:()=>[{say:'Equal currents. The edges line up.',d:6,set(){base()();s.r=1}},{say:'Make the UP current stronger. FbClk has to arrive earlier to balance the charge.',d:8,to:{r:1.4}},{say:'A shorter reset pulse gives the mismatch less time to act.',d:7,to:{T:.04}},{say:'Now a leak. The voltage sags all cycle long, and UP refills it.',d:8,set:base('l')},{say:'The ripple modulates the VCO: two spurs beside the output clock.',d:7,set:base('l','s')}],
-  predict:n=>({steps:[{say:'The UP current is 40% stronger.',d:7,set(){base()();s.r=1.4}}],end:'FbClk arrives first, so that the weaker DN current gets more time.',verdict:(n===1?'Right. ':'Not quite: FbClk comes first. ')+'Charge is current times time. The weaker source needs the longer pulse.'}),
-  challenge(){base()();s.T=.25;return 'Shorten the reset pulse, but only as far as you need.'},
-  judge(){if(!mm())return 'This one is about mismatch.';const e=Math.abs(st().e);return e>.01001?`${(e*100).toFixed(1)}% of T<sub>ref</sub>. Too much.`:s.T<.0499?`${(e*100).toFixed(1)}%. A longer pulse still meets the limit.`:'Solved: a reset pulse of 5% keeps the error at 1%. Shorter would risk a dead zone.'}});
-bind('r','l','T');
+/* view 3: currents against V_ctl. The copy of the mirror sits at VR, one V_GS below the supply */
+const LM=.3,OV=.15,VR=.55,idn=v=>sat(v/OV)*(1+LM*v),shp=(v,o=OV)=>sat((1-v)/o)*(1+LM*(1-v)),iup=(v,c=s.g)=>{const w=c==='mir'?idn(VR)/shp(VR)*shp(v):Math.min(idn(v),16*shp(v,.6));return w},mis=(v=s.u)=>iup(v)/idn(v);
+function sync(){show();only('v',s.k!=='b');only('c',s.k==='b');document.querySelectorAll('[data-g="c"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===s.g));notes(s.k);put({r:s.r.toFixed(2),l:(s.l*100).toFixed(1)+'%',T:pct(s.T),u:s.u.toFixed(2)+' V<sub>DD</sub>'});row('r',s.k==='m');row('l',s.k==='l');row('T',s.k!=='b');row('u',s.k==='b');$('r').disabled=s.chal;const e=st().e;
+  const q=mis(),pe=.15*(q>=1?q-1:1/q-1)*100;$('nW').innerHTML=s.k==='b'?`I<sub>UP</sub> / I<sub>DN</sub> = ${q.toFixed(2)} at V<sub>ctl</sub> = ${s.u.toFixed(2)} V<sub>DD</sub><small>static phase error ${pe<.05?'0':pe.toFixed(1)+'%'} of T<sub>ref</sub></small>`:s.v==='w'?`Static phase error ${(Math.abs(e)*100).toFixed(1)}% of T<sub>ref</sub><small>${Math.abs(e)<5e-4?'the edges line up':e>0?'FbClk arrives late':'FbClk arrives early'}</small>`:`Spurs at ${spur()<-99?'less than −100':Math.round(spur()).toString().replace('-','−')} dBc<small>dB below the output clock</small>`;common()}
+function live(){if(s.k==='b')return s.g==='amp'?(s.u<OV?'The currents are still equal, but M1 has left saturation and both are too small.':'The op-amp adjusts the PMOS sources, so the two currents are equal at every level.'):Math.abs(mis()-1)<.006?'At this one level the mirror gives two equal currents.':mis()>1?'The control voltage is low. M2 has more voltage across it than M1, so the UP current is larger.':'The control voltage is high. M1 has more voltage across it than M2, so the DN current is larger.';
+  const e=st().e;return Math.abs(e)<5e-4?'Everything balances, so the edges line up and the voltage hardly moves.':s.k==='m'?(e<0?'The UP current is stronger, so DN has to stay on longer. FbClk comes first.':'The DN current is stronger, so UP has to stay on longer. RefClk comes first.'):'Leakage drains the node all the time. UP has to refill it in every cycle.'}
+const base=(k='m',v='w',o={})=>()=>Object.assign(s,{k,v,g:'mir',r:1.2,l:.04,T:.15,u:.3},o);
+wireUp({done:'Your turn: change the errors, then try the op-amp.',
+  demo:()=>[{say:'Equal currents. The edges line up.',d:6,set:base('m','w',{r:1})},{say:'Make the UP current stronger. FbClk has to arrive earlier to balance the charge.',d:8,to:{r:1.4}},{say:'A shorter reset pulse gives the mismatch less time to act.',d:7,to:{T:.04}},{say:'Now a leak. The voltage sags all cycle long, and UP refills it.',d:8,set:base('l')},{say:'The ripple modulates the VCO: two spurs beside the output clock.',d:7,set:base('l','s')},{say:'Why the currents differ: with a current mirror, they are equal at one level only.',d:8,set:base('b','w',{u:.2}),to:{u:.8}},{say:'The op-amp keeps the copy at the same level as the output. Now the currents are equal at every level.',d:9,set:base('b','w',{g:'amp',u:.8}),to:{u:.2}}],
+  predict:n=>({steps:[{say:'The UP current is 40% stronger.',d:7,set:base('m','w',{r:1.4})}],end:'FbClk arrives first, so that the weaker DN current gets more time.',verdict:(n===1?'Right. ':'Not quite: FbClk comes first. ')+'Charge is current times time. The weaker source needs the longer pulse.'}),
+  challenge(){base('m','w',{T:.25})();return 'Shorten the reset pulse, but only as far as you need.'},
+  judge(){if(s.k!=='m')return 'This one is about mismatch.';const e=Math.abs(st().e);return e>.01001?`${(e*100).toFixed(1)}% of T<sub>ref</sub>. Too much.`:s.T<.0499?`${(e*100).toFixed(1)}%. A longer pulse still meets the limit.`:'Solved: a reset pulse of 5% keeps the error at 1%. Shorter would risk a dead zone.'}});
+bind('r','l','T','u');document.querySelectorAll('[data-g="c"]').forEach(e=>e.onclick=()=>{script=null;s.g=e.dataset.k;changed()});
 /* ---------- drawing ---------- */
-const BD=board($('stage'),3.45);
-function draw(){const B=BD,q=st(),R=rip(),t=s.ph,x=t%1,up=x>=q.u0&&x<q.end?1:0,dn=x>=q.d0&&x<q.end?1:0,rp=y=>{const u=((y%1)+1)%1*800;return pick(R.v,u/800)};
-  pump(B,{up,dn,v:clamp(.5+rp(t)*4,.2,.8),leak:!mm(),lab:mm()?['I<sub>up</sub>','I<sub>dn</sub>']:undefined});B.show();
+const BD=board($('stage'),3.5);
+function copy(B){const v=s.u,amp=s.g==='amp',vr=amp?v:VR,bp=amp?clamp(.55-(v-.5)*.1):.55,x=2.45,y=-2.7,f=(X,m,vm,n,g)=>{rail(B,X,-3.05);B.path([[X,-3.05],[X,-2.85]],tint(1));fet(B,X,-2.25,{p:1,g:bp,on:1,vt:1,vb:vm,h:.62,m});B.wire([[X,-1.65],[X,-1.55]],vm);fet(B,X,-1,{p:1,g:0,on:1,vt:vm,vb:vm,h:.57,m:g,lead:1.05});B.wire([[X,-.45],[X,.45]],vm);fet(B,X,1,{g:1,on:1,vt:vm,vb:vm,h:.57,m:g,lead:1.05});B.wire([[X,1.55],[X,1.65]],vm);fet(B,X,2.25,{g:.45,on:1,vt:vm,vb:0,h:.62,m});B.ground(X,2.8)};
+  f(y,-1,vr,0,1);f(x,1,v,1,-1);B.wire([[-1.6,-2.25],[1.35,-2.25]],bp);B.wire([[-1.6,2.25],[1.35,2.25]],.45);
+  if(amp){B.o+=`<path d="M-.85 .15H.85L0 -1.25Z" fill="#ffe48a" stroke="${INK}" stroke-width=".09" stroke-linejoin="round"/>`;B.wire([[0,-1.25],[0,-2.25]],bp);B.node(0,-2.25,bp,.12);B.wire([[y,.75-.3],[-.45,.45],[-.45,.15]],v);B.wire([[x,.45],[.45,.45],[.45,.15]],v);B.node(y,.45,v,.12);B.node(x,.45,v,.12);txt(B,-.42,-.1,'+',.42);txt(B,.42,-.1,'−',.42)}
+  else{B.wire([[-1.2,-2.25],[-1.2,0],[y,0]],bp);B.node(-1.2,-2.25,bp,.12);B.node(y,0,bp,.12)}
+  B.wire([[x,0],[3.5,0]],v);B.node(x,0,v,.12);pin(B,3.5,0,v);B.tag('vc',VC_,3.7,0,'v',0);B.tag('n1','Copy',y-.3,-3.05,'',1);B.tag('n2','Pump',x+.6,-3.05,'',0);
+  B.tag('M2','M2',x+.25,-2.25,'',0);B.tag('M1','M1',x+.25,2.25,'',0);B.tag('on','always<br>on',y-1.1,0,'',.5);B.tag('ub',ovl('UP'),3.7,-1,'',0);B.tag('db','DN',3.7,1,'',0);B.tag('vbp','V<sub>bp</sub>',.75,-2.7,'v',.5);B.tag('vbn','V<sub>bn</sub>',0,2.75,'v',.5);B.show();
+  xy('plot',{xm:[0,1],ym:[0,1.6],xt:[[0,'0'],[.25,'0.25'],[.5,'0.5'],[.75,'0.75'],[1,svgsub('V','DD')]],yt:[[0,'0'],[.5,'0.5'],[1,'1']],title:'Current / '+svgsub('I','cp'),xl:'Control voltage',n:400,band:[[OV,1-OV,'rgba(52,168,83,.16)']],note:'shaded: M1, M2 in saturation',lines:[[idn,'stroke="var(--o)" stroke-width="4"'],[u=>iup(u),`stroke="var(--g)" stroke-width="4"${amp?' stroke-dasharray="10 7"':''}`]],dots:[[v,idn(v),'var(--o)'],[v,iup(v),'var(--g)']],extra:(o,m)=>{const t=(a,b,l,c,e='middle')=>o.push(`<text x="${m.X(a)}" y="${m.Y(b)}" text-anchor="${e}" style="fill:${c};font-weight:700">${l}</text>`);if(amp)t(.5,1.28,svgsub('I','UP')+' = '+svgsub('I','DN'),'var(--ink)');else{t(.1,1.42,svgsub('I','UP'),'var(--g)');t(.94,1.4,svgsub('I','DN'),'var(--o)')}}})}
+function draw(){const B=BD;if(s.k==='b')return copy(B);const q=st(),R=rip(),t=s.ph,x=t%1,up=x>=q.u0&&x<q.end?1:0,dn=x>=q.d0&&x<q.end?1:0,rp=y=>{const u=((y%1)+1)%1*800;return pick(R.v,u/800)};
+  pump(B,{up,dn,v:clamp(.5+rp(t)*4,.2,.8),leak:!mm(),lab:mm()?['I<sub>UP</sub>','I<sub>DN</sub>']:undefined});B.tag('C','C<sub>2</sub>',2.55,.85,'',0);B.show();
   if(s.v==='w'){const P=a=>[-1,0,1,2].map(k=>[k+a,k+q.end]),A=.045;tim('plot',[{n:'RefClk',c:CREF,seg:clk([-1,0,1,2].map(k=>k+q.u0))},{n:'FbClk',c:CFB,seg:clk([-1,0,1,2].map(k=>k+q.d0))},{n:'UP',c:CUP,seg:pulse(P(q.u0))},{n:'DN',c:CDN,seg:pulse(P(q.d0))},{n:svgsub('V','ctl')+' ripple',c:'var(--v)',w:2,f:rp,ym:[-A,A],yt:[[0,'0']]}],{a:0,b:2,t:2,marks:[t]})}
   else xy('plot',{xm:[-1.7,1.7],ym:[-90,5],xt:[[-1,'−'+svgsub('f','ref')],[0,svgsub('f','out')],[1,'+'+svgsub('f','ref')]],yt:[[0,'0'],[-40,'−40'],[-80,'−80']],title:'Power (dBc)',c:'var(--v)',xl:'Frequency',lines:[],extra:(o,m)=>{const a=(x,y,c)=>o.push(`<path d="M${m.X(x)} ${m.Y(-90)}V${m.Y(Math.max(-90,y))}" stroke="${c}" stroke-width="6"/>`);m.line(x=>-78-3*Math.abs(Math.sin(x*23)+Math.sin(x*41))-0,-1.7,1.7,'stroke="var(--soft)" stroke-width="1.5"',300);a(0,0,'var(--v)');for(const x of[-1,1])a(x,spur(),'var(--p)')}})}
 
@@ -383,7 +410,7 @@ let last=0;
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000||0);last=now;
   if(script)stepScript(dt);
-  if(s.run){advance(dt);dirty=true}
+  if(s.run&&!held){advance(dt);dirty=true}
   if(dirty){dirty=false;draw()}
   requestAnimationFrame(frame);
 }

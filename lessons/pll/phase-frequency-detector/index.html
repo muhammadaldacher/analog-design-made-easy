@@ -113,7 +113,7 @@ label[hidden]{display:none!important}label:has(input:disabled){opacity:.5}
     <label for="d">FbClk delay Δt / T<sub>ref</sub> <output id="od"></output><input id="d" type="range" min="-0.95" max="0.95" step="0.01" value="0.2"></label>
     <div class="acts"><button id="play" class="q">Pause</button></div>
   </div>
-  <div class="par"><ul><li>Model parameters</li><li>reset delay 0.04 T<sub>ref</sub></li><li>gates without delay</li></ul><p>D is tied to 1 at both flip-flops. The names in the optimized version follow the textbook figure by B. Razavi: Q<sub>A</sub> is UP and Q<sub>B</sub> is DN. "Too slow" and "too fast" are 15% off. The delay slider sets Δt when the frequencies are equal. V<sub>ctl</sub> is drawn as the average of each cycle: above 0 means go faster. In the full loop, the charge pump and the loop filter add up these pulses, and that is the next module.</p></div>
+  <div class="par"><ul><li>Model parameters</li><li>reset delay 0.04 T<sub>ref</sub></li><li>gates without delay</li></ul><p>D is tied to 1 at both flip-flops. The names in the optimized version follow the textbook figure by B. Razavi: Q<sub>A</sub> is UP and Q<sub>B</sub> is DN. "Too slow" and "too fast" are 15% off. The delay slider sets Δt when the frequencies are equal. V<sub>ctl</sub> is drawn as the average of each cycle: above 0 means go faster. In the full loop, the charge pump and the loop filter add up these pulses, and that is the next module. Based on lecture 4 of ECEN 620 by Sam Palermo, Texas A&amp;M University (Phase Detector Circuits).</p></div>
 </div></section>
 
 <style>

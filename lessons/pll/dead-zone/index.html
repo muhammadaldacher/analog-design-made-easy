@@ -114,7 +114,7 @@ label[hidden]{display:none!important}label:has(input:disabled){opacity:.5}
     <label for="d">Phase error Δt / t<sub>on</sub> <output id="od"></output><input id="d" type="range" min="-7.6" max="7.6" step="0.1" value="0.6"></label>
     <div class="acts"><button id="play" class="q">Pause</button></div>
   </div>
-  <div class="par"><ul><li>Model parameters</li><li>T<sub>ref</sub> = 8 t<sub>on</sub></li><li>equal pump currents</li></ul><p>Times are relative to t<sub>on</sub>, the time a switch needs to turn on. A pulse loses its first t<sub>on</sub>, and a shorter one delivers nothing. T<sub>ref</sub> is much shorter here than in a real PLL, so that both limits fit on the page. The plot on the right leaves the dead zone out.</p></div>
+  <div class="par"><ul><li>Model parameters</li><li>T<sub>ref</sub> = 8 t<sub>on</sub></li><li>equal pump currents</li></ul><p>Times are relative to t<sub>on</sub>, the time a switch needs to turn on. A pulse loses its first t<sub>on</sub>, and a shorter one delivers nothing. T<sub>ref</sub> is much shorter here than in a real PLL, so that both limits fit on the page. The plot on the right leaves the dead zone out. Based on lecture 4 of ECEN 620 by Sam Palermo, Texas A&amp;M University (Phase Detector Circuits).</p></div>
 </div></section>
 
 <style>
@@ -152,7 +152,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 
 <div class="band"><style>.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx{margin:0;font-weight:600}</style><div class="in last">
   <section><h2>Remember the trade</h2><table class="duo"><thead><tr><th>Reset delay</th><th>Result</th></tr></thead><tbody><tr><th>Too short</th><td>Dead zone: drift and jitter</td></tr><tr><th>Just enough</th><td>A straight line through zero</td></tr><tr><th>Too long</th><td>Missed edges, lower top speed, more noise</td></tr></tbody></table></section>
-  <p class="nx"><a data-next href="../charge-pump/" style="color:inherit">Next lesson: The charge pump</a></p>
+  <p class="nx"><a data-next href="../charge-pump/" style="color:inherit">Next lesson: The simple charge pump</a></p>
 </div></div>
 </main>
 </div>
