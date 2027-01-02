@@ -112,7 +112,7 @@ label[hidden]{display:none!important}label:has(input:disabled){opacity:.5}
     <label for="c">Capacitor C<sub>1</sub> <output id="oc"></output><input id="c" type="range" min="0.25" max="4" step="0.05" value="1"></label>
     <div class="acts"><button id="play" class="q">Pause</button></div>
   </div>
-  <div class="par"><ul><li>Model parameters</li><li>K<sub>vco</sub> fixed</li><li>N = 1</li><li>linear model for the lower plots</li></ul><p>I<sub>cp</sub> and C<sub>1</sub> are relative values. At 1 and 1, ω<sub>n</sub> = 1. The pulses in the upper plot stand for a constant phase error, and they are drawn longer than in a real loop.</p></div>
+  <div class="par"><ul><li>Model parameters</li><li>K<sub>vco</sub> fixed</li><li>N = 1</li><li>linear model for the lower plots</li></ul><p>I<sub>cp</sub> and C<sub>1</sub> are relative values. At 1 and 1, ω<sub>n</sub> = 1. The pulses in the upper plot stand for a constant phase error of 10% of a cycle.</p></div>
 </div></section>
 
 <style>
@@ -160,7 +160,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 <script>
 {
 /* ---------- model: g = Icp Kvco / 2 pi, time in units of 1 / wn at the start ---------- */
-const s={i:1,c:1,ph:1.2,tp:3.2,run:true,chal:false},TP=6,PD=.45;
+const s={i:1,c:1,ph:1.2,tp:3.2,run:true,chal:false},TP=6,PD=.1;
 /* ---------- captions and scripted runs: each step says a line and glides values to new ones ---------- */
 const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches, PI=Math.PI;
 let dirty=true, script=null, caption='';
@@ -405,8 +405,8 @@ const pen=()=>{upd();const{r,c,c2,i}=par_(),on=P.some(([a,b])=>s.tp>=a&&s.tp<b),
   const{z,p}=ZP(r,c,c2),mk=[];if(r>.03)mk.push([z,svgsub('ω','z'),'var(--v)']);if(c2)mk.push([p,svgsub('ω','p3'),'var(--v)']);mk.push([c_.w,svgsub('ω','c')]);bode('p2',{lo:.05,hi:60,h:lg2(i,r,c,c2),c:c_,ym:[-50,60],yt:[[0,'0'],[40,'40'],[-40,'−40']],marks:mk,ghost:typeof gho!=='undefined'?gho():undefined});
   trace('p3',{c:OUT.o,vin:t=>t>.05?1:0,u:s.ph*.16%1,ym:[-.05,2.1],yt:[[0,'0'],[1,'1']],title:'Phase of ClkOut',note:'dashed: RefClk'})};
 const B1=board($('s1'),2.95);
-const par_=()=>({r:0,c:s.c,c2:0,i:s.i}),YM=2.2,wn=()=>Math.sqrt(s.i/s.c);
-function sync(){put({i:s.i.toFixed(2),c:s.c.toFixed(2)});$('n1').innerHTML=`Each pulse adds ${(.32*PD*s.i/s.c).toFixed(2)}<small>and the capacitor keeps it</small>`;$('n2').innerHTML='Phase margin 0°<small>−180° at every frequency</small>';$('n3').innerHTML=`ζ = 0, ω<sub>n</sub> = ${wn().toFixed(2)}<small>the ringing never stops</small>`;common()}
+const par_=()=>({r:0,c:s.c,c2:0,i:s.i}),YM=.7,wn=()=>Math.sqrt(s.i/s.c);
+function sync(){put({i:s.i.toFixed(2),c:s.c.toFixed(2)});$('n1').innerHTML=`Each pulse adds ${(.32*PD*s.i/s.c).toFixed(3)}<small>and the capacitor keeps it</small>`;$('n2').innerHTML='Phase margin 0°<small>−180° at every frequency</small>';$('n3').innerHTML=`ζ = 0, ω<sub>n</sub> = ${wn().toFixed(2)}<small>the ringing never stops</small>`;common()}
 function live(){return wn()>1.35?'A faster loop rings faster. It still never settles.':wn()<.7?'A slower loop rings slower. It still never settles.':'The capacitor climbs with every pulse, and the loop rings forever.'}
 const base=()=>Object.assign(s,{i:1,c:1});
 wireUp({done:'Your turn: try to stop the ringing with these two sliders.',

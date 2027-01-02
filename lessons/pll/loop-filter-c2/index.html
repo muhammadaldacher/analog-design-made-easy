@@ -112,7 +112,7 @@ label[hidden]{display:none!important}label:has(input:disabled){opacity:.5}
     <label for="q">C<sub>2</sub> / C<sub>1</sub> <output id="oq"></output><input id="q" type="range" min="0.02" max="0.6" step="0.01" value="0.1"></label>
     <div class="acts"><button id="play" class="q">Pause</button></div>
   </div>
-  <div class="par"><ul><li>Model parameters</li><li>I<sub>cp</sub> and K<sub>vco</sub> fixed</li><li>C<sub>1</sub> = 1</li><li>N = 1</li><li>linear model for the lower plots</li></ul><p>R<sub>1</sub> and C<sub>2</sub> are relative values. The ripple is the peak above the voltage on C<sub>1</sub> in the first pulse, compared with the jump I<sub>cp</sub> R<sub>1</sub>. The pulses stand for a constant phase error. They come every 0.25 / ω<sub>n</sub> here, so a real loop, which is slower than that, looks similar.</p></div>
+  <div class="par"><ul><li>Model parameters</li><li>I<sub>cp</sub> and K<sub>vco</sub> fixed</li><li>C<sub>1</sub> = 1</li><li>N = 1</li><li>linear model for the lower plots</li></ul><p>R<sub>1</sub> and C<sub>2</sub> are relative values. The ripple is the peak above the voltage on C<sub>1</sub> in the first pulse, compared with the jump I<sub>cp</sub> R<sub>1</sub>. The pulses stand for a constant phase error of 10% of a cycle. They come every 0.25 / ω<sub>n</sub> here, so a real loop, which is slower than that, looks similar.</p></div>
 </div></section>
 
 <style>
@@ -129,7 +129,7 @@ label[hidden]{display:none!important}label:has(input:disabled){opacity:.5}
     <p class="say" id="psay" aria-live="polite">Pick one and the bench will test it.</p></section>
   <section><h2>Watch</h2><p>A short captioned run: the jumps without C<sub>2</sub>, then a small one and a large one.</p>
     <button id="watch">Watch the demonstration</button></section>
-  <section><h2>Challenge</h2><p>Use R<sub>1</sub> = 2. Bring the ripple down to 45% of the jump, and keep at least 55° of phase margin.</p>
+  <section><h2>Challenge</h2><p>Use R<sub>1</sub> = 2. Bring the ripple down to 12% of the jump, and keep at least 55° of phase margin.</p>
     <button id="chal">Start the challenge</button><p class="say" id="csay" aria-live="polite"></p></section>
 </div></div>
 
@@ -160,7 +160,7 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 <script>
 {
 /* ---------- model: g = Icp Kvco / 2 pi, time in units of 1 / wn at the start ---------- */
-const s={r:2,q:.1,ph:1.2,tp:3.2,run:true,chal:false},TP=6,PD=.45;
+const s={r:2,q:.1,ph:1.2,tp:3.2,run:true,chal:false},TP=6,PD=.1;
 /* ---------- captions and scripted runs: each step says a line and glides values to new ones ---------- */
 const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches, PI=Math.PI;
 let dirty=true, script=null, caption='';
@@ -408,15 +408,15 @@ const B1=board($('s1'),2.95);
 const TS=.25,par_=()=>({r:s.r,c:1,c2:s.q,i:1}),rel=()=>{const x=fast(s.r,s.q,1);return Math.max(...x.V.map((v,j)=>v-x.Q[j]).slice(0,250))/(.8*s.r)},gho=()=>lg2(1,s.r,1,0);
 /* this lesson draws the pulses at a realistic speed: one cycle = TS, the pulse is PD of it */
 let fk,FR;function fast(r,c2){const k=r+'/'+c2;if(k!==fk){fk=k;FR=pulses(.8,r,1,c2,TP*TS,P.map(a=>a.map(x=>x*TS)))}return FR}
-const YM=2.6;pulses=(f=>(i,r,c,c2,T,Q,n)=>T===TP?f(.8,r,1,c2,TP*TS,Q.map(a=>a.map(x=>x*TS)),n):f(i,r,c,c2,T,Q,n))(pulses);
+const YM=1;pulses=(f=>(i,r,c,c2,T,Q,n)=>T===TP?f(.8,r,1,c2,TP*TS,Q.map(a=>a.map(x=>x*TS)),n):f(i,r,c,c2,T,Q,n))(pulses);
 function sync(){put({r:s.r.toFixed(2),q:s.q.toFixed(2)});$('r').disabled=s.chal;$('n1').innerHTML=`Ripple ${Math.round(rel()*100)}% of the jump I<sub>cp</sub> R<sub>1</sub><small>100% would be the jump without C<sub>2</sub></small>`;$('n2').innerHTML=`Phase margin ${Math.round(pm())}°<small>dashed: without C<sub>2</sub></small>`;$('n3').innerHTML=`Overshoot ${Math.round(os()*100)}%<small>ω<sub>p3</sub> / ω<sub>z</sub> = ${(1+1/s.q).toFixed(0)}</small>`;common()}
-function live(){const p=pm();return p<35?'The pole is too close to the zero. The loop rings.':rel()>.6?'A small C2: the ripple is still large.':p<55?'Little ripple, but some ringing.':'A good compromise: little ripple, and enough phase margin.'}
+function live(){const p=pm();return p<35?'The pole is too close to the zero. The loop rings.':rel()>.25?'A small C2: the ripple is still large.':p<55?'Little ripple, but some ringing.':'A good compromise: little ripple, and enough phase margin.'}
 const base=()=>Object.assign(s,{r:2,q:.1});
 wireUp({done:'Your turn: change R1 and C2.',
-  demo:()=>[{say:'A very small C2. The voltage jumps with each pulse, by almost the full I_cp R1.',d:8,set(){base();s.q=.02}},{say:'A larger C2 takes the current first, so the jumps turn into small waves.',d:9,to:{q:.12}},{say:'Too much C2: the third pole eats the phase margin, and the loop rings.',d:9,to:{q:.6}}],
+  demo:()=>[{say:'A very small C2. The voltage still jumps with each pulse.',d:8,set(){base();s.q=.02}},{say:'A larger C2 takes the current first, so the jumps turn into small waves.',d:9,to:{q:.12}},{say:'Too much C2: the third pole eats the phase margin, and the loop rings.',d:9,to:{q:.6}}],
   predict:n=>({steps:[{say:'C2 is a tenth of C1.',d:5,set:base},{say:'Make it five times larger.',d:8,to:{q:.5}}],end:'The margin fell from 56° to 29°. The ripple shrank too.',verdict:(n===1?'Right. ':'Not quite: it shrinks. ')+'C2 moves the third pole down toward the crossover, where it delays the correction.'}),
   challenge(){base();s.q=.03;return 'Raise C2 until both numbers fit.'},
-  judge(){const p=pm(),r=rel(),a=r<=.4505,b=p>=55;return a&&b?`Solved: ${Math.round(r*100)}% of ripple and ${p.toFixed(0)}° with C<sub>2</sub> = ${s.q.toFixed(2)} C<sub>1</sub>.`:`Ripple ${Math.round(r*100)}%${a?'':', too large'}. Margin ${p.toFixed(0)}°${b?'':', too low'}.`}});
+  judge(){const p=pm(),r=rel(),a=Math.round(r*100)<=12,b=p>=55;return a&&b?`Solved: ${Math.round(r*100)}% of ripple and ${p.toFixed(0)}° with C<sub>2</sub> = ${s.q.toFixed(2)} C<sub>1</sub>.`:`Ripple ${Math.round(r*100)}%${a?'':', too large'}. Margin ${p.toFixed(0)}°${b?'':', too low'}.`}});
 bind('r','q');function draw(){pen()}
 
 /* ---------- loop: draws only when something changed ---------- */
