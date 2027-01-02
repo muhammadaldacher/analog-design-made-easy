@@ -77,11 +77,23 @@ const TOPICS=[
     ['Summary',[
       ['summary','Summary slides','Key equations and circuits, with a PDF']]]]},
   {dir:'pll',name:'PLL Design',text:'Turn a slow, clean clock into a fast one: the whole loop first, then every block.',modules:[
-    ['The PLL as a system',[
-      ['what-a-pll-does','What a PLL does','A fast clock that follows a slow, clean one'],
-      ['how-the-loop-locks','How the loop locks','One correction per reference cycle'],
-      ['loop-in-phase','The loop in phase','What gets through, and what is corrected'],
-      ['stability-and-damping','Stability and damping','One resistor stops the ringing']]],
+    ['What a PLL is for',[
+      ['pll-applications','PLL applications','Multiply, align, recover and clean a clock'],
+      ['what-a-pll-does','What a PLL is','A feedback loop on the phase of a clock']]],
+    ['Type I PLL: phase locking',[
+      ['phase-locking','Phase locking','Equal frequencies, and a lasting phase error'],
+      ['frequency-step','Response to a frequency step','Two conditions for lock, not one'],
+      ['phase-domain-model','The phase-domain model','The loop as gains, with its damping'],
+      ['type-i-drawbacks','Drawbacks of the Type I PLL','Ripple, static phase error, small range']]],
+    ['Type II PLL: phase and frequency locking',[
+      ['pfd-and-charge-pump','PFD and charge pump','Lock from any starting frequency'],
+      ['loop-filter-c1','Loop filter: C1 alone','Two integrators ring forever'],
+      ['loop-filter-r1','Loop filter: add R1','One resistor stops the ringing'],
+      ['loop-filter-c2','Loop filter: add C2','Less ripple, for some phase margin'],
+      ['add-the-divider','Add the divider','N multiplies the clock and divides the gain'],
+      ['open-loop-phase-margin','Open loop: phase margin','Put the crossover between zero and pole'],
+      ['closed-loop-bandwidth','Closed loop: bandwidth and peaking','What gets through, and what is corrected'],
+      ['design-the-loop','Design your 1.9 GHz loop','R1, C1 and C2 from a spec sheet']]],
     ['Phase-frequency detector',[
       ['phase-frequency-detector','The phase-frequency detector','Which clock is early, and by how much'],
       ['dead-zone','The dead zone','Pulses too short to do anything']]],
@@ -90,8 +102,7 @@ const TOPICS=[
       ['mismatch-and-leakage','Mismatch and leakage','Static phase error and spurs'],
       ['better-charge-pump','A better charge pump','One amplifier removes the kick']]],
     ['Loop filter',[
-      ['what-r-c1-c2-do','What R, C1 and C2 do','Remember, react, smooth'],
-      ['choosing-r-c1-c2','Choosing R, C1 and C2','Place the zero and the pole']]],
+      ['what-r-c1-c2-do','What R1, C1 and C2 do','Remember, react, smooth']]],
     ['Voltage-controlled oscillator',[
       ['ring-oscillator','The ring oscillator','An edge that chases itself'],
       ['tuning-and-kvco','Tuning and VCO gain','A voltage sets the speed'],

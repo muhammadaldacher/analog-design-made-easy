@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PLL Design summary | Analog Design Made Easy</title>
-<meta name="description" content="The key PLL equations, circuits and plots on 23 slides, with a PDF to download.">
+<meta name="description" content="The key PLL equations, circuits and plots on 32 slides, with a PDF to download.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="../../../assets/course.css">
 <style>
@@ -48,13 +48,13 @@ button:disabled{opacity:.5;cursor:default}
 <main>
 <section class="band top"><div class="in">
   <div class="head">
-    <div><h1>PLL Design summary</h1><p>The key equations, circuits and plots on 23 slides.</p></div>
+    <div><h1>PLL Design summary</h1><p>The key equations, circuits and plots on 32 slides.</p></div>
     <a class="get" href="pll-design-summary.pdf" download>Download the PDF</a>
   </div>
   <div class="jump" id="jump" role="group" aria-label="Jump to a module"></div>
   <div class="show">
     <img id="slide" src="slides/01.webp" width="1600" height="900" alt="Slide 1: PLL Design summary">
-    <div class="step"><button id="back">Previous slide</button><span id="count" aria-live="polite">1 of 23</span><button id="fwd">Next slide</button></div>
+    <div class="step"><button id="back">Previous slide</button><span id="count" aria-live="polite">1 of 32</span><button id="fwd">Next slide</button></div>
   </div>
   <p style="margin-top:26px;font-weight:600"><a data-next href="../../digital/logic-gates/" style="color:inherit">Next course: Digital Circuits Basics</a></p>
 </div></section>
@@ -62,8 +62,8 @@ button:disabled{opacity:.5;cursor:default}
 <script>
 {
 /* Slide titles are the alt text; JUMP is each module's first slide */
-const TITLES=["PLL Design summary", "What a PLL does", "How the loop locks", "The loop in phase", "Stability and damping", "The phase-frequency detector", "The dead zone", "The charge pump", "Mismatch and leakage", "A better charge pump", "What R, C1 and C2 do", "Choosing R, C1 and C2", "The ring oscillator", "Tuning and VCO gain", "The LC oscillator", "From small swing to full swing", "The integer divider", "Fractional-N", "Jitter and phase noise", "Which noise gets through", "Design a PLL step by step", "A finished design", "All on one page"];
-const JUMP=[["The PLL as a system", 2], ["Phase-frequency detector", 6], ["Charge pump", 8], ["Loop filter", 11], ["VCO", 13], ["Level shifter", 16], ["Feedback divider", 17], ["The complete PLL", 19], ["All on one page", 23]];
+const TITLES=["PLL Design summary", "PLL applications", "What a PLL is", "Phase locking", "Response to a frequency step", "The phase-domain model", "Drawbacks of the Type I PLL", "PFD and charge pump", "Loop filter: C1 alone", "Loop filter: add R1", "Loop filter: add C2", "Add the divider", "Open loop: phase margin", "Bandwidth and peaking", "Design the 1.9 GHz loop", "The phase-frequency detector", "The dead zone", "The charge pump", "Mismatch and leakage", "A better charge pump", "What R1, C1 and C2 do", "The ring oscillator", "Tuning and VCO gain", "The LC oscillator", "From small swing to full swing", "The integer divider", "Fractional-N", "Jitter and phase noise", "Which noise gets through", "Design a PLL step by step", "A finished design", "All on one page"];
+const JUMP=[["What a PLL is for", 2], ["Type I PLL", 4], ["Type II PLL", 8], ["Phase-frequency detector", 16], ["Charge pump", 18], ["Loop filter", 21], ["VCO", 22], ["Level shifter", 25], ["Feedback divider", 26], ["The complete PLL", 28], ["All on one page", 32]];
 const $=id=>document.getElementById(id),file=n=>`slides/${String(n).padStart(2,'0')}.webp`;
 let at=1;
 const show=n=>{at=Math.max(1,Math.min(TITLES.length,n));
