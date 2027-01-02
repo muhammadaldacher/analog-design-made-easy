@@ -124,11 +124,10 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div class="m">Numbering: S<sub>out, in</sub><br>S<sub>21</sub>: out of port <b>2</b>, into port <b>1</b><br>In dB: <b>20</b> log<sub>10</sub>|S|<br>Power that comes back: |S<sub>11</sub>|<sup><b>2</b></sup><br>Power that gets through: |S<sub>21</sub>|<sup><b>2</b></sup><br>Heat: <b>1</b> − |S<sub>11</sub>|<sup><b>2</b></sup> − |S<sub>21</sub>|<sup><b>2</b></sup><br>For a plain load: S<sub>11</sub> = Γ</div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember what good looks like</h2><table class="duo"><thead><tr><th></th><th>Also called</th><th>You want it</th></tr></thead><tbody><tr><th>S<sub>11</sub></th><td>Return loss</td><td>Low: under −10 dB is fair, −20 dB is good</td></tr><tr><th>S<sub>21</sub></th><td>Insertion loss, or gain</td><td>Near 0 dB for a wire, above 0 dB for an amplifier</td></tr><tr><th>S<sub>22</sub>, S<sub>12</sub></th><td>The same, from port 2</td><td>S<sub>12</sub> = S<sub>21</sub> for any wire</td></tr></tbody></table><p style="margin-top:12px">Return loss and insertion loss are usually quoted without the minus sign.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Summary slides, next: the whole topic on a few pages.</li><li>Lab: a network analyzer measures exactly these curves.</li><li><a href="../../serdes/lossy-channel/" style="color:inherit">SerDes</a>: a channel is specified by its S21 at half the bit rate.</li><li>RF: S21 is an amplifier's gain, and S11 shows how well its input is matched.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../summary/" style="color:inherit">Next: Summary slides</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: a 3 cm line with 0.2 ns of delay between a 50 Ω source and a 50 Ω load. Its loss grows as the square root of frequency. The height of each wave shows its voltage.</p></section>
+  <p class="nx"><a data-next href="../summary/" style="color:inherit">Next: Summary slides</a></p>
+  <p class="nt">Model: a 3 cm line with 0.2 ns of delay between a 50 Ω source and a 50 Ω load. Its loss grows as the square root of frequency. The height of each wave shows its voltage.</p>
 </div></div>
 </main>
 </div>

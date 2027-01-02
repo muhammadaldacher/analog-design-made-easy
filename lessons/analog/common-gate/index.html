@@ -143,10 +143,9 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div class="m">v<sub>s</sub> = i<sub>in</sub> / g<sub>m</sub><br>R<sub>in</sub> = v<sub>s</sub> / i<sub>in</sub> = <b>1</b> / g<sub>m</sub><br>v<sub>out</sub> = i<sub>in</sub> R<sub>D</sub><br>v<sub>out</sub> / v<sub>s</sub> = +g<sub>m</sub> R<sub>D</sub><br>(when r<sub>o</sub> is much larger than R<sub>D</sub>)</div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember what goes through</h2><div class="bars left"><div><span>Current</span><i style="width:60%;background:var(--i)">× 1</i></div><div><span>Voltage</span><i style="width:100%">× g<sub>m</sub> R<sub>D</sub>, not inverted</i></div></div><p style="margin-top:12px">Same voltage gain as a common source stage, without the inversion. The price is that the input must supply the signal current.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Cascodes: a common gate stage on top of a common source raises its output resistance. See <a href="../cascode/" style="color:inherit">Cascode</a>.</li><li>Receivers: choose 1/g<sub>m</sub> = 50 Ω and the input terminates a cable.</li><li>Photodiode front ends: the diode's current goes in at the source.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../choosing-a-stage/" style="color:inherit">Next lesson: Choosing between the three</a></p></section>
+  <p class="nx"><a data-next href="../choosing-a-stage/" style="color:inherit">Next lesson: Choosing between the three</a></p>
 </div></div>
 </main>
 </div>

@@ -136,10 +136,9 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div><h3>The second pole moves up</h3><p>At high frequency, C<sub>c</sub> is almost a short circuit. It ties the drain of M6 to its gate, so M6 acts like a resistor of 1/g<sub>m6</sub>. That small resistance drives C<sub>L</sub>:</p><p class="m">p<sub>2</sub> ≈ g<sub>m6</sub> / (<b>2</b>π C<sub>L</sub>)</p><h3>The design rule</h3><p>Two poles alone need the second pole at only about 1.5 GB for 60°. But C<sub>c</sub> also adds a zero, which the next lesson shows, and it costs about 6°. So the rule puts the second pole at 2.2 GB:</p><p class="m">g<sub>m6</sub> / C<sub>L</sub> = <b>2.2</b> g<sub>m1</sub> / C<sub>c</sub></p><p>With g<sub>m6</sub> = 10 g<sub>m1</sub> this gives</p><p class="m">C<sub>c</sub> = <b>0.22</b> C<sub>L</sub></p><p>This lesson leaves the zero out, so its plot shows about 66° there. With the zero, 60° is left.</p></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember the two handles</h2><table class="duo"><thead><tr><th>To get</th><th>Change</th><th>Price</th></tr></thead><tbody><tr><th>More GB</th><td>More g<sub>m1</sub>, or less C<sub>c</sub></td><td>Less phase margin</td></tr><tr><th>More phase margin</th><td>More g<sub>m6</sub></td><td>More current in M6</td></tr><tr><th>More phase margin</th><td>More C<sub>c</sub></td><td>Less GB, slower slewing</td></tr></tbody></table></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>The integrator from <a href="../integrator-and-differentiator/" style="color:inherit">Module 1</a>: the second stage with C<sub>c</sub> around it is one.</li><li>The zero, next: C<sub>c</sub> also has an unwanted side effect.</li><li>LDO regulators use the same trick.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../nulling-resistor/" style="color:inherit">Next lesson: The zero and the nulling resistor</a></p></section>
+  <p class="nx"><a data-next href="../nulling-resistor/" style="color:inherit">Next lesson: The zero and the nulling resistor</a></p>
 </div></div>
 </main>
 </div>

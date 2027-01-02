@@ -122,11 +122,10 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div class="m">Voltage at the load: <span class="v">V<sub>L</sub></span> = <span class="v">V<sub>in</sub></span> + <span class="v">V<sub>back</sub></span><br>Current: <span class="i">I<sub>L</sub></span> = (<span class="v">V<sub>in</sub></span> − <span class="v">V<sub>back</sub></span>) / Z<sub>0</sub><br>The load's rule: <span class="v">V<sub>L</sub></span> = <span class="i">I<sub>L</sub></span> R<sub>L</sub><br>Solve for the ratio <span class="v">V<sub>back</sub></span> / <span class="v">V<sub>in</sub></span>:<br>Γ = (R<sub>L</sub> − Z<sub>0</sub>) / (R<sub>L</sub> + Z<sub>0</sub>)<br>So <span class="v">V<sub>L</sub></span> = (<b>1</b> + Γ) <span class="v">V<sub>in</sub></span></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember three loads</h2><table class="duo"><thead><tr><th>Load</th><th>Γ</th><th>What comes back</th><th>At the load</th></tr></thead><tbody><tr><th>Open</th><td>+1</td><td>All of it, same sign</td><td>Voltage doubles</td></tr><tr><th>R<sub>L</sub> = Z<sub>0</sub></th><td><b>0</b></td><td><b>Nothing</b></td><td>Voltage unchanged</td></tr><tr><th>Short</th><td>−1</td><td>All of it, upside down</td><td>Voltage is zero</td></tr></tbody></table><p style="margin-top:12px">Γ is always between −1 and +1 for a resistor. Above Z<sub>0</sub> it is positive, below Z<sub>0</sub> it is negative.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>The bounce diagram, next: what if the source reflects too?</li><li>Cable testers send a step and time the echo to find a break. This is called TDR.</li><li>S-parameters: S11 is this same ratio, measured at each frequency.</li><li>SerDes: every connector and via reflects a little.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../bounce-diagram/" style="color:inherit">Next lesson: The bounce diagram</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: a 1 V step from a matched 50 Ω source into a loss-free 50 Ω wire, so the arriving wave is always 0.50 V and the echo is absorbed when it gets back. One trip is the time to travel the wire once.</p></section>
+  <p class="nx"><a data-next href="../bounce-diagram/" style="color:inherit">Next lesson: The bounce diagram</a></p>
+  <p class="nt">Model: a 1 V step from a matched 50 Ω source into a loss-free 50 Ω wire, so the arriving wave is always 0.50 V and the echo is absorbed when it gets back. One trip is the time to travel the wire once.</p>
 </div></div>
 </main>
 </div>

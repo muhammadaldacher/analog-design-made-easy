@@ -135,11 +135,10 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div class="m">KCL: <span class="i">I<sub>1</sub></span> + <span class="i">I<sub>2</sub></span> = <span class="i">I<sub>3</sub></span><br>KVL, left loop: <span class="v">V<sub>1</sub></span> − <span class="i">I<sub>1</sub></span> R<sub>1</sub> − <span class="i">I<sub>3</sub></span> R<sub>3</sub> = <b>0</b><br>At the node, voltage <span class="v">V<sub>M</sub></span>:<br>(<span class="v">V<sub>1</sub></span> − <span class="v">V<sub>M</sub></span>)/R<sub>1</sub> + (<span class="v">V<sub>2</sub></span> − <span class="v">V<sub>M</sub></span>)/R<sub>2</sub> = <span class="v">V<sub>M</sub></span>/R<sub>3</sub></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember</h2><ul><li><b>KCL is about one node.</b> Current in equals current out.</li><li><b>KVL is about one loop.</b> Rises equal drops.</li><li>Guess a direction for each current and keep it. If the answer comes out negative, the current flows the other way.</li></ul></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Nodal and mesh analysis: the same two laws, turned into a recipe for any circuit.</li><li>Differential pair: KCL says the two branch currents always add up to the tail current.</li><li>Headroom: KVL says the voltages across stacked transistors must fit inside the supply.</li></ul>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal batteries and wires, with R1 = R2 = 1 kΩ. Dots show conventional current. KVL as used here assumes no changing magnetic field through the loop.</p>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../series-and-parallel/" style="color:inherit">Next lesson: Series, parallel and dividers</a></p></section>
+  <p class="nx"><a data-next href="../series-and-parallel/" style="color:inherit">Next lesson: Series, parallel and dividers</a></p>
+  <p class="nt">Model: ideal batteries and wires, with R1 = R2 = 1 kΩ. Dots show conventional current. KVL as used here assumes no changing magnetic field through the loop.</p>
 </div></div>
 </main>
 </div>

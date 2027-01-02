@@ -130,11 +130,10 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div class="m">At each edge:<br>φ ← φ − K sign(φ)<br>At every bit:<br>φ ← φ + mismatch<br><b>1000</b> ppm = <b>0.001</b> UI per bit<br>To hold on: K × edge rate &gt; mismatch</div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember the trade</h2><table class="duo"><thead><tr><th>Step K</th><th>Locks</th><th>Once locked</th></tr></thead><tbody><tr><th>Small</th><td>Slowly, may not keep up</td><td>Smooth</td></tr><tr><th>Large</th><td>Quickly</td><td>Jumps around with the jitter</td></tr></tbody></table><p style="margin-top:12px">UI is one bit period. An eye 0.7 UI wide leaves 0.35 UI on each side for all timing errors together.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Early-late detectors like this one are called Alexander, or bang-bang, detectors.</li><li>64b/66b coding and scrambling exist to keep edges coming.</li><li>A <a href="../../pll/what-a-pll-does/" style="color:inherit">phase-locked loop</a> makes the fast clock that this loop nudges.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../open-the-eye/" style="color:inherit">Next lesson: Open the eye</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: a first-order bang-bang loop that starts 0.35 UI late, on a 127-bit repeating pattern with 8 dB of loss. Jitter is Gaussian and moves each edge on its own. Real loops add a second path that learns the clock mismatch.</p></section>
+  <p class="nx"><a data-next href="../open-the-eye/" style="color:inherit">Next lesson: Open the eye</a></p>
+  <p class="nt">Model: a first-order bang-bang loop that starts 0.35 UI late, on a 127-bit repeating pattern with 8 dB of loss. Jitter is Gaussian and moves each edge on its own. Real loops add a second path that learns the clock mismatch.</p>
 </div></div>
 </main>
 </div>

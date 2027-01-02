@@ -149,10 +149,9 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div><h3>The simple pump, in numbers</h3><p>The upper node drifts to V<sub>DD</sub> and the lower node to 0. When both switches close, the upper one adds C<sub>p</sub> (V<sub>DD</sub> − V<sub>ctl</sub>) and the lower one takes C<sub>p</sub> V<sub>ctl</sub>. The net charge spreads over C<sub>2</sub> and both nodes:</p><p class="m">ΔV<sub>ctl</sub> = C<sub>p</sub> (V<sub>DD</sub> − <b>2</b> V<sub>ctl</sub>) / (C<sub>2</sub> + <b>2</b> C<sub>p</sub>)</p><p>This is the kick in the plot. The two charges cancel only at V<sub>DD</sub>/2, and the loop spends most of its life somewhere else.</p><h3>A second problem: finite output resistance</h3><p>With a high V<sub>ctl</sub>, the UP source has little voltage left and the DN source has plenty, so the two currents differ. Longer transistors or a <a href="../../analog/cascode/" style="color:inherit">cascode</a> help. A replica of the pump with another amplifier can also force them to be equal.</p></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<div class="band"><style>.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx{margin:0;font-weight:600}</style><div class="in last">
   <section><h2>Remember the wish list</h2><table class="duo"><thead><tr><th>Wish</th><th>How</th></tr></thead><tbody><tr><th>Equal currents</th><td>Long matched devices, replica feedback</td></tr><tr><th>No kick when switching</th><td>Second branch with an amplifier</td></tr><tr><th>Little clock feedthrough</th><td>Small switches, dummy switches</td></tr><tr><th>No leakage</th><td>Thick-oxide or metal capacitors</td></tr></tbody></table></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>What R<sub>1</sub>, C1 and C2 do, next: where this current goes.</li><li><a href="../../opamp/buffer/" style="color:inherit">The buffer</a>: the amplifier is connected as one.</li><li>Current-steering DACs keep their sources on for the same reason.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../what-r-c1-c2-do/" style="color:inherit">Next lesson: What R1, C1 and C2 do</a></p></section>
+  <p class="nx"><a data-next href="../what-r-c1-c2-do/" style="color:inherit">Next lesson: What R1, C1 and C2 do</a></p>
 </div></div>
 </main>
 </div>

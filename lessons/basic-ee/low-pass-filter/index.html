@@ -125,12 +125,11 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div class="m">Divider: H = Z<sub>C</sub> / (R + Z<sub>C</sub>)<br>H = <b>1</b> / (<b>1</b> + j <b>2</b>π f R C)<br>Gain: <b>1</b> / √(<b>1</b> + (f / f<sub>c</sub>)<sup><b>2</b></sup>)<br>Phase: −arctan(f / f<sub>c</sub>)<br>From the step lesson, τ = R C, so f<sub>c</sub> = <b>1</b> / (<b>2</b>π τ)<br>Rise time, <b>10</b>% to <b>90</b>%: <b>2.2</b> τ ≈ <b>0.35</b> / f<sub>c</sub></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember the low-pass</h2><table class="duo"><thead><tr><th>Frequency</th><th>Gain</th><th>Phase</th></tr></thead><tbody><tr><th>f<sub>c</sub> / 10</th><td>1.00, 0 dB</td><td>−6°</td></tr><tr><th>f<sub>c</sub></th><td>0.71, −3 dB</td><td>−45°</td></tr><tr><th>10 f<sub>c</sub></th><td>0.10, −20 dB</td><td>−84°</td></tr></tbody></table><p style="margin-top:12px">Past the cutoff the gain falls 20 dB per decade. With R and C, a larger R or C lowers the cutoff. With L and R, a larger L lowers it, but a larger R <b>raises</b> it.</p><p style="margin-top:8px"><b>Rise time ≈ 0.35 / f<sub>c</sub></b>: a filter with a low cutoff also has slow edges.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>High-pass filter, next: swap the two parts.</li><li>Amplifier bandwidth: an output resistance and a load capacitance make a low-pass.</li><li>SerDes: a lossy channel fades high frequencies, a bit like a low-pass.</li><li>Supplies: a capacitor across the supply smooths out fast noise.</li></ul>
-  <p style="margin-top:14px"><b>Loading:</b> the filter has an output resistance, just like the source in the Thevenin lesson. Drive a load at least ten times larger than R, or put a buffer in between.</p>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../high-pass-filter/" style="color:inherit">Next lesson: High-pass filter</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal 1 V peak sine source and ideal parts, long after switch-on. The red arrow is the output voltage at each moment. Motion is slowed far more at high frequency than at low, so every wave can be followed, and the swing of the dots is exaggerated.</p></section>
+  <p class="xtra"><b>Loading:</b> the filter has an output resistance, just like the source in the Thevenin lesson. Drive a load at least ten times larger than R, or put a buffer in between.</p>
+  <p class="nx"><a data-next href="../high-pass-filter/" style="color:inherit">Next lesson: High-pass filter</a></p>
+  <p class="nt">Model: ideal 1 V peak sine source and ideal parts, long after switch-on. The red arrow is the output voltage at each moment. Motion is slowed far more at high frequency than at low, so every wave can be followed, and the swing of the dots is exaggerated.</p>
 </div></div>
 </main>
 </div>

@@ -128,11 +128,10 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div class="m">Bit changes: ±(c<sub>0</sub> + c<sub>1</sub>) = ±<b>1</b><br>Bit repeats: ±(c<sub>0</sub> − c<sub>1</sub>)<br>Goal: c<sub>1</sub> / c<sub>0</sub> ≈ h<sub>1</sub> / h<sub>0</sub><br>De-emphasis in dB:<br><b>20</b> log<sub>10</sub>(c<sub>0</sub> − c<sub>1</sub>)</div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember the settings</h2><div class="bars left"><div><span class="m">c<sub>1</sub> = <b>0.1</b></span><i style="width:80%">repeats at 80%</i></div><div><span class="m">c<sub>1</sub> = <b>0.2</b></span><i style="width:60%">60%</i></div><div><span class="m">c<sub>1</sub> = <b>0.3</b></span><i style="width:40%">40%</i></div></div><p style="margin-top:12px">Its strength: the transmitter knows every bit exactly, so it adds no noise. Its cost: a smaller signal arrives.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>PCI Express and Ethernet links tune these taps while the link starts up.</li><li>Real transmitters have more taps. One before the main bit, the precursor tap, cancels ISI that arrives early.</li><li>The receiver's DFE attacks the same tail without costing amplitude.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../rx-ctle/" style="color:inherit">Next lesson: Rx CTLE</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: 1 V peak-to-peak transmitter, two taps, skin-effect channel with its loss quoted at half the bit rate, and a repeating 127-bit pattern. Noise is left out.</p></section>
+  <p class="nx"><a data-next href="../rx-ctle/" style="color:inherit">Next lesson: Rx CTLE</a></p>
+  <p class="nt">Model: 1 V peak-to-peak transmitter, two taps, skin-effect channel with its loss quoted at half the bit rate, and a repeating 127-bit pattern. Noise is left out.</p>
 </div></div>
 </main>
 </div>

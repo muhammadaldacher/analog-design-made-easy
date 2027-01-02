@@ -147,10 +147,9 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div><h3>How to prevent it</h3><p>Make the divider work up to the highest frequency the VCO can reach in any corner, not only up to the target. Or limit the VCO range, and reset the control voltage at start-up. The flip-flops that see ClkOut directly are the critical ones.</p><h3>Clean edges</h3><p>The output of a counter can glitch, and its delay adds jitter. So the last step is a flip-flop clocked by ClkOut itself, which samples the result again. FbClk then has only one flip-flop of delay.</p><h3>What N costs</h3><p>The loop gain is divided by N. The noise of the reference and the pump is multiplied by N on its way to the output, which is 20 log(N) in dB. A smaller N gives a cleaner clock.</p></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<div class="band"><style>.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx{margin:0;font-weight:600}</style><div class="in last">
   <section><h2>Remember the divider</h2><table class="duo"><thead><tr><th>Rule</th><th>Reason</th></tr></thead><tbody><tr><th>Faster than the fastest VCO</th><td>No runaway</td></tr><tr><th>Sample the output again</th><td>No glitches, less jitter</td></tr><tr><th>Keep N small</th><td>Less noise from the reference and pump</td></tr></tbody></table></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Fractional-N, next: dividing by a number between two integers.</li><li><a href="../../digital/counters/" style="color:inherit">Counters</a>: synchronous and ripple versions.</li><li><a href="../../digital/setup-and-hold/" style="color:inherit">Setup and hold</a>: what limits the speed of the first stage.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../fractional-n/" style="color:inherit">Next lesson: Fractional-N</a></p></section>
+  <p class="nx"><a data-next href="../fractional-n/" style="color:inherit">Next lesson: Fractional-N</a></p>
 </div></div>
 </main>
 </div>

@@ -156,9 +156,8 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div><h3>Diode-connected PMOS</h3><p>Its gate is tied to its drain, which is the output. When the output falls, V<sub>SG</sub> grows and the PMOS gives more current. That is how a resistor of 1/g<sub>m,p</sub> behaves, and it is small.</p><p class="m">A<sub>v</sub> ≈ −√((W/L)<sub>n</sub> / (W/L)<sub>p</sub>)</p><p>This holds when both are equally strong per width, as here.</p><h3>NMOS load</h3><p>Its gate and drain sit at the supply and its source is the output. It also looks like 1/g<sub>m</sub>. But its source moves while its body stays at ground, so its threshold rises with the output. This is the <b>body effect</b>. It adds g<sub>mb2</sub>, which lowers the gain a little more.</p></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
-  <section><h2>Where you'll meet it again</h2><ul><li>Cascode, next: raises r<sub>o</sub> itself, for even more gain.</li><li>A simple op-amp: a PMOS mirror is the load of the differential pair.</li><li><a href="../current-mirrors/" style="color:inherit">Current mirrors</a>: how I<sub>REF</sub> is copied.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../cascode/" style="color:inherit">Next lesson: Cascode</a></p></section>
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
+  <p class="nx"><a data-next href="../cascode/" style="color:inherit">Next lesson: Cascode</a></p>
 </div></div>
 </main>
 </div>

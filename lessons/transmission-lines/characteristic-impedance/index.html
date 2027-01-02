@@ -123,11 +123,10 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div class="m">Charge: <span class="i">I</span> = C v <span class="v">V</span><br>Flux: <span class="v">V</span> = L v <span class="i">I</span><br>Divide them: <span class="v">V</span> / <span class="i">I</span> = √(L / C) = Z<sub>0</sub><br>Multiply them: v = <b>1</b> / √(L C)<br>First current: <span class="i">I</span> = <span class="v">V<sub>S</sub></span> / (R<sub>S</sub> + Z<sub>0</sub>)<br>Final current: <span class="i">I</span> = <span class="v">V<sub>S</sub></span> / (R<sub>S</sub> + R<sub>L</sub>)</div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember these values</h2><table class="duo"><thead><tr><th>Z<sub>0</sub></th><th>Where</th></tr></thead><tbody><tr><th>50 Ω</th><td>Lab cables, RF and most board traces</td></tr><tr><th>75 Ω</th><td>TV and video cable</td></tr><tr><th>100 Ω</th><td>Ethernet and other twisted pairs, between the two wires</td></tr></tbody></table><p style="margin-top:12px">A wider trace has more capacitance and less inductance, so its Z<sub>0</sub> is lower. Length changes the delay, not Z<sub>0</sub>.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Reflection coefficient, next: what happens when the load is not Z<sub>0</sub>.</li><li>Board design: trace width and height above ground set Z<sub>0</sub>.</li><li>RF: antennas, cables and amplifiers all agree on 50 Ω.</li><li>SerDes: the driver and the receiver are both built to match the line.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../reflection-coefficient/" style="color:inherit">Next lesson: Reflection coefficient</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: a 30 cm loss-free wire, a 1 V step and a 50 Ω source resistor. L and C are the values for each cm. The drawing shows five pieces, but the numbers are for a smooth wire with countless tiny ones.</p></section>
+  <p class="nx"><a data-next href="../reflection-coefficient/" style="color:inherit">Next lesson: Reflection coefficient</a></p>
+  <p class="nt">Model: a 30 cm loss-free wire, a 1 V step and a 50 Ω source resistor. L and C are the values for each cm. The drawing shows five pieces, but the numbers are for a smooth wire with countless tiny ones.</p>
 </div></div>
 </main>
 </div>

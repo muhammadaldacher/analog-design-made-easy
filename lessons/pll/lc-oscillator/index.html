@@ -146,10 +146,9 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div><h3>Quality factor Q</h3><p>Q says how small the loss is per cycle. A coil on a chip reaches about 10 to 20. A high Q lets the tank ignore small disturbances, so the edges are much cleaner than in a ring.</p><h3>Tuning with a varactor</h3><p>A varactor is a capacitor that changes with voltage. Only a part of C is variable, and f changes with the square root. So the tuning range is narrow, often 10% to 30%. Switched capacitors add coarse steps.</p><h3>Start with margin</h3><p>Designers pick g<sub>m</sub> two to three times above the limit, so that the oscillator starts at every temperature.</p></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<div class="band"><style>.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx{margin:0;font-weight:600}</style><div class="in last">
   <section><h2>Ring or LC?</h2><table class="duo"><thead><tr><th></th><th>Ring</th><th>LC</th></tr></thead><tbody><tr><th>Tuning range</th><td>Wide</td><td>Narrow</td></tr><tr><th>Jitter</th><td>Higher (low Q)</td><td>Lower (high Q)</td></tr><tr><th>Area</th><td>Small</td><td>Large, because of the coil</td></tr><tr><th>Many phases</th><td>Easy</td><td>Hard</td></tr><tr><th>Power for the same jitter</th><td>High</td><td>Low</td></tr></tbody></table></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>From small swing to full swing, next: both kinds need a level shifter.</li><li><a href="../../basic-ee/rlc-step-response/" style="color:inherit">RLC step response</a>: the same tank, ringing with its losses.</li><li><a href="../which-noise-gets-through/" style="color:inherit">Which noise gets through</a>: when a cleaner VCO pays off.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../level-shifter/" style="color:inherit">Next lesson: From small swing to full swing</a></p></section>
+  <p class="nx"><a data-next href="../level-shifter/" style="color:inherit">Next lesson: From small swing to full swing</a></p>
 </div></div>
 </main>
 </div>

@@ -136,10 +136,9 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div><h3>The usual target</h3><p>60° gives a fast response with about 9% of overshoot. 45° overshoots by about a quarter. Below 30° the ringing lasts for many cycles.</p><h3>Why the follower is the hardest case</h3><p>Feeding back less lowers the whole <a href="../finite-gain-and-loop-gain/" style="color:inherit">loop gain</a> curve. It then reaches 0 dB earlier, where the second pole has added less delay. A follower feeds back everything, so an op-amp that is stable as a follower is stable for every resistor ratio.</p><p>The price is speed. The bandwidth with feedback is about β × GB, so a gain of 10 leaves about a tenth of GB.</p><h3>Where the two poles are</h3><p>In the two-stage op-amp, each stage ends in a node with a large resistance and some capacitance. Those are the two poles, and without help they are close together.</p></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember the overshoot</h2><table class="duo"><thead><tr><th>Phase margin</th><th>Second pole, for a follower</th><th>Overshoot</th></tr></thead><tbody><tr><th>30°</th><td><span class="m"><b>0.3</b> GB</span></td><td>42%</td></tr><tr><th>45°</th><td><span class="m"><b>0.7</b> GB</span></td><td>23%</td></tr><tr><th>60°</th><td><span class="m"><b>1.5</b> GB</span></td><td>9%</td></tr><tr><th>65°</th><td><span class="m"><b>2</b> GB</span></td><td>4%</td></tr></tbody></table></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Miller compensation, next: how to push the two poles apart.</li><li><a href="../../basic-ee/rlc-step-response/" style="color:inherit">RLC step response</a>: the same overshoot, with the same math.</li><li>Voltage regulators and phase-locked loops need phase margin too.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../miller-compensation/" style="color:inherit">Next lesson: Miller compensation</a></p></section>
+  <p class="nx"><a data-next href="../miller-compensation/" style="color:inherit">Next lesson: Miller compensation</a></p>
 </div></div>
 </main>
 </div>

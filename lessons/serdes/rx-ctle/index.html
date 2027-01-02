@@ -129,11 +129,10 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div class="m">Low frequency: −boost<br>High frequency: <b>0</b> dB<br>Zero at f<sub>z</sub>, pole at f<sub>p</sub>:<br>boost = f<sub>p</sub> / f<sub>z</sub><br>Opening = height − <b>14</b> σ<sub>out</sub></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember the balance</h2><table class="duo"><thead><tr><th>Boost</th><th>What you see</th></tr></thead><tbody><tr><td>Too little</td><td>Long tails, fast bits too small</td></tr><tr><td><b>Right</b></td><td>Fast and slow bits at the same height</td></tr><tr><td>Too much</td><td>Slow bits too small, noise takes over</td></tr></tbody></table><p style="margin-top:12px">A CTLE treats the whole tail at once, even far past the next few bits. That is what FFE and DFE taps can't do cheaply.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Nearly every fast receiver starts with a CTLE.</li><li>It is a differential pair with one extra resistor and capacitor.</li><li>The high-pass filter lesson is its ancestor.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../rx-dfe/" style="color:inherit">Next lesson: Rx DFE</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: one zero and two poles, with the poles at 0.12 and 1 times the bit rate, and full gain at high frequency. Skin-effect channel, 1 V peak-to-peak bits in a 127-bit pattern. The noise at the input is flat up to the bit rate. Real CTLEs also add noise of their own.</p></section>
+  <p class="nx"><a data-next href="../rx-dfe/" style="color:inherit">Next lesson: Rx DFE</a></p>
+  <p class="nt">Model: one zero and two poles, with the poles at 0.12 and 1 times the bit rate, and full gain at high frequency. Skin-effect channel, 1 V peak-to-peak bits in a 127-bit pattern. The noise at the input is flat up to the bit rate. Real CTLEs also add noise of their own.</p>
 </div></div>
 </main>
 </div>

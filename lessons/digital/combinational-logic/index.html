@@ -127,11 +127,10 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div><h3>For the adder</h3><p>The sum is 1 when an odd number of inputs is 1. The carry is 1 when at least two are.</p><p class="m">Sum = A ⊕ B ⊕ C<sub>in</sub></p><p class="m">C<sub>out</sub> = A · B + (A ⊕ B) · C<sub>in</sub></p><h3>Adding wider numbers</h3><p>Connect the carry out of each bit to the carry in of the next, as you do on paper. The last sum bit then waits for the carry to pass through every stage, so wide adders use smarter carry logic.</p></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember the two blocks</h2><table class="duo"><thead><tr><th></th><th>Multiplexer</th><th>Full adder</th></tr></thead><tbody><tr><th>It</th><td>Picks one input</td><td>Adds three bits</td></tr><tr><th>Inputs</th><td>A, B and the select S</td><td>A, B and the carry in</td></tr><tr><th>Output</th><td>A if S = 0, B if S = 1</td><td>Sum and carry out</td></tr></tbody></table><p style="margin-top:12px">The same inputs always give the same output. Circuits that remember need a loop, or a charge kept on a capacitor. They come in module 3.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Transmission gates: a multiplexer from just two switches.</li><li>Setup and hold: the slowest path through the logic sets the fastest clock.</li><li>ADCs: logic turns the comparator outputs into a binary number.</li><li>SerDes: a serializer is a fast multiplexer.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../transistor-analog-vs-digital/" style="color:inherit">Next lesson: The transistor: analog vs. digital</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal gates with no delay.</p></section>
+  <p class="nx"><a data-next href="../transistor-analog-vs-digital/" style="color:inherit">Next lesson: The transistor: analog vs. digital</a></p>
+  <p class="nt">Model: ideal gates with no delay.</p>
 </div></div>
 </main>
 </div>

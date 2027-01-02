@@ -147,10 +147,9 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div><h3>Shuffle it: ΔΣ modulation</h3><p>A delta-sigma modulator chooses the divider values in an irregular order, with the same average. The energy spreads out into noise, and most of it moves to <b>high</b> frequencies.</p><p>That is where the loop is a low-pass filter. The loop itself cleans up most of the mess, if its bandwidth is low enough.</p><p>Ideally no spurs are left. In a real PLL a charge pump that is not linear, through <a href="../mismatch-and-leakage/" style="color:inherit">mismatch</a> or a <a href="../dead-zone/" style="color:inherit">dead zone</a>, folds some of this noise back to low frequencies and brings back weak spurs.</p><h3>Why bother?</h3><p>The output step is no longer tied to the reference. A fine step and a fast reference are possible together, and a faster reference allows a smaller N, a wider loop and less noise.</p></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<div class="band"><style>.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx{margin:0;font-weight:600}</style><div class="in last">
   <section><h2>Remember the trade</h2><table class="duo"><thead><tr><th>Divider</th><th>Output step</th><th>Extra noise</th></tr></thead><tbody><tr><th>Integer-N</th><td>f<sub>ref</sub></td><td>None</td></tr><tr><th>Fractional, regular</th><td>A fraction of f<sub>ref</sub></td><td>Spurs close to the clock</td></tr><tr><th>Fractional, ΔΣ</th><td>Very fine</td><td>High-frequency noise, filtered by the loop. Weak spurs if the pump is not linear</td></tr></tbody></table></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Jitter and phase noise, next: how to put a number on all this.</li><li>Delta-sigma ADCs shape their noise in the same way.</li><li><a href="../mismatch-and-leakage/" style="color:inherit">Mismatch and leakage</a>: the other source of spurs.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../jitter-and-phase-noise/" style="color:inherit">Next lesson: Jitter and phase noise</a></p></section>
+  <p class="nx"><a data-next href="../jitter-and-phase-noise/" style="color:inherit">Next lesson: Jitter and phase noise</a></p>
 </div></div>
 </main>
 </div>

@@ -145,13 +145,12 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
 </style>
 <div class="band why"><div class="in"><details id="why"><summary><span>What does C<sub>2</sub> do?</span></summary><div class="wg">
   <div><h3>It takes the current first</h3><p>R<sub>1</sub> holds the current back, so at first it all flows into C<sub>2</sub>. V<sub>ctl</sub> rises as a slope instead of a jump. Between the pulses the charge moves on through R<sub>1</sub> into C<sub>1</sub>, and the lasting step is almost the same as before.</p><h3>Less ripple, fewer spurs</h3><p>The ripple comes back in every reference cycle. Through K<sub>vco</sub> it modulates the output clock and makes reference spurs. C<sub>2</sub> can lower it by a large factor.</p></div>
-  <div><h3>The price: a third pole</h3><p>C<sub>2</sub> adds a pole above the zero. It delays the correction and takes phase margin:</p><p class="m">PM = arctan( ω<sub>c</sub> / ω<sub>z</sub> ) − arctan( ω<sub>c</sub> / ω<sub>p3</sub> )</p><p>The loop is now of third order, and still Type II: it has two integrators and one more pole.</p><h3>How large?</h3><p>A usual choice is C<sub>2</sub> ≈ 0.1 C<sub>1</sub>, with ζ from 0.8 to 1. C<sub>2</sub> is then large enough for the ripple, and the pole is about 11 times above the zero. The formulas for ω<sub>n</sub> and ζ still hold approximately.</p></div>
+  <div><h3>The price: a third pole</h3><p>C<sub>2</sub> adds a pole above the zero. It delays the correction and takes phase margin:</p><p class="m">PM = arctan( ω<sub>ugb</sub> / ω<sub>z</sub> ) − arctan( ω<sub>ugb</sub> / ω<sub>p3</sub> )</p><p>The loop is now of third order, and still Type II: it has two integrators and one more pole.</p><h3>How large?</h3><p>A usual choice is C<sub>2</sub> ≈ 0.1 C<sub>1</sub>, with ζ from 0.8 to 1. C<sub>2</sub> is then large enough for the ripple, and the pole is about 11 times above the zero. The formulas for ω<sub>n</sub> and ζ still hold approximately.</p></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<div class="band"><style>.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx{margin:0;font-weight:600}</style><div class="in last">
   <section><h2>Remember the three parts</h2><table class="duo"><thead><tr><th>Part</th><th>Job</th><th>Too large</th></tr></thead><tbody><tr><th>C<sub>1</sub></th><td>Holds the frequency</td><td>Slow, and a lot of area</td></tr><tr><th>R<sub>1</sub></th><td>Corrects the phase, adds the zero</td><td>More ripple and more noise</td></tr><tr><th>C<sub>2</sub></th><td>Smooths the ripple, adds the third pole</td><td>Less phase margin</td></tr></tbody></table></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Add the divider, next: the last missing block.</li><li><a href="../what-r-c1-c2-do/" style="color:inherit">What R1, C1 and C2 do</a>: one pulse in slow motion.</li><li><a href="../mismatch-and-leakage/" style="color:inherit">Mismatch and leakage</a>: from ripple to spurs.</li><li><a href="../../opamp/miller-compensation/" style="color:inherit">Miller compensation</a>: placing poles in an op-amp.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../add-the-divider/" style="color:inherit">Next lesson: Add the divider</a></p></section>
+  <p class="nx"><a data-next href="../add-the-divider/" style="color:inherit">Next lesson: Add the divider</a></p>
 </div></div>
 </main>
 </div>
@@ -402,7 +401,7 @@ function upd(){const{r,c,c2,i}=par_(),k=[r,c,c2,i].join();if(k===key)return;key=
 const os=()=>{upd();return Math.max(0,Math.max(...OUT.o)-1)},pm=()=>{upd();return c_.pm};
 const pen=()=>{upd();const{r,c,c2,i}=par_(),on=P.some(([a,b])=>s.tp>=a&&s.tp<b),y=s.tp/TP,S1=B1;filt(S1,{v:clamp(pick(PS.V,y)/2.4+.08),vc:clamp(pick(PS.Q,y)/2.4+.08),i:on?clamp(i,.3,1):0,r:r>0.01,c2:c2>0});S1.show();
   tim('p1',[{n:'UP',c:CUP,w:.55,seg:pulse(P)},{n:svgsub('V','ctl')+(r>.01?' (dashed: on '+svgsub('C','1')+')':''),c:'var(--v)',w:2.6,f:x=>pick(PS.V,x/TP),g:r>.01?[[x=>pick(PS.Q,x/TP),SD]]:[[x=>x<.25?0:.32*i*PD/c*(x-.25),SD]],ym:[0,YM],yt:[[0,'start']],dot:1}],{a:0,b:TP,t:s.run||script||still?TP:TP,gut:56,marks:[s.tp],xl:'Time (reference cycles)'});
-  const{z,p}=ZP(r,c,c2),mk=[];if(r>.03)mk.push([z,svgsub('ω','z'),'var(--v)']);if(c2)mk.push([p,svgsub('ω','p3'),'var(--v)']);mk.push([c_.w,svgsub('ω','c')]);bode('p2',{lo:.05,hi:60,h:lg2(i,r,c,c2),c:c_,ym:[-50,60],yt:[[0,'0'],[40,'40'],[-40,'−40']],marks:mk,ghost:typeof gho!=='undefined'?gho():undefined});
+  const{z,p}=ZP(r,c,c2),mk=[];if(r>.03)mk.push([z,svgsub('ω','z'),'var(--v)']);if(c2)mk.push([p,svgsub('ω','p3'),'var(--v)']);mk.push([c_.w,svgsub('ω','ugb')]);bode('p2',{lo:.05,hi:60,h:lg2(i,r,c,c2),c:c_,ym:[-50,60],yt:[[0,'0'],[40,'40'],[-40,'−40']],marks:mk,ghost:typeof gho!=='undefined'?gho():undefined});
   trace('p3',{c:OUT.o,vin:t=>t>.05?1:0,u:s.ph*.16%1,ym:[-.05,2.1],yt:[[0,'0'],[1,'1']],title:'Phase of ClkOut',note:'dashed: RefClk'})};
 const B1=board($('s1'),2.95);
 const TS=.25,par_=()=>({r:s.r,c:1,c2:s.q,i:1}),rel=()=>{const x=fast(s.r,s.q,1);return Math.max(...x.V.map((v,j)=>v-x.Q[j]).slice(0,250))/(.8*s.r)},gho=()=>lg2(1,s.r,1,0);
@@ -414,7 +413,7 @@ function live(){const p=pm();return p<35?'The pole is too close to the zero. The
 const base=()=>Object.assign(s,{r:2,q:.1});
 wireUp({done:'Your turn: change R1 and C2.',
   demo:()=>[{say:'A very small C2. The voltage still jumps with each pulse.',d:8,set(){base();s.q=.02}},{say:'A larger C2 takes the current first, so the jumps turn into small waves.',d:9,to:{q:.12}},{say:'Too much C2: the third pole eats the phase margin, and the loop rings.',d:9,to:{q:.6}}],
-  predict:n=>({steps:[{say:'C2 is a tenth of C1.',d:5,set:base},{say:'Make it five times larger.',d:8,to:{q:.5}}],end:'The margin fell from 56° to 29°. The ripple shrank too.',verdict:(n===1?'Right. ':'Not quite: it shrinks. ')+'C2 moves the third pole down toward the crossover, where it delays the correction.'}),
+  predict:n=>({steps:[{say:'C2 is a tenth of C1.',d:5,set:base},{say:'Make it five times larger.',d:8,to:{q:.5}}],end:'The margin fell from 56° to 29°. The ripple shrank too.',verdict:(n===1?'Right. ':'Not quite: it shrinks. ')+'C2 moves the third pole down toward the unity-gain frequency, where it delays the correction.'}),
   challenge(){base();s.q=.03;return 'Raise C2 until both numbers fit.'},
   judge(){const p=pm(),r=rel(),a=Math.round(r*100)<=12,b=p>=55;return a&&b?`Solved: ${Math.round(r*100)}% of ripple and ${p.toFixed(0)}° with C<sub>2</sub> = ${s.q.toFixed(2)} C<sub>1</sub>.`:`Ripple ${Math.round(r*100)}%${a?'':', too large'}. Margin ${p.toFixed(0)}°${b?'':', too low'}.`}});
 bind('r','q');function draw(){pen()}

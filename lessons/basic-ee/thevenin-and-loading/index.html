@@ -132,11 +132,10 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div class="m">No load: <span class="v">V<sub>th</sub></span> = <span class="v">V</span> · R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>)<br>Battery off: R<sub>th</sub> = R<sub>1</sub> R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>)<br>Output shorted: <span class="i">I<sub>sc</sub></span> = <span class="v">V<sub>th</sub></span> / R<sub>th</sub><br>So R<sub>th</sub> = <span class="v">V<sub>th</sub></span> / <span class="i">I<sub>sc</sub></span><br>Test source: R<sub>th</sub> = <span class="v">V<sub>T</sub></span> / <span class="i">I<sub>T</sub></span></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember how much is left</h2><div class="bars left"><div><span><span class="m">R<sub>L</sub> = R<sub>th</sub></span></span><i style="width:50%">50%</i></div><div><span><span class="m">10 R<sub>th</sub></span></span><i style="width:91%">91%</i></div><div><span><span class="m">100 R<sub>th</sub></span></span><i style="width:99%">99%</i></div></div><p style="margin-top:12px">To pass a voltage on, make the load at least ten times R<sub>th</sub>.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Amplifiers: output resistance is R<sub>th</sub>, and the next stage is the load.</li><li>Source followers: a low R<sub>th</sub> that can drive heavy loads.</li><li>SerDes transmitters: a 50 Ω driver into a 50 Ω line delivers half its voltage.</li></ul>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal 2 V battery, wires and resistors. Dots show conventional current. The shaded area on each board is the source, seen from the load.</p>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../norton-equivalent/" style="color:inherit">Next lesson: Norton equivalent</a></p></section>
+  <p class="nx"><a data-next href="../norton-equivalent/" style="color:inherit">Next lesson: Norton equivalent</a></p>
+  <p class="nt">Model: ideal 2 V battery, wires and resistors. Dots show conventional current. The shaded area on each board is the source, seen from the load.</p>
 </div></div>
 </main>
 </div>

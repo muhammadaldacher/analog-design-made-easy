@@ -128,11 +128,10 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div class="m">dB = <b>20</b> log<sub>10</sub>(out / in)<br>−<b>6</b> dB: half<br>−<b>12</b> dB: a quarter<br>−<b>20</b> dB: a tenth<br>Skin effect: loss ∝ √f<br>Fastest pattern <b>1010</b>...: f<sub>N</sub> = rate / <b>2</b></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember a few decibels</h2><div class="bars left"><div><span>−6 dB</span><i style="width:50%">half left</i></div><div><span>−12 dB</span><i style="width:25%;min-width:110px">a quarter</i></div><div><span>−20 dB</span><i style="width:10%;min-width:92px">a tenth</i></div></div><p style="margin-top:12px">Channels are usually described by one number: the loss at half the bit rate, called the <b>Nyquist frequency</b>.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Standards give each link a loss budget, such as so many dB at Nyquist.</li><li>Equalizers boost what the channel fades, as you'll see in Rx CTLE.</li><li>Better board materials and shorter traces are the first fix engineers try.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../isi-and-pulse-response/" style="color:inherit">Next lesson: ISI and pulse response</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: skin-effect loss only, 0.1 dB per cm at 1 GHz, with a matched load. Real boards add dielectric loss, which grows directly with frequency, and dips caused by vias and connectors. The delay along the wire is not drawn.</p></section>
+  <p class="nx"><a data-next href="../isi-and-pulse-response/" style="color:inherit">Next lesson: ISI and pulse response</a></p>
+  <p class="nt">Model: skin-effect loss only, 0.1 dB per cm at 1 GHz, with a matched load. Real boards add dielectric loss, which grows directly with frequency, and dips caused by vias and connectors. The delay along the wire is not drawn.</p>
 </div></div>
 </main>
 </div>

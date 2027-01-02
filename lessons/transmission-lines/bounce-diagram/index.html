@@ -125,11 +125,10 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div class="m">First trip: <span class="v">V<sub>1</sub></span> = <span class="v">V<sub>S</sub></span> Z<sub>0</sub> / (R<sub>S</sub> + Z<sub>0</sub>)<br>Γ<sub>S</sub> = (R<sub>S</sub> − Z<sub>0</sub>) / (R<sub>S</sub> + Z<sub>0</sub>)<br>Second trip: Γ<sub>L</sub> <span class="v">V<sub>1</sub></span><br>Third trip: Γ<sub>S</sub> Γ<sub>L</sub> <span class="v">V<sub>1</sub></span><br>First arrival: (<b>1</b> + Γ<sub>L</sub>) <span class="v">V<sub>1</sub></span><br>Each later arrival: Γ<sub>S</sub> Γ<sub>L</sub> times the one before<br>Total: <span class="v">V<sub>1</sub></span> (<b>1</b> + Γ<sub>L</sub>) / (<b>1</b> − Γ<sub>S</sub> Γ<sub>L</sub>)</div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember two patterns</h2><table class="duo"><thead><tr><th>Signs of Γ<sub>S</sub> and Γ<sub>L</sub></th><th>The far end</th><th>Typical case</th></tr></thead><tbody><tr><th>Opposite</th><td>Rings around the final value</td><td>Strong driver, open end</td></tr><tr><th>Same</th><td>Climbs in steps</td><td>Weak driver, open end</td></tr><tr><th>Either is 0</th><td>Settles after the first echo</td><td>One end matched</td></tr></tbody></table><p style="margin-top:12px">To build the diagram: draw the slants, multiply at each end, and add down the side.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Termination, next: how to stop the bouncing.</li><li>RLC step response: a short wire that rings looks just like it.</li><li>Digital boards: ringing can make a clock edge count twice.</li><li>SerDes: an echo lands on later bits and becomes ISI.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../termination/" style="color:inherit">Next lesson: Termination</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: a 1 V step into a loss-free 50 Ω wire with resistive ends. One trip is the time to travel the wire once. Only trips that carry at least 5 mV are drawn.</p></section>
+  <p class="nx"><a data-next href="../termination/" style="color:inherit">Next lesson: Termination</a></p>
+  <p class="nt">Model: a 1 V step into a loss-free 50 Ω wire with resistive ends. One trip is the time to travel the wire once. Only trips that carry at least 5 mV are drawn.</p>
 </div></div>
 </main>
 </div>

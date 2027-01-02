@@ -126,9 +126,9 @@ After all modules: **Summary slides**, the key equations and circuits as a PDF (
 9. **Loop filter: add R1**: One resistor stops the ringing ([ready](../lessons/pll/loop-filter-r1/))
 10. **Loop filter: add C2**: Less ripple, for some phase margin ([ready](../lessons/pll/loop-filter-c2/))
 11. **Add the divider**: N multiplies the clock and divides the gain ([ready](../lessons/pll/add-the-divider/))
-12. **Open loop: phase margin**: Put the crossover between zero and pole ([ready](../lessons/pll/open-loop-phase-margin/))
+12. **Open loop: phase margin**: Put the unity-gain frequency between zero and pole ([ready](../lessons/pll/open-loop-phase-margin/))
 13. **Closed loop: bandwidth and peaking**: What gets through, and what is corrected ([ready](../lessons/pll/closed-loop-bandwidth/))
-14. **Design your 1.9 GHz loop**: R1, C1 and C2 from a spec sheet ([ready](../lessons/pll/design-the-loop/))
+14. **Design your 1.9 GHz loop**: From a short table to every loop value ([ready](../lessons/pll/design-the-loop/))
 
 **Phase-frequency detector**
 

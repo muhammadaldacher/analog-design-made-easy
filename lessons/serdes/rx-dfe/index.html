@@ -131,11 +131,10 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div class="m">x: the wave after the channel<br>b<sub>1</sub>, b<sub>2</sub>, b<sub>3</sub>: the last three decisions<br>each is +<b>1</b> or −<b>1</b><br>Left over: h<sub>k</sub> − d<sub>k</sub><br>Not touched: h<sub>−1</sub>, h<sub>4</sub>, h<sub>5</sub>, ...</div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember the three equalizers</h2><table class="duo"><thead><tr><th></th><th>Strength</th><th>Weakness</th></tr></thead><tbody><tr><th>Tx FFE</th><td>Adds no noise</td><td>Smaller signal</td></tr><tr><th>Rx CTLE</th><td>Handles long tails</td><td>Signal shrinks, noise doesn't</td></tr><tr><th><b>Rx DFE</b></th><td>No noise, no lost signal</td><td>Only past bits, one tap per bit</td></tr></tbody></table></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Most links above about 8 Gb/s have a DFE, with anywhere from one to over ten taps.</li><li>The taps are set by a slow loop that keeps nudging them toward a better eye.</li><li>DDR5 memory receivers use a DFE too.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../clock-recovery/" style="color:inherit">Next lesson: Clock recovery</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal taps that switch exactly at the bit edges, and no wrong decisions. Skin-effect channel, 1 V peak-to-peak bits in a 127-bit pattern. The noise is a fixed 4 mV.</p></section>
+  <p class="nx"><a data-next href="../clock-recovery/" style="color:inherit">Next lesson: Clock recovery</a></p>
+  <p class="nt">Model: ideal taps that switch exactly at the bit edges, and no wrong decisions. Skin-effect channel, 1 V peak-to-peak bits in a 127-bit pattern. The noise is a fixed 4 mV.</p>
 </div></div>
 </main>
 </div>

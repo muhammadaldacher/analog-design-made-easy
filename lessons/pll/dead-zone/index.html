@@ -147,10 +147,9 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div><h3>Why not a very long delay?</h3><p>While both switches are on, the noise of both current sources reaches the filter. Any mismatch between them does too, as the next module shows. A long reset also hides edges at high reference frequencies. The delay should be just long enough.</p><h3>In real circuits</h3><p>The delay is often a few inverters in the reset path. In modern processes the pulse can be well below 100 ps.</p></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<div class="band"><style>.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx{margin:0;font-weight:600}</style><div class="in last">
   <section><h2>Remember the trade</h2><table class="duo"><thead><tr><th>Reset delay</th><th>Result</th></tr></thead><tbody><tr><th>Too short</th><td>Dead zone: drift and jitter</td></tr><tr><th>Just enough</th><td>A straight line through zero</td></tr><tr><th>Too long</th><td>More noise, more effect of mismatch</td></tr></tbody></table></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>The charge pump, next: what the pulses switch on and off.</li><li><a href="../mismatch-and-leakage/" style="color:inherit">Mismatch and leakage</a>: the price of a long reset pulse.</li><li>Class-B amplifiers have the same flat spot, called crossover distortion.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../charge-pump/" style="color:inherit">Next lesson: The charge pump</a></p></section>
+  <p class="nx"><a data-next href="../charge-pump/" style="color:inherit">Next lesson: The charge pump</a></p>
 </div></div>
 </main>
 </div>

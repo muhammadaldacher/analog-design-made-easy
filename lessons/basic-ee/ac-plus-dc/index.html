@@ -121,11 +121,10 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div class="m">KVL: <span class="v">v</span> = <span class="v">V<sub>DC</sub></span> + <span class="v">v<sub>ac</sub></span><br>Current: <span class="i">i</span> = <span class="v">V<sub>DC</sub></span> / R + <span class="v">v<sub>ac</sub></span> / R<br>Highest: <span class="v">V<sub>DC</sub></span> + <span class="v">V<sub>p</sub></span><br>Lowest: <span class="v">V<sub>DC</sub></span> − <span class="v">V<sub>p</sub></span><br>Average power: <span class="v">V<sub>DC</sub></span><sup>2</sup> / R + <span class="v">V<sub>p</sub></span><sup>2</sup> / (<b>2</b>R)<br><span class="v">V<sub>rms</sub></span> = √(<span class="v">V<sub>DC</sub></span><sup>2</sup> + <span class="v">V<sub>p</sub></span><sup>2</sup> / <b>2</b>)</div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember what each part does</h2><table class="duo"><thead><tr><th></th><th>DC part</th><th>AC part</th></tr></thead><tbody><tr><th>Sets</th><td>The middle of the wave</td><td>The swing around it</td></tr><tr><th>In an amplifier</th><td>The bias</td><td>The signal</td></tr><tr><th>Through a capacitor</th><td>Blocked</td><td>Can pass</td></tr><tr><th>On a meter</th><td>DC range</td><td>AC range</td></tr></tbody></table><p style="margin-top:12px">If the level is larger than the peak, the voltage never goes negative, so the current never turns around.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Impedance, next: what capacitors and inductors do to the AC part.</li><li>Small signal: the bias sets the transistor up, and a small AC signal rides on it.</li><li>SerDes: data swings around a common-mode level.</li><li>Power supplies: ripple is a small unwanted AC part on a DC output.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../impedance/" style="color:inherit">Next lesson: Impedance</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal sources and a 1 kΩ resistor, so 1 V drives 1 mA. Dots show conventional current. Arrows grow, shrink and flip with the voltages. Time is slowed about 100 times.</p></section>
+  <p class="nx"><a data-next href="../impedance/" style="color:inherit">Next lesson: Impedance</a></p>
+  <p class="nt">Model: ideal sources and a 1 kΩ resistor, so 1 V drives 1 mA. Dots show conventional current. Arrows grow, shrink and flip with the voltages. Time is slowed about 100 times.</p>
 </div></div>
 </main>
 </div>

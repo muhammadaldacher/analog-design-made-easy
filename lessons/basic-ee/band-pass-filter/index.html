@@ -125,11 +125,10 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div class="m">H = R / (R + Z<sub>L</sub> + Z<sub>C</sub>)<br>Cancel when <b>2</b>π f L = <b>1</b> / (<b>2</b>π f C)<br>so f<sub>0</sub> = <b>1</b> / (<b>2</b>π √(L C))<br>−<b>3</b> dB edges: f<sub>L</sub> and f<sub>H</sub><br>Bandwidth = f<sub>H</sub> − f<sub>L</sub> = R / (<b>2</b>π L)<br>Q = (<b>1</b> / R) √(L / C)</div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<style>.last,.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx,.nt{margin:0;grid-column:1/-1}.nx{font-weight:600}.nt{color:var(--soft);font-size:15px}.xtra{margin:0;grid-column:1/-1}.nx,.nt,.xtra{max-width:860px}</style><div class="band"><div class="in last">
   <section><h2>Remember the band-pass</h2><table class="duo"><thead><tr><th>Frequency</th><th>Gain</th><th>Phase</th></tr></thead><tbody><tr><th>Far below f<sub>0</sub></th><td>Rises 20 dB per decade</td><td>Near 90°</td></tr><tr><th>f<sub>L</sub></th><td>0.71, −3 dB</td><td>45°</td></tr><tr><th>f<sub>0</sub></th><td>1.00, 0 dB</td><td>0°</td></tr><tr><th>f<sub>H</sub></th><td>0.71, −3 dB</td><td>−45°</td></tr><tr><th>Far above f<sub>0</sub></th><td>Falls 20 dB per decade</td><td>Near −90°</td></tr></tbody></table><p style="margin-top:12px">L and C set the center. For a given L, R sets the width.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>The RLC step response: a high Q here is the same thing as ringing there.</li><li>Radios: a band-pass picks one station and rejects the rest.</li><li>LC oscillators: a high-Q resonance sets a clean frequency.</li><li>Amplifiers with coupling capacitors: they block DC at one end and run out of speed at the other.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../summary/" style="color:inherit">Next: Summary slides</a></p>
-  <p style="margin-top:14px;color:var(--soft);font-size:15px">Model: ideal 1 V peak sine source and ideal parts, long after switch-on. The red arrow is the output voltage at each moment. Motion is slowed far more at high frequency than at low, so every wave can be followed, and the swing of the dots is exaggerated. Near the center, the voltages on C and L can be larger than the input.</p></section>
+  <p class="nx"><a data-next href="../summary/" style="color:inherit">Next: Summary slides</a></p>
+  <p class="nt">Model: ideal 1 V peak sine source and ideal parts, long after switch-on. The red arrow is the output voltage at each moment. Motion is slowed far more at high frequency than at low, so every wave can be followed, and the swing of the dots is exaggerated. Near the center, the voltages on C and L can be larger than the input.</p>
 </div></div>
 </main>
 </div>

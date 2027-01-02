@@ -148,10 +148,9 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div><h3>Leakage</h3><p>Leakage takes charge during the <b>whole</b> cycle, and the pump can only return it during a short pulse. So UP has to be on for a share I<sub>leak</sub>/I<sub>cp</sub> of the cycle. Example: 0.1 µA of leakage with a 10 µA pump and a 10 ns reference costs 100 ps.</p><h3>Reference spurs</h3><p>The charges cancel on average, but not at the same moment. V<sub>ctl</sub> ripples once per reference cycle, and the VCO follows. In the spectrum this appears as two small lines, one f<sub>ref</sub> above and one below the output clock. In time it is jitter.</p><p class="m">spur ≈ <b>20</b> log( K<sub>vco</sub> V<sub>ripple</sub> / (<b>2</b> ω<sub>ref</sub>) ) dBc</p><p>V<sub>ripple</sub> is the peak value of the part of the ripple at f<sub>ref</sub>, and K<sub>vco</sub> is in rad/s per volt. Example: K<sub>vco</sub> = <b>2</b>π · 1 GHz/V and a 100 MHz reference. The 2π cancels, and 1 mV of ripple gives 20 log(0.005) = −46 dBc.</p><h3>What designers do</h3><p>Use long, large, well matched transistors in the sources, keep the reset pulse short, and avoid thin-oxide MOS capacitors that leak through their gates.</p></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<div class="band"><style>.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx{margin:0;font-weight:600}</style><div class="in last">
   <section><h2>Remember the two errors</h2><table class="duo"><thead><tr><th>Cause</th><th>Static phase error</th><th>Ripple</th></tr></thead><tbody><tr><th>I<sub>up</sub> ≠ I<sub>dn</sub></th><td>Grows with T<sub>reset</sub></td><td>During the pulses</td></tr><tr><th>Leakage</th><td>Grows with T<sub>ref</sub></td><td>All cycle long</td></tr></tbody></table></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>A better charge pump, next: how to keep the two currents equal.</li><li><a href="../fractional-n/" style="color:inherit">Fractional-N</a>: another source of spurs.</li><li><a href="../design-a-pll/" style="color:inherit">Design a PLL</a> checks the static phase error against a limit.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../better-charge-pump/" style="color:inherit">Next lesson: A better charge pump</a></p></section>
+  <p class="nx"><a data-next href="../better-charge-pump/" style="color:inherit">Next lesson: A better charge pump</a></p>
 </div></div>
 </main>
 </div>

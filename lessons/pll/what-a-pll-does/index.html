@@ -147,10 +147,9 @@ summary::after{white-space:nowrap;margin-left:14px;content:"Lift the flap";font-
   <div><h3>Three blocks and a divider</h3><table class="duo"><thead><tr><th>Block</th><th>What it does</th></tr></thead><tbody><tr><th>Phase detector</th><td>Compares the edges of RefClk and FbClk</td></tr><tr><th>Loop filter</th><td>Averages the result into the control voltage V<sub>ctl</sub></td></tr><tr><th>VCO</th><td>An oscillator whose frequency follows V<sub>ctl</sub></td></tr><tr><th>Divider</th><td>Passes one edge out of every N</td></tr></tbody></table><h3>Where the factor N comes from</h3><p>The loop makes the divided clock, FbClk, equal to the reference. ClkOut then has to run N times as fast.</p><p class="m">f<sub>Fb</sub> = f<sub>out</sub> / <b>N</b> = f<sub>ref</sub></p><p>The next lessons leave the divider out, so N = 1 and ClkOut itself goes back to the detector. Lesson 11 puts it back.</p></div>
 </div></details></div></div>
 
-<div class="band"><div class="in last">
+<div class="band"><style>.in.last{grid-template-columns:minmax(0,1fr);gap:24px}.last section{max-width:860px}.nx{margin:0;font-weight:600}</style><div class="in last">
   <section><h2>Remember the two types</h2><table class="duo"><thead><tr><th>Type</th><th>What is inside</th><th>Modules</th></tr></thead><tbody><tr><th>Type I</th><td>One integrator: the VCO</td><td>Module 2</td></tr><tr><th>Type II</th><td>Two integrators: the VCO and a capacitor with a charge pump</td><td>Module 3</td></tr></tbody></table><p style="margin-top:12px">The <b>type</b> counts the integrators in the loop. The <b>order</b> counts all of its poles.</p></section>
-  <section><h2>Where you'll meet it again</h2><ul><li>Phase locking, next: the simplest loop that works.</li><li><a href="../../serdes/clock-recovery/" style="color:inherit">Clock recovery</a>: the same loop, locked to data instead of a clock.</li><li><a href="../../digital/counters/" style="color:inherit">Counters</a>: the divider is a counter.</li><li><a href="../../opamp/finite-gain-and-loop-gain/" style="color:inherit">Finite gain and loop gain</a>: feedback on a voltage.</li></ul>
-  <p style="margin-top:14px;font-weight:600"><a data-next href="../phase-locking/" style="color:inherit">Next lesson: Phase locking</a></p></section>
+  <p class="nx"><a data-next href="../phase-locking/" style="color:inherit">Next lesson: Phase locking</a></p>
 </div></div>
 </main>
 </div>
